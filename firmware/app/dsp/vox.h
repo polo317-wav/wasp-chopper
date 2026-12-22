@@ -10,6 +10,7 @@
 #pragma once
 #include <stdint.h>
 #include "brk.h"
+#define VOX_MAX_BARS 2u                  /* (WASP: a voice two bars at most) */
 #define VOX_SLICES 32u
 #define VOX_LOOP_MAX 256u                /* (16 bars of 16ths) */
 enum { VOX_CHOP, VOX_KEYS, VOX_FREE, VOX_MODES };
