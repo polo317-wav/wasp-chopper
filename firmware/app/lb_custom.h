@@ -28,7 +28,7 @@
                                           * wird, eine mit Tutorial"): 0 on main, the version worked on (no TUTORIAL: its
                                           * steps, their texts and checks out for the flash; the mode question BEGINNER or
                                           * EXPERT); 1 on the branch tutorial (its one commit), updated when he says so */
-#define WASP_TUT 0
+#define WASP_TUT 1
 #endif
 #ifndef LB_KICKER                       /* (18 Dec 2026, FLEXOR: LOAF KICKER, his kick machine: LB_CUSTOM 1 too, the drums,
                                           * the WT tables and MOTION put back, the break out; perso/kicker) */
