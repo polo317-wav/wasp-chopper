@@ -1,10 +1,10 @@
 # LOAF BREAKER's build settings (fm1-base's tools/build.py: ./build.sh). LOAF BREAKER is FLEXOR's fork of CHOPPAH
 # (Laurens Profittlich, https://github.com/profikid/fm1-break-choppah): its own name, files and identity, CHOPPAH credited
 name = "LOAF-BREAKER"          # the build's files: loaf-breaker.fwsc, loaf-breaker-X.Y.fwsc, loaf-breaker_host (CHOPPAH's: choppah)
-id_prefix = "FM-1_2623"        # package identity, its own (CHOPPAH's: FM-1_86): dev FM-1_262300, releases FM-1_2623XXYYZZ;
+id_prefix = "FM-1_2317"        # package identity, its own (CHOPPAH's: FM-1_86): dev FM-1_262300, releases FM-1_2623XXYYZZ;
                                # free on the Firmware Hub's catalogue, 9 Nov 2026 (no identity there starts 2623)
-usb_manufacturer = "LOAF BREAKER"
-usb_product = "LOAF BREAKER FM-1"     # LOAF BREAKER: "FM-1" kept in the name, so the installer and the tools find the port by themselves
+usb_manufacturer = "WASP SOUNDSYSTEM"
+usb_product = "WASP CHOPPAH FM-1"     # LOAF BREAKER: "FM-1" kept in the name, so the installer and the tools find the port by themselves
 ble = false                    # GLOUPI BREAKS: no Bluetooth (CHOPPAH: true, Bluetooth MIDI, PRD A-71)
 ble_stack = "own"              # fm1-base's own stack: nothing of JieLi's, ~40 KB
 bt_audio = false               # GLOUPI BREAKS: no Bluetooth audio out (CHOPPAH: true, PRD A-72)
@@ -36,15 +36,16 @@ ir_pass = "../tools/size_pass.py"   # LOAF BREAKER (5 Dec 2026): the UI's functi
                                # their callers (app_frame's frame smaller, its code too): ~2.3 KB of flash
 boot_pack = true               # the start-up's RAM images stored LZMA-packed: smaller
 # the site (tools/make_site.py)
-title = "LOAF BREAKER"         # the name people see (firmware.json; the site: tools/site_style.py)
+title = "WASP SOUNDSYSTEM CHOPPAH"         # the name people see (firmware.json; the site: tools/site_style.py)
 install_app = "site/install_app.js"   # confetti when the install is done
-tagline = "A hardcore and breakcore break and loop chopper for the FM-1"
-repo = "https://github.com/FLEXOR-R/loaf-breaker"   # LOAF BREAKER (CHOPPAH: https://github.com/profikid/fm1-break-choppah)
+tagline = "Hardcore kicks, chopped breaks and your own vocals on the beat, for the FM-1"
+repo = "https://github.com/polo317-wav/wasp-soundsystem-choppah-1"   # LOAF BREAKER (CHOPPAH: https://github.com/profikid/fm1-break-choppah)
 licence = "MPL-2.0"
-credits = "Built on CHOPPAH by Laurens Profittlich, on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments)."
+credits = "By DJ Poloch 23, based on LOAF BREAKER by FLEXOR, built on CHOPPAH by Laurens Profittlich, on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments)."
 # firmware.json (required by fm1-base for a --release build: the releases of loaf.yml)
-author = "FLEXOR (LOAF BREAKER), from CHOPPAH by Laurens Profittlich"
-description = "LOAF BREAKER is FLEXOR's CHOPPAH: a hardcore and breakcore break and loop chopper for the M-VAVE FM-1 (hardcore, gabber, breakcore, terror, speedcore), kicks and drums only: its own breaks and any loop of the player's, a kick with its own menu, synth, DISTO, SCREAM and KICK LAB (a clean tail, its note, STACK layering), a snare, a hat and a clap, a 64-step sequencer with conditions, 64 patterns, tracks with built-up drops, a compressor, skins and a steady MIDI clock in over the TRS jack."
+author = "DJ Poloch 23 (from LOAF BREAKER by FLEXOR and CHOPPAH by Laurens Profittlich)"
+description = "WASP SOUNDSYSTEM CHOPPAH by DJ Poloch 23 is LOAF BREAKER with a voice chopper: your own vocals cut into 16 slices on the beat, stretched live to the tempo with the pitch kept, on their own VOICE page; HOT DRIVE and LOUD DIST in the FX chain; a yellow WASP look with a graffiti boot animation. Everything of LOAF BREAKER stays: hardcore kicks with DISTO and KICK LAB, chopped breaks, drums, a 64-step sequencer, songs with drops."
 tags = ["drum-machine", "sampler"]
-install = "https://charlesvestal.github.io/fm1-base/install/"
-screenshot = "docs/img/loaf_breaker_card.png"
+install = "https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/#wasp-flash"
+site = "https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/"
+screenshot = "docs/img/wasp_card.png"

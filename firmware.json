@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "loaf-breaker",
+  "name": "WASP SOUNDSYSTEM CHOPPAH",
+  "author": "DJ Poloch 23 (from LOAF BREAKER by FLEXOR and CHOPPAH by Laurens Profittlich)",
+  "license": "MPL-2.0",
+  "tagline": "Hardcore kicks, chopped breaks and your own vocals on the beat, for the FM-1",
+  "description": "WASP SOUNDSYSTEM CHOPPAH by DJ Poloch 23 is LOAF BREAKER with a voice chopper: your own vocals cut into 16 slices on the beat, stretched live to the tempo with the pitch kept, on their own VOICE page; HOT DRIVE and LOUD DIST in the FX chain; a yellow WASP look with a graffiti boot animation. Everything of LOAF BREAKER stays: hardcore kicks with DISTO and KICK LAB, chopped breaks, drums, a 64-step sequencer, songs with drops.",
+  "tags": ["drum-machine", "sampler"],
+  "install": "https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/#wasp-flash",
+  "site": "https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/",
+  "source": "https://github.com/polo317-wav/wasp-soundsystem-choppah-1",
+  "screenshot": "firmware/docs/img/wasp_card.png",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["usb-audio-in", "second-core", "screen-reader", "screen-mirror", "backup"]
+  },
+  "credits": "By DJ Poloch 23, based on LOAF BREAKER by FLEXOR, built on CHOPPAH by Laurens Profittlich, on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments)."
+}

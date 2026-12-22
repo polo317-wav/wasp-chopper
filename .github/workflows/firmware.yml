@@ -108,6 +108,10 @@ jobs:
             echo "TEST=1" >> "$GITHUB_ENV"
             echo "PERSO=$B" >> "$GITHUB_ENV"
           fi
+          if [ "$GITHUB_REF_NAME" = main ]; then   # (WASP: its own numbers, 1.0.1, 1.0.2 ... one a build, always higher)
+            R=${{ github.run_number }}
+            V="1.$((R / 100)).$((R % 100))"; PKG="$V"; SHOW="$V"
+          fi
           echo "VERSION=$V" >> "$GITHUB_ENV"
           echo "PKG=$PKG" >> "$GITHUB_ENV"
           printf '#define LOAF_VERSION "%s"\n' "$SHOW" > app/loaf_version.h
@@ -307,13 +311,16 @@ jobs:
           cp "app/build/loaf-breaker-$VERSION.fwsc" "$D/$F"
           PYTHON=/usr/bin/python3 ./build.sh --web --release "$PKG"
           cp app/build/emu/app.wasm "$D/wasp-soundsystem-choppah.wasm"   # (the web emulator, for the Firmware Hub)
+          /usr/bin/python3 base/tools/build.py app --rfm1 --release "$PKG"   # (the same firmware for host apps and hubs: RemoteFM1, The Firmware Hub)
+          cp "app/build/loaf-breaker-$PKG.rfm1" "$D/wasp-soundsystem-choppah.rfm1"
           printf '{"version":"%s","file":"%s","commit":"%s","date":"%s"}\n' \
             "${VERSION%-main}" "$F" "$(git rev-parse --short HEAD)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$D/firmware.json"
           gh release delete wasp-latest --cleanup-tag -y || true
+          gh release delete loaf-perso-main --cleanup-tag -y || true   # (the old PERSO draft of main, before WASP had its own release)
           gh release create wasp-latest --latest --target "$GITHUB_SHA" \
             --title "WASP SOUNDSYSTEM CHOPPAH (${VERSION%-main}, $(git rev-parse --short HEAD))" \
             --notes "Firmware for the M-VAVE FM-1, by DJ Poloch 23, based on LOAF BREAKER. Install: open the site's FLASHER (Chrome or Edge, the FM-1 on USB) and press the WASP button, or download $F and pick it there. Built from $(git rev-parse --short HEAD) on $(date -u +%Y-%m-%d)." \
-            "$D/$F" "$D/wasp-soundsystem-choppah.wasm"
+            "$D/$F" "$D/wasp-soundsystem-choppah.wasm" "$D/wasp-soundsystem-choppah.rfm1"
           cd "$D"
           git init -q -b wasp-firmware
           git add .

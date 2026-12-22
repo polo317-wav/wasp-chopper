@@ -1,0 +1,12 @@
+{
+  "what": "LOAF BREAKER with a voice chopper, by DJ Poloch 23: your vocals in 16 slices on the beat, stretched live to the tempo, pitch kept. Plus HOT DRIVE and LOUD DIST, a yellow WASP look and a graffiti boot animation. All of LOAF BREAKER stays: hardcore kicks, chopped breaks, drums, songs.",
+  "author": "DJ Poloch 23",
+  "sounds": "breaks from LOAF BREAKER: Cyberworm's Amens, royalty free; funk classics from records, rights with owners. Vocals REGGAE, AUTOTUNE and DANCING supplied by DJ Poloch 23.",
+  "kinds": [
+    "drums"
+  ],
+  "play": "https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/",
+  "cheat": "https://github.com/polo317-wav/wasp-soundsystem-choppah-1#zum-ersten-mal-firmware-wechseln",
+  "image": "firmware/docs/img/wasp_card.png",
+  "color": "#FFD400"
+}
