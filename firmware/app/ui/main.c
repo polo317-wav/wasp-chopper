@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 static void vox_knob(int k, int32_t d);   /* (FREETEKNO VOX, below) */
+static void vfx_knob(int k, int32_t d);   /* (WASP: VOICE FX, below) */
 /* CHOPPAH: the controls (knobs, keys, buttons), the lights, the foot and the frame. (Part of app.c's unity:
  * included there in order.) */
 
@@ -390,7 +391,9 @@ static void knob_turn(int k, int32_t d)
 #endif
         ui.redraw |= RG_BLOCKS;
     } else if (ui.page == PG_HOME) {
-        if (ui.hvox)                     /* (FREETEKNO VOX: HOME › VOICE's four) */
+        if (ui.hvox == 2u)               /* (WASP: HOME › VOICE FX's four) */
+            vfx_knob(k, d);
+        else if (ui.hvox)                /* (FREETEKNO VOX: HOME › VOICE's four) */
             vox_knob(k, d);
         else if (k == EN_K1 && ui.hkick) {    /* (18 Dec 2026, FLEXOR: KICKS's K1 LATCH, the white keys' rhythms kept) */
             kk_lat = (uint8_t)(d > 0);
@@ -942,6 +945,53 @@ static void vox_knob(int k, int32_t d)
              "FREE: KEYS AT ONCE") : "VOICE LEVEL", t);
     ui.redraw |= RG_BLOCKS | RG_FOOT | RG_WAVE;
 }
+/* WASP (22 Dec 2026, DJ Poloch 23): HOME › VOICE FX (home_pos 11, after VOICE): effects always on the voice, its keys
+ * and black keys as VOICE's. K1 SLICER, K2 DELAY (into the delay, the DUB key's time), K3 FILTER, K4 CRUSH (set2.vfx) */
+static const char *const VFX_KN[4] = {"SLICER", "DELAY", "FILTER", "CRUSH"};
+static const char *const VFX_SL[7] = {"OFF", "1/4", "1/8", "1/16", "1/32", "1/8T", "1/16T"};
+static void vfx_value(int i, char *t)
+{
+    int32_t f = vfx_flt();
+    if (i == 0) {
+        text_cat(t, VFX_SL[set2.vfx[0] % 7u]);
+        return;
+    }
+    if (i == 2) {
+        if (!f) {
+            text_cat(t, "OFF");
+            return;
+        }
+        text_cat(t, f < 0 ? "LP " : "HP ");
+        f = f < 0 ? -f : f;
+    } else
+        f = set2.vfx[i];
+    if (i != 2 && !f) {
+        text_cat(t, "OFF");
+        return;
+    }
+    int_text(f, t + strlen(t));
+    text_cat(t, "%");
+}
+static void vfx_knob(int k, int32_t d)
+{
+    char t[16] = "";
+    int i = k - EN_K1;
+    if (i < 0 || i > 3)
+        return;
+    if (i == 0)
+        set2.vfx[0] = (uint8_t)clamp((int32_t)(set2.vfx[0] % 7u) + (d > 0 ? 1 : -1), 0, 6);
+    else if (i == 2)
+        set2.vfx[2] = (uint8_t)(100 + clamp(vfx_flt() + 2 * d, -100, 100));
+    else
+        set2.vfx[i] = (uint8_t)clamp((int32_t)set2.vfx[i] + 2 * d, 0, 100);
+    if (i == 2 && set2.vfx[2] == 100u)
+        set2.vfx[2] = 0u;
+    vfx_send();
+    set_dirty = 1u;
+    vfx_value(i, t);
+    app_say(i == 0 ? "VOICE SLICER" : i == 1 ? "VOICE DELAY" : i == 2 ? "VOICE FILTER" : "VOICE CRUSH", t);
+    ui.redraw |= RG_FOOT;
+}
 static void vox_pick_turn(int32_t d)     /* ALGORITHM: the next voice, round */
 {
     uint32_t n = vox_count();
@@ -1333,13 +1383,13 @@ static uint32_t home_here(void)          /* (HOME's tabs: its pages, and DISPLAY
 }
 static uint32_t home_pos(void)
 {
-    return ui.page == PG_HSET ? 9u : ui.page == PG_HOME ? (ui.hvox ? 10u : ui.hkick ? 8u : 0u) : ui.page == PG_GEN ? 1u : ui.page == PG_SPLIT ? 2u + (ui.sppg & 1u) :
+    return ui.page == PG_HSET ? 9u : ui.page == PG_HOME ? (ui.hvox ? 9u + ui.hvox : ui.hkick ? 8u : 0u) : ui.page == PG_GEN ? 1u : ui.page == PG_SPLIT ? 2u + (ui.sppg & 1u) :
            ui.chpg == 3u ? 7u : 4u + ui.chpg % 3u;
 }
 static void home_go(uint32_t p)
 {
-    ui.page = (uint8_t)(p == 9u ? PG_HSET : p == 0u || p == 8u || p == 10u ? PG_HOME : p == 1u ? PG_GEN : p <= 3u ? PG_SPLIT : PG_CHAOS);
-    ui.hvox = (uint8_t)(p == 10u);
+    ui.page = (uint8_t)(p == 9u ? PG_HSET : p == 0u || p == 8u || p >= 10u ? PG_HOME : p == 1u ? PG_GEN : p <= 3u ? PG_SPLIT : PG_CHAOS);
+    ui.hvox = (uint8_t)(p == 10u ? 1u : p == 11u ? 2u : 0u);   /* (WASP: 11 VOICE FX) */
     ui.hdisp = (uint8_t)(p == 9u);       /* (9, DISPLAY: SYSTEM's page, HOME's last tab of page 1; EXPERT paged only) */
     ui.hkick = (uint8_t)(p == 8u);
     ui.sppg = (uint8_t)(p == 3u);
@@ -1347,13 +1397,13 @@ static void home_go(uint32_t p)
 }
 enum { PB_NONE, PB_HOME, PB_SEQ, PB_ENV, PB_LFO, PB_GLO, PB_ARP, PB_N };
 static int ed_out(uint32_t dm, uint32_t t);
-static const uint8_t HOME_ORD_P[HOME_N + 1u] = {0u, 10u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u};   /* (FREETEKNO VOX: VOICE
+static const uint8_t HOME_ORD_P[HOME_N + 2u] = {0u, 10u, 11u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u};   /* (FREETEKNO VOX: VOICE
                                           * after PERFORM, HOME's one round) */
 static const uint8_t HOME_ORD_F[HOME_N] = {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u};   /* (the host simulator's flat round:
                                           * no VOICE, its scenarios' counts as before; the FM-1's way, home_pages 1, has it) */
 #define HOME_FLAT (home_flat && !tut_on())   /* (the TUTORIAL: the FM-1's round, its VOICE step) */
 #define HOME_ORD (HOME_FLAT ? HOME_ORD_F : HOME_ORD_P)
-#define HOME_ON ((uint32_t)(HOME_FLAT ? HOME_N : HOME_N + 1u))   /* (HOME_ORD's tabs) */
+#define HOME_ON ((uint32_t)(HOME_FLAT ? HOME_N : HOME_N + 2u))   /* (HOME_ORD's tabs) */
 static uint32_t home_next(uint32_t p, int32_t d)
 {
     uint32_t k, at = 0u;
@@ -1450,9 +1500,9 @@ static uint32_t pb_list(uint32_t dm, uint8_t *o)   /* (the domain's tabs in orde
     uint32_t n = 0u, i;
     switch (dm) {
     case PB_HOME: {
-        static const uint8_t HO[11] = {0u, 10u, 8u, 2u, 1u, 7u, 9u, 3u, 4u, 5u, 6u};   /* (PERFORM VOICE KICKS SPLIT
-                                          * GEN BRK SEQ DISPLAY / SPL+ CHAOS CHS+ SHRED) */
-        for (i = 0; i < 11u; i++)
+        static const uint8_t HO[12] = {0u, 10u, 11u, 8u, 2u, 1u, 7u, 9u, 3u, 4u, 5u, 6u};   /* (PERFORM VOICE VOICE FX
+                                          * KICKS SPLIT GEN BRK SEQ DISPLAY / SPL+ CHAOS CHS+ SHRED) */
+        for (i = 0; i < 12u; i++)
             o[n++] = HO[i];
         break;
     }
@@ -3593,7 +3643,10 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
         return;
     }
     if (ui.page == PG_HOME && ui.hvox) {   /* (FREETEKNO VOX) */
-        vox_value(i, t);
+        if (ui.hvox == 2u)
+            vfx_value(i, t);
+        else
+            vox_value(i, t);
         return;
     }
     if (ui.page == PG_HOME) {
@@ -3869,31 +3922,32 @@ static void draw_tabs(void)
     }
     if (home_here()) {                   /* HOME: PERFORM, GENERATOR (0.9.56, FLEXOR: SETTINGS in SYSTEM); SPLIT (0.9.71,
                                           * EXPERT) */
-        static const char *const HE[11] = {"PERFORM", "GENERATOR", "SPLIT", "SPLIT+", "CHAOS", "CHAOS+", "SHRED", "BRK SEQ",
-                                           "KICKS", "DISPLAY", "VOICE"};   /*
+        static const char *const HE[12] = {"PERFORM", "GENERATOR", "SPLIT", "SPLIT+", "CHAOS", "CHAOS+", "SHRED", "BRK SEQ",
+                                           "KICKS", "DISPLAY", "VOICE", "VOICE FX"};   /*
                                           * (0.9.71 SPLIT, EXPERT; 0.9.75 CHAOS, 0.9.95 CHAOS+, 29 Nov 2026 BRKCORE;
                                           * BRK SEQ last again, 4 Dec 2026) */
-        static const char *const HS[11] = {"PERF", "GEN", "SPLIT", "SPL+", "CHAOS", "CHS+", "SHRED", "BSQ", "KICKS", "DISP", "VOX"};   /* (the room) */
-        static const char *const HB[5] = {"PERFORM", "VOICE", "GEN", "BRK SEQ", "KICKS"};   /* (5 Dec 2026, FLEXOR: BEGINNER, BRK SEQ
+        static const char *const HS[12] = {"PERF", "GEN", "SPLIT", "SPL+", "CHAOS", "CHS+", "SHRED", "BSQ", "KICKS", "DISP", "VOX", "VFX"};   /* (the room) */
+        static const char *const HB[6] = {"PERFORM", "VOICE", "VOICE FX", "GEN", "BRK SEQ", "KICKS"};
+        static const char *const HBS[6] = {"PERF", "VOX", "VFX", "GEN", "BSQ", "KICKS"};   /* (5 Dec 2026, FLEXOR: BEGINNER, BRK SEQ
                                           * its presets; no SPLIT, CHAOS, CHAOS+, SHRED) */
-        static const uint8_t HO[11] = {0u, 10u, 8u, 2u, 1u, 7u, 9u, 3u, 4u, 5u, 6u};   /* (EXPERT's two pages, pb_list's) */
+        static const uint8_t HO[12] = {0u, 10u, 11u, 8u, 2u, 1u, 7u, 9u, 3u, 4u, 5u, 6u};   /* (EXPERT's two pages, pb_list's) */
         int32_t at = (int32_t)home_pos();
         if (NOVICE)
-            tabs_row(x, HB, 0, 5u, at == 10 ? 1 : at == 8 ? 4 : at == 7 ? 3 : at == 1 ? 2 : 0);   /* (BRK SEQ: home_pos 7; KICKS 8, 18 Dec
+            tabs_row(x, HBS, HB, 6u, at == 10 ? 1 : at == 11 ? 2 : at == 8 ? 5 : at == 7 ? 4 : at == 1 ? 3 : 0);   /* (BRK SEQ: home_pos 7; KICKS 8, 18 Dec
                                           * 2026) */
         else if (pb_split()) {           /* (PERFORM KICKS SPLIT GEN BRK SEQ / SPL+ CHAOS CHS+ SHRED) */
-            const char *nm[11], *lg[11];
+            const char *nm[12], *lg[12];
             int32_t on = 0;
-            for (i = 0; i < 11u; i++) {
+            for (i = 0; i < 12u; i++) {
                 nm[i] = HS[HO[i]];
                 lg[i] = HE[HO[i]];
                 if (HO[i] == (uint32_t)at)
                     on = (int32_t)i;
             }
-            pb_tabs(x, PB_HOME, HO, nm, lg, 11u, on);
+            pb_tabs(x, PB_HOME, HO, nm, lg, 12u, on);
         }
         else {                           /* (one round, HOME_ORD's order) */
-            const char *nm[10], *lg[10];
+            const char *nm[11], *lg[11];
             int32_t on = 0;
             for (i = 0; i < HOME_ON; i++) {
                 nm[i] = HS[HOME_ORD[i]];
@@ -4072,7 +4126,7 @@ static void page_say(void)
     char t[48];                          /* (0.9.78: "KICK FX 1 MAGIC MBC X-OVER" is 26: 24 overflowed; app_say keeps 23) */
     t[0] = 0;
     switch (ui.page) {
-    case PG_HOME: text_cat(t, ui.hvox ? "VOICE" : ui.hkick ? "KICKS" : "PERFORM"); break;
+    case PG_HOME: text_cat(t, ui.hvox == 2u ? "VOICE FX" : ui.hvox ? "VOICE" : ui.hkick ? "KICKS" : "PERFORM"); break;
     case PG_GEN: text_cat(t, "GENERATOR"); break;
     case PG_SPLIT: text_cat(t, "SPLIT"); break;
     case PG_CHAOS: text_cat(t, ui.chpg == 3u ? "BRK SEQ" : ui.chpg == 2u ? "SHRED" : ui.chpg ? "CHAOS+" : "CHAOS"); break;
@@ -4179,6 +4233,8 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
     if (ui.page == PG_HOME) {            /* (0.9.82, FLEXOR: the foot's cards a fader where it means something) */
         if (i <= 1 && ui.hkick)
             return -1.0f;                /* (KICKS's K1 LATCH, K2: choices) */
+        if (ui.hvox == 2u)               /* (WASP: VOICE FX: FILTER from the middle, SLICER a choice) */
+            return i == 0 ? -1.0f : i == 2 ? (foot_bip = 1u, (float)(vfx_flt() + 100) / 200.0f) : (float)set2.vfx[i] * 0.01f;
         if (ui.hvox)                     /* (FREETEKNO VOX: LEVEL, PITCH from the middle) */
             return i == 0 ? (float)vox_gate() * 0.01f : i == 3 ? (float)vox_lvl() * 0.01f :
                    i == 1 ? (foot_bip = 1u, (float)(vox_pit() + 12) / 24.0f) : -1.0f;
@@ -4297,7 +4353,7 @@ static const char *knob_name(int i)
     if (ui.page == PG_HOME && i <= 1 && ui.hkick)
         name = i ? "KICK KEYS" : "LATCH";
     if (ui.page == PG_HOME && ui.hvox)
-        name = VOX_KN[i & 3];            /* (FREETEKNO VOX) */   /* (18 Dec 2026, a TEST: HOME › KICKS) */
+        name = ui.hvox == 2u ? VFX_KN[i & 3] : VOX_KN[i & 3];            /* (FREETEKNO VOX) */   /* (18 Dec 2026, a TEST: HOME › KICKS) */
     if (ui.page == PG_OVL && ui.opage == 1u && i == 3 && bk_fn(ui.bk_sel) == BKF_ARP)
         name = "ARP FX";                 /* (0.9.45: BLACK KEYS, an ARP key's own effect) */
     if (!LB_CUSTOM && ui.page == PG_TRACK && !ui.tpage && !RST_ON && i >= 2 && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP)
@@ -5015,8 +5071,8 @@ void app_frame(void)
         }
         {                                /* (FREETEKNO VOX: VOICE shown or left: its strip, picture and foot again) */
             static uint8_t vox_seen;
-            if ((uint8_t)vox_page() != vox_seen) {
-                vox_seen = (uint8_t)vox_page();
+            if ((uint8_t)(vox_page() ? ui.hvox : 0u) != vox_seen) {   /* (VOICE FX too) */
+                vox_seen = (uint8_t)(vox_page() ? ui.hvox : 0u);
                 ui.redraw |= RG_WAVE | RG_BLOCKS | RG_FOOT | RG_HEAD;
             }
         }

@@ -643,8 +643,10 @@ typedef struct {
     uint8_t vox_lvl, vox_pit, vox_mode, vox_gate;   /* (FREETEKNO VOX) HOME › VOICE: LEVEL 1 + %, 0 80 %; PITCH + 25,
                                           * 0 none; MODE VOX_* (CHOP KEYS FREE); GATE 1 + %, 0 OFF (the whole slice). All 0:
                                           * as a new FM-1 */
-    char vox_name[12];                   /* the voice picked (its slot's name; none: the first). set2's last field: a new
-                                          * one appended after it */
+    char vox_name[12];                   /* the voice picked (its slot's name; none: the first) */
+    uint8_t vfx[4];                      /* (WASP, 22 Dec 2026, DJ Poloch 23) HOME › VOICE FX: SLICER (0 OFF, 1..6 its
+                                          * rate), DELAY (the send, %), FILTER (100 + -100 LP .. 100 HP, 0 OFF), CRUSH (%).
+                                          * set2's last field: a new one appended after it */
 } set2_t;
 #define NEWS_V 3u                        /* (the page buttons' second pages, 18 Dec 2026; 2 the same day: HOME's two
                                           * pages, SEQ one again; 3: HOME held, SEQ's KICK KEYS) */
@@ -659,6 +661,7 @@ static struct {                         /* (5 Dec 2026, FLEXOR: the RAM "grapill
 #define klab kls.k
 #define set2 kls.s
 _Static_assert(offsetof(__typeof__(kls), s) == sizeof(klab_obj_t), "set2 right after the KICK LAB, as saved");
+_Static_assert(sizeof(kls) <= 3840u, "the KICK LAB and set2 in one store object");
 /* (3 Dec 2026, issue #6) CHOPPAH and LOAF BREAKER, one family, share the settings' magic ("CHP7") and the store's places:
  * after CHOPPAH, its saves read as LOAF BREAKER's left the kicks and drums silent. The settings and set2 carry LOAF
  * BREAKER's mark (set2.ltok); settings read with another are another firmware's: st_alien, nothing of the store read
@@ -3766,8 +3769,15 @@ static void vox_send(void) { vox_params((float)vox_lvl() * 0.01f, (float)vox_pit
 /* WASP (22 Dec 2026, DJ Poloch 23): the black keys' pads on HOME › VOICE play on the voice (dsp vox.c): pressed there,
  * held (vx_pad) or latched (vx_lat, their LATCH as on PERFORM), let go wherever; the break's pads untouched meanwhile */
 static uint16_t vx_pad, vx_lat;
+static int32_t vfx_flt(void) { return set2.vfx[2] ? (int32_t)set2.vfx[2] - 100 : 0; }
+static void vfx_send(void)               /* (HOME › VOICE FX: its four, always on the voice) */
+{
+    vox_fx(set2.vfx[0] % 7u, (float)(set2.vfx[1] > 100u ? 100u : set2.vfx[1]) * 0.01f, (float)vfx_flt() * 0.01f,
+           (float)(set2.vfx[3] > 100u ? 100u : set2.vfx[3]) * 0.01f);
+}
 static void vox_pad_frame(void)          /* (each frame: what is held, their settings) */
 {
+    vfx_send();
     vox_padcfg(&set.pads, set.fx.flt_target, set.fx.flt_res, set.fx.flt_speed, !(set.half_mt_off & 1u));
     vox_pads((uint32_t)(vx_pad | vx_lat));
 }
