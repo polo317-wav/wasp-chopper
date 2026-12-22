@@ -103,7 +103,9 @@ auf einen Namen holt die Voice ins Fenster zum Anhören und Nachschneiden.
 
 ## Tutorial
 
-Das Tutorial hat jetzt 21 statt 18 Schritte. Nach dem Break-Teil kommt die Lektion THE VOICE mit drei Schritten:
+Das Tutorial gibt es nur in der Version mit Tutorial (Branch `tutorial`, Schalter `WASP_TUT 1` in `app/lb_custom.h`).
+Auf `main` ist es entfernt (`WASP_TUT 0`), die Modusfrage bietet dort nur BEGINNER und EXPERT. Das Tutorial hat
+21 statt 18 Schritte. Nach dem Break-Teil kommt die Lektion THE VOICE mit drei Schritten:
 
 - HOME: der Tab VOICE
 - weiße Tasten: die Slices der Stimme

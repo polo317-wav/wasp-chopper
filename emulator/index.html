@@ -368,7 +368,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
   </figure>
 </section>
 <nav class="wasp-jump" aria-label="Auf dieser Seite">
-  <a href="#device">Emulator</a><a href="#wasp-news">Update News</a><a href="#wasp-steps">So geht's</a><a href="#wasp-diff">Was ist neu</a><a href="#vox">Voice Chop</a><a href="#rack">FX-Rack</a><a href="#wasp-flash">Aufs FM-1 spielen</a>
+  <a href="#device">Emulator</a><a href="#wasp-news">Update News</a><a href="#wasp-steps">So geht's</a><a href="#wasp-diff">Was ist neu</a><a href="#vox">Voice Chop</a><a href="#rack">FX-Rack</a><a href="#wasp-tutorial">Tutorial-Version</a><a href="#wasp-flash">Aufs FM-1 spielen</a>
 </nav>
 <h2 class="sr">The FM-1</h2>
 <p class="turn">Turn your phone sideways for bigger controls.</p>
@@ -409,6 +409,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
         <ul>
           <li><b>Neuer Tab VOICE FX</b> gleich neben VOICE: K1 SLICER zerhackt die Stimme im Takt, K2 DELAY schickt sie ins Echo, K3 FILTER (links Tiefpass, rechts Hochpass), K4 CRUSH. Die Effekte bleiben an, bis du sie zurückdrehst.</li>
           <li><b>Farbige Wellenform</b> auf VOICE wie bei einem XDJ: leise Stellen orange, das meiste gelb, die lautesten fast weiß.</li>
+          <li><b>Zwei Versionen:</b> Die normale Version kommt ohne Tutorial aus und bekommt jedes Update. Die Version mit Tutorial gibt es im Flasher über „Version mit Tutorial laden“, siehe <a href="#wasp-tutorial">Tutorial-Version</a>.</li>
           <li><b>Jede Stimme höchstens 2 Takte.</b> Der Voice Chop auf dieser Seite schneidet längere Samples ab, das FM-1 auch bei älteren Stimmen. AUTOTUNE ist dadurch kurz und klingt besser (22 kHz statt 11 kHz).</li>
         </ul>
       </div>
@@ -497,7 +498,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
       <tr><th scope="row">Verzerrer</th><td>DRIVE, CRUNCH, TAPE, CLIP</td><td>dazu HOT DRIVE und LOUD DIST</td></tr>
       <tr><th scope="row">Standard-Skin</th><td>RED</td><td>WASP, Gelb auf Schwarz</td></tr>
       <tr><th scope="row">Startbild</th><td>LOAF LORD</td><td>Graffiti-Sprayer mit Glitch</td></tr>
-      <tr><th scope="row">Tutorial</th><td>18 Schritte</td><td>21 Schritte, mit einer Lektion zur VOICE-Seite</td></tr>
+      <tr><th scope="row">Tutorial</th><td>18 Schritte</td><td>21 Schritte mit einer Lektion zur VOICE-Seite, in der Version mit Tutorial</td></tr>
       <tr><th scope="row">Fernsteuerung „Studio“</th><td>ja</td><td>auf dem Gerät entfernt, um Platz zu sparen</td></tr>
     </tbody>
   </table>
@@ -568,6 +569,26 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
   <div id="rack-root"></div>
 </section>
 
+
+<section class="wasp-sec" id="wasp-tutorial" aria-labelledby="tutv-h">
+  <h2 id="tutv-h">Tutorial-Version</h2>
+  <p class="wasp-lead">Die Firmware gibt es in zwei Versionen. In der normalen ist das Tutorial entfernt, damit Platz für neue Funktionen bleibt.
+    Die Version mit Tutorial führt dich beim ersten Start in 21 Schritten durch das FM-1; die Tasten, die du drücken sollst, blinken.</p>
+  <div class="wasp-tablewrap">
+  <table class="wasp-table">
+    <caption>Die beiden Versionen im Vergleich</caption>
+    <thead><tr><th scope="col"></th><th scope="col">Normale Version</th><th scope="col">Version mit Tutorial</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Tutorial</th><td>–</td><td>21 geführte Schritte</td></tr>
+      <tr><th scope="row">Neue Funktionen</th><td>mit jedem Update</td><td>ab und zu</td></tr>
+      <tr><th scope="row">Design-Updates</th><td>ja</td><td>ja</td></tr>
+      <tr><th scope="row">Im Flasher</th><td>„WASP-Firmware laden (neueste)“</td><td>„Version mit Tutorial laden“</td></tr>
+      <tr><th scope="row">Als Datei</th><td><a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-soundsystem-choppah.fwsc">herunterladen</a></td><td><a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/download/wasp-tutorial/wasp-soundsystem-choppah-tutorial.fwsc">herunterladen</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="wasp-lead" style="margin-top:16px">Wechseln geht jederzeit: einfach die andere Version im <a href="#wasp-flash">Flasher</a> aufspielen.</p>
+</section>
 
 <section class="wasp-sec" id="wasp-flash" aria-labelledby="flash-h">
   <h2 id="flash-h">Aufs FM-1 spielen</h2>
@@ -649,6 +670,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
   h2 { font-size: 16px; }
   button { border-radius: 8px !important; text-transform: none; font: 500 15px/1 Barlow, sans-serif !important; letter-spacing: 0; min-height: 40px; }
   input[type=&quot;file&quot;] { color: var(--fg); font: inherit; }
+  button.wasp2 { background: transparent !important; color: var(--fg) !important; border: 1px solid rgba(236,235,230,.25) !important; padding: 0 16px !important; min-height: 48px; margin-left: 8px; }
   button.wasp { background: var(--accent) !important; color: var(--on-accent) !important; font-weight: 600 !important; font-size: 16px !important; padding: 0 20px !important; min-height: 48px; border: 0 !important; }
   .pick label { color: var(--dim); font-weight: 500; }
   #log { border-color: rgba(236,235,230,.16) !important; border-radius: 8px; font-family: &quot;JetBrains Mono&quot;, ui-monospace, monospace; font-size: 13px; }
@@ -673,7 +695,8 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
   &lt;/div&gt;
   &lt;p class=&quot;backup&quot;&gt;&lt;strong data-t=&quot;bakh&quot;&gt;Back up first.&lt;/strong&gt; &lt;span data-t=&quot;confirmbak&quot;&gt;&lt;/span&gt;
     &lt;a class=&quot;baklink&quot; href=&quot;../backup/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;span data-t=&quot;backuplink&quot;&gt;&lt;/span&gt;&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
-  &lt;p&gt;&lt;button type=&quot;button&quot; id=&quot;wasp&quot; class=&quot;wasp&quot;&gt;WASP-Firmware laden (neueste)&lt;/button&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;button type=&quot;button&quot; id=&quot;wasp&quot; class=&quot;wasp&quot;&gt;WASP-Firmware laden (neueste)&lt;/button&gt;
+  &lt;button type=&quot;button&quot; id=&quot;wasptut&quot; class=&quot;wasp2&quot;&gt;Version mit Tutorial laden&lt;/button&gt;&lt;/p&gt;
   &lt;p class=&quot;pick&quot;&gt;&lt;label for=&quot;pkgfile&quot;&gt;Oder eine Firmware-Datei (.fwsc) wählen:&lt;/label&gt;&lt;br&gt;&lt;input type=&quot;file&quot; id=&quot;pkgfile&quot; accept=&quot;.fwsc&quot;&gt;&lt;/p&gt;
   &lt;p&gt;&lt;button type=&quot;button&quot; id=&quot;go&quot; disabled data-t=&quot;install&quot;&gt;Install&lt;/button&gt;&lt;/p&gt;
   &lt;label class=&quot;sr&quot; for=&quot;bar&quot; data-t=&quot;progress&quot;&gt;Progress&lt;/label&gt;
@@ -1951,22 +1974,25 @@ $(&quot;pkgfile&quot;).addEventListener(&quot;change&quot;, async (e) =&gt; {
 });
 /* WASP: the newest firmware, built by GitHub at every push (the branch wasp-firmware; raw.githubusercontent.com
  * answers any page), else the copy next to this page */
-const WASP_FW = [&quot;https://raw.githubusercontent.com/polo317-wav/wasp-soundsystem-choppah-1/wasp-firmware/wasp-soundsystem-choppah.fwsc&quot;,
-                 &quot;fw/wasp-soundsystem-choppah.fwsc&quot;];
-$(&quot;wasp&quot;).addEventListener(&quot;click&quot;, async () =&gt; {
-  $(&quot;wasp&quot;).disabled = true;
-  say(&quot;Lade die neueste WASP-Firmware ...&quot;);
-  for (const u of WASP_FW) {
+const RAW = &quot;https://raw.githubusercontent.com/polo317-wav/wasp-soundsystem-choppah-1/&quot;;
+/* (22 Dec 2026: two versions: the one worked on, without the TUTORIAL, and the one with it; each its branch) */
+const WASP_FW = {wasp: [RAW + &quot;wasp-firmware/wasp-soundsystem-choppah.fwsc&quot;, &quot;fw/wasp-soundsystem-choppah.fwsc&quot;],
+                 wasptut: [RAW + &quot;wasp-firmware-tutorial/wasp-soundsystem-choppah-tutorial.fwsc&quot;]};
+const WASP_NAME = {wasp: &quot;WASP SOUNDSYSTEM CHOPPAH&quot;, wasptut: &quot;WASP SOUNDSYSTEM CHOPPAH mit Tutorial&quot;};
+for (const id of [&quot;wasp&quot;, &quot;wasptut&quot;]) $(id).addEventListener(&quot;click&quot;, async () =&gt; {
+  $(id).disabled = true;
+  say(id === &quot;wasp&quot; ? &quot;Lade die neueste WASP-Firmware ...&quot; : &quot;Lade die WASP-Firmware mit Tutorial ...&quot;);
+  for (const u of WASP_FW[id]) {
     try {
       const r = await fetch(u + &quot;?t=&quot; + Date.now(), {cache: &quot;no-store&quot;});
       if (!r.ok) continue;
       let ver = &quot;&quot;;
       try { const j = await (await fetch(u.replace(/[^/]*$/, &quot;firmware.json&quot;) + &quot;?t=&quot; + Date.now())).json(); ver = j.version ? &quot; &quot; + j.version : &quot;&quot;; } catch (_) {}
-      if (takeRaw(new Uint8Array(await r.arrayBuffer()), &quot;WASP SOUNDSYSTEM CHOPPAH&quot; + ver)) { $(&quot;wasp&quot;).disabled = false; return; }
+      if (takeRaw(new Uint8Array(await r.arrayBuffer()), WASP_NAME[id] + ver)) { $(id).disabled = false; return; }
     } catch (_) {}
   }
   say(&quot;Konnte die Firmware nicht laden. Lade sie bei GitHub herunter (Releases) und wähle die Datei unten.&quot;);
-  $(&quot;wasp&quot;).disabled = false;
+  $(id).disabled = false;
 });
 $(&quot;go&quot;).addEventListener(&quot;click&quot;, () =&gt; image &amp;&amp; run(image, pkgProduct, false));
 $(&quot;stockgo&quot;).addEventListener(&quot;click&quot;, () =&gt; { if (stock) run(stock.image, stock.product, true, stock.sha256); });

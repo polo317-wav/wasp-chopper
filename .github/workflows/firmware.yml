@@ -13,7 +13,7 @@ name: WASP Firmware
 
 on:
   push:
-    branches: [main]
+    branches: [main, tutorial]           # (WASP: main the version worked on, tutorial the one with the TUTORIAL)
     paths: ["firmware/**", ".github/workflows/firmware.yml"]   # (WASP: the firmware rebuilt when it changes; the website alone not)
   workflow_dispatch:
 
@@ -104,6 +104,7 @@ jobs:
               kicker) SHOW="${SHOW% PERSO} KICKER" ;;   # (18 Dec 2026, FLEXOR's two live editions: LOAF KICKER)
               break) SHOW="${SHOW% PERSO} BREAK" ;;     # (and LOAF BREAKER BREAK)
               main) SHOW="${SHOW% PERSO} WASP" ;;      # (WASP SOUNDSYSTEM CHOPPAH)
+              tutorial) SHOW="${SHOW% PERSO} TUTORIAL" ;;
             esac
             echo "TEST=1" >> "$GITHUB_ENV"
             echo "PERSO=$B" >> "$GITHUB_ENV"
@@ -114,6 +115,9 @@ jobs:
             # identity), since the installer only puts a higher one over a lower one and 1.0.11 is out
             R=${{ github.run_number }}
             V="0.0.$R"; PKG="1.$((R / 100)).$((R % 100))"; SHOW="$V"
+          elif [ "$GITHUB_REF_NAME" = tutorial ]; then   # (WASP, 22 Dec 2026: the version with the TUTORIAL, its own
+            R=${{ github.run_number }}                 # release; the same numbers, its splash says TUTORIAL)
+            V="0.0.$R"; PKG="1.$((R / 100)).$((R % 100))"; SHOW="$V TUTORIAL"
           fi
           echo "VERSION=$V" >> "$GITHUB_ENV"
           echo "PKG=$PKG" >> "$GITHUB_ENV"
@@ -144,14 +148,14 @@ jobs:
 
       # Emscripten for the site's browser emulator, installed by hand and cached (as CHOPPAH's pages.yml)
       - uses: actions/cache@v4
-        if: env.TEST != '1' || env.PERSO == 'main'
+        if: env.TEST != '1' || env.PERSO == 'main' || env.PERSO == 'tutorial'
         id: emsdk
         with:
           path: ~/emsdk
           key: emsdk-${{ env.EMSDK_VERSION }}-${{ runner.os }}
 
       - name: Emscripten ${{ env.EMSDK_VERSION }}
-        if: env.TEST != '1' || env.PERSO == 'main'
+        if: env.TEST != '1' || env.PERSO == 'main' || env.PERSO == 'tutorial'
         run: |
           if [ "${{ steps.emsdk.outputs.cache-hit }}" != true ]; then
             git clone -q --depth 1 https://github.com/emscripten-core/emsdk.git "$HOME/emsdk"
@@ -204,8 +208,9 @@ jobs:
           elif grep -q '^#define LB_CUSTOM 1' app/lb_custom.h; then   # (14 Dec 2026: FLEXOR's CUSTOM, no drums, no TRACKS,
             "$H" tests/scenarios/custom.txt screens || bad="$bad custom"   # no BEGINNER ...: its own scenario)
           else
-            for sc in beginnertour xbreed btmkey hometabs offback sculptkeys polybar bkheld alien clocknostart clockx2 longplay seqbsq kickpost poly patfull octkeys wreck ui kick64 lanes seq pads subdrive skins arp clap terror cross track fxmem kfx knob halflatch cdj maxout reorg drops reset synth kickmenu kroll hits trkgap trkfrom loaftest audition kreset drumbig kpreset autosave effects trkempty lfomix wavezoom sfxset sellock trkflt kill kicktools kickknob kickknobs cleanmorph novice seqtools kickcopy dropkick knobstyle pat64 overlay domains knobpre klab kview kfocus tutorial ezoom fxround magic fxeasy drumview brkview beginner drumfx blackkeys tutaway breaktime selfoot wipe editround kick20 hset trknovice kickend tailmode seldst wkbreak pitchboot chaos dropnext split strip dstkick homekick kfxkick clip selcombo trkdel dropstut gapkeep padlatch bkalgo ovlsync frzlatch keylen arpthru rollrate drum64 seqfollow drvkey brkorder kicklab2 arpkeys kickx2 selkeys midinotes duckpick drumflt vinylkick buildroll dropsame kickx4 lights sdrkey selpad keqflat kiltri droppat killbreak flexlay flexstyle chskey backup splkey taptempo drumkeys ctl prexsub encfast kilmutes breakmix plview hdrbp skpre motion arpassign bkflicker xsbkey homek4 mset loafrain seqfill prereset peqkey reclayer skpreq risereturn chaosplus drumkill filters drum909 hatopen speaker drumlab grppark snarelab dropbreak copyhold hatlab seqview dropkpick dropppat rollview stepbrk brkcore stepnote notekeys brkglide chain splitdispo brkpick wavetable midistart kickcpu x2solo chaindrop brkchaindrop dropstyle resetall badslx pbpdrop chainrestart bchrestart drumrec chainclock bchclock subdkhome kickloud levelslice levelall kickkeys homepages kickbank kickscroll; do "$H" tests/scenarios/$sc.txt screens || bad="$bad $sc"; done
-            LOAF_ASK=1 "$H" tests/scenarios/firstboot.txt screens || bad="$bad firstboot"   # (the first start's question)
+            for sc in beginnertour xbreed btmkey hometabs offback sculptkeys polybar bkheld alien clocknostart clockx2 longplay seqbsq kickpost poly patfull octkeys wreck ui kick64 lanes seq pads subdrive skins arp clap terror cross track fxmem kfx knob halflatch cdj maxout reorg drops reset synth kickmenu kroll hits trkgap trkfrom loaftest audition kreset drumbig kpreset autosave effects trkempty lfomix wavezoom sfxset sellock trkflt kill kicktools kickknob kickknobs cleanmorph novice seqtools kickcopy dropkick knobstyle pat64 overlay domains knobpre klab kview kfocus tutorial ezoom fxround magic fxeasy drumview brkview beginner drumfx blackkeys tutaway breaktime selfoot wipe editround kick20 hset trknovice kickend tailmode seldst wkbreak pitchboot chaos dropnext split strip dstkick homekick kfxkick clip selcombo trkdel dropstut gapkeep padlatch bkalgo ovlsync frzlatch keylen arpthru rollrate drum64 seqfollow drvkey brkorder kicklab2 arpkeys kickx2 selkeys midinotes duckpick drumflt vinylkick buildroll dropsame kickx4 lights sdrkey selpad keqflat kiltri droppat killbreak flexlay flexstyle chskey backup splkey taptempo drumkeys ctl prexsub encfast kilmutes breakmix plview hdrbp skpre motion arpassign bkflicker xsbkey homek4 mset loafrain seqfill prereset peqkey reclayer skpreq risereturn chaosplus drumkill filters drum909 hatopen speaker drumlab grppark snarelab dropbreak copyhold hatlab seqview dropkpick dropppat rollview stepbrk brkcore stepnote notekeys brkglide chain splitdispo brkpick wavetable midistart kickcpu x2solo chaindrop brkchaindrop dropstyle resetall badslx pbpdrop chainrestart bchrestart drumrec chainclock bchclock subdkhome kickloud levelslice levelall kickkeys homepages kickbank kickscroll; do case "$sc" in tutorial|tutaway) grep -q '^#define WASP_TUT 1' app/lb_custom.h || continue ;; esac; "$H" tests/scenarios/$sc.txt screens || bad="$bad $sc"; done   # (WASP: the TUTORIAL's scenarios on the tutorial branch alone)
+            FB=firstboot_notut; grep -q '^#define WASP_TUT 1' app/lb_custom.h && FB=firstboot   # (WASP: main has no TUTORIAL)
+            LOAF_ASK=1 "$H" tests/scenarios/$FB.txt screens || bad="$bad firstboot"   # (the first start's question)
             LOAF_ASK=1 "$H" tests/scenarios/resetask.txt screens || bad="$bad resetask"   # (RESET ALL: as a first start)
             # (15 Dec 2026, FLEXOR: "que tout soit bien cadré": every scenario's texts in their boxes, centred, none
             # touching; what's left once tests/layout_ok.txt is taken out fails the run)
@@ -283,7 +288,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: TEST draft release (dev, the one before it replaced)
-        if: env.TEST == '1' && env.SITE != '1' && env.PERSO != 'main'
+        if: env.TEST == '1' && env.SITE != '1' && env.PERSO != 'main' && env.PERSO != 'tutorial'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -305,11 +310,16 @@ jobs:
             "app/build/loaf-breaker-$VERSION.fwsc"
 
       - name: WASP SOUNDSYSTEM CHOPPAH, the public firmware (a release for everyone, the branch wasp-firmware for the site's flasher)
-        if: env.PERSO == 'main'
+        if: env.PERSO == 'main' || env.PERSO == 'tutorial'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          F=wasp-soundsystem-choppah.fwsc
+          # (main: the release wasp-latest and the branch wasp-firmware; tutorial (22 Dec 2026): the release wasp-tutorial,
+          # never marked latest, and the branch wasp-firmware-tutorial, its file named so)
+          F=wasp-soundsystem-choppah.fwsc; TAG=wasp-latest; BR=wasp-firmware; TT="WASP SOUNDSYSTEM CHOPPAH"; LT=--latest
+          if [ "$PERSO" = tutorial ]; then
+            F=wasp-soundsystem-choppah-tutorial.fwsc; TAG=wasp-tutorial; BR=wasp-firmware-tutorial; TT="WASP SOUNDSYSTEM CHOPPAH mit Tutorial"; LT=--latest=false
+          fi
           D="$(mktemp -d)"
           cp "app/build/loaf-breaker-$VERSION.fwsc" "$D/$F"
           PYTHON=/usr/bin/python3 ./build.sh --web --release "$PKG"
@@ -318,17 +328,17 @@ jobs:
           cp "app/build/loaf-breaker-$PKG.rfm1" "$D/wasp-soundsystem-choppah.rfm1"
           printf '{"version":"%s","file":"%s","commit":"%s","date":"%s"}\n' \
             "${VERSION%-main}" "$F" "$(git rev-parse --short HEAD)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$D/firmware.json"
-          gh release delete wasp-latest --cleanup-tag -y || true
-          gh release delete loaf-perso-main --cleanup-tag -y || true   # (the old PERSO draft of main, before WASP had its own release)
-          gh release create wasp-latest --latest --target "$GITHUB_SHA" \
-            --title "WASP SOUNDSYSTEM CHOPPAH (${VERSION%-main}, $(git rev-parse --short HEAD))" \
+          gh release delete "$TAG" --cleanup-tag -y || true
+          gh release delete "loaf-perso-$PERSO" --cleanup-tag -y || true   # (the old PERSO draft, before WASP had its own release)
+          gh release create "$TAG" "$LT" --target "$GITHUB_SHA" \
+            --title "$TT (${VERSION%-main}, $(git rev-parse --short HEAD))" \
             --notes "Firmware for the M-VAVE FM-1, by DJ Poloch 23, based on LOAF BREAKER. Install: open the site's FLASHER (Chrome or Edge, the FM-1 on USB) and press the WASP button, or download $F and pick it there. Built from $(git rev-parse --short HEAD) on $(date -u +%Y-%m-%d)." \
             "$D/$F" "$D/wasp-soundsystem-choppah.wasm" "$D/wasp-soundsystem-choppah.rfm1"
           cd "$D"
-          git init -q -b wasp-firmware
+          git init -q -b "$BR"
           git add .
-          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "WASP firmware ${VERSION%-main}"
-          git push -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" wasp-firmware
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "WASP firmware ${VERSION%-main} ($BR)"
+          git push -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "$BR"
 
       - name: The CUSTOM's latest build for the site's atelier (the branch custom-build[-black|-orange], one commit, force-pushed)
         if: env.PERSO == 'custom' || env.PERSO == 'custom-black' || env.PERSO == 'custom-orange' || env.PERSO == 'kicker' || env.PERSO == 'break'
