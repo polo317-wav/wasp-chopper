@@ -43,7 +43,10 @@ Was mit jedem Update dazukommt, das neueste oben. Die Firmware ist noch in der A
 0.0.x. Der Knopf „WASP-Firmware laden (neueste)“ im Flasher holt immer die aktuelle
 Version.
 
-**0.0.12** (22. Dezember 2026)
+**Webseite** (23. Dezember 2026)
+- Komplett neu gestaltet: Ein FM-1 in 3D zeigt beim Scrollen die vier ersten Schritte, direkt darunter kommt der Emulator.
+
+**0.0.13** (23. Dezember 2026)
 - Neuer Tab **VOICE FX** gleich neben VOICE: K1 SLICER, K2 DELAY, K3 FILTER, K4 CRUSH für die Stimme.
 - Die Wellenform auf VOICE färbt sich nach der Lautstärke, wie bei einem XDJ.
 - Jede Stimme ist höchstens 2 Takte lang. AUTOTUNE klingt dadurch besser (22 kHz statt 11 kHz).
@@ -279,3 +282,8 @@ MPL-2.0, siehe [LICENSE](LICENSE). WASP CHOPPER ist von **DJ Poloch 23** und bau
 Die Breaks: Cyberworm's Amens sind lizenzfrei, die Rechte an den Funk-Klassikern liegen bei ihren Urhebern (siehe
 [firmware/breaks](firmware/breaks)). Die Installation geschieht auf eigene Gefahr; die Original-Firmware lässt sich
 jederzeit zurückspielen. Nicht verbunden mit M-VAVE.
+
+Die Webseite nutzt [three.js](https://threejs.org) (MIT), [GSAP](https://gsap.com) (Standard-Lizenz von GreenSock),
+[Lenis](https://github.com/darkroomengineering/lenis) (MIT) und die Schriften Dela Gothic One und Hanken Grotesk (SIL OFL 1.1).
+Das orange Laufband ist eine Anpassung von ScrollVelocity aus [React Bits](https://reactbits.dev) (MIT + Commons Clause).
+Die Gestaltung folgt [Unslop](https://github.com/heydamir/unslop) von Damir Sokolovsky (CC BY 4.0).

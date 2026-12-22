@@ -96,20 +96,20 @@ html = once(html, '''  <p><a href="../" data-t="manual">Back to ''' + NAME + '''
 html = once(html, "<style>", """<style>
   :root, :root:not([data-theme="light"]), :root[data-theme="dark"] { --bg: #0e0e0d; --fg: #ecebe6; --dim: #a9a8a1;
     --accent: #ffd400; --on-accent: #141200; --bad: #ff7a59; --focus: #ffd400; color-scheme: dark; }""")
-html = once(html, "</style>", """  body { font: 400 15px/1.6 Barlow, "Segoe UI", system-ui, sans-serif !important; background: var(--bg) !important; }
+html = once(html, "</style>", """  body { font: 400 15px/1.6 "Segoe UI", system-ui, sans-serif !important; background: var(--bg) !important; }
   main { max-width: none !important; padding: 20px 20px 0 !important; }
   footer { max-width: none !important; padding: 12px 20px 20px !important; color: var(--dim); }
   h1, h2 { color: var(--fg); letter-spacing: 0; font-weight: 600 !important; text-transform: none; }
   h1 { font-size: 18px !important; margin: 0 0 12px !important; }
   h2 { font-size: 16px; }
-  button { border-radius: 8px !important; text-transform: none; font: 500 15px/1 Barlow, sans-serif !important; letter-spacing: 0; min-height: 40px; }
+  button { border-radius: 8px !important; text-transform: none; font: 500 15px/1 system-ui, sans-serif !important; letter-spacing: 0; min-height: 40px; }
   input[type="file"] { color: var(--fg); font: inherit; }
-  button.wasp2 { background: transparent !important; color: var(--fg) !important; border: 1px solid rgba(236,235,230,.25) !important; padding: 0 16px !important; min-height: 48px; margin-left: 8px; }
-  button.wasp { background: var(--accent) !important; color: var(--on-accent) !important; font-weight: 600 !important; font-size: 16px !important; padding: 0 20px !important; min-height: 48px; border: 0 !important; }
+  button.wasp2 { background: transparent !important; color: var(--fg) !important; border: 1px solid rgba(236,235,230,.25) !important; padding: 0 16px !important; min-height: 48px; margin: 8px 0 0; }
+  button.wasp { background: var(--accent) !important; color: var(--on-accent) !important; font-weight: 600 !important; font-size: 16px !important; padding: 0 20px !important; min-height: 48px; border: 0 !important; margin-right: 8px !important; }
   .pick label { color: var(--dim); font-weight: 500; }
-  #log { border-color: rgba(236,235,230,.16) !important; border-radius: 8px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; }
+  #log { border-color: rgba(236,235,230,.16) !important; border-radius: 8px; font-family: ui-monospace, monospace; font-size: 13px; }
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">""")
+""")
 Path("/home/claude/vox/flasher.html").write_text(html, encoding="utf-8")
 print(len(html))
 

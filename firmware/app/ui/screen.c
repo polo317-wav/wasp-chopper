@@ -85,9 +85,21 @@ static int32_t gl_shift(int32_t row)     /* a band of rows: shifted, or not (a t
 #else
 #define SPLASH_LOGO_ROW 164           /* (the splash's first row of its lettering, LOAF BREAKER, under the face) */
 #endif
-static const uint8_t *gd_ac = SPLASH_AC;  /* (WASP CHOPPER: the picture grey_draw decodes: the splash, or START_AC, the
+#if WASP_TUT && WASP_BOOT                /* (the version with the TUTORIAL: no room for two pictures, the start screen's at
+                                          * power-on too) */
+#define BOOT_AC START_AC
+#define BOOT_W START_W
+#define BOOT_H START_H
+#define BOOT_Y ((240 - START_H) / 2)
+#else
+#define BOOT_AC SPLASH_AC
+#define BOOT_W SPLASH_W
+#define BOOT_H SPLASH_H
+#define BOOT_Y (240 - SPLASH_H)
+#endif
+static const uint8_t *gd_ac = BOOT_AC;  /* (WASP CHOPPER: the picture grey_draw decodes: the splash, or START_AC, the
                                           * start screen's) */
-static uint32_t gd_n = sizeof SPLASH_AC;
+static uint32_t gd_n = sizeof BOOT_AC;
 static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
                       int32_t y0, int32_t r0)   /* (rows r0.. at y0: 29 Nov 2026, the start screen's lettering the
                                           * splash's own, its last rows: title_data.h's 6.2 KB gone; 5 Dec 2026 each
@@ -165,8 +177,8 @@ static void splash_glitch(uint32_t age)  /* LOAF BREAKER TEST: the start-up pict
     gl_seed = age / 40u;
     sfx_splash_d = (uint8_t)(2 + gl_amt / 4);   /* (its red off, the more as it jumps: LOAF BREAKER's glitch, kept for
                                           * WASP SOUNDSYSTEM, FREETEKNO VOX) */
-    gl_band = age < 700u ? (int32_t)(age * (uint32_t)SPLASH_H / 560u) - 8 : -1;   /* (rolling down the picture) */
-    grey_draw(SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 240 - SPLASH_H, 0);
+    gl_band = age < 700u ? (int32_t)(age * (uint32_t)BOOT_H / 560u) - 8 : -1;   /* (rolling down the picture) */
+    grey_draw(SPLASH_PAL, BOOT_W, BOOT_H, (240 - BOOT_W) / 2, BOOT_Y, 0);
     gl_amt = 0;
     gl_band = -1;
     sfx_splash_d = 0u;
@@ -189,15 +201,16 @@ static void splash_step(uint32_t age)
         splash_glitch(age);
     } else if (WASP_BOOT && !held) {     /* (settled: the picture clean, its red back in place) */
         held = 1u;
-        grey_draw(SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 240 - SPLASH_H, 0);
+        grey_draw(SPLASH_PAL, BOOT_W, BOOT_H, (240 - BOOT_W) / 2, BOOT_Y, 0);
     }
 }
 void app_splash(void)
 {
     lcd_fill(0, 0, 240, 240, C_BLACK);
 #if CH_LOGO
+    (void)SPLASH_AC;
     sfx_splash_d = 2u;                   /* (the picture's red two pixels off: the glitch's look, held) */
-    grey_draw(SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 240 - SPLASH_H, 0);
+    grey_draw(SPLASH_PAL, BOOT_W, BOOT_H, (240 - BOOT_W) / 2, BOOT_Y, 0);
     sfx_splash_d = 0u;
 #endif
 #if CH_LOGO
@@ -268,8 +281,8 @@ static void intro_draw(uint32_t now)
         gd_ac = START_AC;
         gd_n = sizeof START_AC;
         grey_draw(SPLASH_PAL, START_W, START_H, 0, 0, 0);
-        gd_ac = SPLASH_AC;
-        gd_n = sizeof SPLASH_AC;
+        gd_ac = BOOT_AC;
+        gd_n = sizeof BOOT_AC;
         cv_begin(240, 42, C_BLACK);
         cv_text((240 - text_w(&FONT_XS, "SUPER DUPER HARDCORE CHOPPER")) / 2, 0, &FONT_XS, "SUPER DUPER HARDCORE CHOPPER",
                 C_GRAY);
