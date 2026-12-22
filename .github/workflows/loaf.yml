@@ -303,13 +303,14 @@ jobs:
           F=wasp-soundsystem-choppah.fwsc
           D="$(mktemp -d)"
           cp "app/build/loaf-breaker-$VERSION.fwsc" "$D/$F"
+          cp app/build/emu/app.wasm "$D/wasp-soundsystem-choppah.wasm"   # (the web emulator, for the Firmware Hub)
           printf '{"version":"%s","file":"%s","commit":"%s","date":"%s"}\n' \
             "${VERSION%-main}" "$F" "$(git rev-parse --short HEAD)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$D/firmware.json"
           gh release delete wasp-latest --cleanup-tag -y || true
           gh release create wasp-latest --latest --target "$GITHUB_SHA" \
             --title "WASP SOUNDSYSTEM CHOPPAH (${VERSION%-main}, $(git rev-parse --short HEAD))" \
             --notes "Firmware for the M-VAVE FM-1, by DJ Poloch 23, based on LOAF BREAKER. Install: open the site's FLASHER (Chrome or Edge, the FM-1 on USB) and press the WASP button, or download $F and pick it there. Built from $(git rev-parse --short HEAD) on $(date -u +%Y-%m-%d)." \
-            "$D/$F"
+            "$D/$F" "$D/wasp-soundsystem-choppah.wasm"
           cd "$D"
           git init -q -b wasp-firmware
           git add .
