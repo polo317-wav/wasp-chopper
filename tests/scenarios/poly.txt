@@ -1,0 +1,269 @@
+# LOAF BREAKER (1 Dec 2026, FLEXOR: "dans l'onglet poly tu va mettre un séquenceur comme dans SEQ ... chaque drum de
+# break sur 16 pas ... des longueurs réglables de 16, 32 et 64 ... une touche noire pour désactiver POLY ... un system
+# de 16 patterns indépendants des patterns de SEQ"): HOME › POLY, the CHAOS page's fourth part. ALGORITHM the row (K and
+# its bars, S, H, MIX), the white keys its steps; a lane's K1 LENGTH 16 / 32 / 64, K2 HITS, K3 ROTATE, K4 RATE; MIX K1
+# VARY, K2 GAPS, K3 PICK (2 Dec 2026), K4 CLEAR five detents left / COPY five right; PRESETS BP1-BP16. plrow ppat plk pls plh (LENGTH * 1000 + steps on) ploff.
+#   app/build/host/loaf-breaker_host tests/scenarios/poly.txt app/build/scenarios
+wait 4200
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME   # (4 Dec 2026: BRK SEQ HOME's last tab, after SHRED)
+wait 300
+expect page 13
+expect chpg 3
+expect ppat 0
+expect plrow 0
+expect plk 32000
+# every lane 32 steps at first (1 Dec 2026, FLEXOR: "l'équivalent d'un break entier"); the kick on steps 1, 4, 7, 11
+# (keys 1 4 7 11)
+key w0 down
+wait 40
+key w0 up
+key w3 down
+wait 40
+key w3 up
+key w6 down
+wait 40
+key w6 up
+key w10 down
+wait 40
+key w10 up
+wait 100
+expect plk 32004
+# ALGORITHM bar by bar (K S H L FX of bar 1, then of bar 2): the snare's row: HITS 2 (steps 1 and 17), ROTATE right four
+# times (5 and 21)
+turn ALGO 1 10
+wait 100
+expect plrow 4
+turn K2 2 10
+wait 100
+expect pls 32002
+turn K3 4 10
+wait 100
+expect pls 32002
+# the hat: LENGTH 16, back to 32 (its bar 2 as its bar 1), HITS 8
+turn ALGO 1 10
+wait 100
+expect plrow 8
+turn K1 -1 10
+wait 100
+expect plh 16000
+turn K1 1 10
+wait 100
+expect plh 32000
+turn K2 8 10
+wait 100
+expect plh 32008
+# under 16 (2 Dec 2026, FLEXOR: "seulement en dessous de 16 ... de 1 à 15"): 16, then 7 steps across the whole width;
+# back up, the steps kept
+turn K1 -1 10
+wait 100
+expect plh 16004
+turn K1 -9 10
+wait 100
+expect plh 7002
+shot poly_short.png
+turn K1 10 10
+wait 100
+expect plh 32008
+turn ALGO 5 10   # (L, FX, then bar 2: K, S, H: MIX after each window of two bars, 5 Dec 2026)
+wait 100
+expect plrow 9
+shot poly.png
+tap PLAY
+wait 1500
+shot poly_play.png
+# PLY on key 1: POLY off, on again
+layout_0961
+tap ARP
+wait 300
+turn SELECT 1 10
+wait 300
+turn K3 17 60   # (K3 in the grid's order: BREAK, LIVE, KICK, SCULPT, DRUMS; 4 Dec 2026)
+wait 200
+expect bk_fn 36
+tap HOME
+wait 300
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect ploff 1
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect ploff 0
+tap PLAY
+wait 1500
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME   # (4 Dec 2026: BRK SEQ HOME's last tab, after SHRED)
+wait 300
+expect chpg 3
+# PRESETS: BP2, empty; back to BP1; MIX's COPY: BP1 into BP2, which plays
+turn PRESET 1 10
+wait 200
+expect ppat 1
+expect plk 32000
+turn PRESET -1 10
+wait 200
+expect ppat 0
+expect plk 32004
+turn ALGO 3 10   # (bar 2: L, FX, then MIX)
+wait 100
+expect plrow 20
+turn K4 5 30
+wait 200
+expect ppat 1
+expect plk 32004
+expect plh 32008
+# (2 Dec 2026, FLEXOR: "un break scheme a tendance a jouer seulement les premières mesures du break ... plus de
+# versatilité") K3 PICK: which slice of a role a hit takes: FIRST (as ever), FOLLOW, CYCLE, RANDOM; BP2's own
+expect plpick 1   # (FOLLOW to start: BP1's, copied)
+turn K3 -1 60
+wait 200
+expect plpick 0
+turn K3 3 60
+wait 200
+expect plpick 3
+turn K3 -2 60
+wait 200
+expect plpick 1
+shot poly_pick.png
+# CLEAR (K4, five detents left): BP2 blank
+turn K4 -5 30
+wait 200
+expect plk 32000
+expect pls 32000
+# PRESETS, a wheel (FLEXOR: "après avoir scrollé dans les 16 patterns ... ça revient à son point de départ"): P2 left
+# twice (and past the chains B8 .. B1 since 8 Dec 2026): the last preset, SHRED's last scheme, SNARE SPRAY; right: BP1; BP1 left 48 (the chains, the 12 presets, the 14 of 3 Dec 2026,
+# the 14 schemes): AMEN, the first preset (the kick 32 steps, 7 on)
+turn PRESET -10 10   # (8 Dec 2026: past B8 .. B1)
+wait 200
+expect ppat 41
+turn PRESET 9 10   # (8 Dec 2026: past B1 .. B8)
+wait 200
+expect ppat 0
+turn PRESET -48 10
+wait 200
+expect ppat 16
+expect plk 32007
+expect plh 32016   # (its hats 32 steps, bar 2 as bar 1)
+expect pll 32000
+shot poly_preset.png
+# MIX's COPY on a preset: into the first empty pattern, P2
+turn K4 5 30
+wait 200
+expect ppat 1
+expect plk 32007
+# the presets of 3 Dec 2026 after the first twelve (their codes after the schemes: 42 ..): BOOM BAP, then END ROLL (its FX
+# row: 4 rolls)
+turn PRESET 26 10
+wait 200
+expect ppat 27
+turn PRESET 1 10
+wait 200
+expect ppat 42
+expect plk 32006
+turn PRESET 6 10
+wait 200
+expect ppat 48
+expect plfx 32004
+# SHRED's schemes, POLY's presets after its own (1 Dec 2026): AMEN CUT, 64 steps, its FX row (rolls)
+turn PRESET 8 10
+wait 200
+expect ppat 28
+expect pls 64024
+expect plfx 64010
+shot poly_scheme.png
+# HARD CUT: the LOOP lane (its snares the S lane), the FX row its cuts
+turn PRESET 6 10
+wait 200
+expect ppat 34
+expect pll 64051
+expect plfx 64037
+# the FX row: K2 the effect (REVERSE first), a key puts it, again takes it
+turn PRESET 16 10   # (8 Dec 2026: past B1 .. B8)
+wait 200
+expect ppat 0
+turn ALGO -1 10   # (MIX to FX's bar 2)
+wait 100
+expect plrow 17
+expect plfx 32000
+key w0 down
+wait 40
+key w0 up
+wait 100
+expect plfx 32001
+shot poly_fx.png
+key w0 down
+wait 40
+key w0 up
+wait 100
+expect plfx 32000
+# SEL + ALGORITHM: the break (ALGORITHM alone the row; 1 Dec 2026, FLEXOR)
+expect brk 0
+press SEL
+turn ALGO 1 10
+release SEL
+wait 400
+expect brk 1
+expect plrow 17
+# (2 Dec 2026, FLEXOR: "sur le k4 de FX ... assigner un preset au pattern sur lequel je me trouve ... et ensuite le
+# modifier") the FX row's K4 LOAD on BP1: AMEN first (its kick 32 steps, 7 on), on to SHRED's AMEN CUT (64 steps), back
+# to OWN: BP1 as it was
+expect ppat 0
+expect plk 32004
+turn K4 1 60
+wait 200
+expect ppat 0
+expect plk 32007
+expect plh 32016
+shot poly_load.png
+turn K4 12 30
+wait 200
+expect pls 32004   # (BOOM BAP, the first of 3 Dec 2026)
+turn K4 14 30
+wait 200
+expect pls 64024
+turn K4 -27 30
+wait 200
+expect plk 32004
+# AMEN again: BP1 is it now, to edit as any
+turn K4 1 60
+wait 200
+expect plk 32007
+# RESET › BREAK PATTERNS: BP1-BP16 blank
+tap GLO
+wait 100
+turn SELECT -1 10
+wait 200
+turn K4 15 10
+wait 100
+turn K2 5 10
+wait 200
+tap GLO
+wait 400
+expect plk 32000
+expect pls 32000

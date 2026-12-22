@@ -1,0 +1,84 @@
+<!--HERO-->
+<section class="wasp-hero" aria-labelledby="hero-h">
+  <div class="wasp-hero-txt">
+    <p class="wasp-kicker">FM-1 FIRMWARE · IM BROWSER</p>
+    <h2 id="hero-h">WASP SOUNDSYSTEM<br><span>CHOPPAH</span></h2>
+    <p class="wasp-by">von <b>DJ POLOCH 23</b> · basiert auf <b>LOAF BREAKER</b> 0.9.137 von FLEXOR</p>
+    <p>Breaks choppen, Kicks bauen, eigene Vocals im Takt zerhacken: das ganze LOAF BREAKER, dazu eine VOICE-Seite,
+      die Stimmen live auf das Tempo streckt, zwei neue Verzerrer und das WASP-Design in Gelb auf Schwarz.</p>
+    <nav class="wasp-jump" aria-label="Auf dieser Seite">
+      <a href="#device">Emulator</a><a href="#wasp-steps">So geht's</a><a href="#wasp-diff">Was ist anders</a><a href="#vox">Voice Chop</a><a href="#rack">FX Rack</a><a href="#wasp-flash">Flasher</a>
+    </nav>
+  </div>
+  <figure class="wasp-hero-gif">
+    <img src="{{GIF}}" width="640" height="400" alt="Animation: ein Sprayer mit Mütze, Brille und großer Nase sprüht WASP SOUNDSYSTEM in Straight Letters, gelbe Outlines auf Schwarz; das Bild glitcht">
+  </figure>
+</section>
+<!--STEPS-->
+<section class="wasp-sec" id="wasp-steps" aria-labelledby="steps-h">
+  <h2 id="steps-h">SO GEHT'S</h2>
+  <ol class="wasp-steps">
+    <li><img src="{{LOGO}}" width="240" height="240" alt="Bildschirm des FM-1: die Bootanimation, ein Sprayer sprüht WASP SOUNDSYSTEM"><b>1 · SWITCH ON</b><span>Oben „Switch on“ drücken. Beim Start sprüht ein Sprayer WASP SOUNDSYSTEM, dann glitcht es; die mitgelieferten Voices REGGAE, AUTOTUNE und DANCING landen von selbst im Speicher.</span></li>
+    <li><img src="{{PERFORM}}" width="240" height="240" alt="Bildschirm: PERFORM mit dem Break und seinen Slices"><b>2 · PLAY</b><span>PLAY startet den Break. Die 16 weißen Tasten spielen seine Slices, die schwarzen Rolls und Effekte.</span></li>
+    <li><img src="{{VOICE}}" width="240" height="240" alt="Bildschirm: VOICE-Seite mit gelbem Oszilloskop und 16 Slices"><b>3 · HOME → VOICE</b><span>HOME bis zum Tab VOICE. Die Stimme läuft im Takt mit; eine weiße Taste springt auf ihren Slice.</span></li>
+    <li><img src="{{HOT}}" width="240" height="240" alt="Bildschirm: Effekt-Slot mit HOT DRIVE und seiner Kurve"><b>4 · FX → HOT DRIVE</b><span>FX drücken, PRESETS dreht den Effekt des Slots: hinter CLIP kommen HOT DRIVE und LOUD DIST.</span></li>
+  </ol>
+</section>
+<!--DIFF-->
+<section class="wasp-sec" id="wasp-diff" aria-labelledby="diff-h">
+  <h2 id="diff-h">WAS IST ANDERS ALS BEI LOAF BREAKER</h2>
+  <p class="wasp-lead">Alles aus LOAF BREAKER bleibt (Breaks, Kicks, Drums, SEQ, BRK SEQ, CHAOS, Songs, Effekte). Dazu kommt:</p>
+  <div class="wasp-cards">
+    <article class="wasp-card">
+      <img src="{{VOICE}}" width="240" height="240" alt="">
+      <h3>VOICE-SEITE</h3>
+      <p>Ein eigener HOME-Tab gleich nach PERFORM: eigene Vocals in 16 Slices, gechoppt wie die Amen-Breaks. Weiße Taste halten: Slice auf der nächsten 16tel, wiederholt; loslassen: weiter im Takt.</p>
+    </article>
+    <article class="wasp-card">
+      <svg viewBox="0 0 240 150" role="img" aria-label="Schema: eine Stimme mit 150 BPM wird auf 170 BPM gestreckt; ihre Silben landen auf dem neuen Raster, die Tonhöhe bleibt">
+        <g stroke="#3b3109"><path d="M10 20v50M40 20v50M70 20v50M100 20v50M130 20v50M160 20v50M190 20v50M220 20v50"/><path d="M10 85v50M36.5 85v50M63 85v50M89.5 85v50M116 85v50M142.5 85v50M169 85v50M195.5 85v50M222 85v50"/></g>
+        <text x="10" y="14" fill="#c8b67a" font-size="10" font-family="monospace">STIMME 150 BPM</text>
+        <text x="10" y="148" fill="#c8b67a" font-size="10" font-family="monospace">TRACK 170 BPM · GLEICHE TONHÖHE</text>
+        <g fill="none" stroke="#ffd400" stroke-width="2"><path d="M10 45c4-18 8 18 12 0s8-14 12 0M70 45c4-20 8 20 12 0s8-14 12 0s6-10 10 0M130 45c4-18 8 18 12 0s8-12 12 0M190 45c4-20 8 20 12 0s6-12 10 0"/>
+        <path d="M10 110c3.5-18 7 18 10.5 0s7-14 10.5 0M63 110c3.5-20 7 20 10.5 0s7-14 10.5 0s5-10 9 0M116 110c3.5-18 7 18 10.5 0s7-12 10.5 0M169 110c3.5-20 7 20 10.5 0s5-12 9 0"/></g>
+        <g stroke="#e2c24a" stroke-dasharray="3 3"><path d="M10 72L10 83M70 72L63 83M130 72L116 83M190 72L169 83"/></g>
+      </svg>
+      <h3>IM TAKT GESTRECKT</h3>
+      <p>Die Seite erkennt die BPM einer Stimme (Klick-Kontrolle, ÷2 ×2, Tap). Das FM-1 streckt sie live auf das Tempo des Tracks, die Tonhöhe bleibt; jeder Slice kommt auf seiner eigenen 16tel.</p>
+    </article>
+    <article class="wasp-card">
+      <img src="{{HOT}}" width="240" height="240" alt="">
+      <h3>HOT DRIVE · LOUD DIST</h3>
+      <p>Zwei neue Verzerrer in der FX-Kette: HOT DRIVE, zwei warme, schiefe Stufen mit Mitten-Schub (im Geist des Electribe 2), und LOUD DIST, eine harte Wand mit viel Gain und hellem Biss. Auch im FX-Rack der Seite.</p>
+    </article>
+    <article class="wasp-card">
+      <img src="{{LOGO}}" width="240" height="240" alt="">
+      <h3>WASP-DESIGN</h3>
+      <p>Skin WASP (Gelb auf Schwarz) als Standard, gelbe Lichter, als Bootlogo die Graffiti-Animation: ein Sprayer sprüht WASP SOUNDSYSTEM, dann glitcht es. Die anderen Skins bleiben wählbar.</p>
+    </article>
+  </div>
+  <div class="wasp-tablewrap">
+  <table class="wasp-table">
+    <caption>LOAF BREAKER und WASP SOUNDSYSTEM CHOPPAH im Vergleich</caption>
+    <thead><tr><th scope="col">Was</th><th scope="col">LOAF BREAKER 0.9.137</th><th scope="col">WASP SOUNDSYSTEM CHOPPAH</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Eigene Vocals</th><td>–</td><td>VOICE-Seite, bis 8 Stimmen, 16 Slices, bis 18 s</td></tr>
+      <tr><th scope="row">Tempo der Stimme</th><td>–</td><td>BPM-Erkennung, Live-Stretch aufs Track-Tempo, Tonhöhe bleibt</td></tr>
+      <tr><th scope="row">Mitgelieferte Voices</th><td>–</td><td>REGGAE (188 BPM), AUTOTUNE und DANCING (160 BPM)</td></tr>
+      <tr><th scope="row">Verzerrer in der FX-Kette</th><td>DRIVE, CRUNCH, TAPE, CLIP</td><td>dazu HOT DRIVE und LOUD DIST</td></tr>
+      <tr><th scope="row">Standard-Skin</th><td>RED</td><td>WASP (Gelb auf Schwarz), RED entfällt</td></tr>
+      <tr><th scope="row">Bootlogo</th><td>LOAF BREAKER mit LOAF LORD</td><td>Animation: ein Sprayer sprüht WASP SOUNDSYSTEM, dann Glitch</td></tr>
+      <tr><th scope="row">Tutorial</th><td>18 Schritte</td><td>21 Schritte (Lektion THE VOICE)</td></tr>
+      <tr><th scope="row">Emulator-Seite</th><td>–</td><td>Voice-Manager, FX-Rack, Flasher, WASP-Design</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<!--FLASH-->
+<section class="wasp-sec" id="wasp-flash" aria-labelledby="flash-h">
+  <h2 id="flash-h">FLASHER: FIRMWARE AUFS FM-1</h2>
+  <p class="wasp-lead">Der Web-Installer von fm1-base (MPL-2.0): FM-1 per USB anschließen, eine .fwsc-Datei wählen, Install. Geht in Chrome und Edge.
+    Eine fertige .fwsc von WASP SOUNDSYSTEM CHOPPAH entsteht mit dem Patch (siehe LIESMICH); auch jede andere fm1-base-Firmware und die Original-Firmware von M-VAVE lassen sich hier schreiben.</p>
+  <iframe class="wasp-flasher" id="waspFlasher" title="Flasher" allow="midi" srcdoc="{{FLASHER}}"></iframe>
+  <script>(() => { const f = document.getElementById("waspFlasher"), fit = () => { try { const h = f.contentDocument.documentElement.scrollHeight; if (h > 100) f.style.height = (h + 4) + "px"; } catch (e) {} }; f.addEventListener("load", () => { fit(); setInterval(fit, 800); }); })();</script>
+</section>

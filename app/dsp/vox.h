@@ -1,0 +1,35 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* FREETEKNO VOX: a vocal chopped in 16 slices (its BPM measured by the page: on its own 16ths, stretched to the tempo) (a player's break slot with BANK_VOICE), played on HOME › VOICE as the
+ * break is on PERFORM, over it, as its own voice: playing, CHOP runs its slices on the tempo's 16ths (its slices over
+ * its bars, as a break's); a white key held takes over from the next 16th, its slice again each slice's length, the
+ * sequence back as it is let go; stopped, a key plays its slice at once. GATE how much of each slice sounds. KEYS: the
+ * keys alone, on the 16ths; FREE: the keys at once, as one-shots. It reads the slot's IMA ADPCM where it lies (the
+ * flash: no RAM copy), each slice from the decoder's state at its start (worked out once, vox_set). Mixed into the
+ * break's buffer (its filters and effects after it). Platform-free, as the break's engine; settings from the main
+ * loop, read in the render. */
+#pragma once
+#include <stdint.h>
+#define VOX_SLICES 32u
+#define VOX_LOOP_MAX 256u                /* (16 bars of 16ths) */
+enum { VOX_CHOP, VOX_KEYS, VOX_FREE, VOX_MODES };
+/* main loop: the voice to play (adpcm: its nibbles, first sample in the low one; 0: none), its bars; it stops any
+ * playing. Measured (bpm_x100 its own tempo, steps each slice's 16th at it, in order, slice 0 on 0; 0 / 0 none): its
+ * slices on their own 16ths, and stretched by grains to the track's tempo, its pitch kept; else its slices evenly over
+ * its bars, read at its pitch whatever the tempo */
+void vox_set(const uint8_t *adpcm, uint32_t len, uint32_t rate, const uint32_t *slice, uint32_t nslices, uint32_t bars,
+             uint32_t bpm_x100, const uint32_t *steps);
+/* the voice's own tempo (0: not measured) */
+float vox_bpm(void);
+/* main loop: a white key down (on 1) or up (on 0) on slice k */
+void vox_key(int32_t k, int on);
+void vox_stop(void);
+/* main loop: level 0..1, pitch in semitones (-12..12), VOX_* mode, gate 0..1 (1: the whole slice) */
+void vox_params(float level, float pitch, uint32_t mode, float gate);
+/* render: adds the voices into x (n samples at BRK_SR). The clock: playing, the 16ths since PLAY, how far into the
+ * 16th playing at the block's end (0..1), the 16th's length in samples */
+void vox_render(float *x, uint32_t n, int playing, uint32_t step, float phase16, float steplen);
+/* for the screen: the slice sounding last (-1 none) and where its playhead is in the voice's samples */
+int32_t vox_slice(void);
+float vox_pos(void);
+/* main loop: each of cols columns' lowest and highest sample (>> 8) of the voice set; its length, 0 none */
+uint32_t vox_peaks(int8_t *lo, int8_t *hi, uint32_t cols);

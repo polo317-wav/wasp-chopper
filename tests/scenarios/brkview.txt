@@ -1,0 +1,33 @@
+# LOAF BREAKER (0.9.31, FLEXOR: SEQ's views; 3 Dec 2026, FLEXOR: "tu supprime full et tu le remplace par drum que tu
+# nommera full (il s'appellera full mais sans le break)"): FULL the drums alone, never the break's rows (BAR and STEP
+# edit those), in the drums' colours, two lines between two drums (the upper one's colour, the lower one's);
+# ALGORITHM every drum lane, top to bottom, round; GROOVE K1 SWING, K2 FOLLOW (BREAK ROWS gone with the break's rows).
+#   app/build/host/loaf-breaker_host tests/scenarios/brkview.txt app/build/scenarios
+wait 4200
+tap SEQ
+wait 300
+expect page 6
+expect seq_lane 2
+turn ALGO -1 80
+wait 200
+expect seq_lane >2
+turn ALGO 1 80
+wait 200
+expect seq_lane 2
+turn ALGO -2 80
+wait 200
+expect seq_lane >2
+turn ALGO 2 80
+wait 200
+expect seq_lane 2
+shot bv_full.png
+turn SELECT 2 10
+wait 300
+expect page 3
+turn K1 3 10
+wait 200
+shot bv_groove.png
+turn SELECT 1 10
+wait 300
+expect page 6
+expect seqv 1
