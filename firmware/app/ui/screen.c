@@ -143,7 +143,7 @@ static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
 
 
 #if WASP_BOOT
-/* WASP SOUNDSYSTEM CHOPPAH: the boot animation, step b of 16 (tools/make_wasp_boot.py): the piece (SPLASH) where it
+/* WASP CHOPPER: the boot animation, step b of 16 (tools/make_wasp_boot.py): the piece (SPLASH) where it
  * is sprayed by then (BOOT_T_AC: each pixel's step, 1..15), the sprayer over it (BOOT_SP_AC: 0 clear, 1 black, his
  * lines in yellow) at his hip's place, and his arm from his shoulder to the can (drawn: a band of yellow, black
  * inside), the can and his fist. Three pictures decoded side by side, row by row, in strips of 60 (~8 KB of stack) */
@@ -258,7 +258,7 @@ static void splash_glitch(uint32_t age)  /* LOAF BREAKER TEST: the start-up pict
     (void)age;
 #endif
 }
-/* the splash's frames (main.c, every 40 ms of it): WASP SOUNDSYSTEM CHOPPAH's sprayer at work for BOOT_MS, a step
+/* the splash's frames (main.c, every 40 ms of it): WASP CHOPPER's sprayer at work for BOOT_MS, a step
  * at a time; then LOAF BREAKER's glitch on the piece for 760 ms; then the piece held, its red two pixels off */
 #define SPLASH_MS (BOOT_MS + 1500u)
 static void splash_step(uint32_t age)
@@ -365,7 +365,7 @@ static void intro_draw(uint32_t now)
         version_text(t);
         cv_text((240 - text_w(&FONT_T, t)) / 2, 2, &FONT_T, t, C_GRAY);
         cv_blit(0, WASP_BOOT ? 0u : 16u);
-#if WASP_BOOT                            /* WASP SOUNDSYSTEM CHOPPAH: the piece's lettering under it, the wave under that */
+#if WASP_BOOT                            /* WASP CHOPPER: the piece's lettering under it, the wave under that */
         gd_end = BOOT_LET_R0 + BOOT_LET_N;
         grey_draw(SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 18, BOOT_LET_R0);
         gd_end = 0;

@@ -1,6 +1,6 @@
 <p align="center"><img src="emulator/media/wasp_soundsystem_graffiti.gif" alt="Ein Sprayer sprüht WASP SOUNDSYSTEM an eine Wand" width="640"></p>
 
-<h1 align="center">WASP SOUNDSYSTEM CHOPPAH</h1>
+<h1 align="center">WASP CHOPPER</h1>
 <p align="center"><b>Firmware für das M-VAVE FM-1 von DJ Poloch 23</b><br>
 Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals im Takt.<br>
 Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> von FLEXOR.</p>
@@ -8,7 +8,7 @@ Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> 
 <p align="center">
 <a href="https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/"><b>Im Browser ausprobieren</b></a> ·
 <a href="https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/#wasp-flash"><b>Aufs FM-1 spielen</b></a> ·
-<a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-soundsystem-choppah.fwsc"><b>Firmware herunterladen</b></a> ·
+<a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-chopper.fwsc"><b>Firmware herunterladen</b></a> ·
 <a href="firmware/ANLEITUNG.md">Anleitung</a>
 </p>
 
@@ -47,6 +47,7 @@ Version.
 - Neuer Tab **VOICE FX** gleich neben VOICE: K1 SLICER, K2 DELAY, K3 FILTER, K4 CRUSH für die Stimme.
 - Die Wellenform auf VOICE färbt sich nach der Lautstärke, wie bei einem XDJ.
 - Jede Stimme ist höchstens 2 Takte lang. AUTOTUNE klingt dadurch besser (22 kHz statt 11 kHz).
+- **Neuer Name:** Aus WASP SOUNDSYSTEM CHOPPAH wird WASP CHOPPER, die Firmware-Datei heißt `wasp-chopper.fwsc`.
 - **Zwei Versionen:** Die normale Version kommt ohne Tutorial aus und bekommt jedes Update. Die Version mit Tutorial
   gibt es im Flasher über „Version mit Tutorial laden“; sie bekommt Design-Updates immer, neue Funktionen ab und zu.
 
@@ -61,8 +62,7 @@ Version.
 
 ## Was ist das?
 
-Das FM-1 von M-VAVE kann statt seiner eigenen Firmware auch Firmware aus der Community laden. **WASP SOUNDSYSTEM
-CHOPPAH** macht daraus eine Maschine für Hardcore, Gabber und Breakcore:
+Das FM-1 von M-VAVE kann statt seiner eigenen Firmware auch Firmware aus der Community laden. **WASP CHOPPER** macht daraus eine Maschine für Hardcore, Gabber und Breakcore:
 
 - **Breaks choppen:** Amen- und Funk-Breaks in 16 Slices, live auf den weißen Tasten gespielt.
 - **Hardcore-Kicks:** zwanzig Kick-Speicher mit Distortion, Scream und KICK LAB.
@@ -100,7 +100,7 @@ zurückspielen ([siehe unten](#zurück-zur-original-firmware)).
 6. **Fertig:** Das FM-1 startet neu und zeigt die Graffiti-Animation. Weiter geht's mit dem
    [ersten Start](#erster-start-so-gehts).
 
-> **Lieber mit Datei?** Lade [wasp-soundsystem-choppah.fwsc](https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-soundsystem-choppah.fwsc)
+> **Lieber mit Datei?** Lade [wasp-chopper.fwsc](https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-chopper.fwsc)
 > herunter und wähle sie im Flasher unter „Oder eine Firmware-Datei wählen“ aus. Der Rest bleibt gleich.
 
 > **Tipp:** Was du in der vorherigen Firmware gespeichert hast, kann beim Wechsel verloren gehen.
@@ -113,7 +113,7 @@ zurückspielen ([siehe unten](#zurück-zur-original-firmware)).
 | Neue Funktionen | mit jedem Update | ab und zu |
 | Design-Updates | ja | ja |
 | Im Flasher | „WASP-Firmware laden (neueste)“ | „Version mit Tutorial laden“ |
-| Als Datei | [wasp-soundsystem-choppah.fwsc](https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-soundsystem-choppah.fwsc) | [wasp-soundsystem-choppah-tutorial.fwsc](https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/download/wasp-tutorial/wasp-soundsystem-choppah-tutorial.fwsc) |
+| Als Datei | [wasp-chopper.fwsc](https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-chopper.fwsc) | [wasp-chopper-tutorial.fwsc](https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/download/wasp-tutorial/wasp-chopper-tutorial.fwsc) |
 
 In der normalen Version ist das Tutorial entfernt, damit Platz für neue Funktionen bleibt. Du kannst jederzeit
 zwischen beiden wechseln: einfach die andere im Flasher aufspielen.
@@ -208,7 +208,7 @@ Sample hineinziehen. Die Seite erkennt das Tempo und schneidet an den Silben. Da
 
 ## Was ist anders als bei LOAF BREAKER?
 
-| | LOAF BREAKER | WASP SOUNDSYSTEM CHOPPAH |
+| | LOAF BREAKER | WASP CHOPPER |
 |---|---|---|
 | Eigene Vocals im Takt (VOICE) | – | 16 Slices, Time-Stretch, Tonhöhe bleibt |
 | Effekte auf der Stimme | – | Die schwarzen Tasten wirken auf VOICE auf die Stimme |
@@ -244,13 +244,13 @@ wasp-soundsystem-choppah-1/
 ```
 
 Bei jeder Änderung im Ordner `firmware/` baut GitHub die Firmware neu und stellt sie als Release
-**WASP SOUNDSYSTEM CHOPPAH** bereit:
+**WASP CHOPPER** bereit:
 
 | Datei | Wofür |
 |---|---|
-| `wasp-soundsystem-choppah.fwsc` | Die Firmware fürs FM-1 |
-| `wasp-soundsystem-choppah.wasm` | Der Emulator im Browser |
-| `wasp-soundsystem-choppah.rfm1` | Dieselbe Firmware für Host-Apps und Hubs (z. B. RemoteFM1) |
+| `wasp-chopper.fwsc` | Die Firmware fürs FM-1 |
+| `wasp-chopper.wasm` | Der Emulator im Browser |
+| `wasp-chopper.rfm1` | Dieselbe Firmware für Host-Apps und Hubs (z. B. RemoteFM1) |
 
 ## Selbst bauen
 
@@ -268,7 +268,7 @@ Die Webseite baut `emulator/src/build_page.py`.
 
 ## Lizenz und Dank
 
-MPL-2.0, siehe [LICENSE](LICENSE). WASP SOUNDSYSTEM CHOPPAH ist von **DJ Poloch 23** und baut auf der Arbeit anderer auf:
+MPL-2.0, siehe [LICENSE](LICENSE). WASP CHOPPER ist von **DJ Poloch 23** und baut auf der Arbeit anderer auf:
 
 - [LOAF BREAKER](https://github.com/FLEXOR-R/loaf-breaker) von FLEXOR
 - [CHOPPAH](https://github.com/profikid/fm1-break-choppah) von Laurens Profittlich (profikid)

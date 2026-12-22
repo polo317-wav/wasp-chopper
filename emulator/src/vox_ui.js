@@ -39,12 +39,21 @@ const VOXUI = (() => {
     cur.bpm = d.bpm;
     cur.sure = d.sure;
     recut();
-    say((cur.cut ? "Länger als das FM-1 fassen kann: auf " + fmtS(cur.seconds) + " gekürzt. " : "") +
+    say((cur.capped ? "Auf 2 Takte gekürzt (" + fmtS(cur.seconds) + "). " : cur.cut ? "Länger als das FM-1 fassen kann: auf " + fmtS(cur.seconds) + " gekürzt. " : "") +
         `Erkannt: ${cur.bpm.toFixed(1)} BPM. ` + (cur.sure < 0.25 ? "Nicht sicher: mit „Mit Klick anhören“ prüfen. " : "") +
         "Die Felder spielen die Slices, wie das FM-1 sie spielt.");
   }
   /* the slices again at the tempo (a new sample, BPM or cut) */
   function recut() {
+    if (cur.src && cur.bpm > 0) {                /* (two bars at most, at this tempo: from the file again, so a short
+                                                  * voice gets the best rate) */
+      const v = VOX.prepare(cur.src.chans, cur.src.rate, VOX.MAX_BARS * 16 * 15 / cur.bpm);
+      cur.pcm = v.pcm;
+      cur.rate = v.rate;
+      cur.cut = v.cut;
+      cur.capped = v.capped;
+      cur.seconds = v.seconds;
+    }
     const t = VOX.slicesTimed(cur.pcm, cur.rate, cur.bpm, $("vxMode").value);
     cur.slices = t.pts;
     cur.steps = t.steps;

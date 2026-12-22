@@ -1,6 +1,6 @@
 # firmware/: die Firmware
 
-Der Quellcode von WASP SOUNDSYSTEM CHOPPAH, auf Basis von LOAF BREAKER 0.9.137
+Der Quellcode von WASP CHOPPER, auf Basis von LOAF BREAKER 0.9.137
 ([README von LOAF BREAKER](README-LOAF-BREAKER.md)).
 
 - **Anleitung (Deutsch):** [ANLEITUNG.md](ANLEITUNG.md)

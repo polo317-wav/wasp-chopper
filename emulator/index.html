@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WASP SOUNDSYSTEM CHOPPAH im Browser</title>
+<title>WASP CHOPPER im Browser</title>
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&amp;display=swap">
@@ -178,7 +178,7 @@ kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); b
 .vox .vxsure { font-size: 12px; color: #c8b67a; }
 .vox .vxsure.bad { color: #ff9b3d; }
 .vox #vxTap.hit { background: #ffd400; color: #000; }
-/* ---- WASP SOUNDSYSTEM CHOPPAH: a night wall at a free party. Black concrete, yellow spray paint, one accent.
+/* ---- WASP CHOPPER: a night wall at a free party. Black concrete, yellow spray paint, one accent.
    Graphite ramp, three text roles, the yellow only where it means something (the brand, the main action, live lights). ---- */
 :root, :root:not([data-theme="light"]), :root[data-theme="dark"], :root[data-theme="light"] {
   --bg: #0e0e0d; --card: #171715; --raised: #20201d; --t1: #ecebe6; --t2: #a9a8a1; --t3: #85847d;
@@ -353,7 +353,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
 
 <section class="wasp-hero" aria-labelledby="hero-h">
   <div class="wasp-hero-txt">
-    <h2 id="hero-h"><span class="wasp-brand">WASP SOUNDSYSTEM</span> <span class="wasp-brand2">CHOPPAH</span></h2>
+    <h2 id="hero-h"><span class="wasp-brand">WASP</span> <span class="wasp-brand2">CHOPPER</span></h2>
     <svg class="wasp-drip" viewBox="0 0 240 26" aria-hidden="true" focusable="false"><path d="M0 3h240v3h-12c-2 0-2 2-2 4v9a2.5 2.5 0 0 1-5 0V9c0-2-1-3-3-3H151c-2 0-2 1-2 3v4a2 2 0 0 1-4 0V9c0-2-1-3-3-3H64c-2 0-2 1-2 3v12a2.5 2.5 0 0 1-5 0V9c0-2-1-3-3-3H0z"/></svg>
     <p class="wasp-lead1">Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals im Takt: eine Firmware für das M-VAVE FM-1.
       Hier im Browser ausprobieren und mit einem Klick aufs Gerät spielen.</p>
@@ -385,7 +385,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
   until you press it again (with a mouse: Shift-click or right-click).</p>
 
 <div class="bar">
-  <label class="keys">Firmware <select id="firmware"><option value="loaf">WASP SOUNDSYSTEM CHOPPAH</option><option value="freetekno">FREETEKNO</option></select></label>
+  <label class="keys">Firmware <select id="firmware"><option value="loaf">WASP CHOPPER</option><option value="freetekno">FREETEKNO</option></select></label>
   <span id="status" role="status">Off. Sound starts when you switch it on.</span>
   <span id="alert" role="alert"></span>
   <button id="mute" type="button" aria-pressed="false">Mute</button>
@@ -409,6 +409,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
         <ul>
           <li><b>Neuer Tab VOICE FX</b> gleich neben VOICE: K1 SLICER zerhackt die Stimme im Takt, K2 DELAY schickt sie ins Echo, K3 FILTER (links Tiefpass, rechts Hochpass), K4 CRUSH. Die Effekte bleiben an, bis du sie zurückdrehst.</li>
           <li><b>Farbige Wellenform</b> auf VOICE wie bei einem XDJ: leise Stellen orange, das meiste gelb, die lautesten fast weiß.</li>
+          <li><b>Neuer Name:</b> Aus WASP SOUNDSYSTEM CHOPPAH wird WASP CHOPPER. Die Firmware-Datei heißt jetzt wasp-chopper.fwsc.</li>
           <li><b>Zwei Versionen:</b> Die normale Version kommt ohne Tutorial aus und bekommt jedes Update. Die Version mit Tutorial gibt es im Flasher über „Version mit Tutorial laden“, siehe <a href="#wasp-tutorial">Tutorial-Version</a>.</li>
           <li><b>Jede Stimme höchstens 2 Takte.</b> Der Voice Chop auf dieser Seite schneidet längere Samples ab, das FM-1 auch bei älteren Stimmen. AUTOTUNE ist dadurch kurz und klingt besser (22 kHz statt 11 kHz).</li>
         </ul>
@@ -488,8 +489,8 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
   </div>
   <div class="wasp-tablewrap">
   <table class="wasp-table">
-    <caption>LOAF BREAKER und WASP SOUNDSYSTEM CHOPPAH im Vergleich</caption>
-    <thead><tr><th scope="col"></th><th scope="col">LOAF BREAKER 0.9.137</th><th scope="col">WASP SOUNDSYSTEM CHOPPAH</th></tr></thead>
+    <caption>LOAF BREAKER und WASP CHOPPER im Vergleich</caption>
+    <thead><tr><th scope="col"></th><th scope="col">LOAF BREAKER 0.9.137</th><th scope="col">WASP CHOPPER</th></tr></thead>
     <tbody>
       <tr><th scope="row">Eigene Vocals</th><td>–</td><td>VOICE-Seite, bis 8 Stimmen, je 16 Slices, höchstens 2 Takte</td></tr>
       <tr><th scope="row">Tempo der Stimme</th><td>–</td><td>Tempo-Erkennung, live auf das Track-Tempo gestreckt, Tonhöhe bleibt</td></tr>
@@ -583,7 +584,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
       <tr><th scope="row">Neue Funktionen</th><td>mit jedem Update</td><td>ab und zu</td></tr>
       <tr><th scope="row">Design-Updates</th><td>ja</td><td>ja</td></tr>
       <tr><th scope="row">Im Flasher</th><td>„WASP-Firmware laden (neueste)“</td><td>„Version mit Tutorial laden“</td></tr>
-      <tr><th scope="row">Als Datei</th><td><a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-soundsystem-choppah.fwsc">herunterladen</a></td><td><a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/download/wasp-tutorial/wasp-soundsystem-choppah-tutorial.fwsc">herunterladen</a></td></tr>
+      <tr><th scope="row">Als Datei</th><td><a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-chopper.fwsc">herunterladen</a></td><td><a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/download/wasp-tutorial/wasp-chopper-tutorial.fwsc">herunterladen</a></td></tr>
     </tbody>
   </table>
   </div>
@@ -599,7 +600,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
     <li>Warten, bis das FM-1 neu startet (etwa eine Minute). Dabei das Kabel nicht ziehen.</li>
   </ol>
   <p class="wasp-lead">Die Firmware wird bei jeder Änderung automatisch neu gebaut, der Knopf holt immer die aktuelle Version.
-    Lieber als Datei: <a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-soundsystem-choppah.fwsc">wasp-soundsystem-choppah.fwsc herunterladen</a>.
+    Lieber als Datei: <a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-chopper.fwsc">wasp-chopper.fwsc herunterladen</a>.
     Zurück zur Original-Firmware geht im unteren Teil des Flashers. Mehr Hilfe:
     <a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1#hilfe-bei-problemen">Hilfe bei Problemen</a>.</p>
   <iframe class="wasp-flasher" id="waspFlasher" title="Flasher" allow="midi" srcdoc="&lt;!doctype html&gt;
@@ -612,7 +613,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
 &lt;head&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
-&lt;title&gt;Install · WASP SOUNDSYSTEM CHOPPAH&lt;/title&gt;
+&lt;title&gt;Install · WASP CHOPPER&lt;/title&gt;
 &lt;style&gt;
   :root, :root:not([data-theme=&quot;light&quot;]), :root[data-theme=&quot;dark&quot;] { --bg: #0e0e0d; --fg: #ecebe6; --dim: #a9a8a1;
     --accent: #ffd400; --on-accent: #141200; --bad: #ff7a59; --focus: #ffd400; color-scheme: dark; }
@@ -746,7 +747,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
   &lt;/form&gt;
 &lt;/dialog&gt;
 &lt;footer&gt;
-  &lt;p class=&quot;small&quot;&gt;WASP SOUNDSYSTEM CHOPPAH is built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (@kurogedelic), &lt;a href=&quot;https://hugelton.com&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Hügelton Instruments&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;. By DJ Poloch 23, based on LOAF BREAKER by FLEXOR, built on CHOPPAH.&lt;br&gt;
+  &lt;p class=&quot;small&quot;&gt;WASP CHOPPER is built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (@kurogedelic), &lt;a href=&quot;https://hugelton.com&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Hügelton Instruments&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;. By DJ Poloch 23, based on LOAF BREAKER by FLEXOR, built on CHOPPAH.&lt;br&gt;
     Fonts: Barlow Semi Condensed (SIL OFL 1.1). M-VAVE and FM-1 are trademarks of their respective owners.&lt;br&gt;
     &lt;span data-t=&quot;license&quot;&gt;&lt;/span&gt; &lt;a href=&quot;https://github.com/polo317-wav/wasp-soundsystem-choppah-1&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;github.com/polo317-wav/wasp-soundsystem-choppah-1&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;/footer&gt;
@@ -1545,13 +1546,13 @@ const TEXT = {
     newtab: &quot;（新しいタブで開きます）&quot;, progress: &quot;進行状況&quot;, pct: &quot; {n}%&quot;,
     warn: &quot;書き込み中は USB を抜かないでください。&quot;,
     install: &quot;インストール&quot;, other: &quot;Deutsch&quot;,
-    manual: &quot;WASP SOUNDSYSTEM CHOPPAH のページへ&quot;,
+    manual: &quot;WASP CHOPPER のページへ&quot;,
     direct: &quot;USB ケーブルはパソコンに直接つないでください。Probe や Transporter などの機材は不要です。&quot;,
     brick: &quot;万一 FM-1 が起動しなくなった場合は、Mac から標準ファームウェアに戻せます:&quot;,
     bricklink: &quot;起動しない FM-1 の復旧（英語）&quot;,
     back: &quot;公式ファームウェアに戻すには、このページ下の「純正ファームウェアに戻す」か、M-VAVE 公式のアップデーター M-UPGRADE（Downloads → PC Software → M-UPGRADE）を使います。M-UPGRADE 3.11 はこのページのバージョンを見つけますが、それより古いバージョンは見つけられません（「A USB MIDI device is present but did not answer」と表示されます）。その場合はこのページ下のボタンを使ってください。&quot;,
     stockh: &quot;純正ファームウェアに戻す&quot;,
-    stockwhy: &quot;M-VAVE の FM-1 ファームウェアを、WASP SOUNDSYSTEM CHOPPAH（またはそのセーフモード）から同じ USB ケーブルで書き込みます。WASP SOUNDSYSTEM CHOPPAH で保存したものは消えることがあります。&quot;,
+    stockwhy: &quot;M-VAVE の FM-1 ファームウェアを、WASP CHOPPER（またはそのセーフモード）から同じ USB ケーブルで書き込みます。WASP CHOPPER で保存したものは消えることがあります。&quot;,
     stock1: &quot;M-VAVE の FM-1 ファームウェアをダウンロード:&quot;,
     stock2: &quot;ダウンロードしたファイルを選ぶ:&quot;,
     stock3: &quot;FM-1 を USB で接続し、下のボタンを押す。&quot;,
@@ -1577,19 +1578,19 @@ const TEXT = {
     reporth: &quot;不具合を報告する&quot;,
     reportwhy: &quot;FM-1 がクラッシュしたら、電源を切らずに USB で接続し、下のボタンを押してください。クラッシュの記録は再起動では残りますが、電源を切ると消えます。表示された内容をコピーして、何をしていたかと一緒に送ってください。&quot;,
     reportread: &quot;クラッシュの記録を読む&quot;, reportcopy: &quot;コピー&quot;, reportlabel: &quot;クラッシュの記録&quot;,
-    reportwait: &quot;読み込み中…&quot;, reportnone: &quot;応答がありません。FM-1 が WASP SOUNDSYSTEM CHOPPAH を実行しているか確かめてください。&quot;,
+    reportwait: &quot;読み込み中…&quot;, reportnone: &quot;応答がありません。FM-1 が WASP CHOPPER を実行しているか確かめてください。&quot;,
     reportok: &quot;読み込みました。コピーして送ってください。&quot;, reportcopied: &quot;コピーしました。&quot;,
     mboot: &quot;m-bootloader も書き込む: 電源を入れるときに PLAY を押したままでリカバリーメニュー、REC でアップデートモード。ファームウェアが起動しないときにも使えます。&quot;,
     mbootwhy: &quot;Julius Vitkauskas によるオープンなブートローダー（MIT）。M-VAVE のブートローダーと置き換わり、ファームウェアを更新しても残ります。「純正ファームウェアに戻す」で M-VAVE のものに戻ります。メニューの WIPE USER DATA は、ファームウェアが保存したものをすべて消去します。&quot;,
     confirmh: &quot;インストールの前に&quot;,
     confirm1: &quot;書き込み中、FM-1 の画面には UPDATING と進み具合が出るか、暗いままになります。このページに「完了しました」と出るまで、USB ケーブルを抜いたり電源を切ったりしないでください。数分かかることがあります。&quot;,
     confirmboot: &quot;ファームウェアの後に m-bootloader を書き込みます。FM-1 はその間にもう一度再起動します。&quot;,
-    bakh: &quot;先にバックアップを。&quot;, confirmbak: &quot;書き込みで WASP SOUNDSYSTEM CHOPPAH に保存したものが消えることがあります。&quot;,
+    bakh: &quot;先にバックアップを。&quot;, confirmbak: &quot;書き込みで WASP CHOPPER に保存したものが消えることがあります。&quot;,
     bakok: &quot;バックアップを取った（または残したいものはない）&quot;,
-    backuplink: &quot;WASP SOUNDSYSTEM CHOPPAH をバックアップする&quot;, confirmgo: &quot;書き込む&quot;, confirmcancel: &quot;キャンセル&quot;,
+    backuplink: &quot;WASP CHOPPER をバックアップする&quot;, confirmgo: &quot;書き込む&quot;, confirmcancel: &quot;キャンセル&quot;,
     bootstart: &quot;m-bootloader を書き込み中&quot;, bootwrite: &quot;m-bootloader を書き込み中。FM-1 は自動で再起動します&quot;,
     bootdone: &quot;完了しました（m-bootloader 付き）&quot;,
-    bootrefused: &quot;WASP SOUNDSYSTEM CHOPPAH はインストールされましたが、m-bootloader は書き込めませんでした。ほかは何も変わっていません。&quot;,
+    bootrefused: &quot;WASP CHOPPER はインストールされましたが、m-bootloader は書き込めませんでした。ほかは何も変わっていません。&quot;,
     stockdamaged: &quot;このファイルは壊れています。もう一度ダウンロードしてください。&quot;,
     stockunknown: &quot;M-VAVE の FM-1 ファームウェアです（このページにチェックサムのないバージョン）。書き込む前に FM-1 がもう一度確認します。ボタンを押してください。&quot;,
     stockmodified: &quot;このファイルは M-VAVE のものではありません。チェックサムを知っているバージョンだと名乗っていますが、チェックサムが一致しません。上のリンクからもう一度ダウンロードしてください。&quot;,
@@ -1598,28 +1599,28 @@ const TEXT = {
     tryport: &quot;試す&quot;, pickwait: &quot;問い合わせ中…&quot;, pickempty: &quot;ほかの MIDI ポートはありません。&quot;,
     picknone: &quot;{port} からは FM-1 の応答がありません。&quot;,
     pickok: &quot;{port} で {id} が見つかりました。このブラウザが覚えておきます。もう一度押してください。&quot;,
-    res: &quot;WASP SOUNDSYSTEM CHOPPAH のデータを書き込み中&quot;, resdone: &quot;完了しました（WASP SOUNDSYSTEM CHOPPAH のデータも書き込みました）&quot;,
-    resfail: &quot;WASP SOUNDSYSTEM CHOPPAH はインストールされ、動きます。ただしWASP SOUNDSYSTEM CHOPPAH のデータは、もう一度インストールするまでありません。書き込めなかった理由: &quot;,
+    res: &quot;WASP CHOPPER のデータを書き込み中&quot;, resdone: &quot;完了しました（WASP CHOPPER のデータも書き込みました）&quot;,
+    resfail: &quot;WASP CHOPPER はインストールされ、動きます。ただしWASP CHOPPER のデータは、もう一度インストールするまでありません。書き込めなかった理由: &quot;,
     res2: &quot;転送が途中で止まりました。&quot;, res7: &quot;FM-1 がメモリを消去できませんでした。&quot;, res8: &quot;FM-1 がメモリに書き込めませんでした。&quot;,
-    res10: &quot;FM-1 が再生中です。止めてから、もう一度インストールしてください。&quot;, res20: &quot;このWASP SOUNDSYSTEM CHOPPAH のデータは WASP SOUNDSYSTEM CHOPPAH の別のビルドのものです。&quot;,
+    res10: &quot;FM-1 が再生中です。止めてから、もう一度インストールしてください。&quot;, res20: &quot;このWASP CHOPPER のデータは WASP CHOPPER の別のビルドのものです。&quot;,
     res21: &quot;FM-1 が保存したものを移動中です。電源を入れ直してから、もう一度インストールしてください。&quot;,
-    res22: &quot;書き込んだ内容の確認に失敗しました。&quot;, resload: &quot;WASP SOUNDSYSTEM CHOPPAH のデータのファイルを読み込めませんでした。ページを再読み込みしてください。&quot;,
+    res22: &quot;書き込んだ内容の確認に失敗しました。&quot;, resload: &quot;WASP CHOPPER のデータのファイルを読み込めませんでした。ページを再読み込みしてください。&quot;,
     resnoreturn: &quot;インストール後、FM-1 が応答しませんでした。&quot;, reslost: &quot;USB の接続が切れました。&quot;,
     resother: &quot;エラーコード &quot;,
   },
-  de: {&quot;intro&quot;: &quot;FM-1 per USB anschließen, dann Install drücken. Geht in Chrome oder Edge; der Browser fragt einmal nach MIDI: erlauben.&quot;, &quot;newtab&quot;: &quot; (öffnet in einem neuen Tab)&quot;, &quot;progress&quot;: &quot;Fortschritt&quot;, &quot;pct&quot;: &quot;, {n} Prozent&quot;, &quot;warn&quot;: &quot;Während des Schreibens das USB-Kabel nicht ziehen.&quot;, &quot;install&quot;: &quot;Install&quot;, &quot;other&quot;: &quot;English&quot;, &quot;manual&quot;: &quot;Zurück zu WASP SOUNDSYSTEM CHOPPAH&quot;, &quot;direct&quot;: &quot;Das USB-Kabel direkt an den Computer stecken, ohne Hub. Ein Programmieradapter ist nicht nötig.&quot;, &quot;brick&quot;: &quot;Startet das FM-1 nicht mehr, kann ein Mac die Original-Firmware zurückspielen:&quot;, &quot;bricklink&quot;: &quot;ein FM-1 retten, das nicht mehr startet&quot;, &quot;back&quot;: &quot;Zurück zur Original-Firmware geht unten mit „Zurück zur Original-Firmware“ oder mit M-VAVEs eigenem Updater M-UPGRADE (Downloads → PC Software → M-UPGRADE).&quot;, &quot;stockh&quot;: &quot;Zurück zur Original-Firmware&quot;, &quot;stockwhy&quot;: &quot;Das schreibt M-VAVEs eigene FM-1-Firmware zurück, über dasselbe USB-Kabel. Was WASP SOUNDSYSTEM CHOPPAH gespeichert hat, kann verloren gehen.&quot;, &quot;stock1&quot;: &quot;M-VAVEs FM-1-Firmware herunterladen:&quot;, &quot;stock2&quot;: &quot;Die heruntergeladene Datei wählen:&quot;, &quot;stock3&quot;: &quot;Das FM-1 per USB anschließen und unten drücken.&quot;, &quot;stockinstall&quot;: &quot;Original-Firmware installieren&quot;, &quot;stockok&quot;: &quot;Das ist M-VAVEs FM-1-Firmware, die Prüfsumme stimmt. Zum Installieren drücken.&quot;, &quot;stockbad&quot;: &quot;Das ist nicht M-VAVEs FM-1-Firmware. Die Datei über den Link oben nehmen.&quot;, &quot;stockdone&quot;: &quot;Fertig. Das FM-1 ist mit seiner Original-Firmware neu gestartet.&quot;, &quot;nomidi&quot;: &quot;Dieser Browser kann das nicht. Die Seite in Chrome oder Edge am Computer öffnen.&quot;, &quot;loadfail&quot;: &quot;Konnte nicht laden: &quot;, &quot;start&quot;: &quot;Start&quot;, &quot;verify&quot;: &quot;Prüfen&quot;, &quot;loader&quot;: &quot;Wechsel in den Update-Modus&quot;, &quot;write&quot;: &quot;Schreiben&quot;, &quot;reboot&quot;: &quot;Neustart&quot;, &quot;done&quot;: &quot;Fertig&quot;, &quot;stopped&quot;: &quot;Abgebrochen. USB-Kabel neu einstecken und noch einmal Install drücken.&quot;, &quot;error&quot;: &quot;Fehler: &quot;, &quot;denied&quot;: &quot;MIDI-Zugriff (SysEx) wurde nicht erlaubt. In den Website-Einstellungen (Adressleiste) MIDI erlauben und noch einmal Install drücken.&quot;, &quot;notfound&quot;: &quot;Kein FM-1 gefunden. USB-Kabel prüfen (ein Datenkabel), andere Apps und Tabs mit MIDI schließen und noch einmal Install drücken.&quot;, &quot;model&quot;: &quot;Das angeschlossene Gerät ist kein FM-1.&quot;, &quot;lost&quot;: &quot;Die USB-Verbindung ist abgebrochen. Neu einstecken und noch einmal Install drücken.&quot;, &quot;noloader&quot;: &quot;Das FM-1 im Update-Modus wurde nicht gefunden. USB-Kabel neu einstecken und noch einmal Install drücken (es bleibt im Update-Modus, bis es fertig ist).&quot;, &quot;noreturn&quot;: &quot;Das FM-1 hat sich nicht zurückgemeldet. Aus- und wieder einschalten.&quot;, &quot;mismatch&quot;: &quot;Geschrieben, aber das FM-1 meldet eine andere Version: &quot;, &quot;badpkg&quot;: &quot;Die Datei ist beschädigt. Die Seite neu laden.&quot;, &quot;leave&quot;: &quot;Schreibt. Die Seite nicht schließen.&quot;, &quot;license&quot;: &quot;MPL-2.0, ohne Gewähr. Quellcode:&quot;, &quot;reporth&quot;: &quot;Ein Problem melden&quot;, &quot;reportwhy&quot;: &quot;Ist das FM-1 abgestürzt, nicht ausschalten: per USB anschließen und unten drücken. Der Absturzbericht übersteht einen Neustart, aber kein Ausschalten. Kopieren und mit einer kurzen Beschreibung schicken.&quot;, &quot;reportread&quot;: &quot;Absturzbericht lesen&quot;, &quot;reportcopy&quot;: &quot;Kopieren&quot;, &quot;reportlabel&quot;: &quot;Absturzbericht&quot;, &quot;reportwait&quot;: &quot;Liest…&quot;, &quot;reportnone&quot;: &quot;Keine Antwort. Läuft auf dem FM-1 WASP SOUNDSYSTEM CHOPPAH?&quot;, &quot;reportok&quot;: &quot;Gelesen. Kopieren und schicken.&quot;, &quot;reportcopied&quot;: &quot;Kopiert.&quot;, &quot;mboot&quot;: &quot;Auch m-bootloader installieren: PLAY beim Einschalten halten öffnet ein Rettungsmenü, REC den Update-Modus, auch wenn eine Firmware nicht startet.&quot;, &quot;mbootwhy&quot;: &quot;Ein offener Bootloader von Julius Vitkauskas (MIT). Er ersetzt M-VAVEs Bootloader und bleibt bei Firmware-Updates; „Zurück zur Original-Firmware“ stellt M-VAVEs wieder her. WIPE USER DATA in seinem Menü löscht alles, was Firmwares gespeichert haben.&quot;, &quot;confirmh&quot;: &quot;Vor dem Installieren&quot;, &quot;confirm1&quot;: &quot;Beim Schreiben zeigt das FM-1 UPDATING und einen Balken oder bleibt dunkel. USB-Kabel nicht ziehen und nicht ausschalten, bis hier Fertig steht. Das kann ein paar Minuten dauern.&quot;, &quot;confirmboot&quot;: &quot;m-bootloader wird nach der Firmware geschrieben: das FM-1 startet dafür noch einmal neu.&quot;, &quot;bakh&quot;: &quot;Erst sichern.&quot;, &quot;confirmbak&quot;: &quot;Beim Installieren kann verloren gehen, was WASP SOUNDSYSTEM CHOPPAH gespeichert hat.&quot;, &quot;bakok&quot;: &quot;Ich habe gesichert oder nichts zu behalten.&quot;, &quot;backuplink&quot;: &quot;WASP SOUNDSYSTEM CHOPPAH sichern&quot;, &quot;confirmgo&quot;: &quot;Install&quot;, &quot;confirmcancel&quot;: &quot;Abbrechen&quot;, &quot;bootstart&quot;: &quot;m-bootloader wird installiert&quot;, &quot;bootwrite&quot;: &quot;m-bootloader wird installiert: das FM-1 startet von selbst neu&quot;, &quot;bootdone&quot;: &quot;Fertig, mit m-bootloader&quot;, &quot;stockdamaged&quot;: &quot;Die Datei ist beschädigt. Noch einmal herunterladen.&quot;, &quot;pickh&quot;: &quot;Hat das FM-1 einen anderen Namen?&quot;, &quot;pickwhy&quot;: &quot;Ein Computer kann den Anschluss eines FM-1 unter einem anderen Namen zeigen. Steht dein FM-1 in dieser Liste, dort auf Versuchen drücken.&quot;, &quot;tryport&quot;: &quot;Versuchen&quot;, &quot;pickwait&quot;: &quot;Fragt…&quot;, &quot;pickempty&quot;: &quot;Keine anderen MIDI-Anschlüsse.&quot;, &quot;picknone&quot;: &quot;Auf {port} hat kein FM-1 geantwortet.&quot;, &quot;pickok&quot;: &quot;{id} auf {port} gefunden. Der Browser merkt es sich. Noch einmal drücken.&quot;, &quot;res&quot;: &quot;Daten von WASP SOUNDSYSTEM CHOPPAH werden geschrieben&quot;, &quot;resdone&quot;: &quot;Fertig, auch die Daten sind geschrieben.&quot;, &quot;resother&quot;: &quot;Fehlercode &quot;},
+  de: {&quot;intro&quot;: &quot;FM-1 per USB anschließen, dann Install drücken. Geht in Chrome oder Edge; der Browser fragt einmal nach MIDI: erlauben.&quot;, &quot;newtab&quot;: &quot; (öffnet in einem neuen Tab)&quot;, &quot;progress&quot;: &quot;Fortschritt&quot;, &quot;pct&quot;: &quot;, {n} Prozent&quot;, &quot;warn&quot;: &quot;Während des Schreibens das USB-Kabel nicht ziehen.&quot;, &quot;install&quot;: &quot;Install&quot;, &quot;other&quot;: &quot;English&quot;, &quot;manual&quot;: &quot;Zurück zu WASP CHOPPER&quot;, &quot;direct&quot;: &quot;Das USB-Kabel direkt an den Computer stecken, ohne Hub. Ein Programmieradapter ist nicht nötig.&quot;, &quot;brick&quot;: &quot;Startet das FM-1 nicht mehr, kann ein Mac die Original-Firmware zurückspielen:&quot;, &quot;bricklink&quot;: &quot;ein FM-1 retten, das nicht mehr startet&quot;, &quot;back&quot;: &quot;Zurück zur Original-Firmware geht unten mit „Zurück zur Original-Firmware“ oder mit M-VAVEs eigenem Updater M-UPGRADE (Downloads → PC Software → M-UPGRADE).&quot;, &quot;stockh&quot;: &quot;Zurück zur Original-Firmware&quot;, &quot;stockwhy&quot;: &quot;Das schreibt M-VAVEs eigene FM-1-Firmware zurück, über dasselbe USB-Kabel. Was WASP CHOPPER gespeichert hat, kann verloren gehen.&quot;, &quot;stock1&quot;: &quot;M-VAVEs FM-1-Firmware herunterladen:&quot;, &quot;stock2&quot;: &quot;Die heruntergeladene Datei wählen:&quot;, &quot;stock3&quot;: &quot;Das FM-1 per USB anschließen und unten drücken.&quot;, &quot;stockinstall&quot;: &quot;Original-Firmware installieren&quot;, &quot;stockok&quot;: &quot;Das ist M-VAVEs FM-1-Firmware, die Prüfsumme stimmt. Zum Installieren drücken.&quot;, &quot;stockbad&quot;: &quot;Das ist nicht M-VAVEs FM-1-Firmware. Die Datei über den Link oben nehmen.&quot;, &quot;stockdone&quot;: &quot;Fertig. Das FM-1 ist mit seiner Original-Firmware neu gestartet.&quot;, &quot;nomidi&quot;: &quot;Dieser Browser kann das nicht. Die Seite in Chrome oder Edge am Computer öffnen.&quot;, &quot;loadfail&quot;: &quot;Konnte nicht laden: &quot;, &quot;start&quot;: &quot;Start&quot;, &quot;verify&quot;: &quot;Prüfen&quot;, &quot;loader&quot;: &quot;Wechsel in den Update-Modus&quot;, &quot;write&quot;: &quot;Schreiben&quot;, &quot;reboot&quot;: &quot;Neustart&quot;, &quot;done&quot;: &quot;Fertig&quot;, &quot;stopped&quot;: &quot;Abgebrochen. USB-Kabel neu einstecken und noch einmal Install drücken.&quot;, &quot;error&quot;: &quot;Fehler: &quot;, &quot;denied&quot;: &quot;MIDI-Zugriff (SysEx) wurde nicht erlaubt. In den Website-Einstellungen (Adressleiste) MIDI erlauben und noch einmal Install drücken.&quot;, &quot;notfound&quot;: &quot;Kein FM-1 gefunden. USB-Kabel prüfen (ein Datenkabel), andere Apps und Tabs mit MIDI schließen und noch einmal Install drücken.&quot;, &quot;model&quot;: &quot;Das angeschlossene Gerät ist kein FM-1.&quot;, &quot;lost&quot;: &quot;Die USB-Verbindung ist abgebrochen. Neu einstecken und noch einmal Install drücken.&quot;, &quot;noloader&quot;: &quot;Das FM-1 im Update-Modus wurde nicht gefunden. USB-Kabel neu einstecken und noch einmal Install drücken (es bleibt im Update-Modus, bis es fertig ist).&quot;, &quot;noreturn&quot;: &quot;Das FM-1 hat sich nicht zurückgemeldet. Aus- und wieder einschalten.&quot;, &quot;mismatch&quot;: &quot;Geschrieben, aber das FM-1 meldet eine andere Version: &quot;, &quot;badpkg&quot;: &quot;Die Datei ist beschädigt. Die Seite neu laden.&quot;, &quot;leave&quot;: &quot;Schreibt. Die Seite nicht schließen.&quot;, &quot;license&quot;: &quot;MPL-2.0, ohne Gewähr. Quellcode:&quot;, &quot;reporth&quot;: &quot;Ein Problem melden&quot;, &quot;reportwhy&quot;: &quot;Ist das FM-1 abgestürzt, nicht ausschalten: per USB anschließen und unten drücken. Der Absturzbericht übersteht einen Neustart, aber kein Ausschalten. Kopieren und mit einer kurzen Beschreibung schicken.&quot;, &quot;reportread&quot;: &quot;Absturzbericht lesen&quot;, &quot;reportcopy&quot;: &quot;Kopieren&quot;, &quot;reportlabel&quot;: &quot;Absturzbericht&quot;, &quot;reportwait&quot;: &quot;Liest…&quot;, &quot;reportnone&quot;: &quot;Keine Antwort. Läuft auf dem FM-1 WASP CHOPPER?&quot;, &quot;reportok&quot;: &quot;Gelesen. Kopieren und schicken.&quot;, &quot;reportcopied&quot;: &quot;Kopiert.&quot;, &quot;mboot&quot;: &quot;Auch m-bootloader installieren: PLAY beim Einschalten halten öffnet ein Rettungsmenü, REC den Update-Modus, auch wenn eine Firmware nicht startet.&quot;, &quot;mbootwhy&quot;: &quot;Ein offener Bootloader von Julius Vitkauskas (MIT). Er ersetzt M-VAVEs Bootloader und bleibt bei Firmware-Updates; „Zurück zur Original-Firmware“ stellt M-VAVEs wieder her. WIPE USER DATA in seinem Menü löscht alles, was Firmwares gespeichert haben.&quot;, &quot;confirmh&quot;: &quot;Vor dem Installieren&quot;, &quot;confirm1&quot;: &quot;Beim Schreiben zeigt das FM-1 UPDATING und einen Balken oder bleibt dunkel. USB-Kabel nicht ziehen und nicht ausschalten, bis hier Fertig steht. Das kann ein paar Minuten dauern.&quot;, &quot;confirmboot&quot;: &quot;m-bootloader wird nach der Firmware geschrieben: das FM-1 startet dafür noch einmal neu.&quot;, &quot;bakh&quot;: &quot;Erst sichern.&quot;, &quot;confirmbak&quot;: &quot;Beim Installieren kann verloren gehen, was WASP CHOPPER gespeichert hat.&quot;, &quot;bakok&quot;: &quot;Ich habe gesichert oder nichts zu behalten.&quot;, &quot;backuplink&quot;: &quot;WASP CHOPPER sichern&quot;, &quot;confirmgo&quot;: &quot;Install&quot;, &quot;confirmcancel&quot;: &quot;Abbrechen&quot;, &quot;bootstart&quot;: &quot;m-bootloader wird installiert&quot;, &quot;bootwrite&quot;: &quot;m-bootloader wird installiert: das FM-1 startet von selbst neu&quot;, &quot;bootdone&quot;: &quot;Fertig, mit m-bootloader&quot;, &quot;stockdamaged&quot;: &quot;Die Datei ist beschädigt. Noch einmal herunterladen.&quot;, &quot;pickh&quot;: &quot;Hat das FM-1 einen anderen Namen?&quot;, &quot;pickwhy&quot;: &quot;Ein Computer kann den Anschluss eines FM-1 unter einem anderen Namen zeigen. Steht dein FM-1 in dieser Liste, dort auf Versuchen drücken.&quot;, &quot;tryport&quot;: &quot;Versuchen&quot;, &quot;pickwait&quot;: &quot;Fragt…&quot;, &quot;pickempty&quot;: &quot;Keine anderen MIDI-Anschlüsse.&quot;, &quot;picknone&quot;: &quot;Auf {port} hat kein FM-1 geantwortet.&quot;, &quot;pickok&quot;: &quot;{id} auf {port} gefunden. Der Browser merkt es sich. Noch einmal drücken.&quot;, &quot;res&quot;: &quot;Daten von WASP CHOPPER werden geschrieben&quot;, &quot;resdone&quot;: &quot;Fertig, auch die Daten sind geschrieben.&quot;, &quot;resother&quot;: &quot;Fehlercode &quot;},
   en: {
     intro: &quot;Connect the FM-1 by USB, then press Install. It works in Chrome or Edge; the browser asks once to allow MIDI: allow it.&quot;,
     newtab: &quot; (opens in a new tab)&quot;, progress: &quot;Progress&quot;, pct: &quot;, {n} percent&quot;,
     warn: &quot;Do not unplug the USB cable while writing.&quot;,
     install: &quot;Install&quot;, other: &quot;日本語&quot;,
-    manual: &quot;Back to WASP SOUNDSYSTEM CHOPPAH&quot;,
+    manual: &quot;Back to WASP CHOPPER&quot;,
     direct: &quot;Connect the USB cable directly to the computer. No probe or Transporter is needed.&quot;,
     brick: &quot;If the FM-1 no longer starts, a Mac can put the stock firmware back:&quot;,
     bricklink: &quot;recovering an FM-1 that won&#x27;t start&quot;,
     back: &quot;To go back to the official firmware, use \&quot;Back to the stock firmware\&quot; below, or M-VAVE&#x27;s own updater, M-UPGRADE (Downloads → PC Software → M-UPGRADE). M-UPGRADE 3.11 finds the version on this page, not older ones (it says \&quot;A USB MIDI device is present but did not answer\&quot;): use the button below for those.&quot;,
     stockh: &quot;Back to the stock firmware&quot;,
-    stockwhy: &quot;This writes M-VAVE&#x27;s own FM-1 firmware back, from WASP SOUNDSYSTEM CHOPPAH (or its safe mode, or another firmware with the same update entry) over the same USB cable. What WASP SOUNDSYSTEM CHOPPAH saved may be lost.&quot;,
+    stockwhy: &quot;This writes M-VAVE&#x27;s own FM-1 firmware back, from WASP CHOPPER (or its safe mode, or another firmware with the same update entry) over the same USB cable. What WASP CHOPPER saved may be lost.&quot;,
     stock1: &quot;Download M-VAVE&#x27;s FM-1 firmware:&quot;,
     stock2: &quot;Choose the file you downloaded:&quot;,
     stock3: &quot;Connect the FM-1 by USB and press the button below.&quot;,
@@ -1645,19 +1646,19 @@ const TEXT = {
     reporth: &quot;Report a problem&quot;,
     reportwhy: &quot;If the FM-1 crashed, don&#x27;t switch it off: connect it by USB and press the button below. The crash record survives a restart, but not switching off. Copy what appears and send it, with what you were doing at the time.&quot;,
     reportread: &quot;Read the crash report&quot;, reportcopy: &quot;Copy&quot;, reportlabel: &quot;Crash report&quot;,
-    reportwait: &quot;Reading…&quot;, reportnone: &quot;No answer. Check that the FM-1 is running WASP SOUNDSYSTEM CHOPPAH.&quot;,
+    reportwait: &quot;Reading…&quot;, reportnone: &quot;No answer. Check that the FM-1 is running WASP CHOPPER.&quot;,
     reportok: &quot;Read. Copy it and send it.&quot;, reportcopied: &quot;Copied.&quot;,
     mboot: &quot;Also install m-bootloader: hold PLAY while switching on for a recovery menu, or REC for update mode, even when a firmware won&#x27;t start.&quot;,
     mbootwhy: &quot;An open bootloader by Julius Vitkauskas (MIT). It replaces M-VAVE&#x27;s bootloader and stays through firmware updates; \&quot;Back to the stock firmware\&quot; puts M-VAVE&#x27;s back. Its menu&#x27;s WIPE USER DATA erases everything firmwares have saved.&quot;,
     confirmh: &quot;Before you install&quot;,
     confirm1: &quot;While it is written, the FM-1&#x27;s screen shows UPDATING and a bar, or stays dark. Don&#x27;t unplug the USB cable or switch the FM-1 off until this page says Done. It can take several minutes.&quot;,
     confirmboot: &quot;m-bootloader is written after the firmware: the FM-1 restarts once more for it.&quot;,
-    bakh: &quot;Back up first.&quot;, confirmbak: &quot;Installing can lose what WASP SOUNDSYSTEM CHOPPAH has saved.&quot;,
+    bakh: &quot;Back up first.&quot;, confirmbak: &quot;Installing can lose what WASP CHOPPER has saved.&quot;,
     bakok: &quot;I&#x27;ve backed up, or have nothing to keep.&quot;,
-    backuplink: &quot;Back up WASP SOUNDSYSTEM CHOPPAH&quot;, confirmgo: &quot;Install&quot;, confirmcancel: &quot;Cancel&quot;,
+    backuplink: &quot;Back up WASP CHOPPER&quot;, confirmgo: &quot;Install&quot;, confirmcancel: &quot;Cancel&quot;,
     bootstart: &quot;Installing m-bootloader&quot;, bootwrite: &quot;Installing m-bootloader: the FM-1 restarts by itself&quot;,
     bootdone: &quot;Done, with m-bootloader&quot;,
-    bootrefused: &quot;WASP SOUNDSYSTEM CHOPPAH is installed, but m-bootloader could not be: nothing else was changed.&quot;,
+    bootrefused: &quot;WASP CHOPPER is installed, but m-bootloader could not be: nothing else was changed.&quot;,
     stockdamaged: &quot;That file is damaged. Download it again.&quot;,
     stockunknown: &quot;That is M-VAVE&#x27;s FM-1 firmware, a version this page has no checksum for. The FM-1 checks it again before writing. Press the button to install it.&quot;,
     stockmodified: &quot;That file is not M-VAVE&#x27;s: it says it is a version whose checksum this page knows, and its checksum differs. Download it again from the link above.&quot;,
@@ -1666,12 +1667,12 @@ const TEXT = {
     tryport: &quot;Try&quot;, pickwait: &quot;Asking…&quot;, pickempty: &quot;No other MIDI ports.&quot;,
     picknone: &quot;No FM-1 answered on {port}.&quot;,
     pickok: &quot;Found {id} on {port}. This browser remembers it. Press the button again.&quot;,
-    res: &quot;Writing WASP SOUNDSYSTEM CHOPPAH&#x27;s data&quot;, resdone: &quot;Done, with WASP SOUNDSYSTEM CHOPPAH&#x27;s data written too.&quot;,
-    resfail: &quot;WASP SOUNDSYSTEM CHOPPAH is installed and works, but without WASP SOUNDSYSTEM CHOPPAH&#x27;s data until you install it again. Not written: &quot;,
+    res: &quot;Writing WASP CHOPPER&#x27;s data&quot;, resdone: &quot;Done, with WASP CHOPPER&#x27;s data written too.&quot;,
+    resfail: &quot;WASP CHOPPER is installed and works, but without WASP CHOPPER&#x27;s data until you install it again. Not written: &quot;,
     res2: &quot;the transfer stopped.&quot;, res7: &quot;the FM-1 could not erase its memory.&quot;, res8: &quot;the FM-1 could not write its memory.&quot;,
-    res10: &quot;the FM-1 is playing. Stop it, then install again.&quot;, res20: &quot;the file of WASP SOUNDSYSTEM CHOPPAH&#x27;s data is for another build of WASP SOUNDSYSTEM CHOPPAH.&quot;,
+    res10: &quot;the FM-1 is playing. Stop it, then install again.&quot;, res20: &quot;the file of WASP CHOPPER&#x27;s data is for another build of WASP CHOPPER.&quot;,
     res21: &quot;the FM-1 is still moving what it has saved. Switch it off and on, then install again.&quot;,
-    res22: &quot;what was written did not check.&quot;, resload: &quot;the file of WASP SOUNDSYSTEM CHOPPAH&#x27;s data did not load. Reload the page.&quot;,
+    res22: &quot;what was written did not check.&quot;, resload: &quot;the file of WASP CHOPPER&#x27;s data did not load. Reload the page.&quot;,
     resnoreturn: &quot;the FM-1 did not answer after the update.&quot;, reslost: &quot;the USB connection was lost.&quot;,
     resother: &quot;error code &quot;,
   },
@@ -1976,9 +1977,9 @@ $(&quot;pkgfile&quot;).addEventListener(&quot;change&quot;, async (e) =&gt; {
  * answers any page), else the copy next to this page */
 const RAW = &quot;https://raw.githubusercontent.com/polo317-wav/wasp-soundsystem-choppah-1/&quot;;
 /* (22 Dec 2026: two versions: the one worked on, without the TUTORIAL, and the one with it; each its branch) */
-const WASP_FW = {wasp: [RAW + &quot;wasp-firmware/wasp-soundsystem-choppah.fwsc&quot;, &quot;fw/wasp-soundsystem-choppah.fwsc&quot;],
-                 wasptut: [RAW + &quot;wasp-firmware-tutorial/wasp-soundsystem-choppah-tutorial.fwsc&quot;]};
-const WASP_NAME = {wasp: &quot;WASP SOUNDSYSTEM CHOPPAH&quot;, wasptut: &quot;WASP SOUNDSYSTEM CHOPPAH mit Tutorial&quot;};
+const WASP_FW = {wasp: [RAW + &quot;wasp-firmware/wasp-chopper.fwsc&quot;, &quot;fw/wasp-chopper.fwsc&quot;],
+                 wasptut: [RAW + &quot;wasp-firmware-tutorial/wasp-chopper-tutorial.fwsc&quot;]};
+const WASP_NAME = {wasp: &quot;WASP CHOPPER&quot;, wasptut: &quot;WASP CHOPPER mit Tutorial&quot;};
 for (const id of [&quot;wasp&quot;, &quot;wasptut&quot;]) $(id).addEventListener(&quot;click&quot;, async () =&gt; {
   $(id).disabled = true;
   say(id === &quot;wasp&quot; ? &quot;Lade die neueste WASP-Firmware ...&quot; : &quot;Lade die WASP-Firmware mit Tutorial ...&quot;);
@@ -4204,7 +4205,7 @@ const prefs = (() => { try { return JSON.parse(localStorage.getItem(PREFS_KEY) |
 const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* private window */ } };
 // which firmware runs: ?fw=loaf in the address, else the saved choice. Each keeps its own saved data.
 const FIRMWARES = { freetekno: { name: "FREETEKNO", store: "freetekno-emu-store" },
-                    loaf: { name: "WASP SOUNDSYSTEM CHOPPAH", store: "loafbreaker-emu-store",
+                    loaf: { name: "WASP CHOPPER", store: "loafbreaker-emu-store",
                             credit: "von DJ Poloch 23 · basiert auf LOAF BREAKER 0.9.137 von FLEXOR, das auf CHOPPAH aufbaut (MPL-2.0, Quelle: github.com/FLEXOR-R/loaf-breaker)." } };
 const FIRMWARE = (() => { const q = new URLSearchParams(location.search).get("fw"); return FIRMWARES[q] ? q : FIRMWARES[prefs.firmware] ? prefs.firmware : "loaf"; })();
 const STORE_KEY = FIRMWARES[FIRMWARE].store;

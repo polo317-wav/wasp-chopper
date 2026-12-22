@@ -46,10 +46,11 @@ const VOX = (() => {
     return x.subarray(a, b);
   }
   /* mono, trimmed, its peak at -0.5 dBFS, at the highest rate that fits the firmware's buffer (else cut there) */
-  function prepare(chans, rate) {
+  function prepare(chans, rate, maxSec) {        /* (maxSec: cut there first, the rate then picked for what is left) */
     const n = chans[0].length, mono = new Float32Array(n);
     for (const c of chans) for (let i = 0; i < n; i++) mono[i] += c[i] / chans.length;
-    const t = trim(mono, rate);
+    let t = trim(mono, rate), capped = false;
+    if (maxSec > 0 && t.length > Math.round(maxSec * rate)) { t = t.subarray(0, Math.round(maxSec * rate)); capped = true; }
     let out = null, cut = false;
     for (const r of RATES) {
       if (t.length * r / rate <= MAX_LEN) { out = resample(t, rate, r); out.rate = r; break; }
@@ -64,7 +65,7 @@ const VOX = (() => {
     for (let i = 0; i < out.length; i++) out[i] *= g;
     const fade = Math.min(out.length, Math.round(out.rate * 0.01));
     for (let i = 0; i < fade; i++) out[out.length - 1 - i] *= i / fade;
-    return { pcm: out, rate: out.rate, cut, seconds: out.length / out.rate };
+    return { pcm: out, rate: out.rate, cut, capped, seconds: out.length / out.rate };
   }
 
   /* ---------------------------------------------------------------- the cuts */
@@ -316,13 +317,23 @@ const VOX = (() => {
   function crc32(b) { let c = ~0; for (const v of b) c = CRC[(c ^ v) & 255] ^ (c >>> 8); return (~c) >>> 0; }
   /* its bars and tempo: as many whole bars as at about 170 BPM (1..4); the voice flag keeps its pitch anyway */
   function barsOf(seconds) {
-    const bars = clamp(Math.round(seconds * 170 / 240), 1, 8);
+    const bars = clamp(Math.round(seconds * 170 / 240), 1, MAX_BARS);
     return { bars, bpm: 240 * bars / seconds };
   }
   /* a measured voice: its bars from its 16ths at its own tempo (1..16; longer: the loop cuts it) */
   function timedBars(len, rate, bpm) {
     const total = Math.max(1, Math.round(len / (rate * 15 / bpm)));
-    return { bars: clamp(Math.ceil(total / 16 - 0.25), 1, 16), bpm, total };   /* (a tail of up to a quarter bar past the last: no bar of its own) */
+    return { bars: clamp(Math.ceil(total / 16 - 0.25), 1, MAX_BARS), bpm, total };   /* (a tail of up to a quarter bar past the last: no bar of its own) */
+  }
+  /* WASP (22 Dec 2026, DJ Poloch 23: "alle Samples auf 2 Takte maximal kürzen"): a voice at most two bars at its
+   * tempo, the rest cut off with a 10 ms fade */
+  const MAX_BARS = 2;
+  function capBars(pcm, rate, bpm) {
+    const max = Math.round(MAX_BARS * 16 * rate * 15 / bpm);
+    if (!(bpm > 0) || pcm.length <= max) return { pcm, capped: false };
+    const out = pcm.slice(0, max), fade = Math.min(max, Math.round(rate * 0.01));
+    for (let i = 0; i < fade; i++) out[max - 1 - i] *= i / fade;
+    return { pcm: out, capped: true };
   }
   function cleanName(s) { return (s || "").toUpperCase().replace(/[^A-Z0-9 +\-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 11) || "VOX"; }
   function buildBank(v) {                        /* {name, pcm, rate, slices} -> a bank of one voice slot */
@@ -487,7 +498,7 @@ const VOX = (() => {
     return { reply, info, readZone, writeZone };
   }
 
-  return { _cand: candidates, prepare, slices, detectBpm, slicesTimed, buildBank, readBank, splitBank, mergeBanks, bankBytes, adpcmDecode, link, cleanName, barsOf,
+  return { _cand: candidates, capBars, MAX_BARS, prepare, slices, detectBpm, slicesTimed, buildBank, readBank, splitBank, mergeBanks, bankBytes, adpcmDecode, link, cleanName, barsOf,
            ZONE_CAP, MAX_ZONE, NSL, BANK_VOICE, BANK_VTEMPO, timedBars };
 })();
 if (typeof module !== "undefined") module.exports = VOX;
