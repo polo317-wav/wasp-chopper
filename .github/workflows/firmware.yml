@@ -91,7 +91,7 @@ jobs:
           PKG="$(scripts/loaf_version.sh pkg "$V")"
           SHOW="$V"
           if [ "$GITHUB_REF_NAME" = dev ]; then   # (a TEST: the next release's number, its commits since loaf)
-            N="$(git rev-list --count origin/loaf..HEAD)"
+            N="$(git rev-list --count origin/main..HEAD 2>/dev/null || echo 0)"   # (WASP: a branch counted from main)
             SHOW="$V TEST $N"; V="$V-test$N"
             echo "TEST=1" >> "$GITHUB_ENV"
           elif [ "$GITHUB_REF_NAME" != loaf ]; then   # (0.9.75, FLEXOR: any other branch, pushed as perso/NAME or run by
