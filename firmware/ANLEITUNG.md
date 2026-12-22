@@ -36,10 +36,11 @@ eigene Menüseite **VOICE** für eigene Voice-Samples, gechoppt in 16 Slices wie
 
 ## Flasher
 
-Auf der Seite steckt der Web-Installer von fm1-base (MPL-2.0): FM-1 per USB anschließen, .fwsc-Datei wählen,
-Install (Chrome oder Edge, MIDI erlauben). Er schreibt jede fm1-base-Firmware und, im unteren Teil, die
-Original-Firmware von M-VAVE zurück. Eine .fwsc von WASP SOUNDSYSTEM CHOPPAH entsteht mit dem Patch (Abschnitt
-„Firmware fürs FM-1 bauen“).
+Auf der Webseite steckt der Web-Installer von fm1-base (MPL-2.0): FM-1 per USB anschließen, **„WASP-Firmware laden
+(neueste)“** drücken, dann **Install** (Chrome oder Edge, MIDI erlauben). Der Knopf holt die Firmware, die GitHub zuletzt
+gebaut hat (Branch `wasp-firmware`). Man kann auch eine eigene .fwsc-Datei wählen; im unteren Teil schreibt er die
+Original-Firmware von M-VAVE zurück. Gebaut wird die .fwsc bei jeder Änderung in `firmware/` automatisch
+(Workflow „WASP Firmware“, Release „WASP SOUNDSYSTEM CHOPPAH“).
 
 ## Die VOICE-Seite am FM-1
 

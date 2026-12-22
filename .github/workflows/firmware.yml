@@ -9,13 +9,12 @@
 # loaf-breaker-A.B.C-testN.fwsc (a draft: the Firmware Hub, which looks at the newest release, pre-releases too, never sees it)
 # (A.B.C the next release's number, N the commits on dev since loaf; its splash "A.B.C TEST N"). A release is dev merged
 # into loaf, when FLEXOR says so.
-name: LOAF BREAKER
+name: WASP Firmware
 
 on:
   push:
-    branches: [main, loaf, dev, "perso/**"]   # (WASP: every push to main builds the firmware)
-    # (was: [loaf, dev, "perso/**"])   # (perso/NAME: a PERSO draft of its own, FLEXOR 0.9.75; the site's atelier/ installs it)
-    paths-ignore: ["breaks/tests/**", ".github/workflows/tests.yml", "CLAUDE.md"]   # (the break tests' own: tests.yml)
+    branches: [main]
+    paths: ["firmware/**", ".github/workflows/firmware.yml"]   # (WASP: the firmware rebuilt when it changes; the website alone not)
   workflow_dispatch:
 
 permissions:
@@ -33,6 +32,9 @@ concurrency:                            # one release at a time, in order: no tw
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firmware     # (WASP: the firmware's own folder)
     steps:
       - uses: actions/checkout@v4
         with:
@@ -122,7 +124,7 @@ jobs:
           path: |
             ~/.jieli
             ~/fw-AC79_AIoT_SDK
-          key: jieli-${{ runner.os }}-${{ hashFiles('scripts/bootstrap.sh') }}
+          key: jieli-${{ runner.os }}-${{ hashFiles('firmware/scripts/bootstrap.sh') }}
 
       - name: fm1-base, JieLi toolchain and AC79 SDK files
         env:
@@ -252,7 +254,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         if: env.TEST != '1'
         with:
-          path: site
+          path: firmware/site
 
       - name: Soak (30 minutes of random play in the simulator)   # (a crash, a hang or silence at the end fails the run)
         if: false                        # (16 Nov 2026, FLEXOR: "pas besoin des soak test, juste publie": off; was env.TEST != '1')
@@ -270,7 +272,7 @@ jobs:
         if: always()
         with:
           name: screens-${{ env.VERSION }}
-          path: screens/
+          path: firmware/screens/
           if-no-files-found: ignore
 
       - name: TEST draft release (dev, the one before it replaced)
@@ -354,25 +356,11 @@ jobs:
           tag_name: loaf-v${{ env.VERSION }}
           target_commitish: ${{ github.sha }}
           name: LOAF BREAKER ${{ env.VERSION }}
-          body_path: release-notes.md
+          body_path: firmware/release-notes.md
           generate_release_notes: true
           make_latest: true
           files: |
-            app/build/loaf-breaker-${{ env.VERSION }}.fwsc
-            app/build/loaf-breaker-screens-${{ env.VERSION }}.zip
-            app/build/loaf-breaker-site-${{ env.VERSION }}.zip
-            app/build/loaf-breaker-size-${{ env.VERSION }}.txt
-
-  # The site on GitHub Pages, once Pages is on for the repository (Settings → Pages → Source: GitHub Actions). Until
-  # then this job fails on its own and the release above stands.
-  pages:
-    needs: build
-    if: github.ref_name == 'loaf'
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+            firmware/app/build/loaf-breaker-${{ env.VERSION }}.fwsc
+            firmware/app/build/loaf-breaker-screens-${{ env.VERSION }}.zip
+            firmware/app/build/loaf-breaker-site-${{ env.VERSION }}.zip
+            firmware/app/build/loaf-breaker-size-${{ env.VERSION }}.txt
