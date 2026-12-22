@@ -27,7 +27,7 @@ out = once(out, 'loaf: { name: "LOAF BREAKER", store: "loafbreaker-emu-store",\n
 out = once(out, 'FIRMWARES[prefs.firmware] ? prefs.firmware : "freetekno"; })();', 'FIRMWARES[prefs.firmware] ? prefs.firmware : "loaf"; })();')
 out = once(out, '<option value="freetekno">FREETEKNO</option><option value="loaf">LOAF BREAKER 0.9.137</option>',
            '<option value="loaf">WASP CHOPPER</option><option value="freetekno">FREETEKNO</option>')
-out = once(out, '<title>FREETEKNO in the browser</title>', '<title>WASP CHOPPER im Browser</title>\n<meta name="theme-color" content="#000000">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&amp;display=swap">')
+out = once(out, '<title>FREETEKNO in the browser</title>', '<title>WASP CHOPPER im Browser</title>\n<meta name="theme-color" content="#000000">\n<script>document.documentElement.classList.add("has3d")</script>')
 # 4. the flash kept in IndexedDB, the SysEx both ways, the voice panel told
 out = once(out, 'let appPart = null;', '''let appPart = null;
 /* the emulator's data area (its flash: your breaks and voices) kept in this browser, one record a firmware */
@@ -65,25 +65,31 @@ out = once(out, '  if (type === "fold") return [0.106 + drive * 0.894, 1];\n',
            '  if (type === "loud") { const g = dBlin(12 + drive * 44); return [g, 0.95]; }\n')
 # 5. the panel
 out = once(out, '</style>\n</head>', open(B + 'vox.css').read() + open(B + 'wasp_theme.css').read() + '</style>\n</head>')
-out = once(out, '</head>', '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">\n</head>')
 import html as _h
+NM = 'stage/node_modules/@fontsource/'
+FONTS = (('F_DELA', NM + 'dela-gothic-one/files/dela-gothic-one-latin-400-normal.woff2'), ('F_H4', NM + 'hanken-grotesk/files/hanken-grotesk-latin-400-normal.woff2'), ('F_H5', NM + 'hanken-grotesk/files/hanken-grotesk-latin-600-normal.woff2'))
 def _data(f, mime):
     return 'data:' + mime + ';base64,' + base64.b64encode(open(B + f, 'rb').read()).decode()
 _sec = open(B + 'wasp_sections.html').read()
-for k, f, m in (('GIF', 'assets/wasp_chopper_graffiti.gif', 'image/gif'), ('LOGO', 'assets/shot_logo.png', 'image/png'),
+for k, f, m in (('ART', 'assets/graffiti.webp', 'image/webp'), ('LOGO', 'assets/shot_logo.png', 'image/png'),
                 ('PERFORM', 'assets/shot_perform.png', 'image/png'), ('VOICE', 'assets/shot_voice.png', 'image/png'),
                 ('HOT', 'assets/shot_hot.png', 'image/png'), ('VFX', 'assets/shot_voicefx.png', 'image/png')):
     _sec = _sec.replace('{{' + k + '}}', _data(f, m))
 _sec = _sec.replace('{{FLASHER}}', _h.escape(open(B + 'flasher.html').read(), quote=True))
+for k, f in FONTS: out = once(out, '{{' + k + '}}', _data(f, 'font/woff2'))
 _part = lambda n: _sec.split('<!--' + n + '-->')[1].split('<!--')[0]
 out = once(out, '<main>\n', '<main>\n' + _part('HERO'))
+out = once(out, '<header>\n', _part('NAV') + '<header>\n')
+out = once(out, '<h2 class="sr">The FM-1</h2>', '<section class="emu" id="emulator" aria-label="Emulator">\n<h2 class="sr">Emulator</h2>')
 out = once(out, 'document.title = FIRMWARES[FIRMWARE].name + " in the browser";', 'document.title = FIRMWARES[FIRMWARE].name + " im Browser";')
-out = once(out, '<section class="rack" id="rack"', _part('NEWS') + _part('STEPS') + _part('DIFF') + open(B + 'vox_section.html').read() + '\n<section class="rack" id="rack"')
+out = once(out, '<section class="rack" id="rack"', '</section>\n' + _part('TAPE') + _part('NEWS') + _part('DIFF') + open(B + 'vox_section.html').read() + '\n<section class="rack" id="rack"')
 out = once(out, '<details class="speak" id="speak">', _part('TUTV') + _part('FLASH') + '<details class="speak" id="speak">')
 js = 'const VOX_PRESETS = ' + open(B + 'presets/presets.json').read().strip() + ';\n' + open(B + 'vox_core.js').read() + '\n' + open(B + 'vox_ui.js').read() + '\nVOXUI.init();\n'
 assert '</script' not in js
 out = once(out, 'FT_RACK.mount(document.getElementById("rack-root"));\n', 'FT_RACK.mount(document.getElementById("rack-root"));\n' + js)
 out = once(out, 'cpu.textContent = `FREETEKNO uses ${m.load}% of this computer\'s time`', 'cpu.textContent = `${FIRMWARES[FIRMWARE].name} uses ${m.load}% of this computer\'s time`')
+STAGE = '<script>' + open(B + 'stage/stage.min.js', encoding='utf-8').read().replace('</script', '<\\/script') + '</script>\n'
+i = out.rindex('</body>'); out = out[:i] + STAGE + out[i:]
 open(B + 'out.html', 'w', encoding='utf-8').write(out)
 print(len(out))
 
@@ -110,12 +116,14 @@ for k, f, m in (('LOGO', 'assets/shot_logo.png', 'image/png'), ('PERFORM', 'asse
     name = os.path.basename(f)
     shutil.copy(B + f, SITE + 'media/' + name)
     site = site.replace(_data(f, m), 'media/' + name)
-shutil.copy(B + 'gif/wasp_web.mp4', SITE + 'media/wasp_chopper_graffiti.mp4')
-shutil.copy(B + 'gif/poster.jpg', SITE + 'media/poster.jpg')
-shutil.copy(B + 'gif/wasp_chopper_graffiti.gif', SITE + 'media/wasp_chopper_graffiti.gif')
-gif_tag = re.search(r'<img src="data:image/gif;base64,[^"]*" width="720" height="656" alt="([^"]*)">', site)
-site = site[:gif_tag.start()] + ('<video src="media/wasp_chopper_graffiti.mp4" poster="media/poster.jpg" width="720" height="656" autoplay muted loop playsinline aria-label="'
-                                  + gif_tag.group(1) + '"></video>') + site[gif_tag.end():]
+shutil.copy(B + 'assets/graffiti.webp', SITE + 'media/graffiti.webp')
+site = once(site, _data('assets/graffiti.webp', 'image/webp'), 'media/graffiti.webp')
+shutil.copy(B + 'gif/wasp_chopper_graffiti.gif', SITE + 'media/wasp_chopper_graffiti.gif')   # (the README's)
+os.makedirs(SITE + 'lib')
+for k, f in FONTS:
+    shutil.copy(B + f, SITE + 'lib/' + os.path.basename(f)); site = once(site, _data(f, 'font/woff2'), 'lib/' + os.path.basename(f))
+shutil.copy(B + 'stage/stage.min.js', SITE + 'lib/stage.js')
+site = once(site, STAGE, '<script defer src="lib/stage.js"></script>\n')
 for f in os.listdir(B + 'presets'):
     if f.endswith('.bank'):
         shutil.copy(B + 'presets/' + f, SITE + 'voices/' + f)

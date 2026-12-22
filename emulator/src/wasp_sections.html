@@ -1,32 +1,43 @@
-<!--HERO-->
-<section class="wasp-hero" aria-labelledby="hero-h">
-  <div class="wasp-hero-txt">
-    <h2 id="hero-h"><span class="wasp-brand">WASP</span> <span class="wasp-brand2">CHOPPER</span></h2>
-    <svg class="wasp-drip" viewBox="0 0 240 26" aria-hidden="true" focusable="false"><path d="M0 3h240v3h-12c-2 0-2 2-2 4v9a2.5 2.5 0 0 1-5 0V9c0-2-1-3-3-3H151c-2 0-2 1-2 3v4a2 2 0 0 1-4 0V9c0-2-1-3-3-3H64c-2 0-2 1-2 3v12a2.5 2.5 0 0 1-5 0V9c0-2-1-3-3-3H0z"/></svg>
-    <p class="wasp-lead1">Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals im Takt: eine Firmware für das M-VAVE FM-1.
-      Hier im Browser ausprobieren und mit einem Klick aufs Gerät spielen.</p>
-    <p class="wasp-by">Von DJ Poloch 23 · basiert auf LOAF BREAKER 0.9.137 von FLEXOR</p>
-    <div class="wasp-cta">
-      <a class="wasp-btn" href="#wasp-flash">Aufs FM-1 spielen</a>
-      <a class="wasp-btn2" href="#device">Im Browser ausprobieren</a>
-    </div>
-  </div>
-  <figure class="wasp-hero-gif">
-    <img src="{{GIF}}" width="720" height="656" alt="Das WASP CHOPPER Graffiti von DJ Poloch 23, gelb und orange auf Schwarz, glitcht ins Bild">
-  </figure>
-</section>
-<nav class="wasp-jump" aria-label="Auf dieser Seite">
-  <a href="#device">Emulator</a><a href="#wasp-news">Update News</a><a href="#wasp-steps">So geht's</a><a href="#wasp-diff">Was ist neu</a><a href="#vox">Voice Chop</a><a href="#rack">FX-Rack</a><a href="#wasp-tutorial">Tutorial-Version</a><a href="#wasp-flash">Aufs FM-1 spielen</a>
+<!--NAV-->
+<nav class="top" aria-label="Auf dieser Seite">
+  <a class="top-name" href="#tour">WASP CHOPPER</a>
+  <details><summary>Menü</summary><div class="top-links">
+    <a href="#emulator">Emulator</a><a href="#wasp-news">Update News</a><a href="#wasp-diff">Funktionen</a><a href="#vox">Voice Chop</a><a href="#rack">FX-Rack</a><a href="#wasp-tutorial">Tutorial-Version</a>
+  </div></details>
+  <a class="top-flash" href="#wasp-flash">Aufs FM-1 spielen</a>
 </nav>
+<!--HERO-->
+<section class="tour" id="tour" aria-labelledby="hero-h">
+  <div class="stage" id="stage">
+    <img class="hero-art" src="{{ART}}" width="1034" height="943" alt="Das WASP CHOPPER Graffiti von DJ Poloch 23, gelb und orange auf Schwarz">
+    <canvas id="fm3d" role="img" aria-label="Das FM-1 in 3D: Es setzt sich zusammen und dreht sich beim Scrollen durch die vier Schritte"></canvas>
+    <div class="hero-copy">
+      <h2 id="hero-h">Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals auf dem M-VAVE FM-1</h2>
+      <p>Eine Firmware von DJ Poloch 23, gebaut auf LOAF BREAKER von FLEXOR.</p>
+      <div class="cta"><a class="btn1" href="#wasp-flash">Aufs FM-1 spielen</a><a class="btn2" href="#emulator">Im Browser ausprobieren</a></div>
+    </div>
+    <ol class="tour-steps" aria-label="So geht's">
+      <li class="tour-step"><img data-shot="logo" src="{{LOGO}}" width="240" height="240" alt="Bildschirm des FM-1: das WASP CHOPPER Graffiti"><h3>Einschalten</h3><p>Das Graffiti glitcht ins Bild. Die Vocals REGGAE, AUTOTUNE und DANCING sind schon geladen.</p></li>
+      <li class="tour-step"><img data-shot="perform" src="{{PERFORM}}" width="240" height="240" alt="Bildschirm: PERFORM mit dem Break und seinen Slices"><h3>PLAY drücken</h3><p>Der Break läuft. Die 16 weißen Tasten spielen seine Slices, die schwarzen Rolls und Effekte.</p></li>
+      <li class="tour-step"><img data-shot="voice" src="{{VOICE}}" width="240" height="240" alt="Bildschirm: VOICE-Seite mit Wellenform und 16 Slices"><h3>HOME bis VOICE</h3><p>Die Stimme läuft im Takt mit. Eine weiße Taste springt auf ihren Slice.</p></li>
+      <li class="tour-step"><img data-shot="hot" src="{{HOT}}" width="240" height="240" alt="Bildschirm: Effekt-Slot mit HOT DRIVE und seiner Kurve"><h3>FX, dann PRESETS</h3><p>Hinter CLIP kommen die beiden neuen Verzerrer HOT DRIVE und LOUD DIST.</p></li>
+      <li class="tour-step tour-end"><h3>Jetzt du</h3><p>Direkt hier drunter läuft die echte Firmware im Browser.</p></li>
+    </ol>
+  </div>
+  <span class="tour-mark" id="wasp-steps"></span>
+</section>
+<!--TAPE-->
+<div class="tape" aria-label="Super duper hardcore chopper"><div class="tape-run"><span>SUPER DUPER HARDCORE CHOPPER <i></i></span></div></div>
 <!--NEWS-->
-<section class="wasp-sec" id="wasp-news" aria-labelledby="news-h">
-  <h2 id="news-h">Update News</h2>
+<section class="band cream" id="wasp-news" aria-labelledby="news-h">
+  <div class="in">
+<h2 id="news-h">Update News</h2>
   <p class="wasp-lead">Was mit jedem Update dazukommt, das neueste oben. Die Firmware ist noch in der Alpha, deshalb tragen die Versionen 0.0.x. Der Knopf „WASP-Firmware laden (neueste)“ holt immer die aktuelle Version.</p>
   <div class="wasp-news">
     <article class="wasp-upd wasp-upd-new">
-      <header><b>0.0.12</b><span>22. Dezember 2026</span></header>
+      <header><b>0.0.13</b><span>23. Dezember 2026</span></header>
       <div class="wasp-upd-body">
-        <img src="{{VFX}}" width="240" height="240" alt="Bildschirm: der Tab VOICE FX mit SLICER 1/16, DELAY 32 %, FILTER LP 32 %">
+        <img data-in="-3" src="{{VFX}}" width="240" height="240" alt="Bildschirm: der Tab VOICE FX mit SLICER 1/16, DELAY 32 %, FILTER LP 32 %">
         <ul>
           <li><b>Neuer Tab VOICE FX</b> gleich neben VOICE: K1 SLICER zerhackt die Stimme im Takt, K2 DELAY schickt sie ins Echo, K3 FILTER (links Tiefpass, rechts Hochpass), K4 CRUSH. Die Effekte bleiben an, bis du sie zurückdrehst.</li>
           <li><b>Farbige Wellenform</b> auf VOICE wie bei einem XDJ: leise Stellen orange, das meiste gelb, die lautesten fast weiß.</li>
@@ -36,6 +47,10 @@
           <li><b>Jede Stimme höchstens 2 Takte.</b> Der Voice Chop auf dieser Seite schneidet längere Samples ab, das FM-1 auch bei älteren Stimmen. AUTOTUNE ist dadurch kurz und klingt besser (22 kHz statt 11 kHz).</li>
         </ul>
       </div>
+    </article>
+    <article class="wasp-upd">
+      <header><b>Webseite</b><span>23. Dezember 2026</span></header>
+      <ul><li><b>Komplett neu gestaltet:</b> Oben dreht sich ein FM-1 in 3D und zeigt beim Scrollen die vier ersten Schritte. Direkt darunter kommt der Emulator.</li></ul>
     </article>
     <article class="wasp-upd">
       <header><b>0.0.7</b><span>22. Dezember 2026</span></header>
@@ -50,64 +65,33 @@
       <ul><li>Neue Gestaltung der Seite, eine überarbeitete Graffiti-Animation und der Flasher auf Deutsch.</li></ul>
     </article>
   </div>
-</section>
-<!--STEPS-->
-<section class="wasp-sec" id="wasp-steps" aria-labelledby="steps-h">
-  <h2 id="steps-h">So geht's</h2>
-  <p class="wasp-lead">Vier Schritte im Emulator oben, am FM-1 genauso.</p>
-  <ol class="wasp-steps">
-    <li><img src="{{LOGO}}" width="240" height="240" alt="Bildschirm des FM-1: das Bootlogo, das WASP CHOPPER Graffiti"><b>Einschalten</b><span>„Switch on“ drücken. Das Graffiti glitcht ins Bild, die Vocals REGGAE, AUTOTUNE und DANCING sind schon geladen.</span></li>
-    <li><img src="{{PERFORM}}" width="240" height="240" alt="Bildschirm: PERFORM mit dem Break und seinen Slices"><b>PLAY</b><span>Der Break läuft. Die 16 weißen Tasten spielen seine Slices, die schwarzen Rolls und Effekte.</span></li>
-    <li><img src="{{VOICE}}" width="240" height="240" alt="Bildschirm: VOICE-Seite mit Oszilloskop und 16 Slices"><b>HOME bis VOICE</b><span>Die Stimme läuft im Takt mit. Eine weiße Taste springt auf ihren Slice.</span></li>
-    <li><img src="{{HOT}}" width="240" height="240" alt="Bildschirm: Effekt-Slot mit HOT DRIVE und seiner Kurve"><b>FX, dann PRESETS</b><span>Hinter CLIP kommen HOT DRIVE und LOUD DIST.</span></li>
-  </ol>
+</div>
 </section>
 <!--DIFF-->
-<section class="wasp-sec" id="wasp-diff" aria-labelledby="diff-h">
-  <h2 id="diff-h">Was ist neu gegenüber LOAF BREAKER</h2>
-  <p class="wasp-lead">Alles aus LOAF BREAKER bleibt: Breaks, Kicks, Drums, Sequencer, BRK SEQ, CHAOS, Songs und Effekte. Dazu kommt:</p>
-  <div class="wasp-feature">
-    <div class="wasp-feature-pics">
-      <img src="{{VOICE}}" width="240" height="240" alt="Bildschirm: die VOICE-Seite mit 16 Slices">
+<section class="band black" id="wasp-diff" aria-labelledby="diff-h"><div class="in">
+  <h2 id="diff-h">Was WASP CHOPPER zu LOAF BREAKER dazupackt</h2>
+  <p class="wasp-lead">Alles aus LOAF BREAKER bleibt: Breaks, Kicks, Drums, Sequencer, BRK SEQ, CHAOS, Songs und Effekte.</p>
+  <div class="f-voice">
+    <img data-in="-2" src="{{VOICE}}" width="240" height="240" alt="Bildschirm: die VOICE-Seite mit 16 Slices">
+    <div>
+      <h3>Eigene Vocals, im Takt gestreckt</h3>
+      <p>Die VOICE-Seite kommt gleich nach PERFORM. Deine Samples liegen dort in 16 Slices, gechoppt wie die Amen-Breaks. Die Webseite erkennt das Tempo einer Stimme, das FM-1 streckt sie live auf das Tempo des Tracks, und die Tonhöhe bleibt gleich.</p>
       <svg viewBox="0 0 240 150" role="img" aria-label="Schema: eine Stimme mit 150 BPM wird auf 170 BPM gestreckt; ihre Silben landen auf dem neuen Raster, die Tonhöhe bleibt">
-        <g stroke="#34342f"><path d="M10 20v50M40 20v50M70 20v50M100 20v50M130 20v50M160 20v50M190 20v50M220 20v50"/><path d="M10 85v50M36.5 85v50M63 85v50M89.5 85v50M116 85v50M142.5 85v50M169 85v50M195.5 85v50M222 85v50"/></g>
-        <text x="10" y="14" fill="#a9a8a1" font-size="10" font-family="Barlow, sans-serif">Stimme, 150 BPM</text>
-        <text x="10" y="148" fill="#a9a8a1" font-size="10" font-family="Barlow, sans-serif">Track, 170 BPM · gleiche Tonhöhe</text>
-        <g fill="none" stroke="#ffd400" stroke-width="2"><path d="M10 45c4-18 8 18 12 0s8-14 12 0M70 45c4-20 8 20 12 0s8-14 12 0s6-10 10 0M130 45c4-18 8 18 12 0s8-12 12 0M190 45c4-20 8 20 12 0s6-12 10 0"/>
+        <g stroke="#3a3a34"><path d="M10 20v50M40 20v50M70 20v50M100 20v50M130 20v50M160 20v50M190 20v50M220 20v50"/><path d="M10 85v50M36.5 85v50M63 85v50M89.5 85v50M116 85v50M142.5 85v50M169 85v50M195.5 85v50M222 85v50"/></g>
+        <text x="10" y="14" fill="#a9a8a1" font-size="10" font-family="'Hanken Grotesk', sans-serif">Stimme, 150 BPM</text>
+        <text x="10" y="148" fill="#a9a8a1" font-size="10" font-family="'Hanken Grotesk', sans-serif">Track, 170 BPM · gleiche Tonhöhe</text>
+        <g fill="none" stroke="#fbd200" stroke-width="2"><path d="M10 45c4-18 8 18 12 0s8-14 12 0M70 45c4-20 8 20 12 0s8-14 12 0s6-10 10 0M130 45c4-18 8 18 12 0s8-12 12 0M190 45c4-20 8 20 12 0s6-12 10 0"/>
         <path d="M10 110c3.5-18 7 18 10.5 0s7-14 10.5 0M63 110c3.5-20 7 20 10.5 0s7-14 10.5 0s5-10 9 0M116 110c3.5-18 7 18 10.5 0s7-12 10.5 0M169 110c3.5-20 7 20 10.5 0s5-12 9 0"/></g>
         <g stroke="#85847d" stroke-dasharray="3 3"><path d="M10 72L10 83M70 72L63 83M130 72L116 83M190 72L169 83"/></g>
       </svg>
-    </div>
-    <div class="wasp-feature-txt">
-      <h3>Eigene Vocals, im Takt gestreckt</h3>
-      <p>Die VOICE-Seite kommt gleich nach PERFORM. Deine Samples liegen dort in 16 Slices, gechoppt wie die Amen-Breaks.
-        Die Webseite erkennt das Tempo einer Stimme, das FM-1 streckt sie live auf das Tempo des Tracks, und die Tonhöhe bleibt
-        gleich. Jeder Slice kommt auf seiner eigenen 16tel.</p>
-      <p>Weiße Taste halten: Der Slice kommt auf der nächsten 16tel und wiederholt sich. Loslassen: Die Stimme läuft an der
-        richtigen Stelle weiter.</p>
-      <p>Die schwarzen Tasten spielen auf der VOICE-Seite ihre Effekte auf der Stimme: Rolls, Reverse, Freeze, Half Speed,
-        Bandstopp, Gate, Random, Filter und Dub. Der Break läuft dabei unverändert weiter.</p>
+      <p>Weiße Taste halten: Der Slice kommt auf der nächsten 16tel und wiederholt sich. Loslassen: Die Stimme läuft an der richtigen Stelle weiter. Die schwarzen Tasten legen Rolls, Reverse, Freeze, Half Speed, Bandstopp, Gate, Random, Filter und Dub auf die Stimme, der Break läuft unverändert weiter.</p>
     </div>
   </div>
-  <div class="wasp-pair">
-    <article class="wasp-card">
-      <img src="{{HOT}}" width="240" height="240" alt="Bildschirm: HOT DRIVE im Effekt-Slot">
-      <div><h3>HOT DRIVE und LOUD DIST</h3>
-      <p>Zwei neue Verzerrer in der FX-Kette. HOT DRIVE: zwei warme, schiefe Stufen mit Schub in den Mitten, im Geist des Electribe 2.
-        LOUD DIST: eine harte Wand mit viel Gain und hellem Biss.</p></div>
-    </article>
-    <article class="wasp-card">
-      <img src="{{VFX}}" width="240" height="240" alt="Bildschirm: der Tab VOICE FX">
-      <div><h3>VOICE FX</h3>
-      <p>Ein eigener Tab neben VOICE mit Slicer, Delay, Filter und Crush für die Stimme. Die Wellenform färbt sich dort und auf
-        VOICE nach der Lautstärke.</p></div>
-    </article>
-    <article class="wasp-card">
-      <img src="{{LOGO}}" width="240" height="240" alt="Bildschirm: das WASP CHOPPER Graffiti">
-      <div><h3>Der WASP-Look</h3>
-      <p>Gelb auf Schwarz mit gelben Lichtern. Beim Einschalten glitcht das WASP CHOPPER Graffiti von DJ Poloch 23 ins Bild.
-        Die anderen Skins bleiben wählbar.</p></div>
-    </article>
+  <div class="f-row">
+    <article class="f-vfx"><img data-shot="voicefx" data-in="2" src="{{VFX}}" width="240" height="240" alt="Bildschirm: der Tab VOICE FX">
+      <h3>VOICE FX</h3><p>Ein eigener Tab neben VOICE mit Slicer, Delay, Filter und Crush für die Stimme. Die Wellenform färbt sich nach der Lautstärke.</p></article>
+    <article class="f-hot"><img data-in="-2" src="{{HOT}}" width="240" height="240" alt="Bildschirm: HOT DRIVE im Effekt-Slot">
+      <div><h3>HOT DRIVE und LOUD DIST</h3><p>HOT DRIVE: zwei warme, schiefe Stufen mit Schub in den Mitten, im Geist des Electribe 2. LOUD DIST: eine harte Wand mit viel Gain und hellem Biss.</p></div></article>
   </div>
   <div class="wasp-tablewrap">
   <table class="wasp-table">
@@ -126,9 +110,10 @@
     </tbody>
   </table>
   </div>
-</section>
+</div></section>
 <!--TUTV-->
-<section class="wasp-sec" id="wasp-tutorial" aria-labelledby="tutv-h">
+<section class="band cream" id="wasp-tutorial" aria-labelledby="tutv-h">
+  <div class="in">
   <h2 id="tutv-h">Tutorial-Version</h2>
   <p class="wasp-lead">Die Firmware gibt es in zwei Versionen. In der normalen ist das Tutorial entfernt, damit Platz für neue Funktionen bleibt.
     Die Version mit Tutorial führt dich beim ersten Start in 21 Schritten durch das FM-1; die Tasten, die du drücken sollst, blinken.</p>
@@ -146,9 +131,10 @@
   </table>
   </div>
   <p class="wasp-lead" style="margin-top:16px">Wechseln geht jederzeit: einfach die andere Version im <a href="#wasp-flash">Flasher</a> aufspielen.</p>
-</section>
+</div></section>
 <!--FLASH-->
-<section class="wasp-sec" id="wasp-flash" aria-labelledby="flash-h">
+<section class="band yellow" id="wasp-flash" aria-labelledby="flash-h">
+  <div class="in">
   <h2 id="flash-h">Aufs FM-1 spielen</h2>
   <ol class="wasp-howto">
     <li>Einen <b>Computer</b> mit <b>Chrome oder Edge</b> nehmen. iPad, Handy, Safari und Firefox können das FM-1 nicht ansprechen.</li>
@@ -162,4 +148,4 @@
     <a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1#hilfe-bei-problemen">Hilfe bei Problemen</a>.</p>
   <iframe class="wasp-flasher" id="waspFlasher" title="Flasher" allow="midi" srcdoc="{{FLASHER}}"></iframe>
   <script>(() => { const f = document.getElementById("waspFlasher"), fit = () => { try { const d = f.contentDocument, h = Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0); if (h > 100 && Math.abs(f.offsetHeight - h - 4) > 2) f.style.height = (h + 4) + "px"; } catch (e) {} }; f.addEventListener("load", () => { fit(); setInterval(fit, 700); try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (e) {} }); })();</script>
-</section>
+</div></section>
