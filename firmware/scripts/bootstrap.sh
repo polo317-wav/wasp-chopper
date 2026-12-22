@@ -22,7 +22,7 @@ SDK_RAW="https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK/raw/$SDK_TAG/cpu/wl82/too
 say() { printf '\n== %s\n' "$*"; }
 
 say "1/4 fm1-base"
-[ -d .git ] || git init -q -b main
+git rev-parse --git-dir >/dev/null 2>&1 || git init -q -b main   # (WASP: inside the repo's firmware/ folder, never a new repo)
 if [ ! -f base/tools/build.py ]; then
     git submodule add "$FM1_BASE_URL" base 2>/dev/null || true
     git -C base fetch -q origin "$FM1_BASE_REF"
