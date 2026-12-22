@@ -302,14 +302,38 @@ static void v_to_gran(vv_t *v)           /* (WASP) a plain voice on by grains fr
     g_begin(v, &v->h[1], h->at, h->pred, h->idx, v->slast, 0.0f, 0, VG_LEN);
     v->gran = 1u;
 }
+static int v_want_gran(const vv_t *v)    /* (the tempo's speed off the pitch's: stretched by grains) */
+{
+    float p = sp_p(v), q = p > 0.0f ? sp_s() / p : 1.0f;
+    return q > 1.002f || q < 0.998f;
+}
+/* (WASP, 22 Dec 2026, DJ Poloch 23: "Rev noch an Tempo anpassen") backwards on the tempo: the scout walks back at the
+ * tempo's speed, every VG_HOP a grain begins where it is and reads backwards at the pitch's speed under the window (a
+ * grain's place in its s0); the first at its window's top */
+static void rev_gran_at(vv_t *v, float pos)
+{
+    v->gran = 1u;
+    v->spos = v->rpos = pos;
+    v->hc = 0u;
+    v->h[0].s0 = pos;
+    v->h[0].c = -1.0f;
+    v->h[0].s = 0.0f;
+    v->h[0].left = VG_HOP;
+    v->h[0].on = 1u;
+    v->h[1].on = 0u;
+}
 static void v_to_rev(vv_t *v, uint32_t lo)   /* (WASP) backwards from where it is, down to lo */
 {
+    float pos;
     if (!v->on || v->rev)
         return;
-    v->rpos = v->gran ? v->spos : (float)v->h[0].at - 1.0f + v->h[0].fr;
+    pos = v->gran ? v->spos : (float)v->h[0].at - 1.0f + v->h[0].fr;
+    v->rpos = pos;
     v->rlo = lo;
     v->rev = 1u;
     v->gran = 0u;
+    if (v_want_gran(v))
+        rev_gran_at(v, pos);
 }
 static void v_to_fwd(vv_t *v)            /* (WASP) forwards again from where it is */
 {
@@ -317,6 +341,8 @@ static void v_to_fwd(vv_t *v)            /* (WASP) forwards again from where it 
     uint32_t p;
     if (!v->on || !v->rev)
         return;
+    if (v->gran)
+        v->rpos = v->spos;
     p = v->rpos <= 0.0f ? 0u : (uint32_t)v->rpos;
     if (p >= v_len) {
         v_fade(v, 64u);
@@ -329,6 +355,8 @@ static void v_to_fwd(vv_t *v)            /* (WASP) forwards again from where it 
         v->end = v_len;
     g_begin(v, &v->h[0], p, pred, idx, pred, v->rpos - (float)p, 1, 0xFFFFFFFFu);
     v->h[1].on = 0u;
+    if (v_want_gran(v))                  /* (stretched: on by grains from there) */
+        v_to_gran(v);
 }
 /* slice k in the other voice, the last one faded out; for len samples at most (the GATE; -1 open); its level and pitch;
  * plain: read straight, no grains (FREEZE's loop) */
@@ -370,6 +398,8 @@ static void v_trig(int32_t k, int32_t len, float amp, float pm, int plain)
         v->gran = 0u;
         v->rpos = (float)(v_sl[k + 1] > v_sl[k] + 1u ? v_sl[k + 1] - 1u : v_sl[k]);
         v->rlo = v_sl[k];
+        if (!plain && (q > 1.002f || q < 0.998f))   /* (on the tempo, by grains) */
+            rev_gran_at(v, v->rpos);
     }
     v->g = 0.0f;
     v->gt = 1.0f;
@@ -430,6 +460,100 @@ static inline void v_out(vv_t *v, float *x, float *echo, uint32_t i, float y)
 }
 /* (WASP) a voice backwards: pieces decoded forwards into the stack, read from their ends */
 #define VR_BUF 384u
+static void rev_fill(int16_t *buf, int32_t lo, int32_t hi)   /* samples lo .. hi - 1 into buf */
+{
+    uint32_t c = (uint32_t)lo / cp_i, j;
+    int32_t pred, idx;
+    if (c >= VOX_CP)
+        c = VOX_CP - 1u;
+    pred = cp_pred[c];
+    idx = cp_idx[c];
+    for (j = c * cp_i; j < (uint32_t)hi; j++) {
+        int32_t s = vdec(&pred, &idx, j);
+        if (j >= (uint32_t)lo)
+            buf[j - (uint32_t)lo] = (int16_t)s;
+    }
+}
+#define VRG_M 128u                       /* (backwards by grains: a piece's samples at most) */
+static void v_run_rev_gran(vv_t *v, float *x, float *echo, uint32_t at, uint32_t n, float lvl)
+{
+    int16_t buf[VR_BUF];
+    float acc[VRG_M];
+    float rp = sp_p(v), rs = sp_s();
+    uint32_t i = 0, j, g;
+    if (rp > 2.5f)
+        rp = 2.5f;
+    if (rp < 1e-4f)
+        rp = 1e-4f;
+    while (i < n && v->on) {
+        uint32_t m = n - i;
+        if (m > VRG_M)
+            m = VRG_M;
+        if (m > VG_HOP - v->hc)          /* (a grain begins only between pieces) */
+            m = VG_HOP - v->hc;
+        for (j = 0; j < m; j++)
+            acc[j] = 0.0f;
+        for (g = 0; g < 2u; g++) {       /* each grain: its piece, backwards, windowed */
+            vg_t *h = &v->h[g];
+            int32_t hi, lo;
+            if (!h->on)
+                continue;
+            hi = (int32_t)h->s0 + 2;
+            if (hi > (int32_t)v_len)
+                hi = (int32_t)v_len;
+            lo = (int32_t)(h->s0 - rp * (float)m) - 2;
+            if (lo < (int32_t)v->rlo)
+                lo = (int32_t)v->rlo;
+            if (hi - lo > (int32_t)VR_BUF)
+                lo = hi - (int32_t)VR_BUF;
+            if (hi > lo)
+                rev_fill(buf, lo, hi);
+            for (j = 0; j < m && h->on; j++) {
+                float p = h->s0, c;
+                int32_t ip = (int32_t)p;
+                if (hi > lo && p >= (float)v->rlo && ip >= lo && ip + 1 < hi)
+                    acc[j] += ((float)buf[ip - lo] + ((float)buf[ip + 1 - lo] - (float)buf[ip - lo]) * (p - (float)ip)) *
+                              (1.0f / 32768.0f) * (0.5f - 0.5f * h->c);
+                h->s0 -= rp;
+                c = h->c;
+                h->c = c * VG_COS - h->s * VG_SIN;
+                h->s = h->s * VG_COS + c * VG_SIN;
+                if (--h->left == 0u)
+                    h->on = 0u;
+            }
+        }
+        for (j = 0; j < m; j++, i++) {   /* out, the voice's gain and the rest */
+            if (v->g != v->gt) {
+                v->g += v->g < v->gt ? v->gd : -v->gd;
+                if ((v->gt > 0.0f && v->g > v->gt) || (v->gt <= 0.0f && v->g < 0.0f))
+                    v->g = v->gt;
+            }
+            v->spos -= rs;
+            if (v->gt > 0.0f && v->spos < (float)v->rlo + 64.0f * (rs > 1e-4f ? rs : 1e-4f))
+                v_fade(v, 64u);
+            v_out(v, x, echo, at + i, acc[j] * v->g * lvl * v->amp);
+            if (v->left > 0 && --v->left == 0 && v->gt > 0.0f)
+                v_fade(v, 220u);
+            if (v->g <= 0.0f && v->gt <= 0.0f) {
+                v->on = 0u;
+                return;
+            }
+        }
+        v->rpos = v->spos;
+        v->hc += m;
+        if (v->hc >= VG_HOP) {           /* a grain from where the scout is */
+            vg_t *h = v->h[0].on ? &v->h[1] : &v->h[0];
+            v->hc = 0u;
+            if (v->spos > (float)v->rlo) {
+                h->s0 = v->spos;
+                h->c = 1.0f;
+                h->s = 0.0f;
+                h->left = VG_LEN;
+                h->on = 1u;
+            }
+        }
+    }
+}
 static void v_run_rev(vv_t *v, float *x, float *echo, uint32_t at, uint32_t n, float lvl)
 {
     int16_t buf[VR_BUF];
@@ -505,7 +629,10 @@ static void v_run(vv_t *v, float *x, float *echo, uint32_t at, uint32_t n, float
         return;
     }
     if (v->rev) {
-        v_run_rev(v, x, echo, at, n, lvl);
+        if (v->gran)
+            v_run_rev_gran(v, x, echo, at, n, lvl);
+        else
+            v_run_rev(v, x, echo, at, n, lvl);
         return;
     }
     rp = sp_p(v);
