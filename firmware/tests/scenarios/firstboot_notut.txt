@@ -1,0 +1,17 @@
+# WASP (22 Dec 2026): the first start's question on main, no TUTORIAL: BEGINNER and EXPERT, a knob left stays on
+# BEGINNER, PLAY takes it (firstboot.txt is the tutorial branch's)
+wait 3000
+tap HOME
+wait 600
+expect tut 253
+shot fb_ask.png
+turn K1 -1 80
+wait 300
+expect tut 253
+tap PLAY
+wait 400
+expect tut 254
+expect playing 0
+expect auto_save 1
+wait 600
+shot fb_beginner.png

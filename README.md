@@ -27,6 +27,7 @@ Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> 
 - [Update News](#update-news)
 - [Was ist das?](#was-ist-das)
 - [Zum ersten Mal Firmware wechseln?](#zum-ersten-mal-firmware-wechseln)
+- [Zwei Versionen: normal und mit Tutorial](#zwei-versionen-normal-und-mit-tutorial)
 - [Erster Start: so geht's](#erster-start-so-gehts)
 - [Zurück zur Original-Firmware](#zurück-zur-original-firmware)
 - [Hilfe bei Problemen](#hilfe-bei-problemen)
@@ -46,6 +47,8 @@ Version.
 - Neuer Tab **VOICE FX** gleich neben VOICE: K1 SLICER, K2 DELAY, K3 FILTER, K4 CRUSH für die Stimme.
 - Die Wellenform auf VOICE färbt sich nach der Lautstärke, wie bei einem XDJ.
 - Jede Stimme ist höchstens 2 Takte lang. AUTOTUNE klingt dadurch besser (22 kHz statt 11 kHz).
+- **Zwei Versionen:** Die normale Version kommt ohne Tutorial aus und bekommt jedes Update. Die Version mit Tutorial
+  gibt es im Flasher über „Version mit Tutorial laden“; sie bekommt Design-Updates immer, neue Funktionen ab und zu.
 
 **0.0.7** (22. Dezember 2026)
 - REV streckt die Stimme rückwärts genauso aufs Tempo des Tracks wie vorwärts.
@@ -102,11 +105,23 @@ zurückspielen ([siehe unten](#zurück-zur-original-firmware)).
 
 > **Tipp:** Was du in der vorherigen Firmware gespeichert hast, kann beim Wechsel verloren gehen.
 
+## Zwei Versionen: normal und mit Tutorial
+
+| | Normale Version | Version mit Tutorial |
+|---|---|---|
+| Tutorial (21 geführte Schritte, die Tasten blinken) | – | ja |
+| Neue Funktionen | mit jedem Update | ab und zu |
+| Design-Updates | ja | ja |
+| Im Flasher | „WASP-Firmware laden (neueste)“ | „Version mit Tutorial laden“ |
+| Als Datei | [wasp-soundsystem-choppah.fwsc](https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-soundsystem-choppah.fwsc) | [wasp-soundsystem-choppah-tutorial.fwsc](https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/download/wasp-tutorial/wasp-soundsystem-choppah-tutorial.fwsc) |
+
+In der normalen Version ist das Tutorial entfernt, damit Platz für neue Funktionen bleibt. Du kannst jederzeit
+zwischen beiden wechseln: einfach die andere im Flasher aufspielen.
+
 ## Erster Start: so geht's
 
 1. Nach der Animation fragt das FM-1 nach dem **Modus**. Mit einem Knopf auswählen, mit **PLAY** bestätigen:
-   - **TUTORIAL:** 21 geführte Schritte; die Tasten, die du drücken sollst, blinken. **Für den Anfang empfohlen.**
-   - **BEGINNER:** nur das Wichtigste, sofort losspielen.
+   - **BEGINNER:** nur das Wichtigste, sofort losspielen. **Für den Anfang empfohlen.**
    - **EXPERT:** alles, jede Einstellung.
 2. **PLAY** drücken: Der Break läuft.
 3. Die **weißen Tasten** spielen die 16 Slices des Breaks.
@@ -201,7 +216,7 @@ Sample hineinziehen. Die Seite erkennt das Tempo und schneidet an den Silben. Da
 | HOT DRIVE / LOUD DIST | – | |
 | Look | Rot | Gelb auf Schwarz (WASP) |
 | Startanimation | LOAF LORD | Graffiti-Sprayer |
-| Tutorial | | mit VOICE-Schritten |
+| Tutorial | | 21 Schritte mit VOICE, in der Version mit Tutorial |
 | Kicks, Breaks, Drums, Sequencer, Songs | | alles übernommen |
 | Fernsteuerung „Studio“ | | – (aus Platzgründen auf dem Gerät entfernt) |
 

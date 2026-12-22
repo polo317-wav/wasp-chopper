@@ -57,7 +57,7 @@ static const struct {
 #define TUT_DONE 0xFEu
 #define TUT_WAIT 5000u                   /* (FLEXOR: a step done with a result to hear, 5 s before the next) */
 static uint32_t tut_ok;                  /* (a step done: when, |1; 0: none) */
-static int tut_on(void) { return !LB_CUSTOM && set.tut >= 1u && set.tut <= TUT_N; }   /* (the CUSTOM: none) */
+static int tut_on(void) { return WASP_TUT && !LB_CUSTOM && set.tut >= 1u && set.tut <= TUT_N; }   /* (the CUSTOM, WASP's main: none) */
 /* what the steps watch (common.c's counters, counted where it happens: main.c, seq.c), against the step's start */
 static struct {
     uint32_t wk, padm, padn, kturn, sk4, lane, saves, home, kpre, t, fx, ovlk;
@@ -129,6 +129,7 @@ static void tut_start(void)              /* SETUP K3 left of BEGINNER: from wher
  * it. The FM-1 and the web emulator only (the simulator's scenarios start EXPERT, LOAF_ASK set: it asks) */
 #define TUT_ASK 0xFDu
 static uint8_t ask_sel = 1u, ask_drawn = 0xFFu;
+#define ASK_C0 (WASP_TUT ? 0u : 1u)      /* (WASP's main: no TUTORIAL to pick, BEGINNER and EXPERT) */
 static const char *const ASK_NAME[3] = {"TUTORIAL", "BEGINNER", "EXPERT"};
 static const char *const ASK_TEXT[3][2] = {{"21 GUIDED STEPS", "THE BUTTONS TO PRESS BLINK"},
                                            {"THE ESSENTIALS", "PLAY RIGHT AWAY"},
@@ -144,7 +145,7 @@ static void ask_pick(uint32_t c)
     if (c == 1u)                         /* (0.250, FLEXOR: a first start, BEGINNER: AUTO SAVE on; the TUTORIAL: off
                                           * while it runs, on after it; EXPERT: as it was) */
         set.auto_save = 1u;
-    if (c == 0u) {
+    if (WASP_TUT && c == 0u) {
         set.auto_save = 0u;
         set.tut = 0u;
         tut_go(1u);
@@ -169,28 +170,28 @@ static void ask_draw(void)
     cv_text((240 - text_w(&FONT_XS, "TURN A KNOB, PRESS PLAY")) / 2, 33, &FONT_XS, "TURN A KNOB, PRESS PLAY", C_AMB);
     cv_text((240 - text_w(&FONT_XS, "LATER: GLO, SETUP, KNOB 3")) / 2, 44, &FONT_XS, "LATER: GLO, SETUP, KNOB 3", C_DIM);
     cv_blit(0, 0);
-    for (c = 0; c < 3u; c++) {           /* the three, one a strip */
+    for (c = ASK_C0; c < 3u; c++) {      /* the three (two), one a strip */
         int on = c == ask_sel;
         char n[16];
         cv_begin(240, 60, C_BLACK);
         cv_rect(12, 3, 216, 50, on ? C_HI : C_BLOCK);
-        n[0] = (char)('1' + c);
+        n[0] = (char)('1' + c - ASK_C0);
         n[1] = 0;
         cv_text(22, 9, &FONT_B, n, on ? C_BLACK : C_DIM);
         cv_text(42, 9, &FONT_B, ASK_NAME[c], on ? C_BLACK : C_WHITE);
         cv_text(42, 28, &FONT_XS, ASK_TEXT[c][0], on ? C_BLACK : C_GRAY);
         cv_text(42, 39, &FONT_XS, ASK_TEXT[c][1], on ? C_BLACK : C_GRAY);
-        cv_blit(0, 60u + c * 60u);
+        cv_blit(0, 60u + (c - ASK_C0) * 60u);
     }
 }
 static void ask_input(uint32_t kdn, uint32_t bdn, int32_t d)
 {
     uint32_t i;
     if (d)
-        ask_sel = (uint8_t)clamp((int32_t)ask_sel + (d > 0 ? 1 : -1), 0, 2);
-    for (i = 0; i < 3u; i++)
+        ask_sel = (uint8_t)clamp((int32_t)ask_sel + (d > 0 ? 1 : -1), (int32_t)ASK_C0, 2);
+    for (i = 0; i < 3u - ASK_C0; i++)
         if (kdn >> WK[i] & 1u) {
-            ask_pick(i);
+            ask_pick(i + ASK_C0);
             return;
         }
     if (bdn & 1u << B_PLAY)

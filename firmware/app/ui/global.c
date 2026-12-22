@@ -302,7 +302,7 @@ static void global_turn(int i, int32_t d)
                 app_say("MODE", "EXPERT (CUSTOM)");
                 return;
             }
-            if (d < 0 && NOVICE && !tut_on())
+            if (WASP_TUT && d < 0 && NOVICE && !tut_on())   /* (WASP's main: no TUTORIAL) */
                 tut_start();
             else if (d > 0 && tut_on()) {
                 tut_quit();

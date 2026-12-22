@@ -24,6 +24,12 @@
                                           * studio"; it hides what the CUSTOM leaves out, told by ED_INFO's last bytes) */
 #define LB_CUSTOM_STUDIO 0
 #endif
+#ifndef WASP_TUT                         /* (WASP, 22 Dec 2026, DJ Poloch 23: "2 Versionen, 1 ohne Tutorial an der weitergearbeitet
+                                          * wird, eine mit Tutorial"): 0 on main, the version worked on (no TUTORIAL: its
+                                          * steps, their texts and checks out for the flash; the mode question BEGINNER or
+                                          * EXPERT); 1 on the branch tutorial (its one commit), updated when he says so */
+#define WASP_TUT 0
+#endif
 #ifndef LB_KICKER                       /* (18 Dec 2026, FLEXOR: LOAF KICKER, his kick machine: LB_CUSTOM 1 too, the drums,
                                           * the WT tables and MOTION put back, the break out; perso/kicker) */
 #define LB_KICKER 0
