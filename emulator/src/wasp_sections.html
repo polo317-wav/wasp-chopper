@@ -77,8 +77,11 @@
 <!--FLASH-->
 <section class="wasp-sec" id="wasp-flash" aria-labelledby="flash-h">
   <h2 id="flash-h">FLASHER: FIRMWARE AUFS FM-1</h2>
-  <p class="wasp-lead">Der Web-Installer von fm1-base (MPL-2.0): FM-1 per USB anschließen, eine .fwsc-Datei wählen, Install. Geht in Chrome und Edge.
-    Eine fertige .fwsc von WASP SOUNDSYSTEM CHOPPAH entsteht mit dem Patch (siehe LIESMICH); auch jede andere fm1-base-Firmware und die Original-Firmware von M-VAVE lassen sich hier schreiben.</p>
+  <p class="wasp-lead">FM-1 per USB anschließen, unten auf <b>„WASP-Firmware laden (neueste)“</b> drücken, dann <b>Install</b>.
+    Geht in Chrome und Edge (MIDI-Zugriff erlauben). Die Firmware wird bei jeder Änderung auf GitHub automatisch neu gebaut,
+    hier gibt es also immer die aktuelle Version. Lieber als Datei:
+    <a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-soundsystem-choppah.fwsc">wasp-soundsystem-choppah.fwsc herunterladen</a>.
+    Auch jede andere fm1-base-Firmware und die Original-Firmware von M-VAVE lassen sich hier schreiben.</p>
   <iframe class="wasp-flasher" id="waspFlasher" title="Flasher" allow="midi" srcdoc="{{FLASHER}}"></iframe>
   <script>(() => { const f = document.getElementById("waspFlasher"), fit = () => { try { const h = f.contentDocument.documentElement.scrollHeight; if (h > 100) f.style.height = (h + 4) + "px"; } catch (e) {} }; f.addEventListener("load", () => { fit(); setInterval(fit, 800); }); })();</script>
 </section>

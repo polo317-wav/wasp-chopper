@@ -13,7 +13,8 @@ name: LOAF BREAKER
 
 on:
   push:
-    branches: [loaf, dev, "perso/**"]   # (perso/NAME: a PERSO draft of its own, FLEXOR 0.9.75; the site's atelier/ installs it)
+    branches: [main, loaf, dev, "perso/**"]   # (WASP: every push to main builds the firmware)
+    # (was: [loaf, dev, "perso/**"])   # (perso/NAME: a PERSO draft of its own, FLEXOR 0.9.75; the site's atelier/ installs it)
     paths-ignore: ["breaks/tests/**", ".github/workflows/tests.yml", "CLAUDE.md"]   # (the break tests' own: tests.yml)
   workflow_dispatch:
 
@@ -100,6 +101,7 @@ jobs:
               custom-orange) SHOW="${SHOW% PERSO} ORANGE" ;;
               kicker) SHOW="${SHOW% PERSO} KICKER" ;;   # (18 Dec 2026, FLEXOR's two live editions: LOAF KICKER)
               break) SHOW="${SHOW% PERSO} BREAK" ;;     # (and LOAF BREAKER BREAK)
+              main) SHOW="${SHOW% PERSO} WASP" ;;      # (WASP SOUNDSYSTEM CHOPPAH)
             esac
             echo "TEST=1" >> "$GITHUB_ENV"
             echo "PERSO=$B" >> "$GITHUB_ENV"
@@ -272,7 +274,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: TEST draft release (dev, the one before it replaced)
-        if: env.TEST == '1' && env.SITE != '1'
+        if: env.TEST == '1' && env.SITE != '1' && env.PERSO != 'main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -292,6 +294,27 @@ jobs:
             --title "$TITLE ($VERSION)" \
             --notes "$NOTES" \
             "app/build/loaf-breaker-$VERSION.fwsc"
+
+      - name: WASP SOUNDSYSTEM CHOPPAH, the public firmware (a release for everyone, the branch wasp-firmware for the site's flasher)
+        if: env.PERSO == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          F=wasp-soundsystem-choppah.fwsc
+          D="$(mktemp -d)"
+          cp "app/build/loaf-breaker-$VERSION.fwsc" "$D/$F"
+          printf '{"version":"%s","file":"%s","commit":"%s","date":"%s"}\n' \
+            "${VERSION%-main}" "$F" "$(git rev-parse --short HEAD)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$D/firmware.json"
+          gh release delete wasp-latest --cleanup-tag -y || true
+          gh release create wasp-latest --latest --target "$GITHUB_SHA" \
+            --title "WASP SOUNDSYSTEM CHOPPAH (${VERSION%-main}, $(git rev-parse --short HEAD))" \
+            --notes "Firmware for the M-VAVE FM-1, by DJ Poloch 23, based on LOAF BREAKER. Install: open the site's FLASHER (Chrome or Edge, the FM-1 on USB) and press the WASP button, or download $F and pick it there. Built from $(git rev-parse --short HEAD) on $(date -u +%Y-%m-%d)." \
+            "$D/$F"
+          cd "$D"
+          git init -q -b wasp-firmware
+          git add .
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "WASP firmware ${VERSION%-main}"
+          git push -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" wasp-firmware
 
       - name: The CUSTOM's latest build for the site's atelier (the branch custom-build[-black|-orange], one commit, force-pushed)
         if: env.PERSO == 'custom' || env.PERSO == 'custom-black' || env.PERSO == 'custom-orange' || env.PERSO == 'kicker' || env.PERSO == 'break'

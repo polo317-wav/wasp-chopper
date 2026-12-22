@@ -437,8 +437,11 @@ body > header { position: absolute; width: 1px; height: 1px; overflow: hidden; c
 
 <section class="wasp-sec" id="wasp-flash" aria-labelledby="flash-h">
   <h2 id="flash-h">FLASHER: FIRMWARE AUFS FM-1</h2>
-  <p class="wasp-lead">Der Web-Installer von fm1-base (MPL-2.0): FM-1 per USB anschließen, eine .fwsc-Datei wählen, Install. Geht in Chrome und Edge.
-    Eine fertige .fwsc von WASP SOUNDSYSTEM CHOPPAH entsteht mit dem Patch (siehe LIESMICH); auch jede andere fm1-base-Firmware und die Original-Firmware von M-VAVE lassen sich hier schreiben.</p>
+  <p class="wasp-lead">FM-1 per USB anschließen, unten auf <b>„WASP-Firmware laden (neueste)“</b> drücken, dann <b>Install</b>.
+    Geht in Chrome und Edge (MIDI-Zugriff erlauben). Die Firmware wird bei jeder Änderung auf GitHub automatisch neu gebaut,
+    hier gibt es also immer die aktuelle Version. Lieber als Datei:
+    <a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-soundsystem-choppah.fwsc">wasp-soundsystem-choppah.fwsc herunterladen</a>.
+    Auch jede andere fm1-base-Firmware und die Original-Firmware von M-VAVE lassen sich hier schreiben.</p>
   <iframe class="wasp-flasher" id="waspFlasher" title="Flasher" allow="midi" srcdoc="&lt;!doctype html&gt;
 &lt;!-- SPDX-License-Identifier: MPL-2.0
      Copyright (C) 2026 Charles Vestal
@@ -507,6 +510,7 @@ body > header { position: absolute; width: 1px; height: 1px; overflow: hidden; c
   h2 { font-size: 1rem; }
   button { border-radius: 4px !important; text-transform: uppercase; font-weight: 700; letter-spacing: .03em; }
   input[type=&quot;file&quot;] { color: var(--fg); }
+  button.wasp { background: var(--accent) !important; color: var(--on-accent) !important; font-size: 1rem; padding: 10px 16px !important; }
   .pick label { color: var(--dim); font-weight: 700; }
   #log { border-color: #3b3109 !important; }
 &lt;/style&gt;
@@ -515,7 +519,7 @@ body > header { position: absolute; width: 1px; height: 1px; overflow: hidden; c
 &lt;main&gt;
   &lt;button type=&quot;button&quot; class=&quot;lang&quot; id=&quot;lang&quot; lang=&quot;ja&quot;&gt;日本語&lt;/button&gt;
   &lt;h1&gt;FLASHER&lt;/h1&gt;
-  &lt;p class=&quot;de&quot;&gt;FM-1 per USB anschließen, die .fwsc-Datei wählen, Install drücken (Chrome oder Edge, MIDI erlauben). Beim
+  &lt;p class=&quot;de&quot;&gt;FM-1 per USB anschließen, „WASP-Firmware laden“ drücken (oder eine .fwsc-Datei wählen), dann Install (Chrome oder Edge, MIDI erlauben). Beim
   Schreiben das Kabel nicht ziehen. Zurück zur Original-Firmware: unten.&lt;/p&gt;
   &lt;p data-t=&quot;intro&quot;&gt;Connect the FM-1 by USB, then press Install. It works in Chrome or Edge; the browser asks once to allow MIDI: allow it.&lt;/p&gt;
   &lt;p data-t=&quot;warn&quot;&gt;Do not unplug the USB cable while writing.&lt;/p&gt;
@@ -531,7 +535,8 @@ body > header { position: absolute; width: 1px; height: 1px; overflow: hidden; c
   &lt;/div&gt;
   &lt;p class=&quot;backup&quot;&gt;&lt;strong data-t=&quot;bakh&quot;&gt;Back up first.&lt;/strong&gt; &lt;span data-t=&quot;confirmbak&quot;&gt;&lt;/span&gt;
     &lt;a class=&quot;baklink&quot; href=&quot;../backup/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;span data-t=&quot;backuplink&quot;&gt;&lt;/span&gt;&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
-  &lt;p class=&quot;pick&quot;&gt;&lt;label for=&quot;pkgfile&quot;&gt;Firmware-Datei (.fwsc):&lt;/label&gt;&lt;br&gt;&lt;input type=&quot;file&quot; id=&quot;pkgfile&quot; accept=&quot;.fwsc&quot;&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;button type=&quot;button&quot; id=&quot;wasp&quot; class=&quot;wasp&quot;&gt;WASP-Firmware laden (neueste)&lt;/button&gt;&lt;/p&gt;
+  &lt;p class=&quot;pick&quot;&gt;&lt;label for=&quot;pkgfile&quot;&gt;Oder eine Firmware-Datei (.fwsc) wählen:&lt;/label&gt;&lt;br&gt;&lt;input type=&quot;file&quot; id=&quot;pkgfile&quot; accept=&quot;.fwsc&quot;&gt;&lt;/p&gt;
   &lt;p&gt;&lt;button type=&quot;button&quot; id=&quot;go&quot; disabled data-t=&quot;install&quot;&gt;Install&lt;/button&gt;&lt;/p&gt;
   &lt;label class=&quot;sr&quot; for=&quot;bar&quot; data-t=&quot;progress&quot;&gt;Progress&lt;/label&gt;
   &lt;progress id=&quot;bar&quot; max=&quot;100&quot; value=&quot;0&quot;&gt;&lt;/progress&gt;
@@ -582,7 +587,7 @@ body > header { position: absolute; width: 1px; height: 1px; overflow: hidden; c
 &lt;footer&gt;
   &lt;p class=&quot;small&quot;&gt;WASP SOUNDSYSTEM CHOPPAH is built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (@kurogedelic), &lt;a href=&quot;https://hugelton.com&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Hügelton Instruments&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;. By DJ Poloch 23, based on LOAF BREAKER by FLEXOR, built on CHOPPAH.&lt;br&gt;
     Fonts: Barlow Semi Condensed (SIL OFL 1.1). M-VAVE and FM-1 are trademarks of their respective owners.&lt;br&gt;
-    &lt;span data-t=&quot;license&quot;&gt;&lt;/span&gt; &lt;a href=&quot;https://github.com/FLEXOR-R/loaf-breaker&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;github.com/FLEXOR-R/loaf-breaker&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+    &lt;span data-t=&quot;license&quot;&gt;&lt;/span&gt; &lt;a href=&quot;https://github.com/polo317-wav/wasp-soundsystem-choppah-1&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;github.com/polo317-wav/wasp-soundsystem-choppah-1&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;/footer&gt;
 &lt;script type=&quot;module&quot;&gt;
 // SPDX-License-Identifier: MPL-2.0
@@ -1786,23 +1791,43 @@ async function writeRes(midi, product) {
 
 /* WASP: the firmware chosen as a file: an fm1-base firmware&#x27;s package (not M-VAVE&#x27;s own: below) */
 let pkgProduct = &quot;&quot;;
-$(&quot;pkgfile&quot;).addEventListener(&quot;change&quot;, async (e) =&gt; {
+function takeRaw(raw, label) {
   image = null;
   pkgProduct = &quot;&quot;;
   $(&quot;go&quot;).disabled = true;
+  const product = productOf(raw);
+  if (!/^FM-1_/.test(product) || IS_STOCK(product)) { sayK(&quot;badpkg&quot;); return false; }
+  const img = logicalImage(raw);
+  try { checkUfw(img); } catch (_) { sayK(&quot;badpkg&quot;); return false; }
+  image = img;
+  pkgProduct = product;
+  $(&quot;go&quot;).disabled = writing;
+  say(`${label}: ${product}, ${(raw.length / 1024).toFixed(0)} KB. Bereit: jetzt Install drücken.`);
+  return true;
+}
+$(&quot;pkgfile&quot;).addEventListener(&quot;change&quot;, async (e) =&gt; {
   const f = e.target.files &amp;&amp; e.target.files[0];
   if (!f) return;
-  try {
-    const raw = new Uint8Array(await f.arrayBuffer());
-    const product = productOf(raw);
-    if (!/^FM-1_/.test(product) || IS_STOCK(product)) { sayK(&quot;badpkg&quot;); return; }
-    const img = logicalImage(raw);
-    try { checkUfw(img); } catch (_) { sayK(&quot;badpkg&quot;); return; }
-    image = img;
-    pkgProduct = product;
-    $(&quot;go&quot;).disabled = writing;
-    say(`${f.name}: ${product}, ${(raw.length / 1024).toFixed(0)} KB. Bereit zum Install.`);
-  } catch (err) { sayK(&quot;error&quot;, err &amp;&amp; err.message); }
+  try { takeRaw(new Uint8Array(await f.arrayBuffer()), f.name); } catch (err) { sayK(&quot;error&quot;, err &amp;&amp; err.message); }
+});
+/* WASP: the newest firmware, built by GitHub at every push (the branch wasp-firmware; raw.githubusercontent.com
+ * answers any page), else the copy next to this page */
+const WASP_FW = [&quot;https://raw.githubusercontent.com/polo317-wav/wasp-soundsystem-choppah-1/wasp-firmware/wasp-soundsystem-choppah.fwsc&quot;,
+                 &quot;fw/wasp-soundsystem-choppah.fwsc&quot;];
+$(&quot;wasp&quot;).addEventListener(&quot;click&quot;, async () =&gt; {
+  $(&quot;wasp&quot;).disabled = true;
+  say(&quot;Lade die neueste WASP-Firmware ...&quot;);
+  for (const u of WASP_FW) {
+    try {
+      const r = await fetch(u + &quot;?t=&quot; + Date.now(), {cache: &quot;no-store&quot;});
+      if (!r.ok) continue;
+      let ver = &quot;&quot;;
+      try { const j = await (await fetch(u.replace(/[^/]*$/, &quot;firmware.json&quot;) + &quot;?t=&quot; + Date.now())).json(); ver = j.version ? &quot; &quot; + j.version : &quot;&quot;; } catch (_) {}
+      if (takeRaw(new Uint8Array(await r.arrayBuffer()), &quot;WASP SOUNDSYSTEM CHOPPAH&quot; + ver)) { $(&quot;wasp&quot;).disabled = false; return; }
+    } catch (_) {}
+  }
+  say(&quot;Konnte die Firmware nicht laden. Lade sie bei GitHub herunter (Releases) und wähle die Datei unten.&quot;);
+  $(&quot;wasp&quot;).disabled = false;
 });
 $(&quot;go&quot;).addEventListener(&quot;click&quot;, () =&gt; image &amp;&amp; run(image, pkgProduct, false));
 $(&quot;stockgo&quot;).addEventListener(&quot;click&quot;, () =&gt; { if (stock) run(stock.image, stock.product, true, stock.sha256); });
