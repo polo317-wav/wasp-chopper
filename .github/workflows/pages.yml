@@ -4,9 +4,7 @@
 # of an unreleased commit builds X.Y-dev and releases nothing.
 name: Build and publish
 
-on:
-  push:
-    branches: [main]
+on:   # (WASP: off on push; the site is served from the branch main, emulator/)
   workflow_dispatch:
 
 permissions:

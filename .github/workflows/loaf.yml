@@ -135,14 +135,14 @@ jobs:
 
       # Emscripten for the site's browser emulator, installed by hand and cached (as CHOPPAH's pages.yml)
       - uses: actions/cache@v4
-        if: env.TEST != '1'
+        if: env.TEST != '1' || env.PERSO == 'main'
         id: emsdk
         with:
           path: ~/emsdk
           key: emsdk-${{ env.EMSDK_VERSION }}-${{ runner.os }}
 
       - name: Emscripten ${{ env.EMSDK_VERSION }}
-        if: env.TEST != '1'
+        if: env.TEST != '1' || env.PERSO == 'main'
         run: |
           if [ "${{ steps.emsdk.outputs.cache-hit }}" != true ]; then
             git clone -q --depth 1 https://github.com/emscripten-core/emsdk.git "$HOME/emsdk"
@@ -303,6 +303,7 @@ jobs:
           F=wasp-soundsystem-choppah.fwsc
           D="$(mktemp -d)"
           cp "app/build/loaf-breaker-$VERSION.fwsc" "$D/$F"
+          PYTHON=/usr/bin/python3 ./build.sh --web --release "$PKG"
           cp app/build/emu/app.wasm "$D/wasp-soundsystem-choppah.wasm"   # (the web emulator, for the Firmware Hub)
           printf '{"version":"%s","file":"%s","commit":"%s","date":"%s"}\n' \
             "${VERSION%-main}" "$F" "$(git rev-parse --short HEAD)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$D/firmware.json"
