@@ -1,4 +1,4 @@
-<p align="center"><img src="emulator/media/wasp_soundsystem_graffiti.gif" alt="Ein Sprayer sprüht WASP SOUNDSYSTEM an eine Wand" width="640"></p>
+<p align="center"><img src="emulator/media/wasp_chopper_graffiti.gif" alt="Das WASP CHOPPER Graffiti von DJ Poloch 23" width="520"></p>
 
 <h1 align="center">WASP CHOPPER</h1>
 <p align="center"><b>Firmware für das M-VAVE FM-1 von DJ Poloch 23</b><br>

@@ -117,7 +117,10 @@ jobs:
             V="0.0.$R"; PKG="1.$((R / 100)).$((R % 100))"; SHOW="$V"
           elif [ "$GITHUB_REF_NAME" = tutorial ]; then   # (WASP, 22 Dec 2026: the version with the TUTORIAL, its own
             R=${{ github.run_number }}                 # release; the same numbers, its splash says TUTORIAL)
-            V="0.0.$R"; PKG="1.$((R / 100)).$((R % 100))"; SHOW="$V TUTORIAL"
+            V="0.0.$R"; PKG="1.$((R / 100)).$((R % 100))"; SHOW="$V TUT"
+          elif [ "$GITHUB_REF_NAME" = dev ]; then   # (WASP, 23 Dec 2026: a TEST, numbered as the releases: it installs over them)
+            R=${{ github.run_number }}
+            V="0.0.$R-test"; PKG="1.$((R / 100)).$((R % 100))"; SHOW="0.0.$R TEST"
           fi
           echo "VERSION=$V" >> "$GITHUB_ENV"
           echo "PKG=$PKG" >> "$GITHUB_ENV"

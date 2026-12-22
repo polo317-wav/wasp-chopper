@@ -222,8 +222,9 @@ void app_splash(void)
 }
 
 #if WASP_BOOT
-#define INTRO_WB 26                      /* (the wave's two bands' rows, where they start) */
-#define INTRO_WY 136u
+#define INTRO_WB 14                      /* (the wave's two bands' rows, where they start: under the graffiti) */
+#define INTRO_WY ((uint32_t)START_H + 1u)
+_Static_assert(START_W == 240 && START_H + 1 + 2 * INTRO_WB <= 198, "the graffiti, the wave and the words, one screen");
 #else
 #define INTRO_WB 36
 #define INTRO_WY 38u
@@ -247,7 +248,7 @@ static void intro_draw(uint32_t now)
             for (x = 0; x < shown * 15u && x < 240u; x++) {
                 const uint8_t *v = PP_WAVE[x];
                 uint32_t m = v[0] > v[1] ? v[0] : v[1], br = 110u + (uint32_t)v[3] * 145u / 255u;
-                int32_t h = (int32_t)((uint32_t)v[3] * (uint32_t)(INTRO_WB - 4) / 255u);
+                int32_t h = (int32_t)((uint32_t)v[3] * (uint32_t)(INTRO_WB - (WASP_BOOT ? 1 : 4)) / 255u);
                 if (v[2] > m)
                     m = v[2];
                 if (m && h)
@@ -261,17 +262,30 @@ static void intro_draw(uint32_t now)
     }
     if (ui.redraw & RG_HEAD) {
         const brk_break_t *b = brk_get_break();
-        cv_begin(240, WASP_BOOT ? 14 : 20, C_BLACK);   /* the version, at the top */
-        version_text(t);
-        cv_text((240 - text_w(&FONT_T, t)) / 2, 2, &FONT_T, t, C_GRAY);
-        cv_blit(0, WASP_BOOT ? 0u : 16u);
-#if WASP_BOOT                            /* WASP CHOPPER: the piece's lettering under it, the wave under that */
+#if WASP_BOOT                            /* WASP CHOPPER (23 Dec 2026, DJ Poloch 23): the graffiti from side to side at
+                                          * the top, the wave under it, its words */
+        (void)b;
         gd_ac = START_AC;
         gd_n = sizeof START_AC;
-        grey_draw(SPLASH_PAL, START_W, START_H, (240 - START_W) / 2, 14, 0);
+        grey_draw(SPLASH_PAL, START_W, START_H, 0, 0, 0);
         gd_ac = SPLASH_AC;
         gd_n = sizeof SPLASH_AC;
-#elif CH_LOGO                            /* LOAF BREAKER: its lettering */
+        cv_begin(240, 42, C_BLACK);
+        cv_text((240 - text_w(&FONT_XS, "SUPER DUPER HARDCORE CHOPPER")) / 2, 0, &FONT_XS, "SUPER DUPER HARDCORE CHOPPER",
+                C_GRAY);
+        cv_text((240 - text_w(&FONT_T, "PRESS PLAY")) / 2, 15, &FONT_T, "PRESS PLAY", C_AMB);
+        t[0] = 0;                        /* (the version with the credits) */
+        text_cat(t, CH_VERSION);
+        cv_text(4, 29, &FONT_T, t, C_DIM);
+        cv_text(236 - text_w(&FONT_T, "DJ POLOCH 23 - BASED ON LOAF BREAKER"), 29, &FONT_T,
+                "DJ POLOCH 23 - BASED ON LOAF BREAKER", C_DIM);
+        cv_blit(0, 198);
+#else
+        cv_begin(240, 20, C_BLACK);      /* the version, at the top */
+        version_text(t);
+        cv_text((240 - text_w(&FONT_T, t)) / 2, 2, &FONT_T, t, C_GRAY);
+        cv_blit(0, 16);
+#if CH_LOGO                              /* LOAF BREAKER: its lettering */
         grey_draw(SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 116,
                   SPLASH_LOGO_ROW);      /* (the splash's lettering, its last rows) */
 #else
@@ -282,15 +296,11 @@ static void intro_draw(uint32_t now)
         text_cat(t, LB_NOBRK ? hdr_brk_name() : b ? b->name : "");   /* (LOAF KICKER: the kick, its break unheard) */
         cv_text((240 - text_w(&FONT_XS, t)) / 2, 2, &FONT_XS, t, C_GRAY);
         cv_text((240 - text_w(&FONT_T, "PRESS PLAY")) / 2, 20, &FONT_T, "PRESS PLAY", C_AMB);
-#if WASP_BOOT
-        cv_text((240 - text_w(&FONT_T, "BY DJ POLOCH 23 - BASED ON LOAF BREAKER")) / 2, 36, &FONT_T,
-                "BY DJ POLOCH 23 - BASED ON LOAF BREAKER", C_DIM);
-#else
         cv_text((240 - text_w(&FONT_T, "BY FLEXOR - BASED ON CHOPPAH")) / 2, 36, &FONT_T,   /* (0.268, FLEXOR: his
                                           * own firmware now, CHOPPAH credited) */
                 "BY FLEXOR - BASED ON CHOPPAH", C_DIM);
-#endif
         cv_blit(0, 190);
+#endif
         ui.redraw = 0u;
     }
 }
