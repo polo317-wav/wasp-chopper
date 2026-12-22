@@ -1414,7 +1414,7 @@ static uint32_t home_next(uint32_t p, int32_t d)
     for (k = 0; k < HOME_ON; k++) {
         at = (at + (d > 0 ? 1u : HOME_ON - 1u)) % HOME_ON;
         p = HOME_ORD[at];
-        if (!(NOVICE && p >= 2u && p <= 6u) && !(tut_on() && ((p >= 2u && p <= 6u) || p == 8u)) && !ed_out(PB_HOME, p))   /* (18 Dec 2026,
+        if (!(NOVICE && p >= 2u && p <= 6u) && !(tut_on() && ((p >= 2u && p <= 6u) || p == 8u || p == 11u)) && !ed_out(PB_HOME, p))   /* (18 Dec 2026,
                                           * FLEXOR: "le truc pour les kicks ... dans le mode débutant": KICKS too) */   /* (the TUTORIAL: PERFORM,
                                           * GENERATOR, BRK SEQ) */   /* (5 Dec 2026, FLEXOR: BEGINNER PERFORM,
                                           * GENERATOR, BRK SEQ as presets; SPLIT, CHAOS, CHAOS+, SHRED: EXPERT) */
