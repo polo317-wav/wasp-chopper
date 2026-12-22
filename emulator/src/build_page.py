@@ -70,7 +70,7 @@ import html as _h
 def _data(f, mime):
     return 'data:' + mime + ';base64,' + base64.b64encode(open(B + f, 'rb').read()).decode()
 _sec = open(B + 'wasp_sections.html').read()
-for k, f, m in (('GIF', 'assets/wasp_soundsystem_graffiti.gif', 'image/gif'), ('LOGO', 'assets/shot_logo.png', 'image/png'),
+for k, f, m in (('GIF', 'assets/wasp_chopper_graffiti.gif', 'image/gif'), ('LOGO', 'assets/shot_logo.png', 'image/png'),
                 ('PERFORM', 'assets/shot_perform.png', 'image/png'), ('VOICE', 'assets/shot_voice.png', 'image/png'),
                 ('HOT', 'assets/shot_hot.png', 'image/png'), ('VFX', 'assets/shot_voicefx.png', 'image/png')):
     _sec = _sec.replace('{{' + k + '}}', _data(f, m))
@@ -110,11 +110,11 @@ for k, f, m in (('LOGO', 'assets/shot_logo.png', 'image/png'), ('PERFORM', 'asse
     name = os.path.basename(f)
     shutil.copy(B + f, SITE + 'media/' + name)
     site = site.replace(_data(f, m), 'media/' + name)
-shutil.copy(B + 'gif/wasp_web.mp4', SITE + 'media/wasp_soundsystem_graffiti.mp4')
+shutil.copy(B + 'gif/wasp_web.mp4', SITE + 'media/wasp_chopper_graffiti.mp4')
 shutil.copy(B + 'gif/poster.jpg', SITE + 'media/poster.jpg')
-shutil.copy(B + 'gif/wasp_soundsystem_graffiti.gif', SITE + 'media/wasp_soundsystem_graffiti.gif')
-gif_tag = re.search(r'<img src="data:image/gif;base64,[^"]*" width="720" height="400" alt="([^"]*)">', site)
-site = site[:gif_tag.start()] + ('<video src="media/wasp_soundsystem_graffiti.mp4" poster="media/poster.jpg" width="720" height="400" autoplay muted loop playsinline aria-label="'
+shutil.copy(B + 'gif/wasp_chopper_graffiti.gif', SITE + 'media/wasp_chopper_graffiti.gif')
+gif_tag = re.search(r'<img src="data:image/gif;base64,[^"]*" width="720" height="656" alt="([^"]*)">', site)
+site = site[:gif_tag.start()] + ('<video src="media/wasp_chopper_graffiti.mp4" poster="media/poster.jpg" width="720" height="656" autoplay muted loop playsinline aria-label="'
                                   + gif_tag.group(1) + '"></video>') + site[gif_tag.end():]
 for f in os.listdir(B + 'presets'):
     if f.endswith('.bank'):

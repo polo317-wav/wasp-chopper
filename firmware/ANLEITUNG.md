@@ -23,7 +23,7 @@ eigene Menüseite **VOICE** für eigene Voice-Samples, gechoppt in 16 Slices wie
   Die farbigen Wellenformen (RGB, SERATO, …) bleiben als Information; unter SYSTEM › DISPLAY gibt es GREY, das jetzt gelb ist.
 - **VOICE-Seite:** Das Oszilloskop ist gelb statt grün.
 - **Bootlogo:** das WASP CHOPPER Graffiti von DJ Poloch 23 (`art/wasp_chopper.jpg`). Es glitcht 0,8 s ins Bild (der Glitch
-  von LOAF BREAKER) und steht dann; zusammen 2,5 s. Danach steht es kleiner auf dem Startbildschirm, über der Wellenform.
+  von LOAF BREAKER) und steht dann; zusammen 2,5 s. Danach steht es randlos oben auf dem Startbildschirm, darunter Wellenform und Text.
   Daten: `app/splash_data.h` und `app/start_data.h`, erzeugt mit `tools/make_wasp_logo.py`.
 - **Emulator-Seite:** WASP CHOPPER von DJ Poloch 23, basiert auf LOAF BREAKER. Oben ein animiertes
   Graffiti (der Sprayer sprüht WASP SOUNDSYSTEM), dann der Emulator, „So geht's“ in vier Bildern, „Was ist anders“
