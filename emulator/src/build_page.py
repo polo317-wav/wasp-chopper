@@ -85,3 +85,38 @@ out = once(out, 'FT_RACK.mount(document.getElementById("rack-root"));\n', 'FT_RA
 out = once(out, 'cpu.textContent = `FREETEKNO uses ${m.load}% of this computer\'s time`', 'cpu.textContent = `${FIRMWARES[FIRMWARE].name} uses ${m.load}% of this computer\'s time`')
 open(B + 'out.html', 'w', encoding='utf-8').write(out)
 print(len(out))
+
+# ---------------------------------------------------------------- the GitHub Pages build: a small page, its files beside it
+# (site/: index.html ~0.5 MB; the firmwares, the pictures and the film as files: a page served from a site, not opened
+# from a folder: fetch needs http)
+import os, re, shutil
+SITE = B + 'site/'
+shutil.rmtree(SITE, ignore_errors=True)
+os.makedirs(SITE + 'fw'); os.makedirs(SITE + 'media'); os.makedirs(SITE + 'voices')
+site = out
+def _cut_const(src, name, file):
+    m = re.search(r'const ' + name + r' = "([A-Za-z0-9+/=]*)";', src)
+    open(SITE + 'fw/' + file, 'wb').write(base64.b64decode(m.group(1)))
+    return src[:m.start()] + 'const ' + name + ' = "";' + src[m.end():]
+site = _cut_const(site, 'WASM_LOAF_B64', 'wasp.wasm')
+site = _cut_const(site, 'WASM_B64', 'freetekno.wasm')
+site = once(site, 'function wasmBytes() { const b = atob(FIRMWARE === "loaf" ? WASM_LOAF_B64 : WASM_B64), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }',
+            'async function wasmBytes() { const f = FIRMWARE === "loaf" ? "fw/wasp.wasm" : "fw/freetekno.wasm", r = await fetch(f); if (!r.ok) throw new Error(f + ": HTTP " + r.status); return await r.arrayBuffer(); }')
+site = once(site, '    const wasm = wasmBytes();', '    const wasm = await wasmBytes();')
+for k, f, m in (('LOGO', 'assets/shot_logo.png', 'image/png'), ('PERFORM', 'assets/shot_perform.png', 'image/png'),
+                ('VOICE', 'assets/shot_voice.png', 'image/png'), ('HOT', 'assets/shot_hot.png', 'image/png')):
+    name = os.path.basename(f)
+    shutil.copy(B + f, SITE + 'media/' + name)
+    site = site.replace(_data(f, m), 'media/' + name)
+shutil.copy(B + 'gif/wasp_web.mp4', SITE + 'media/wasp_soundsystem_graffiti.mp4')
+shutil.copy(B + 'gif/poster.jpg', SITE + 'media/poster.jpg')
+shutil.copy(B + 'gif/wasp_soundsystem_graffiti.gif', SITE + 'media/wasp_soundsystem_graffiti.gif')
+gif_tag = re.search(r'<img src="data:image/gif;base64,[^"]*" width="640" height="400" alt="([^"]*)">', site)
+site = site[:gif_tag.start()] + ('<video src="media/wasp_soundsystem_graffiti.mp4" poster="media/poster.jpg" width="640" height="400" autoplay muted loop playsinline aria-label="'
+                                  + gif_tag.group(1) + '"></video>') + site[gif_tag.end():]
+for f in os.listdir(B + 'presets'):
+    if f.endswith('.bank'):
+        shutil.copy(B + 'presets/' + f, SITE + 'voices/' + f)
+open(SITE + 'index.html', 'w', encoding='utf-8').write(site)
+open(SITE + '.nojekyll', 'w').close()
+print('site', len(site), {f: os.path.getsize(SITE + 'fw/' + f) for f in os.listdir(SITE + 'fw')})
