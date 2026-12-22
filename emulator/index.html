@@ -243,6 +243,17 @@ body > header { position: absolute; width: 1px; height: 1px; overflow: hidden; c
 .wasp-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 20px; align-items: start; padding: 20px; background: var(--raised); border: 0; border-radius: 14px; }
 .wasp-card p { margin: 0; }
 
+.wasp-news { display: grid; gap: 12px; }
+.wasp-upd { padding: 16px 20px; background: var(--raised); border-radius: 14px; }
+.wasp-upd header { display: flex; align-items: baseline; gap: 12px; margin: 0 0 8px; }
+.wasp-upd header b { font: 400 22px/1 Anton, Impact, "Arial Narrow", sans-serif; color: var(--t1); }
+.wasp-upd-new header b { color: var(--y); }
+.wasp-upd header span { color: var(--t3); font-size: 14px; }
+.wasp-upd ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--t2); font-size: 15px; }
+.wasp-upd ul b { color: var(--t1); font-weight: 600; }
+.wasp-upd-body { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 20px; align-items: start; }
+.wasp-upd-body img { width: 100%; height: auto; image-rendering: pixelated; border-radius: 10px; background: #000; display: block; }
+@media (max-width: 600px) { .wasp-upd-body { grid-template-columns: 1fr; } .wasp-upd-body img { max-width: 200px; } }
 .wasp-tablewrap { overflow-x: auto; margin-top: 32px; }
 .wasp-table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px; font-variant-numeric: tabular-nums; }
 .wasp-table caption { text-align: left; color: var(--t1); font-weight: 600; margin: 0 0 8px; }
@@ -357,7 +368,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
   </figure>
 </section>
 <nav class="wasp-jump" aria-label="Auf dieser Seite">
-  <a href="#device">Emulator</a><a href="#wasp-steps">So geht's</a><a href="#wasp-diff">Was ist neu</a><a href="#vox">Voice Chop</a><a href="#rack">FX-Rack</a><a href="#wasp-flash">Aufs FM-1 spielen</a>
+  <a href="#device">Emulator</a><a href="#wasp-news">Update News</a><a href="#wasp-steps">So geht's</a><a href="#wasp-diff">Was ist neu</a><a href="#vox">Voice Chop</a><a href="#rack">FX-Rack</a><a href="#wasp-flash">Aufs FM-1 spielen</a>
 </nav>
 <h2 class="sr">The FM-1</h2>
 <p class="turn">Turn your phone sideways for bigger controls.</p>
@@ -386,6 +397,36 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
   <span id="reset-why" class="sr">Forget what was saved and start again from the factory settings</span>
 </div>
 
+
+<section class="wasp-sec" id="wasp-news" aria-labelledby="news-h">
+  <h2 id="news-h">Update News</h2>
+  <p class="wasp-lead">Was mit jedem Update dazukommt, das neueste oben. Der Knopf „WASP-Firmware laden (neueste)“ holt immer die aktuelle Version.</p>
+  <div class="wasp-news">
+    <article class="wasp-upd wasp-upd-new">
+      <header><b>1.0.11</b><span>22. Dezember 2026</span></header>
+      <div class="wasp-upd-body">
+        <img src="media/shot_voicefx.png" width="240" height="240" alt="Bildschirm: der Tab VOICE FX mit SLICER 1/16, DELAY 32 %, FILTER LP 32 %">
+        <ul>
+          <li><b>Neuer Tab VOICE FX</b> gleich neben VOICE: K1 SLICER zerhackt die Stimme im Takt, K2 DELAY schickt sie ins Echo, K3 FILTER (links Tiefpass, rechts Hochpass), K4 CRUSH. Die Effekte bleiben an, bis du sie zurückdrehst.</li>
+          <li><b>Farbige Wellenform</b> auf VOICE wie bei einem XDJ: leise Stellen orange, das meiste gelb, die lautesten fast weiß.</li>
+          <li><b>Jede Stimme höchstens 2 Takte.</b> Der Voice Chop auf dieser Seite schneidet längere Samples ab, das FM-1 auch bei älteren Stimmen. AUTOTUNE ist dadurch kurz und klingt besser (22 kHz statt 11 kHz).</li>
+        </ul>
+      </div>
+    </article>
+    <article class="wasp-upd">
+      <header><b>1.0.7</b><span>22. Dezember 2026</span></header>
+      <ul><li><b>REV im Tempo:</b> Rückwärts wird die Stimme genauso aufs Tempo des Tracks gestreckt wie vorwärts, die Tonhöhe bleibt.</li></ul>
+    </article>
+    <article class="wasp-upd">
+      <header><b>1.0.6</b><span>22. Dezember 2026</span></header>
+      <ul><li><b>Effekte auf der Stimme:</b> Auf der VOICE-Seite spielen die schwarzen Tasten ihre Effekte auf der Stimme statt auf dem Break: Rolls, REV, FRZ, HLF, VNL, GAT, RND, FLT und DUB. Der Break läuft unverändert weiter.</li></ul>
+    </article>
+    <article class="wasp-upd">
+      <header><b>Webseite</b><span>22. Dezember 2026</span></header>
+      <ul><li>Neue Gestaltung der Seite, eine überarbeitete Graffiti-Animation und der Flasher auf Deutsch.</li></ul>
+    </article>
+  </div>
+</section>
 
 <section class="wasp-sec" id="wasp-steps" aria-labelledby="steps-h">
   <h2 id="steps-h">So geht's</h2>
@@ -430,6 +471,12 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
       <div><h3>HOT DRIVE und LOUD DIST</h3>
       <p>Zwei neue Verzerrer in der FX-Kette. HOT DRIVE: zwei warme, schiefe Stufen mit Schub in den Mitten, im Geist des Electribe 2.
         LOUD DIST: eine harte Wand mit viel Gain und hellem Biss.</p></div>
+    </article>
+    <article class="wasp-card">
+      <img src="media/shot_voicefx.png" width="240" height="240" alt="Bildschirm: der Tab VOICE FX">
+      <div><h3>VOICE FX</h3>
+      <p>Ein eigener Tab neben VOICE mit Slicer, Delay, Filter und Crush für die Stimme. Die Wellenform färbt sich dort und auf
+        VOICE nach der Lautstärke.</p></div>
     </article>
     <article class="wasp-card">
       <img src="media/shot_logo.png" width="240" height="240" alt="Bildschirm: die Graffiti-Bootanimation">
