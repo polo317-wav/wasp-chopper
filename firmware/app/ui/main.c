@@ -2439,6 +2439,23 @@ static void input(void)
         }
     for (i = 0; i < BRK_NPADS; i++) {    /* black keys: the pads, held; the last one pressed has the screen (LOAF
                                           * BREAKER: on the keys the layout gives them, app.c bk_fn) */
+        if ((kdn & PAD_BIT(i)) && vox_page()) {   /* (WASP: HOME › VOICE: on the voice,
+                                          * the break's pads untouched; their LATCH as on PERFORM) */
+            int lat = (lat_bit(i) >= 0 && bk_lat() >> lat_bit(i) & 1u) || (i == PAD_HALF && set.half_mt_off & 2u);
+            if (lat) {
+                vx_lat ^= (uint16_t)(1u << i);
+                app_say("VOICE", vx_lat >> i & 1u ? "LATCHED" : "OFF");
+            } else
+                vx_pad |= (uint16_t)(1u << i);
+            ui.pad_focus = (int8_t)i;
+            ui.pad_since = now;
+            continue;
+        }
+        if (vx_pad >> i & 1u) {          /* (WASP: pressed on VOICE: let go there too, wherever it is) */
+            if ((kup & PAD_BIT(i)) && !(keys & PAD_BIT(i)))
+                vx_pad &= (uint16_t)~(1u << i);
+            continue;
+        }
         if (i <= PAD_ROLL32) {           /* LOAF BREAKER: the rolls, through their THRU (the break, the kick, both) */
             if ((kdn & PAD_BIT(i))) {
                 roll_key(i, 1, 0);       /* (0.9.56, FLEXOR: SEL + a roll with nothing assigned: the roll as without SEL;
@@ -2490,6 +2507,7 @@ static void input(void)
         if ((kup & PAD_BIT(i)) && !(keys & PAD_BIT(i)) && !(i == PAD_HALF && half_lat))
             brk_pad((int)i, 0);
     }
+    vox_pad_frame();                     /* (WASP: the black keys on the voice) */
     for (i = 0; i < 11u; i++) {          /* GLOUPI BREAKS: the ARP key, an OVERLAY effect (ovl.c); 0.9.45, FLEXOR:
                                           * each ARP key its own, several at once */
         uint32_t kb = 1u << BK[i];

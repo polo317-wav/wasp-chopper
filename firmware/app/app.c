@@ -3763,6 +3763,14 @@ static uint32_t vox_lvl(void) { return set2.vox_lvl ? set2.vox_lvl - 1u : 80u; }
 static int32_t vox_pit(void) { return set2.vox_pit ? (int32_t)set2.vox_pit - 25 : 0; }
 static uint32_t vox_gate(void) { return set2.vox_gate && set2.vox_gate <= 100u ? set2.vox_gate - 1u : 100u; }   /* (100: OFF) */
 static void vox_send(void) { vox_params((float)vox_lvl() * 0.01f, (float)vox_pit(), set2.vox_mode % VOX_MODES, (float)vox_gate() * 0.01f); }
+/* WASP (22 Dec 2026, DJ Poloch 23): the black keys' pads on HOME › VOICE play on the voice (dsp vox.c): pressed there,
+ * held (vx_pad) or latched (vx_lat, their LATCH as on PERFORM), let go wherever; the break's pads untouched meanwhile */
+static uint16_t vx_pad, vx_lat;
+static void vox_pad_frame(void)          /* (each frame: what is held, their settings) */
+{
+    vox_padcfg(&set.pads, set.fx.flt_target, set.fx.flt_res, set.fx.flt_speed, !(set.half_mt_off & 1u));
+    vox_pads((uint32_t)(vx_pad | vx_lat));
+}
 static void vox_load(int32_t j)          /* voice j in (its name kept); none: silence */
 {
     const uint8_t *bk;
@@ -5062,7 +5070,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         {                                /* (FREETEKNO VOX: HOME › VOICE's voice over the break, through its effects, on
                                           * the tempo's 16ths as the break) */
             float bpm = brk_get_tempo();
-            vox_render(mono, m, st.playing && st.bar64 >= 0, st.play_pos, st.phase16,
+            vox_render(mono, echo, m, st.playing && st.bar64 >= 0, st.play_pos, st.phase16,
                        (float)BRK_SR * 15.0f / (bpm > 40.0f ? bpm : 40.0f));
         }
         {                                /* (16 Dec 2026) a restart playing (HOME + PLAY, a MIDI Start, a track from its
