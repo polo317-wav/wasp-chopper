@@ -145,7 +145,7 @@ passiert ist und welche Version auf dem Startbild steht.
 |---|---|
 | **PLAY** | Start und Stopp |
 | **Weiße Tasten** | Die 16 Slices des Breaks (auf VOICE: die Slices deiner Vocals) |
-| **Schwarze Tasten** | Live-Effekte wie Rolls, Kill, Filter (ab Werk belegt) |
+| **Schwarze Tasten** | Live-Effekte wie Rolls, Kill, Filter (ab Werk belegt; auf VOICE auf der Stimme) |
 | **ALGORITHM** | Den Break wechseln (auf VOICE: die Stimme) |
 | **SELECT** | Das Tempo |
 | **KNOB 1–4** | Die vier Werte der Seite, die unten auf dem Display stehen |
@@ -157,7 +157,9 @@ passiert ist und welche Version auf dem Startbild steht.
 | **GLO** | Einstellungen: Modus, Aussehen, MIDI, Reset |
 
 **Auf der VOICE-Seite:** K1 GATE (Slices kürzen), K2 PITCH (−12 bis +12 Halbtöne), K3 MODE (CHOP, KEYS, FREE),
-K4 LEVEL. Mit PLAY läuft die Stimme im Takt mit. Eine gehaltene Taste wiederholt ihren Slice.
+K4 LEVEL. Mit PLAY läuft die Stimme im Takt mit. Eine gehaltene Taste wiederholt ihren Slice. Die schwarzen Tasten
+spielen hier ihre Effekte auf der Stimme statt auf dem Break: Rolls (R8, R16, R32), REV, FRZ, HLF, VNL (Bandstopp),
+GAT, RND, FLT und DUB. Der Break läuft dabei unverändert weiter.
 
 Alles Weitere steht in der ausführlichen [Anleitung](firmware/ANLEITUNG.md). Die Bedienung von LOAF BREAKER, auf der
 alles aufbaut, beschreibt [das Handbuch von LOAF BREAKER](https://flexor-r.github.io/loaf-breaker/manual/) (auf Englisch).
@@ -172,6 +174,7 @@ Sample hineinziehen. Die Seite erkennt das Tempo und schneidet an den Silben. Da
 | | LOAF BREAKER | WASP SOUNDSYSTEM CHOPPAH |
 |---|---|---|
 | Eigene Vocals im Takt (VOICE) | – | 16 Slices, Time-Stretch, Tonhöhe bleibt |
+| Effekte auf der Stimme | – | Die schwarzen Tasten wirken auf VOICE auf die Stimme |
 | Mitgelieferte Vocals | – | REGGAE, AUTOTUNE, DANCING |
 | HOT DRIVE / LOUD DIST | – | |
 | Look | Rot | Gelb auf Schwarz (WASP) |

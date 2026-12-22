@@ -9,6 +9,7 @@
  * loop, read in the render. */
 #pragma once
 #include <stdint.h>
+#include "brk.h"
 #define VOX_SLICES 32u
 #define VOX_LOOP_MAX 256u                /* (16 bars of 16ths) */
 enum { VOX_CHOP, VOX_KEYS, VOX_FREE, VOX_MODES };
@@ -25,9 +26,17 @@ void vox_key(int32_t k, int on);
 void vox_stop(void);
 /* main loop: level 0..1, pitch in semitones (-12..12), VOX_* mode, gate 0..1 (1: the whole slice) */
 void vox_params(float level, float pitch, uint32_t mode, float gate);
-/* render: adds the voices into x (n samples at BRK_SR). The clock: playing, the 16ths since PLAY, how far into the
- * 16th playing at the block's end (0..1), the 16th's length in samples */
-void vox_render(float *x, uint32_t n, int playing, uint32_t step, float phase16, float steplen);
+/* WASP (22 Dec 2026, DJ Poloch 23: "die gleichen Effekte für die Voicespur ... auf die schwarzen Tasten"): the black
+ * keys' pads on HOME › VOICE play on the voice alone, as PERFORM's on the break: main loop, the pads held (PAD_* bits:
+ * ROLL 1/8 1/16 1/32, REVERSE, FREEZE, HALF, VINYL (tape stop), GATE, RANDOM, FILTER, DUB) */
+void vox_pads(uint32_t mask);
+/* main loop: their settings (the break's pads', K1-K4 while one is held), the FILTER pad's throw (-1 low-pass .. 1
+ * high-pass, its resonance, its speed), HALF keeping the pitch (1) or dropping it */
+void vox_padcfg(const brk_padset_t *p, float flt_target, float flt_res, float flt_speed, int half_keep);
+/* render: adds the voices into x (n samples at BRK_SR), DUB's throws into echo (the delay's send; 0 none). The clock:
+ * playing, the 16ths since PLAY, how far into the 16th playing at the block's end (0..1), the 16th's length in
+ * samples */
+void vox_render(float *x, float *echo, uint32_t n, int playing, uint32_t step, float phase16, float steplen);
 /* for the screen: the slice sounding last (-1 none) and where its playhead is in the voice's samples */
 int32_t vox_slice(void);
 float vox_pos(void);

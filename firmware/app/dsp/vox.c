@@ -2,6 +2,7 @@
 /* FREETEKNO VOX: the voice player (vox.h) */
 #include "vox.h"
 #include "brk.h"
+#include "brk_math.h"
 
 static const int16_t VSTEP[89] = {7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60,
     66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598,
@@ -17,9 +18,16 @@ static int16_t v_pred[VOX_SLICES];
 static uint8_t v_idx[VOX_SLICES];
 /* a measured voice (its BPM, each slice's 16th at it): 0 none, the slices then shared evenly over its bars */
 static float v_bpm;
-static int8_t v_at[VOX_LOOP_MAX];        /* the slice starting on each 16th of its loop, -1 none */
+static uint8_t v_st[VOX_SLICES];         /* (measured) each slice's own 16th in its loop (rising; WASP: in place of a
+                                          * table a 16th, 256 B, for the black keys' room) */
 static uint8_t v_p16[VOX_SLICES];        /* each slice's 16ths (to the next one's) */
 static volatile uint32_t v_gen;          /* (bumped by vox_set: the render drops voices of an older one) */
+/* WASP: the decoder's state every cp_i samples (REVERSE reads backwards: a piece decoded forwards from the nearest,
+ * played from its end; a voice turned forwards again from there) */
+#define VOX_CP 48u
+static int16_t cp_pred[VOX_CP];
+static uint8_t cp_idx[VOX_CP];
+static uint32_t cp_i = 1u;
 
 /* The stretch: a voice at another tempo than its own keeps its pitch by grains. A scout reads the slice at the tempo's
  * speed (its own BPM to the track's), decoding as it goes; every VG_HOP samples a grain begins where the scout is (its
@@ -42,10 +50,15 @@ typedef struct {
     int32_t left;                        /* the GATE: samples before it closes, -1 open */
     float g, gt, gd;                     /* the gain, its target and step */
     uint8_t on, gran;                    /* stretched by grains (else h[0] alone reads it, at the pitch's speed) */
+    uint8_t rev;                         /* (WASP) REVERSE: read backwards from rpos down to rlo */
     vg_t h[2];
     uint32_t sat, hc;                    /* the scout: its next sample, the samples since the last grain began */
     int32_t spred, sidx, slast;
     float spos;                          /* where the slice is at the tempo (in its samples) */
+    float rpos;                          /* (backwards) where it reads */
+    uint32_t rlo;                        /* (backwards) where it stops */
+    float amp, pm;                       /* (WASP) its own level (a roll's repeat) and pitch (RANDOM, FREEZE) */
+    float f1, f2;                        /* (WASP) its FILTER's state */
 } vv_t;
 static vv_t vv[2];
 static uint32_t vv_last;                 /* the voice begun last */
@@ -61,6 +74,32 @@ static float r_rs = 1.0f, r_rp = 1.0f;   /* the render's: the scout's and the gr
 static int32_t r_key = -1, r_pend = -1;
 static uint32_t r_kst, r_step = 0xFFFFFFFFu, r_seq = 0xFFFFFFFFu;
 static int r_play;
+
+/* WASP: the black keys on the voice. Their settings (vox_padcfg), the pads held (vox_pads), the render's state */
+typedef struct {
+    float roll16[3], roll_lvl, roll_dec; /* each roll pad's length in 16ths; its repeats' level, their decay */
+    float frz_pm, half, stop16, spin16;  /* FREEZE's pitch; HALF's speed; the tape's stop and spin back, in 16ths */
+    float gate16, gate_len, rnd_amt, rnd_pit;   /* GATE's length in 16ths, how much of it open; RANDOM's chance, pitch */
+    float flt_t, flt_r, flt_s;           /* the FILTER pad's throw */
+    uint8_t frz_sh, keep;                /* FREEZE: the slice's 1 / 2^frz_sh; HALF keeps the pitch */
+} vpc_t;
+static volatile vpc_t pc = {{2.0f, 1.0f, 0.5f}, 1.0f, 0.0f, 1.0f, 0.5f, 16.0f, 2.0f, 1.0f, 0.5f, 0.5f, 0.0f, -0.6f, 0.5f,
+                            0.5f, 0u, 1u};
+static volatile uint32_t p_pads;
+static uint32_t r_pads;                  /* the pads as the render last saw them */
+static int32_t r_roll = -1, r_rk = -1;   /* the roll pad rolling, the slice it rolls */
+static int32_t r_rnext = -1;             /* samples to its next repeat; -1: waiting for the next 16th */
+static uint32_t r_rn;                    /* repeats so far */
+static int32_t f_k = -1, f_next;         /* FREEZE: the slice looping (-1 none), samples to its next turn */
+static float r_half = 1.0f, r_tape = 1.0f, r_tg = 1.0f, d_send;   /* HALF's and the tape's speeds, the tape's gain, DUB's send */
+static float fl_s, fa1, fa2, fa3, fk;    /* the FILTER: where its throw is, its coefficients */
+static uint8_t fl_on, fl_hp;
+static float g_p, g_open, g_ph;          /* GATE: its length and open part (samples), where in it the block starts */
+static uint32_t r_rng = 0x5EED2317u;
+static uint32_t r_free;                  /* (stopped: the GATE's own clock) */
+static int32_t r_lastk = -1;             /* the slice begun last */
+#define PB(p) (1u << (p))
+#define PADS_HOLD (PB(PAD_FREEZE) | PB(PAD_HALF) | PB(PAD_TAPESTOP))   /* (the sequence waits while they hold) */
 
 static int32_t vdec(int32_t *pred, int32_t *idx, uint32_t i)   /* sample i's nibble, the decoder moved on */
 {
@@ -78,11 +117,21 @@ static int32_t vdec(int32_t *pred, int32_t *idx, uint32_t i)   /* sample i's nib
     *idx = *idx < 0 ? 0 : *idx > 88 ? 88 : *idx;
     return *pred;
 }
+static void v_state_at(uint32_t p, int32_t *pred, int32_t *idx)   /* the decoder's state before sample p */
+{
+    uint32_t c = p / cp_i, i;
+    if (c >= VOX_CP)
+        c = VOX_CP - 1u;
+    *pred = cp_pred[c];
+    *idx = cp_idx[c];
+    for (i = c * cp_i; i < p; i++)
+        (void)vdec(pred, idx, i);
+}
 
 void vox_set(const uint8_t *adpcm, uint32_t len, uint32_t rate, const uint32_t *slice, uint32_t nslices, uint32_t bars,
              uint32_t bpm_x100, const uint32_t *steps)
 {
-    uint32_t k, i, loop;
+    uint32_t k, i, loop, c;
     int32_t pred = 0, idx = 0;
     vd = 0;
     v_gen++;
@@ -92,11 +141,29 @@ void vox_set(const uint8_t *adpcm, uint32_t len, uint32_t rate, const uint32_t *
         v_sl[k] = slice[k] > len ? len : slice[k];
     v_sl[nslices] = len;
     vd = adpcm;                          /* (vdec reads it: the states first, then the voice handed over) */
-    for (k = 0, i = 0; k < nslices; k++) {   /* each slice's decoder state where it begins */
-        while (i < v_sl[k])
-            (void)vdec(&pred, &idx, i++);
-        v_pred[k] = (int16_t)pred;
-        v_idx[k] = (uint8_t)idx;
+    cp_i = (len + VOX_CP - 1u) / VOX_CP;
+    if (!cp_i)
+        cp_i = 1u;
+    for (k = 0, i = 0, c = 0; i < len || k < nslices; ) {   /* each slice's decoder state where it begins; every cp_i */
+        while (c < VOX_CP && c * cp_i <= i) {
+            if (c * cp_i == i) {
+                cp_pred[c] = (int16_t)pred;
+                cp_idx[c] = (uint8_t)idx;
+            }
+            c++;
+        }
+        while (k < nslices && v_sl[k] == i) {
+            v_pred[k] = (int16_t)pred;
+            v_idx[k] = (uint8_t)idx;
+            k++;
+        }
+        if (i >= len)
+            break;
+        (void)vdec(&pred, &idx, i++);
+    }
+    for (; c < VOX_CP; c++) {            /* (past the end: the last state) */
+        cp_pred[c] = (int16_t)pred;
+        cp_idx[c] = (uint8_t)idx;
     }
     vd = 0;
     v_len = len;
@@ -105,23 +172,19 @@ void vox_set(const uint8_t *adpcm, uint32_t len, uint32_t rate, const uint32_t *
     v_bars = bars >= 1u && bars <= 16u ? bars : 2u;   /* (a long voice: up to 16 bars) */
     loop = v_bars * 16u;
     v_bpm = 0.0f;
-    for (i = 0; i < VOX_LOOP_MAX; i++)
-        v_at[i] = -1;
     if (bpm_x100 >= 4000u && bpm_x100 <= 40000u && steps && nslices <= 16u) {   /* measured: each slice on its 16th */
         uint32_t total = (uint32_t)((float)len * (float)bpm_x100 / (1500.0f * (float)rate) + 0.5f);
         for (k = 0; k < nslices; k++) {
             uint32_t st = steps[k], nx = k + 1u < nslices ? steps[k + 1u] : (total > st ? total : st + 1u);
             if (k && st <= steps[k - 1u])
                 break;                   /* (not in order: as a voice of old) */
-            if (st < loop && v_at[st] < 0)
-                v_at[st] = (int8_t)k;
+            v_st[k] = (uint8_t)(st < loop ? st : 255u);   /* (255: past the loop, never on a 16th; loop <= 256) */
+            if (st >= loop)
+                v_st[k] = 0xFFu;
             v_p16[k] = (uint8_t)(nx > st ? (nx - st > 255u ? 255u : nx - st) : 1u);
         }
         if (k == nslices)
             v_bpm = (float)bpm_x100 * 0.01f;
-        else
-            for (i = 0; i < VOX_LOOP_MAX; i++)
-                v_at[i] = -1;
     }
     vd = adpcm;
     v_gen++;
@@ -149,6 +212,31 @@ void vox_params(float level, float pitch, uint32_t mode, float gate)
     p_mode = mode < VOX_MODES ? mode : 0u;
     p_gate = gate < 0.05f ? 0.05f : gate > 1.0f ? 1.0f : gate;
 }
+void vox_pads(uint32_t mask) { p_pads = mask; }
+void vox_padcfg(const brk_padset_t *p, float flt_target, float flt_res, float flt_speed, int half_keep)
+{
+    static const float RL[BRK_ROLL_DIVS] = {4.0f, 2.0f, 1.0f, 0.5f, 0.25f, 4.0f / 3.0f, 2.0f / 3.0f, 1.0f / 3.0f, 6.0f,
+                                            3.0f, 1.5f};   /* (BRK_ROLL_DIV_NAME's, in 16ths) */
+    static const float GL[BRK_GATE_DIVS] = {2.0f, 1.0f, 0.5f};
+    uint32_t k;
+    for (k = 0; k < 3u; k++)
+        pc.roll16[k] = RL[p->roll_div[k] < BRK_ROLL_DIVS ? p->roll_div[k] : 1u + k];
+    pc.roll_lvl = p->roll_level ? (float)(p->roll_level > 100u ? 100u : p->roll_level) * 0.01f : 1.0f;
+    pc.roll_dec = brk_clampf(p->roll_decay, -0.9f, 0.9f);
+    pc.frz_sh = (uint8_t)(p->frz_len & 3u);
+    pc.frz_pm = brk_exp2f(brk_clampf(p->frz_pitch, -12.0f, 12.0f) * (1.0f / 12.0f));
+    pc.half = brk_clampf(p->half_speed, 0.25f, 0.75f);
+    pc.stop16 = brk_clampf(p->stop_beats, 0.25f, 16.0f) * 4.0f;
+    pc.spin16 = brk_clampf(p->spin_steps, 0.25f, 8.0f);
+    pc.gate16 = GL[p->gate_div < BRK_GATE_DIVS ? p->gate_div : 1u];
+    pc.gate_len = brk_clampf(p->gate_len, 0.1f, 0.9f);
+    pc.rnd_amt = brk_clampf(p->rnd_amount, 0.0f, 1.0f);
+    pc.rnd_pit = brk_clampf(p->rnd_pitch, 0.0f, 12.0f);
+    pc.flt_t = brk_clampf(flt_target, -1.0f, 1.0f);
+    pc.flt_r = brk_clampf(flt_res, 0.0f, 0.95f);
+    pc.flt_s = brk_clampf(flt_speed, 0.0f, 1.0f);
+    pc.keep = (uint8_t)(half_keep != 0);
+}
 int32_t vox_slice(void) { return s_slice; }
 #ifdef __EMSCRIPTEN__                    /* (the emulator's tests: each slice's start, in samples since boot) */
 static uint32_t t_clk, t_off, t_n, t_at[64];
@@ -159,15 +247,24 @@ __attribute__((used, visibility("default"))) uint32_t web_vox_trig_n(void) { ret
 __attribute__((used, visibility("default"))) uint32_t web_vox_trig_at(uint32_t i) { return t_at[i & 63u]; }
 __attribute__((used, visibility("default"))) int32_t web_vox_trig_k(uint32_t i) { return t_k[i & 63u]; }
 __attribute__((used, visibility("default"))) float web_vox_gran(void) { return vv[vv_last].on && vv[vv_last].gran ? r_rs / r_rp : 0.0f; }
+__attribute__((used, visibility("default"))) uint32_t web_vox_rev(void) { return vv[vv_last].on && vv[vv_last].rev; }
 #define T_TRIG(k) (t_at[t_n & 63u] = t_clk + t_off, t_st[t_n & 63u] = t_cur, t_k[t_n++ & 63u] = (k))
-#define T_OFF(o) (t_off = (o), t_cur = step)
+#define T_OFF(o) (t_off = (o), t_cur = r_tstep)
+#define T_AT(o) (t_off = (o))
 #define T_CLK(n) (t_clk += (n), t_off = 0u)
+static uint32_t r_tstep;
 #else
 #define T_TRIG(k) ((void)0)
 #define T_OFF(o) ((void)0)
+#define T_AT(o) ((void)0)
 #define T_CLK(n) ((void)0)
 #endif
 float vox_pos(void) { return s_pos; }
+
+/* the speeds a voice reads at now: the pitch's (its own pitch on top) and the tempo's; HALF and the tape on both,
+ * HALF on the tempo's alone while it keeps the pitch */
+static float sp_p(const vv_t *v) { return r_rp * v->pm * r_tape * (pc.keep ? 1.0f : r_half); }
+static float sp_s(void) { return r_rs * r_tape * r_half; }
 
 static void v_fade(vv_t *v, uint32_t over)
 {
@@ -188,8 +285,54 @@ static void g_begin(vv_t *v, vg_t *h, uint32_t at, int32_t pred, int32_t idx, in
     h->left = left;
     h->on = 1u;
 }
-/* slice k in the other voice, the last one faded out; for len samples at most (the GATE; -1 open) */
-static void v_trig(int32_t k, int32_t len)
+static void v_to_gran(vv_t *v)           /* (WASP) a plain voice on by grains from where it is (HALF keeping the pitch) */
+{
+    vg_t *h = &v->h[0];
+    if (v->gran || v->rev || !h->on)
+        return;
+    v->sat = h->at;
+    v->spred = h->pred;
+    v->sidx = h->idx;
+    v->slast = (int32_t)(h->s1 * 32768.0f);
+    v->spos = (float)h->at - 1.0f + h->fr;
+    v->hc = 0u;
+    h->c = -1.0f;
+    h->s = 0.0f;
+    h->left = VG_HOP;
+    g_begin(v, &v->h[1], h->at, h->pred, h->idx, v->slast, 0.0f, 0, VG_LEN);
+    v->gran = 1u;
+}
+static void v_to_rev(vv_t *v, uint32_t lo)   /* (WASP) backwards from where it is, down to lo */
+{
+    if (!v->on || v->rev)
+        return;
+    v->rpos = v->gran ? v->spos : (float)v->h[0].at - 1.0f + v->h[0].fr;
+    v->rlo = lo;
+    v->rev = 1u;
+    v->gran = 0u;
+}
+static void v_to_fwd(vv_t *v)            /* (WASP) forwards again from where it is */
+{
+    int32_t pred, idx;
+    uint32_t p;
+    if (!v->on || !v->rev)
+        return;
+    p = v->rpos <= 0.0f ? 0u : (uint32_t)v->rpos;
+    if (p >= v_len) {
+        v_fade(v, 64u);
+        return;
+    }
+    v_state_at(p, &pred, &idx);
+    v->rev = 0u;
+    v->gran = 0u;
+    if (v->end <= p)
+        v->end = v_len;
+    g_begin(v, &v->h[0], p, pred, idx, pred, v->rpos - (float)p, 1, 0xFFFFFFFFu);
+    v->h[1].on = 0u;
+}
+/* slice k in the other voice, the last one faded out; for len samples at most (the GATE; -1 open); its level and pitch;
+ * plain: read straight, no grains (FREEZE's loop) */
+static void v_trig(int32_t k, int32_t len, float amp, float pm, int plain)
 {
     vv_t *o = &vv[vv_last], *v = &vv[vv_last ^ 1u];
     float q;
@@ -200,9 +343,16 @@ static void v_trig(int32_t k, int32_t len)
     vv_last ^= 1u;
     v->gen = v_gen;
     v->k = k;
-    v->end = v_sl[k + 1];
-    q = r_rp > 0.0f ? r_rs / r_rp : 1.0f;
-    v->gran = (uint8_t)(v_bpm > 0.0f && (q > 1.002f || q < 0.998f));   /* (the same speed: read straight, no grains) */
+    v->end = (r_pads & (PB(PAD_HALF) | PB(PAD_TAPESTOP))) ? v_len : v_sl[k + 1];
+    v->amp = amp;
+    v->pm = pm;
+    v->f1 = v->f2 = 0.0f;
+    v->rev = 0u;
+    {
+        float p = sp_p(v);
+        q = p > 0.0f ? sp_s() / p : 1.0f;
+    }
+    v->gran = (uint8_t)(!plain && (q > 1.002f || q < 0.998f));   /* (the same speed: read straight, no grains) */
     /* the first grain at its window's top for half a grain (the plain head: no window, its whole) */
     g_begin(v, &v->h[0], v_sl[k], v_pred[k], v_idx[k], 0, 0.0f, 1, v->gran ? VG_HOP : 0xFFFFFFFFu);
     if (v->gran) {
@@ -215,12 +365,19 @@ static void v_trig(int32_t k, int32_t len)
         v->hc = 0u;
     } else
         v->h[1].on = 0u;
+    if (r_pads & PB(PAD_REVERSE)) {      /* (WASP: REVERSE held: from the slice's end, backwards) */
+        v->rev = 1u;
+        v->gran = 0u;
+        v->rpos = (float)(v_sl[k + 1] > v_sl[k] + 1u ? v_sl[k + 1] - 1u : v_sl[k]);
+        v->rlo = v_sl[k];
+    }
     v->g = 0.0f;
     v->gt = 1.0f;
     v->gd = 1.0f / 32.0f;                /* (in over 32 samples: a cut never clicks) */
     v->left = len;
     v->on = 1u;
     s_slice = k;
+    r_lastk = k;
     T_TRIG(k);
 }
 /* the 16ths a slice takes in the loop: a measured voice's own, else its bars' 16ths shared among the slices */
@@ -243,15 +400,116 @@ static float h_read(vv_t *v, vg_t *h, float speed)   /* a head's sample, then mo
     }
     return y;
 }
-static void v_run(vv_t *v, float *x, uint32_t n, float rp, float rs, float lvl)
+/* (WASP) what every sample of a voice goes through on its way out: its gain, the GATE and the tape's, the FILTER, the
+ * DUB's send. i: its place in the block (n long) */
+static float r_n_inv, d_send0;
+static uint32_t r_bn;
+static inline void v_out(vv_t *v, float *x, float *echo, uint32_t i, float y)
+{
+    float e = r_tg;
+    if (g_p > 0.0f) {                    /* GATE: open for g_open of each g_p, 1 ms edges */
+        float ph = g_ph + (float)i;
+        int32_t w = (int32_t)(ph / g_p);
+        float a, b;
+        ph -= (float)w * g_p;
+        a = ph * (1.0f / 44.0f);
+        b = (g_open - ph) * (1.0f / 44.0f);
+        a = a < b ? a : b;
+        e *= a < 0.0f ? 0.0f : a > 1.0f ? 1.0f : a;
+    }
+    y *= e;
+    if (fl_on) {                         /* FILTER: a TPT state-variable, low-pass or high-pass */
+        float v3 = y - v->f2, v1 = fa1 * v->f1 + fa2 * v3, v2 = v->f2 + fa2 * v->f1 + fa3 * v3;
+        v->f1 = 2.0f * v1 - v->f1;
+        v->f2 = 2.0f * v2 - v->f2;
+        y = fl_hp ? y - fk * v1 - v2 : v2;
+    }
+    x[i] += y;
+    if (echo && (d_send0 > 0.0f || d_send > 0.0f))
+        echo[i] += y * (d_send0 + (d_send - d_send0) * (float)i * r_n_inv);
+}
+/* (WASP) a voice backwards: pieces decoded forwards into the stack, read from their ends */
+#define VR_BUF 384u
+static void v_run_rev(vv_t *v, float *x, float *echo, uint32_t at, uint32_t n, float lvl)
+{
+    int16_t buf[VR_BUF];
+    float sp = sp_p(v);
+    uint32_t i = 0;
+    if (sp < 1e-4f)
+        sp = 1e-4f;
+    if (sp > 2.5f)
+        sp = 2.5f;
+    while (i < n && v->on) {
+        uint32_t m = n - i, j, c;
+        int32_t hi, lo, pred, idx;
+        if ((float)m * sp > (float)(VR_BUF - 6u))
+            m = (uint32_t)((float)(VR_BUF - 6u) / sp);
+        if (!m)
+            m = 1u;
+        hi = (int32_t)v->rpos + 2;
+        if (hi > (int32_t)v_len)
+            hi = (int32_t)v_len;
+        lo = (int32_t)(v->rpos - sp * (float)m) - 2;
+        if (lo < 0)
+            lo = 0;
+        if (hi - lo > (int32_t)VR_BUF)
+            lo = hi - (int32_t)VR_BUF;
+        if (hi <= lo) {
+            v->on = 0u;
+            return;
+        }
+        c = (uint32_t)lo / cp_i;
+        if (c >= VOX_CP)
+            c = VOX_CP - 1u;
+        pred = cp_pred[c];
+        idx = cp_idx[c];
+        for (j = c * cp_i; j < (uint32_t)hi; j++) {
+            int32_t s = vdec(&pred, &idx, j);
+            if (j >= (uint32_t)lo)
+                buf[j - (uint32_t)lo] = (int16_t)s;
+        }
+        for (j = 0; j < m; j++, i++) {
+            float y = 0.0f, p = v->rpos;
+            int32_t ip = (int32_t)p;
+            if (v->g != v->gt) {
+                v->g += v->g < v->gt ? v->gd : -v->gd;
+                if ((v->gt > 0.0f && v->g > v->gt) || (v->gt <= 0.0f && v->g < 0.0f))
+                    v->g = v->gt;
+            }
+            if (p >= (float)v->rlo && ip >= lo && ip + 1 < hi)
+                y = ((float)buf[ip - lo] + ((float)buf[ip + 1 - lo] - (float)buf[ip - lo]) * (p - (float)ip)) *
+                    (1.0f / 32768.0f);
+            else if (p >= (float)v->rlo && ip >= lo && ip < hi)
+                y = (float)buf[ip - lo] * (1.0f / 32768.0f);
+            v->rpos -= sp;
+            if (v->gt > 0.0f && v->rpos < (float)v->rlo + 64.0f * sp)   /* (out over its last 64) */
+                v_fade(v, 64u);
+            v_out(v, x, echo, at + i, y * v->g * lvl * v->amp);
+            if (v->left > 0 && --v->left == 0 && v->gt > 0.0f)
+                v_fade(v, 220u);
+            if (v->g <= 0.0f && v->gt <= 0.0f) {
+                v->on = 0u;
+                return;
+            }
+        }
+    }
+}
+static void v_run(vv_t *v, float *x, float *echo, uint32_t at, uint32_t n, float lvl)
 {
     uint32_t i, j;
+    float rp, rs;
     if (!v->on)
         return;
     if (v->gen != v_gen) {               /* (another voice set, or stopped) */
         v->on = 0u;
         return;
     }
+    if (v->rev) {
+        v_run_rev(v, x, echo, at, n, lvl);
+        return;
+    }
+    rp = sp_p(v);
+    rs = sp_s();
     for (i = 0; i < n; i++) {
         float y;
         if (v->g != v->gt) {
@@ -289,10 +547,11 @@ static void v_run(vv_t *v, float *x, uint32_t n, float rp, float rs, float lvl)
                 if (v->sat < v->end)
                     g_begin(v, h, v->sat, v->spred, v->sidx, v->slast, v->spos - (float)v->sat + 1.0f, 0, VG_LEN);
             }
-            if (v->gt > 0.0f && ((float)v->end - v->spos) < 64.0f * rs)   /* (out over its last 64 at the tempo) */
+            if (v->gt > 0.0f && ((float)v->end - v->spos) < 64.0f * (rs > 1e-4f ? rs : 1e-4f))   /* (out over its
+                                          * last 64 at the tempo) */
                 v_fade(v, 64u);
         }
-        x[i] += y * v->g * lvl;
+        v_out(v, x, echo, at + i, y * v->g * lvl * v->amp);
         if (v->left > 0 && --v->left == 0 && v->gt > 0.0f)   /* (the GATE closes: out over 5 ms) */
             v_fade(v, 220u);
         if (v->g <= 0.0f && v->gt <= 0.0f) {
@@ -301,55 +560,153 @@ static void v_run(vv_t *v, float *x, uint32_t n, float rp, float rs, float lvl)
         }
     }
 }
-static void v_mix(float *x, uint32_t n)
+static void v_mix(float *x, float *echo, uint32_t at, uint32_t n)
 {
     float lvl = p_lvl * p_lvl;
-    v_run(&vv[0], x, n, r_rp, r_rs, lvl);
-    v_run(&vv[1], x, n, r_rp, r_rs, lvl);
+    if (!n)
+        return;
+    v_run(&vv[0], x, echo, at, n, lvl);
+    v_run(&vv[1], x, echo, at, n, lvl);
 }
-/* a 16th begins: the key held (from its first 16th, again each slice's length), else CHOP's sequence */
+static int32_t gate_of(int32_t k, float steplen)
+{
+    return p_gate >= 0.999f ? -1 : (int32_t)(p_gate * (float)v_per(k) * steplen);
+}
+static void roll_hit(float steplen)      /* (WASP) the roll's next repeat */
+{
+    float amp = 1.0f, len = pc.roll16[r_roll] * steplen;
+    uint32_t k;
+    if (r_rn) {                          /* (its repeats: their level, quieter each (DECAY > 0) or swelling up to full) */
+        float f = pc.roll_dec >= 0.0f ? 1.0f - pc.roll_dec : 1.0f - pc.roll_dec;
+        amp = pc.roll_lvl;
+        for (k = 1; k < r_rn && k < 64u && amp > 1e-3f && amp < 1.0f; k++)
+            amp *= f;
+        amp = amp > 1.0f ? 1.0f : amp;
+    }
+    v_trig(r_rk, (int32_t)len, amp, 1.0f, 0);
+    r_rn++;
+    r_rnext = (int32_t)len;
+    if (r_rnext < 32)
+        r_rnext = 32;
+}
+static void frz_turn(void)               /* (WASP) FREEZE's loop again */
+{
+    uint32_t seg = (v_sl[f_k + 1] - v_sl[f_k]) >> pc.frz_sh;
+    float sp = r_rp * pc.frz_pm * r_tape * (pc.keep ? 1.0f : r_half);
+    if (seg < 64u)
+        seg = 64u;
+    f_next = (int32_t)((float)seg / (sp > 1e-3f ? sp : 1e-3f));
+    if (f_next < 64)
+        f_next = 64;
+    v_trig(f_k, f_next, 1.0f, pc.frz_pm, 1);
+}
+/* a 16th begins: a roll, FREEZE; the key held (from its first 16th, again each slice's length), else CHOP's sequence */
 static void v_step(uint32_t step, float steplen)
 {
     uint32_t loop = v_bars * 16u;
     int32_t gl;
+    if (r_roll >= 0) {                   /* (WASP: a roll: it starts on this 16th) */
+        if (r_rnext < 0)
+            r_rnext = 0;
+        return;
+    }
+    if (f_k >= 0 || (r_pads & PADS_HOLD))   /* (FREEZE, HALF, the tape: what plays runs on) */
+        return;
     if (r_pend >= 0) {                   /* (a key pressed: in now) */
         r_key = r_pend;
         r_pend = -1;
         r_kst = step;
-        gl = p_gate >= 0.999f ? -1 : (int32_t)(p_gate * (float)v_per(r_key) * steplen);
-        v_trig(r_key, gl);
+        v_trig(r_key, gate_of(r_key, steplen), 1.0f, 1.0f, 0);
         r_seq = 0xFFFFFFFFu;
         return;
     }
     if (r_key >= 0) {
-        if ((step - r_kst) % v_per(r_key) == 0u) {
-            gl = p_gate >= 0.999f ? -1 : (int32_t)(p_gate * (float)v_per(r_key) * steplen);
-            v_trig(r_key, gl);
-        }
+        if ((step - r_kst) % v_per(r_key) == 0u)
+            v_trig(r_key, gate_of(r_key, steplen), 1.0f, 1.0f, 0);
         return;
     }
     if (p_mode != VOX_CHOP)
         return;
-    if (v_bpm > 0.0f) {                  /* (measured: the slice whose own 16th this is) */
-        int32_t k = v_at[step % loop];
-        if (k >= 0)
-            v_trig(k, p_gate >= 0.999f ? -1 : (int32_t)(p_gate * (float)v_per(k) * steplen));
-        return;
-    }
-    {                                    /* (the slice whose 16ths these are: in as it starts) */
-        uint32_t per = v_per(-1), pos = step % loop, k = pos / per;
-        gl = p_gate >= 0.999f ? -1 : (int32_t)(p_gate * (float)per * steplen);
-        if (pos % per == 0u && k < v_ns && k != r_seq) {
-            v_trig((int32_t)k, gl);
-            r_seq = k;
-        } else if (pos % per)
-            r_seq = 0xFFFFFFFFu;
+    {
+        int32_t k = -1;
+        if (v_bpm > 0.0f) {              /* (measured: the slice whose own 16th this is) */
+            uint32_t pos = step % loop, j;
+            for (j = 0; j < v_ns; j++)
+                if (v_st[j] == pos) {
+                    k = (int32_t)j;
+                    break;
+                }
+            gl = k >= 0 ? gate_of(k, steplen) : -1;
+        } else {                         /* (the slice whose 16ths these are: in as it starts) */
+            uint32_t per = v_per(-1), pos = step % loop, kk = pos / per;
+            gl = p_gate >= 0.999f ? -1 : (int32_t)(p_gate * (float)per * steplen);
+            if (pos % per == 0u && kk < v_ns && kk != r_seq) {
+                k = (int32_t)kk;
+                r_seq = kk;
+            } else if (pos % per)
+                r_seq = 0xFFFFFFFFu;
+        }
+        if (k < 0)
+            return;
+        if ((r_pads & PB(PAD_RANDOM)) && brk_randf(&r_rng) < pc.rnd_amt) {   /* (WASP: RANDOM: another slice, another
+                                          * pitch, now and then) */
+            float pm = brk_exp2f((brk_randf(&r_rng) * 2.0f - 1.0f) * pc.rnd_pit * (1.0f / 12.0f));
+            v_trig((int32_t)(brk_rand(&r_rng) % v_ns), gl, 1.0f, pm, 0);
+            return;
+        }
+        v_trig(k, gl, 1.0f, 1.0f, 0);
     }
 }
-
-void vox_render(float *x, uint32_t n, int playing, uint32_t step, float phase16, float steplen)
+static void pads_edges(int sync, float steplen)   /* (WASP) the black keys pressed and let go since the last block */
 {
-    uint32_t j, off = 0u;
+    uint32_t now = p_pads, on = now & ~r_pads, off = r_pads & ~now, p;
+    vv_t *v = &vv[vv_last];
+    r_pads = now;
+    for (p = 0; p < 3u; p++)             /* a roll pressed: it rolls (the last pressed), the slice sounding */
+        if (on & PB(p)) {
+            r_roll = (int32_t)p;
+            r_rk = r_key >= 0 ? r_key : r_lastk >= 0 ? r_lastk : 0;
+            r_rn = 0u;
+            r_rnext = sync ? -1 : 0;
+        }
+    if (r_roll >= 0 && off & PB(r_roll)) {   /* let go: another roll still held goes on, else the sequence back */
+        int32_t q = -1;
+        for (p = 3u; p-- > 0u;)
+            if (now & PB(p)) {
+                q = (int32_t)p;
+                break;
+            }
+        r_roll = q;
+        if (q < 0)
+            r_seq = 0xFFFFFFFFu;
+    }
+    if (on & PB(PAD_FREEZE) && v_ns && r_lastk >= 0) {   /* FREEZE: the slice sounding (or last heard) loops */
+        f_k = r_lastk >= 0 ? r_lastk : 0;
+        frz_turn();
+    }
+    if (off & PB(PAD_FREEZE)) {
+        f_k = -1;
+        r_seq = 0xFFFFFFFFu;
+    }
+    if (on & (PB(PAD_HALF) | PB(PAD_TAPESTOP)) && v->on) {   /* HALF, the tape: what plays runs on */
+        if (v->rev)
+            v->rlo = 0u;
+        else
+            v->end = v_len;
+        v->left = -1;
+    }
+    if (off & (PB(PAD_HALF) | PB(PAD_TAPESTOP)))
+        r_seq = 0xFFFFFFFFu;
+    if (on & PB(PAD_REVERSE))            /* REVERSE: the voice playing backwards from where it is */
+        v_to_rev(v, (r_pads & (PB(PAD_HALF) | PB(PAD_TAPESTOP))) ? 0u : v_sl[v->k]);
+    if (off & PB(PAD_REVERSE))
+        v_to_fwd(v);
+    (void)steplen;
+}
+
+void vox_render(float *x, float *echo, uint32_t n, int playing, uint32_t step, float phase16, float steplen)
+{
+    uint32_t j, off = n, i;
     int sync = playing && p_mode != VOX_FREE;
     static uint32_t r_raw = 0xFFFFFFFFu, r_wrap;
     if (playing) {                       /* (the engine counts PLAY's 16ths in 16 bits: on past 65535, ~1 h 30) */
@@ -363,6 +720,7 @@ void vox_render(float *x, uint32_t n, int playing, uint32_t step, float phase16,
     }
     if (!vd) {
         s_slice = -1;
+        r_pads = p_pads;
         return;
     }
     {                                    /* the speeds: the pitch's; the tempo's (the track's BPM to the voice's own) */
@@ -374,6 +732,60 @@ void vox_render(float *x, uint32_t n, int playing, uint32_t step, float phase16,
         if (r_rs < 0.25f * base)
             r_rs = 0.25f * base;
     }
+    pads_edges(sync, steplen);
+    {                                    /* (WASP) HALF, the tape, GATE, FILTER, DUB: their state for this block */
+        float sl = steplen > 1.0f ? steplen : 1.0f, ht = (r_pads & PB(PAD_HALF)) ? pc.half : 1.0f, t;
+        r_half += (ht - r_half) * 0.3f;
+        if (r_half > 0.999f)
+            r_half = 1.0f;
+        if (r_pads & PB(PAD_TAPESTOP)) { /* the tape: down to nothing over its stop, back over its spin */
+            r_tape -= (float)n / (pc.stop16 * sl);
+            if (r_tape < 0.0f)
+                r_tape = 0.0f;
+        } else if (r_tape < 1.0f) {
+            r_tape += (float)n / (pc.spin16 * sl);
+            if (r_tape > 1.0f)
+                r_tape = 1.0f;
+        }
+        r_tg = r_tape < 0.2f ? r_tape * 5.0f : 1.0f;
+        if (r_half < 0.999f && pc.keep)  /* (HALF keeping the pitch: the voice playing on by grains) */
+            v_to_gran(&vv[vv_last]);
+        if (r_pads & PB(PAD_GATE)) {
+            float pos16;
+            g_p = pc.gate16 * sl;
+            g_open = pc.gate_len * g_p;
+            if (playing)
+                pos16 = (float)(step % 64u) + phase16 - (float)n / sl;
+            else
+                pos16 = (float)(r_free % (uint32_t)(64.0f * sl)) / sl;
+            while (pos16 < 0.0f)
+                pos16 += 64.0f;
+            g_ph = pos16 * sl;
+            g_ph -= (float)(int32_t)(g_ph / g_p) * g_p;
+        } else
+            g_p = 0.0f;
+        r_free += n;
+        t = (r_pads & PB(PAD_FILTER)) ? pc.flt_t : 0.0f;
+        fl_s += (t - fl_s) * ((r_pads & PB(PAD_FILTER)) ? 0.01f + 0.3f * pc.flt_s : 0.07f);
+        fl_on = (uint8_t)(fl_s < -0.01f || fl_s > 0.01f);
+        if (fl_on) {
+            float a = brk_clampf(fl_s < 0.0f ? -fl_s : fl_s, 0.0f, 1.0f), hz, g;
+            fl_hp = (uint8_t)(fl_s > 0.0f);
+            hz = fl_hp ? 20.0f * brk_exp2f(a * 8.2f) : 18000.0f * brk_exp2f(-a * 7.8f);
+            g = brk_tan_pi_c(hz / (float)BRK_SR);
+            fk = 2.0f - 2.0f * ((r_pads & PB(PAD_FILTER)) ? pc.flt_r : 0.35f);
+            fa1 = 1.0f / (1.0f + g * (g + fk));
+            fa2 = g * fa1;
+            fa3 = g * fa2;
+        } else
+            vv[0].f1 = vv[0].f2 = vv[1].f1 = vv[1].f2 = 0.0f;
+        d_send0 = d_send;
+        d_send += (((r_pads & PB(PAD_DUB)) ? 1.0f : 0.0f) - d_send) * 0.3f;
+        if (d_send < 1e-3f && !(r_pads & PB(PAD_DUB)))
+            d_send = 0.0f;
+        r_n_inv = 1.0f / (float)n;
+        r_bn = n;
+    }
     if (r_n != q_n) {                    /* a press: on the next 16th (playing), else at once */
         r_n = q_n;
         if (q_key >= 0 && (uint32_t)q_key < v_ns) {
@@ -382,7 +794,10 @@ void vox_render(float *x, uint32_t n, int playing, uint32_t step, float phase16,
             else {
                 r_key = q_key;
                 r_kst = step;
-                v_trig(q_key, -1);
+                if (r_roll >= 0)         /* (WASP: a roll on: it rolls that slice) */
+                    r_rk = q_key;
+                else if (f_k < 0)
+                    v_trig(q_key, -1, 1.0f, 1.0f, 0);
             }
         }
     }
@@ -392,15 +807,23 @@ void vox_render(float *x, uint32_t n, int playing, uint32_t step, float phase16,
             r_pend = -1;
         if (q_up == r_key) {
             r_key = -1;
-            if (sync && p_mode == VOX_KEYS)
+            if (sync && p_mode == VOX_KEYS && r_roll < 0 && f_k < 0)
                 for (j = 0; j < 2u; j++)
                     if (vv[j].on)
                         v_fade(&vv[j], 220u);
         }
     }
+    if (r_roll >= 0 && r_rnext < 0 && !sync)   /* (stopped while waiting for the 16th: at once) */
+        r_rnext = 0;
+    if (r_roll >= 0 && r_pend >= 0) {    /* (WASP: a key pressed while rolling: the roll takes its slice) */
+        r_rk = r_pend;
+        r_key = r_pend;
+        r_kst = step;
+        r_pend = -1;
+    }
     if (!playing && r_play) {            /* (stopped: the sequence's voice out, as the break's) */
         for (j = 0; j < 2u; j++)
-            if (vv[j].on && p_mode == VOX_CHOP && r_key < 0)
+            if (vv[j].on && p_mode == VOX_CHOP && r_key < 0 && r_roll < 0 && f_k < 0)
                 v_fade(&vv[j], 220u);
         r_seq = 0xFFFFFFFFu;
     }
@@ -410,22 +833,48 @@ void vox_render(float *x, uint32_t n, int playing, uint32_t step, float phase16,
         off = back >= (float)n ? 0u : n - (uint32_t)back;
         if (off >= n)
             off = n - 1u;
-        v_mix(x, off);
-        T_OFF(off);
-        v_step(step, steplen);
-        v_mix(x + off, n - off);
-    } else
-        v_mix(x, n);
+    }
+    for (i = 0; i < n;) {                /* the block in pieces, at its events: the 16th, a roll's repeat, FREEZE's loop */
+        uint32_t e = n;
+        if (off < n && off >= i)
+            e = off;
+        if (r_roll >= 0 && r_rnext >= 0 && i + (uint32_t)r_rnext < e)
+            e = i + (uint32_t)r_rnext;
+        if (f_k >= 0 && r_roll < 0 && i + (uint32_t)f_next < e)
+            e = i + (uint32_t)f_next;
+        v_mix(x, echo, i, e - i);
+        if (r_roll >= 0 && r_rnext >= 0)
+            r_rnext -= (int32_t)(e - i);
+        if (f_k >= 0)
+            f_next -= (int32_t)(e - i);
+        i = e;
+        if (i == off && off < n) {
+#ifdef __EMSCRIPTEN__
+            r_tstep = step;
+#endif
+            T_OFF(off);
+            v_step(step, steplen);
+            off = n;                     /* (done) */
+        }
+        T_AT(i);
+        if (r_roll >= 0 && r_rnext == 0)
+            roll_hit(steplen);
+        else if (f_k >= 0 && r_roll < 0 && f_next <= 0)
+            frz_turn();
+        if (i >= n)
+            break;
+    }
     r_step = sync ? step : 0xFFFFFFFFu;
     T_CLK(n);
     {
         vv_t *v = &vv[vv_last];
         if (v->on) {
             s_slice = v->k;
-            s_pos = v->gran ? v->spos : (float)v->h[0].at;
+            s_pos = v->rev ? v->rpos : v->gran ? v->spos : (float)v->h[0].at;
         } else if (!vv[vv_last ^ 1u].on)
             s_slice = -1;
     }
+    (void)r_bn;
 }
 
 uint32_t vox_peaks(int8_t *lo, int8_t *hi, uint32_t cols)
