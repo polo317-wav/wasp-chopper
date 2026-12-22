@@ -47,7 +47,7 @@
 #define LB_CUT_SFX (LB_CUSTOM && !LB_CUSTOM_SFX)       /* (what the CUSTOM leaves out, each switch put back on its own) */
 #define LB_CUT_VINYL (LB_CUSTOM && !LB_CUSTOM_VINYL)
 #define LB_CUT_METRO (LB_CUSTOM && !LB_CUSTOM_METRO)
-#if !defined(PLAT_HOST) && !defined(PLAT_WEB)   /* (WASP SOUNDSYSTEM CHOPPAH: no LOAF BREAKER Studio link on the FM-1,
+#if !defined(PLAT_HOST) && !defined(PLAT_WEB)   /* (WASP CHOPPER: no LOAF BREAKER Studio link on the FM-1,
                                           * for the flash the voices, the boot animation and the drives take) */
 #define LB_CUT_STUDIO 1
 #else

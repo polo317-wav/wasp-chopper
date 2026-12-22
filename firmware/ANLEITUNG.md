@@ -1,4 +1,4 @@
-# WASP SOUNDSYSTEM CHOPPAH
+# WASP CHOPPER
 
 von DJ Poloch 23, basiert auf LOAF BREAKER (bisheriger Arbeitsname: LOAF BREAKER VOX).
 
@@ -29,7 +29,7 @@ eigene Menüseite **VOICE** für eigene Voice-Samples, gechoppt in 16 Slices wie
   Daten: `app/splash_data.h` (das fertige Bild, 3,0 KB) und `app/boot_anim.h` (wann jeder Pixel gesprüht wird 1,6 KB,
   der Sprayer 1,4 KB, seine Positionen), erzeugt mit `tools/wasp_graffiti.py` und `tools/make_wasp_boot.py`.
   Im Host-Simulator läuft die Animation nicht (die Test-Szenarien behalten ihr Timing).
-- **Emulator-Seite:** WASP SOUNDSYSTEM CHOPPAH von DJ Poloch 23, basiert auf LOAF BREAKER. Oben ein animiertes
+- **Emulator-Seite:** WASP CHOPPER von DJ Poloch 23, basiert auf LOAF BREAKER. Oben ein animiertes
   Graffiti (der Sprayer sprüht WASP SOUNDSYSTEM), dann der Emulator, „So geht's“ in vier Bildern, „Was ist anders“
   mit Karten und Vergleichstabelle, Voice Chop, FX-Rack und der Flasher. Alles im Stil des Voice-Teils: schwarz,
   Monospace-Schrift, Gelb; die Lichter des FM-1 leuchten gelb.
@@ -40,7 +40,7 @@ Auf der Webseite steckt der Web-Installer von fm1-base (MPL-2.0): FM-1 per USB a
 (neueste)“** drücken, dann **Install** (Chrome oder Edge, MIDI erlauben). Der Knopf holt die Firmware, die GitHub zuletzt
 gebaut hat (Branch `wasp-firmware`). Man kann auch eine eigene .fwsc-Datei wählen; im unteren Teil schreibt er die
 Original-Firmware von M-VAVE zurück. Gebaut wird die .fwsc bei jeder Änderung in `firmware/` automatisch
-(Workflow „WASP Firmware“, Release „WASP SOUNDSYSTEM CHOPPAH“).
+(Workflow „WASP Firmware“, Release „WASP CHOPPER“).
 
 ## Die VOICE-Seite am FM-1
 

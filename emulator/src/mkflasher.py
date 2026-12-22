@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """The page's flasher: fm1-base's web installer (web/installer.html, MPL-2.0, Felucca's by way of X0X and FoMni-1) as a
-file-picking flasher: any fm1-base firmware's .fwsc (WASP SOUNDSYSTEM CHOPPAH's once built, or another) or M-VAVE's
+file-picking flasher: any fm1-base firmware's .fwsc (WASP CHOPPER's once built, or another) or M-VAVE's
 stock FM-1.fwsc, written over USB (Web MIDI, Chrome / Edge). In the WASP look. -> flasher.html"""
 import json
 import re
 from pathlib import Path
 
 BASE = Path("/home/claude/loaf/base")
-NAME = "WASP SOUNDSYSTEM CHOPPAH"
+NAME = "WASP CHOPPER"
 
 
 def strip_module(src):
@@ -64,47 +64,119 @@ $("pkgfile").addEventListener("change", async (e) => {
 });
 /* WASP: the newest firmware, built by GitHub at every push (the branch wasp-firmware; raw.githubusercontent.com
  * answers any page), else the copy next to this page */
-const WASP_FW = ["https://raw.githubusercontent.com/polo317-wav/wasp-soundsystem-choppah-1/wasp-firmware/wasp-soundsystem-choppah.fwsc",
-                 "fw/wasp-soundsystem-choppah.fwsc"];
-$("wasp").addEventListener("click", async () => {
-  $("wasp").disabled = true;
-  say("Lade die neueste WASP-Firmware ...");
-  for (const u of WASP_FW) {
+const RAW = "https://raw.githubusercontent.com/polo317-wav/wasp-soundsystem-choppah-1/";
+/* (22 Dec 2026: two versions: the one worked on, without the TUTORIAL, and the one with it; each its branch) */
+const WASP_FW = {wasp: [RAW + "wasp-firmware/wasp-chopper.fwsc", "fw/wasp-chopper.fwsc"],
+                 wasptut: [RAW + "wasp-firmware-tutorial/wasp-chopper-tutorial.fwsc"]};
+const WASP_NAME = {wasp: "WASP CHOPPER", wasptut: "WASP CHOPPER mit Tutorial"};
+for (const id of ["wasp", "wasptut"]) $(id).addEventListener("click", async () => {
+  $(id).disabled = true;
+  say(id === "wasp" ? "Lade die neueste WASP-Firmware ..." : "Lade die WASP-Firmware mit Tutorial ...");
+  for (const u of WASP_FW[id]) {
     try {
       const r = await fetch(u + "?t=" + Date.now(), {cache: "no-store"});
       if (!r.ok) continue;
       let ver = "";
       try { const j = await (await fetch(u.replace(/[^/]*$/, "firmware.json") + "?t=" + Date.now())).json(); ver = j.version ? " " + j.version : ""; } catch (_) {}
-      if (takeRaw(new Uint8Array(await r.arrayBuffer()), "WASP SOUNDSYSTEM CHOPPAH" + ver)) { $("wasp").disabled = false; return; }
+      if (takeRaw(new Uint8Array(await r.arrayBuffer()), WASP_NAME[id] + ver)) { $(id).disabled = false; return; }
     } catch (_) {}
   }
   say("Konnte die Firmware nicht laden. Lade sie bei GitHub herunter (Releases) und wähle die Datei unten.");
-  $("wasp").disabled = false;
+  $(id).disabled = false;
 });
 $("go").addEventListener("click", () => image && run(image, pkgProduct, false));''')
 html = once(html, '''  <p><button type="button" id="go" disabled data-t="install">Install</button></p>''',
-            '''  <p><button type="button" id="wasp" class="wasp">WASP-Firmware laden (neueste)</button></p>
+            '''  <p><button type="button" id="wasp" class="wasp">WASP-Firmware laden (neueste)</button>
+  <button type="button" id="wasptut" class="wasp2">Version mit Tutorial laden</button></p>
   <p class="pick"><label for="pkgfile">Oder eine Firmware-Datei (.fwsc) wählen:</label><br><input type="file" id="pkgfile" accept=".fwsc"></p>
   <p><button type="button" id="go" disabled data-t="install">Install</button></p>''')
-html = once(html, '''  <h1>Install ''' + NAME + '''</h1>''', '''  <h1>FLASHER</h1>
-  <p class="de">FM-1 per USB anschließen, „WASP-Firmware laden“ drücken (oder eine .fwsc-Datei wählen), dann Install (Chrome oder Edge, MIDI erlauben). Beim
-  Schreiben das Kabel nicht ziehen. Zurück zur Original-Firmware: unten.</p>''')
+html = once(html, '''  <h1>Install ''' + NAME + '''</h1>''', '''  <h1>FLASHER</h1>''')
 html = once(html, '''  <p><a href="../" data-t="manual">Back to ''' + NAME + '''</a></p>\n''', "")
 # the WASP look
 html = once(html, "<style>", """<style>
-  :root, :root:not([data-theme="light"]), :root[data-theme="dark"] { --bg: #070602; --fg: #f6efd6; --dim: #c8b67a;
-    --accent: #ffd400; --on-accent: #120e03; --bad: #ff6a3d; --focus: #ffffff; color-scheme: dark; }""")
-html = once(html, "</style>", """  body { font: 500 14px/1.6 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace !important; background: var(--bg) !important; }
-  main { max-width: none !important; padding: 18px 20px 0 !important; }
-  footer { max-width: none !important; padding: 12px 20px 20px !important; }
-  h1, h2 { color: var(--accent); letter-spacing: .04em; font-weight: 800 !important; }
-  h1 { font-size: 1.15rem !important; margin: 0 0 12px !important; }
-  h2 { font-size: 1rem; }
-  button { border-radius: 4px !important; text-transform: uppercase; font-weight: 700; letter-spacing: .03em; }
-  input[type="file"] { color: var(--fg); }
-  button.wasp { background: var(--accent) !important; color: var(--on-accent) !important; font-size: 1rem; padding: 10px 16px !important; }
-  .pick label { color: var(--dim); font-weight: 700; }
-  #log { border-color: #3b3109 !important; }
-</style>""")
+  :root, :root:not([data-theme="light"]), :root[data-theme="dark"] { --bg: #0e0e0d; --fg: #ecebe6; --dim: #a9a8a1;
+    --accent: #ffd400; --on-accent: #141200; --bad: #ff7a59; --focus: #ffd400; color-scheme: dark; }""")
+html = once(html, "</style>", """  body { font: 400 15px/1.6 Barlow, "Segoe UI", system-ui, sans-serif !important; background: var(--bg) !important; }
+  main { max-width: none !important; padding: 20px 20px 0 !important; }
+  footer { max-width: none !important; padding: 12px 20px 20px !important; color: var(--dim); }
+  h1, h2 { color: var(--fg); letter-spacing: 0; font-weight: 600 !important; text-transform: none; }
+  h1 { font-size: 18px !important; margin: 0 0 12px !important; }
+  h2 { font-size: 16px; }
+  button { border-radius: 8px !important; text-transform: none; font: 500 15px/1 Barlow, sans-serif !important; letter-spacing: 0; min-height: 40px; }
+  input[type="file"] { color: var(--fg); font: inherit; }
+  button.wasp2 { background: transparent !important; color: var(--fg) !important; border: 1px solid rgba(236,235,230,.25) !important; padding: 0 16px !important; min-height: 48px; margin-left: 8px; }
+  button.wasp { background: var(--accent) !important; color: var(--on-accent) !important; font-weight: 600 !important; font-size: 16px !important; padding: 0 20px !important; min-height: 48px; border: 0 !important; }
+  .pick label { color: var(--dim); font-weight: 500; }
+  #log { border-color: rgba(236,235,230,.16) !important; border-radius: 8px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">""")
 Path("/home/claude/vox/flasher.html").write_text(html, encoding="utf-8")
 print(len(html))
+
+# ---- German first (the page is German); English and Japanese stay a click away; missing keys fall back to English
+N = "WASP CHOPPER"
+DE = {
+ "intro": "FM-1 per USB anschließen, dann Install drücken. Geht in Chrome oder Edge; der Browser fragt einmal nach MIDI: erlauben.",
+ "newtab": " (öffnet in einem neuen Tab)", "progress": "Fortschritt", "pct": ", {n} Prozent",
+ "warn": "Während des Schreibens das USB-Kabel nicht ziehen.", "install": "Install", "other": "English",
+ "manual": "Zurück zu " + N,
+ "direct": "Das USB-Kabel direkt an den Computer stecken, ohne Hub. Ein Programmieradapter ist nicht nötig.",
+ "brick": "Startet das FM-1 nicht mehr, kann ein Mac die Original-Firmware zurückspielen:",
+ "bricklink": "ein FM-1 retten, das nicht mehr startet",
+ "back": "Zurück zur Original-Firmware geht unten mit „Zurück zur Original-Firmware“ oder mit M-VAVEs eigenem Updater M-UPGRADE (Downloads → PC Software → M-UPGRADE).",
+ "stockh": "Zurück zur Original-Firmware",
+ "stockwhy": "Das schreibt M-VAVEs eigene FM-1-Firmware zurück, über dasselbe USB-Kabel. Was " + N + " gespeichert hat, kann verloren gehen.",
+ "stock1": "M-VAVEs FM-1-Firmware herunterladen:", "stock2": "Die heruntergeladene Datei wählen:",
+ "stock3": "Das FM-1 per USB anschließen und unten drücken.", "stockinstall": "Original-Firmware installieren",
+ "stockok": "Das ist M-VAVEs FM-1-Firmware, die Prüfsumme stimmt. Zum Installieren drücken.",
+ "stockbad": "Das ist nicht M-VAVEs FM-1-Firmware. Die Datei über den Link oben nehmen.",
+ "stockdone": "Fertig. Das FM-1 ist mit seiner Original-Firmware neu gestartet.",
+ "nomidi": "Dieser Browser kann das nicht. Die Seite in Chrome oder Edge am Computer öffnen.", "loadfail": "Konnte nicht laden: ",
+ "start": "Start", "verify": "Prüfen", "loader": "Wechsel in den Update-Modus", "write": "Schreiben",
+ "reboot": "Neustart", "done": "Fertig", "stopped": "Abgebrochen. USB-Kabel neu einstecken und noch einmal Install drücken.",
+ "error": "Fehler: ",
+ "denied": "MIDI-Zugriff (SysEx) wurde nicht erlaubt. In den Website-Einstellungen (Adressleiste) MIDI erlauben und noch einmal Install drücken.",
+ "notfound": "Kein FM-1 gefunden. USB-Kabel prüfen (ein Datenkabel), andere Apps und Tabs mit MIDI schließen und noch einmal Install drücken.",
+ "model": "Das angeschlossene Gerät ist kein FM-1.",
+ "lost": "Die USB-Verbindung ist abgebrochen. Neu einstecken und noch einmal Install drücken.",
+ "noloader": "Das FM-1 im Update-Modus wurde nicht gefunden. USB-Kabel neu einstecken und noch einmal Install drücken (es bleibt im Update-Modus, bis es fertig ist).",
+ "noreturn": "Das FM-1 hat sich nicht zurückgemeldet. Aus- und wieder einschalten.",
+ "mismatch": "Geschrieben, aber das FM-1 meldet eine andere Version: ",
+ "badpkg": "Die Datei ist beschädigt. Die Seite neu laden.",
+ "leave": "Schreibt. Die Seite nicht schließen.", "license": "MPL-2.0, ohne Gewähr. Quellcode:",
+ "reporth": "Ein Problem melden",
+ "reportwhy": "Ist das FM-1 abgestürzt, nicht ausschalten: per USB anschließen und unten drücken. Der Absturzbericht übersteht einen Neustart, aber kein Ausschalten. Kopieren und mit einer kurzen Beschreibung schicken.",
+ "reportread": "Absturzbericht lesen", "reportcopy": "Kopieren", "reportlabel": "Absturzbericht",
+ "reportwait": "Liest…", "reportnone": "Keine Antwort. Läuft auf dem FM-1 " + N + "?",
+ "reportok": "Gelesen. Kopieren und schicken.", "reportcopied": "Kopiert.",
+ "mboot": "Auch m-bootloader installieren: PLAY beim Einschalten halten öffnet ein Rettungsmenü, REC den Update-Modus, auch wenn eine Firmware nicht startet.",
+ "mbootwhy": "Ein offener Bootloader von Julius Vitkauskas (MIT). Er ersetzt M-VAVEs Bootloader und bleibt bei Firmware-Updates; „Zurück zur Original-Firmware“ stellt M-VAVEs wieder her. WIPE USER DATA in seinem Menü löscht alles, was Firmwares gespeichert haben.",
+ "confirmh": "Vor dem Installieren",
+ "confirm1": "Beim Schreiben zeigt das FM-1 UPDATING und einen Balken oder bleibt dunkel. USB-Kabel nicht ziehen und nicht ausschalten, bis hier Fertig steht. Das kann ein paar Minuten dauern.",
+ "confirmboot": "m-bootloader wird nach der Firmware geschrieben: das FM-1 startet dafür noch einmal neu.",
+ "bakh": "Erst sichern.", "confirmbak": "Beim Installieren kann verloren gehen, was " + N + " gespeichert hat.",
+ "bakok": "Ich habe gesichert oder nichts zu behalten.", "backuplink": N + " sichern",
+ "confirmgo": "Install", "confirmcancel": "Abbrechen",
+ "bootstart": "m-bootloader wird installiert", "bootwrite": "m-bootloader wird installiert: das FM-1 startet von selbst neu",
+ "bootdone": "Fertig, mit m-bootloader",
+ "stockdamaged": "Die Datei ist beschädigt. Noch einmal herunterladen.",
+ "pickh": "Hat das FM-1 einen anderen Namen?",
+ "pickwhy": "Ein Computer kann den Anschluss eines FM-1 unter einem anderen Namen zeigen. Steht dein FM-1 in dieser Liste, dort auf Versuchen drücken.",
+ "tryport": "Versuchen", "pickwait": "Fragt…", "pickempty": "Keine anderen MIDI-Anschlüsse.",
+ "picknone": "Auf {port} hat kein FM-1 geantwortet.",
+ "pickok": "{id} auf {port} gefunden. Der Browser merkt es sich. Noch einmal drücken.",
+ "res": "Daten von " + N + " werden geschrieben", "resdone": "Fertig, auch die Daten sind geschrieben.",
+ "resother": "Fehlercode ",
+}
+import json as _j
+html = Path("/home/claude/vox/flasher.html").read_text(encoding="utf-8")
+html = once(html, "  en: {\n", "  de: " + _j.dumps(DE, ensure_ascii=False) + ",\n  en: {\n")
+html = once(html, 'other: "English",', 'other: "Deutsch",')        # the Japanese dict's button now leads to German
+html = once(html, 'let lang = "en";', 'let lang = "de";')
+html = once(html, 'const t = (k) => TEXT[lang][k];', 'const t = (k) => TEXT[lang][k] ?? TEXT.en[k];')
+html = once(html, '$("lang").lang = lang === "ja" ? "en" : "ja";', '$("lang").lang = ({ de: "en", en: "ja", ja: "de" })[lang];')
+html = once(html, 'lang = lang === "ja" ? "en" : "ja"; applyLang();', 'lang = ({ de: "en", en: "ja", ja: "de" })[lang]; applyLang();')
+html = once(html, '<h1>FLASHER</h1>', '<h1>Flasher</h1>')
+html = once(html, '<button type="button" class="lang" id="lang" lang="ja">日本語</button>', '<button type="button" class="lang" id="lang" lang="en">English</button>')
+Path("/home/claude/vox/flasher.html").write_text(html, encoding="utf-8")
+print("de", len(html))
