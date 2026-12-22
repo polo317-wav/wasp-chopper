@@ -85,7 +85,9 @@ static int32_t gl_shift(int32_t row)     /* a band of rows: shifted, or not (a t
 #else
 #define SPLASH_LOGO_ROW 164           /* (the splash's first row of its lettering, LOAF BREAKER, under the face) */
 #endif
-static int32_t gd_end;                   /* (WASP: grey_draw's rows end here, 0 the picture's; the start screen's lettering) */
+static const uint8_t *gd_ac = SPLASH_AC;  /* (WASP CHOPPER: the picture grey_draw decodes: the splash, or START_AC, the
+                                          * start screen's) */
+static uint32_t gd_n = sizeof SPLASH_AC;
 static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
                       int32_t y0, int32_t r0)   /* (rows r0.. at y0: 29 Nov 2026, the start screen's lettering the
                                           * splash's own, its last rows: title_data.h's 6.2 KB gone; 5 Dec 2026 each
@@ -96,9 +98,7 @@ static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
     uint8_t rw[2][SPLASH_W];
     ac_t a;
     int32_t r, sh, y = 0;
-    ac_open(&a, pr, SPLASH_AC, sizeof SPLASH_AC);
-    if (gd_end > 0 && gd_end < h)
-        h = gd_end;
+    ac_open(&a, pr, gd_ac, gd_n);
     for (r = r0; r < h; r += sh) {
         sh = h - r < 60 ? h - r : 60;
         cv_begin(240, (uint32_t)sh, C_BLACK);
@@ -142,90 +142,6 @@ static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
 
 
 
-#if WASP_BOOT
-/* WASP CHOPPER: the boot animation, step b of 16 (tools/make_wasp_boot.py): the piece (SPLASH) where it
- * is sprayed by then (BOOT_T_AC: each pixel's step, 1..15), the sprayer over it (BOOT_SP_AC: 0 clear, 1 black, his
- * lines in yellow) at his hip's place, and his arm from his shoulder to the can (drawn: a band of yellow, black
- * inside), the can and his fist. Three pictures decoded side by side, row by row, in strips of 60 (~8 KB of stack) */
-static void boot_disk(int32_t cx, int32_t cy, int32_t r, uint16_t c)
-{
-    int32_t dy;
-    for (dy = -r; dy <= r; dy++) {
-        int32_t hw = 0;
-        while ((hw + 1) * (hw + 1) + dy * dy <= r * r)
-            hw++;
-        cv_rect(cx - hw, cy + dy, 2 * hw + 1, 1, c);
-    }
-}
-static void boot_arm(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint16_t c)
-{
-    int32_t dx = x1 - x0, dy = y1 - y0, n = (dx < 0 ? -dx : dx) + (dy < 0 ? -dy : dy), i;
-    n = n / 2 + 1;
-    for (i = 0; i <= n; i++)
-        boot_disk(x0 + dx * i / n, y0 + dy * i / n, r, c);
-}
-static void boot_draw(uint32_t b)
-{
-    uint16_t pr[AC_CTX], pt[AC_CTX], ps[AC_CTX];
-    uint8_t rw[2][SPLASH_W], tw[2][SPLASH_W], sw[2][BOOT_SP_W];
-    ac_t a, t, sp;
-    int32_t r, sh, y = 0, hx = BOOT_POS[b & 15u][0], hy = BOOT_POS[b & 15u][1], bx = BOOT_POS[b & 15u][2];
-    int32_t sx0 = bx + BOOT_SP_DX, shx = bx + BOOT_SH_DX, x0 = (240 - SPLASH_W) / 2;
-    uint16_t yel = SPLASH_PAL[15];
-    ac_open(&a, pr, SPLASH_AC, sizeof SPLASH_AC);
-    ac_open(&t, pt, BOOT_T_AC, sizeof BOOT_T_AC);
-    ac_open(&sp, ps, BOOT_SP_AC, sizeof BOOT_SP_AC);
-    for (r = 0; r < SPLASH_H; r += sh) {
-        sh = SPLASH_H - r < 60 ? SPLASH_H - r : 60;
-        cv_begin(240, (uint32_t)sh, C_BLACK);
-        for (; y < r + sh; y++) {
-            uint8_t *cur = rw[y & 1], *up = rw[(y & 1) ^ 1], *tc = tw[y & 1], *tu = tw[(y & 1) ^ 1];
-            int32_t x, x1;
-            uint32_t left = 0u, tl = 0u;
-            for (x = 0; x < SPLASH_W; x++) {
-                cur[x] = (uint8_t)(left = ac_grey(&a, pr, left, y ? up[x] : 0u));
-                tc[x] = (uint8_t)(tl = ac_grey(&t, pt, tl, y ? tu[x] : 0u));
-            }
-            for (x = 0; x < SPLASH_W; x = x1) {   /* (sprayed by now: drawn as runs of one grey) */
-                uint32_t c = tc[x] && tc[x] <= b ? cur[x] : 0u;
-                for (x1 = x + 1; x1 < SPLASH_W && (tc[x1] && tc[x1] <= b ? cur[x1] : 0u) == c; x1++)
-                    ;
-                if (c)
-                    cv_rect(x0 + x, y - r, x1 - x, 1, SPLASH_PAL[c]);
-            }
-            if (y >= BOOT_SP_Y && y < BOOT_SP_Y + BOOT_SP_H) {   /* (the sprayer's row: he hides what is behind) */
-                int32_t q = y - BOOT_SP_Y;
-                uint8_t *sc = sw[q & 1], *su = sw[(q & 1) ^ 1];
-                uint32_t sl = 0u;
-                for (x = 0; x < BOOT_SP_W; x++)
-                    sc[x] = (uint8_t)(sl = ac_grey(&sp, ps, sl, q ? su[x] : 0u));
-                for (x = 0; x < BOOT_SP_W; x++)
-                    if (sc[x])
-                        cv_rect(x0 + sx0 + x, y - r, 1, 1, sc[x] == 1u ? C_BLACK : SPLASH_PAL[(sc[x] - 1u) * 15u / 14u]);
-            }
-        }
-        cv_oy = -r;                      /* (the arm in the picture's rows: a yellow band, black inside; the can, the
-                                          * fist round it) */
-        boot_arm(x0 + shx, BOOT_SH_Y, x0 + hx, hy + 5, 7, yel);
-        boot_arm(x0 + shx, BOOT_SH_Y, x0 + hx, hy + 5, 5, C_BLACK);
-        cv_rect(x0 + hx - 5, hy - 2, 10, 17, yel);
-        cv_rect(x0 + hx - 3, hy, 6, 13, C_BLACK);
-        cv_rect(x0 + hx - 2, hy - 4, 4, 3, yel);
-        boot_disk(x0 + hx + 1, hy + 8, 6, yel);
-        boot_disk(x0 + hx + 1, hy + 8, 4, C_BLACK);
-        cv_oy = 0;
-        cv_blit(0, (uint32_t)(240 - SPLASH_H + r));
-    }
-}
-#if defined(PLAT_HOST) && !defined(PLAT_WEB)
-#define BOOT_MS 0u                       /* (the simulator: the splash's time as ever, the scenarios' waits hold) */
-#else
-#define BOOT_MS 2400u                    /* (the spraying; then LOAF BREAKER's glitch on the piece, then it held) */
-#endif
-#else
-#define BOOT_MS 0u
-#endif
-
 #if !CH_LOGO
 static void txt_logo(uint32_t y)         /* (the CUSTOM: no picture, its name in words, LOAF BREAKER and CUSTOM) */
 {
@@ -258,44 +174,28 @@ static void splash_glitch(uint32_t age)  /* LOAF BREAKER TEST: the start-up pict
     (void)age;
 #endif
 }
-/* the splash's frames (main.c, every 40 ms of it): WASP CHOPPER's sprayer at work for BOOT_MS, a step
- * at a time; then LOAF BREAKER's glitch on the piece for 760 ms; then the piece held, its red two pixels off */
-#define SPLASH_MS (BOOT_MS + 1500u)
+/* the splash's frames (main.c, every 40 ms of it): LOAF BREAKER's glitch on the picture for 760 ms, then it is held
+ * (WASP CHOPPER, 23 Dec 2026: DJ Poloch 23's graffiti in place of the sprayer; held a second longer, clean) */
+#if WASP_BOOT && !(defined(PLAT_HOST) && !defined(PLAT_WEB))
+#define SPLASH_MS 2500u
+#else
+#define SPLASH_MS 1500u                  /* (the simulator: as ever, the scenarios' waits hold) */
+#endif
 static void splash_step(uint32_t age)
 {
-#if WASP_BOOT
-    static uint32_t last = 99u, held;
-    if (age < BOOT_MS) {
-        uint32_t b = age * 16u / BOOT_MS;
-        if (b != last) {
-            last = b;
-            held = 0u;
-            boot_draw(b);
-        }
-        return;
-    }
-    if (age < BOOT_MS + 760u) {
-        last = 99u;
-        splash_glitch(age - BOOT_MS);
-        return;
-    }
-    if (!held) {
-        held = 1u;
-        sfx_splash_d = 2u;
-        grey_draw(SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 240 - SPLASH_H, 0);
-        sfx_splash_d = 0u;
-    }
-#else
-    if (age < 760u)
+    static uint8_t held;
+    if (age < 760u) {
+        held = 0u;
         splash_glitch(age);
-#endif
+    } else if (WASP_BOOT && !held) {     /* (settled: the picture clean, its red back in place) */
+        held = 1u;
+        grey_draw(SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 240 - SPLASH_H, 0);
+    }
 }
 void app_splash(void)
 {
     lcd_fill(0, 0, 240, 240, C_BLACK);
-#if WASP_BOOT
-    boot_draw(0u);                       /* (the wall still bare, the sprayer at it) */
-#elif CH_LOGO
+#if CH_LOGO
     sfx_splash_d = 2u;                   /* (the picture's red two pixels off: the glitch's look, held) */
     grey_draw(SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 240 - SPLASH_H, 0);
     sfx_splash_d = 0u;
@@ -361,14 +261,16 @@ static void intro_draw(uint32_t now)
     }
     if (ui.redraw & RG_HEAD) {
         const brk_break_t *b = brk_get_break();
-        cv_begin(240, 20, C_BLACK);      /* the version, at the top */
+        cv_begin(240, WASP_BOOT ? 14 : 20, C_BLACK);   /* the version, at the top */
         version_text(t);
         cv_text((240 - text_w(&FONT_T, t)) / 2, 2, &FONT_T, t, C_GRAY);
         cv_blit(0, WASP_BOOT ? 0u : 16u);
 #if WASP_BOOT                            /* WASP CHOPPER: the piece's lettering under it, the wave under that */
-        gd_end = BOOT_LET_R0 + BOOT_LET_N;
-        grey_draw(SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 18, BOOT_LET_R0);
-        gd_end = 0;
+        gd_ac = START_AC;
+        gd_n = sizeof START_AC;
+        grey_draw(SPLASH_PAL, START_W, START_H, (240 - START_W) / 2, 14, 0);
+        gd_ac = SPLASH_AC;
+        gd_n = sizeof SPLASH_AC;
 #elif CH_LOGO                            /* LOAF BREAKER: its lettering */
         grey_draw(SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 116,
                   SPLASH_LOGO_ROW);      /* (the splash's lettering, its last rows) */

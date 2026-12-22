@@ -59,7 +59,7 @@ _Static_assert(CH_BANK_HUF_W == ADPCM_HUF_W && sizeof CH_BANK_HUF == 1u << ADPCM
 #include "splash_break.h"           /* LOAF BREAKER BREAK: its own, LOAF BREAKER and BREAK under the face */
 #elif CH_LOGO
 #include "splash_data.h"            /* LOAF BREAKER: the splash and the title (tools/make_egg.py) */
-#include "boot_anim.h"              /* WASP SOUNDSYSTEM CHOPPAH: the boot animation (tools/make_wasp_boot.py) */
+#include "start_data.h"             /* WASP CHOPPER: the start screen's lettering (both tools/make_wasp_logo.py) */
 #define WASP_BOOT 1
 #endif
 #ifndef WASP_BOOT
