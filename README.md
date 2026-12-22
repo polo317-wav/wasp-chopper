@@ -16,6 +16,7 @@ Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> 
 <img src="emulator/media/shot_logo.png" width="200" alt="Startbild">
 <img src="emulator/media/shot_perform.png" width="200" alt="PERFORM: der Break in 16 Slices">
 <img src="emulator/media/shot_voice.png" width="200" alt="VOICE: eigene Vocals in 16 Slices">
+<img src="emulator/media/shot_voicefx.png" width="200" alt="VOICE FX: Slicer, Delay, Filter, Crush">
 <img src="emulator/media/shot_hot.png" width="200" alt="HOT DRIVE in der FX-Kette">
 </p>
 
@@ -23,6 +24,7 @@ Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> 
 
 ## Inhalt
 
+- [Update News](#update-news)
 - [Was ist das?](#was-ist-das)
 - [Zum ersten Mal Firmware wechseln?](#zum-ersten-mal-firmware-wechseln)
 - [Erster Start: so geht's](#erster-start-so-gehts)
@@ -33,6 +35,25 @@ Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> 
 - [Aufbau des Repos](#aufbau-des-repos)
 - [Selbst bauen](#selbst-bauen)
 - [Lizenz und Dank](#lizenz-und-dank)
+
+## Update News
+
+Was mit jedem Update dazukommt, das neueste oben. Der Knopf „WASP-Firmware laden (neueste)“ im Flasher holt immer die
+aktuelle Version.
+
+**1.0.11** (22. Dezember 2026)
+- Neuer Tab **VOICE FX** gleich neben VOICE: K1 SLICER, K2 DELAY, K3 FILTER, K4 CRUSH für die Stimme.
+- Die Wellenform auf VOICE färbt sich nach der Lautstärke, wie bei einem XDJ.
+- Jede Stimme ist höchstens 2 Takte lang. AUTOTUNE klingt dadurch besser (22 kHz statt 11 kHz).
+
+**1.0.7** (22. Dezember 2026)
+- REV streckt die Stimme rückwärts genauso aufs Tempo des Tracks wie vorwärts.
+
+**1.0.6** (22. Dezember 2026)
+- Auf der VOICE-Seite wirken die schwarzen Tasten auf die Stimme statt auf den Break.
+
+**Webseite** (22. Dezember 2026)
+- Neue Gestaltung, überarbeitete Graffiti-Animation, der Flasher auf Deutsch.
 
 ## Was ist das?
 
