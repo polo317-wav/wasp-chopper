@@ -34,6 +34,10 @@ void vox_pads(uint32_t mask);
 /* main loop: their settings (the break's pads', K1-K4 while one is held), the FILTER pad's throw (-1 low-pass .. 1
  * high-pass, its resonance, its speed), HALF keeping the pitch (1) or dropping it */
 void vox_padcfg(const brk_padset_t *p, float flt_target, float flt_res, float flt_speed, int half_keep);
+/* WASP (22 Dec 2026, DJ Poloch 23: "ein Extra Tab neben Voice ... Effekte wie Slicer/Delay"): HOME › VOICE FX, always
+ * on the voice: SLICER (0 off, 1..6: 1/4 1/8 1/16 1/32 1/8T 1/16T, half of each open), DELAY (its send into the delay,
+ * 0..1), FILTER (-1 low-pass .. 1 high-pass, 0 off), CRUSH (0..1: fewer bits, a lower rate) */
+void vox_fx(uint32_t slicer, float delay, float filter, float crush);
 /* render: adds the voices into x (n samples at BRK_SR), DUB's throws into echo (the delay's send; 0 none). The clock:
  * playing, the 16ths since PLAY, how far into the 16th playing at the block's end (0..1), the 16th's length in
  * samples */

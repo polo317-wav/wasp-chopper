@@ -676,9 +676,23 @@ static void draw_voice_rows(const brk_status_t *st, uint32_t keys)   /* (its 104
         int32_t a = (int32_t)((uint64_t)sl->slice[cur] * 240u / n), b = (int32_t)((uint64_t)sl->slice[cur + 1] * 240u / n);
         cv_rect(a, y0, b - a > 1 ? b - a : 1, h, VX_LIT);
     }
-    for (x = 0; x < 240; x++) {          /* the trace */
+    for (x = 0; x < 240; x++) {          /* the trace, coloured by its level as an XDJ's (WASP, 22 Dec 2026, DJ Poloch
+                                          * 23): quiet a deep orange, most of it yellow, the loudest near white */
         int32_t hi = vx_hi[x] * (h / 2 - 2) / 128, lo = vx_lo[x] * (h / 2 - 2) / 128;
-        cv_rect(x, mid - hi, 1, hi - lo + 1, VX_ACID);
+        int32_t a = vx_hi[x] > -vx_lo[x] ? vx_hi[x] : -vx_lo[x], g, bl;   /* (0..128) */
+        if (a < 48) {                    /* orange (255, 110, 0) up to yellow (255, 214, 0) */
+            g = 110 + a * 104 / 48;
+            bl = 0;
+        } else if (a < 96) {
+            g = 214;
+            bl = 0;
+        } else {                         /* yellow up to a pale yellow (255, 246, 190) */
+            g = 214 + (a - 96) * 32 / 32;
+            bl = (a - 96) * 190 / 32;
+        }
+        g = g > 246 ? 246 : g;
+        bl = bl > 190 ? 190 : bl;
+        cv_rect(x, mid - hi, 1, hi - lo + 1, (uint16_t)RGB(255, g, bl));
     }
     for (k = 0; k < (int32_t)ns && k < 16; k++) {   /* the slices: dashed lines, numbers, keys held */
         int32_t a = (int32_t)((uint64_t)sl->slice[k] * 240u / n), b = (int32_t)((uint64_t)sl->slice[k + 1] * 240u / n), yy;
