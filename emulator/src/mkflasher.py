@@ -23,7 +23,7 @@ def once(s, a, b):
 html = (BASE / "web" / "installer.html").read_text(encoding="utf-8")
 lib = "\n".join(strip_module((BASE / "web" / f).read_text(encoding="utf-8")) for f in ("fm1ports.js", "fm1pkg.js", "fm1ota.js"))
 meta = json.dumps({"version": "", "product": "", "pkg": None, "backup": False, "res": None, "boot": None})
-repo = "https://github.com/FLEXOR-R/loaf-breaker"
+repo = "https://github.com/polo317-wav/wasp-soundsystem-choppah-1"
 for key, val in (("RES", NAME + "'s data"), ("RES_JA", NAME + " のデータ"), ("NAME", NAME), ("REPO", repo),
                  ("REPO_SHORT", re.sub(r"^https?://", "", repo)), ("LICENSE", "MPL-2.0"),
                  ("CREDITS", " By DJ Poloch 23, based on LOAF BREAKER by FLEXOR, built on CHOPPAH.")):
@@ -43,30 +43,51 @@ html = once(html, '''  try {
 html = once(html, '''$("go").addEventListener("click", () => run(image, meta.product, false));''',
             '''/* WASP: the firmware chosen as a file: an fm1-base firmware's package (not M-VAVE's own: below) */
 let pkgProduct = "";
-$("pkgfile").addEventListener("change", async (e) => {
+function takeRaw(raw, label) {
   image = null;
   pkgProduct = "";
   $("go").disabled = true;
+  const product = productOf(raw);
+  if (!/^FM-1_/.test(product) || IS_STOCK(product)) { sayK("badpkg"); return false; }
+  const img = logicalImage(raw);
+  try { checkUfw(img); } catch (_) { sayK("badpkg"); return false; }
+  image = img;
+  pkgProduct = product;
+  $("go").disabled = writing;
+  say(`${label}: ${product}, ${(raw.length / 1024).toFixed(0)} KB. Bereit: jetzt Install drücken.`);
+  return true;
+}
+$("pkgfile").addEventListener("change", async (e) => {
   const f = e.target.files && e.target.files[0];
   if (!f) return;
-  try {
-    const raw = new Uint8Array(await f.arrayBuffer());
-    const product = productOf(raw);
-    if (!/^FM-1_/.test(product) || IS_STOCK(product)) { sayK("badpkg"); return; }
-    const img = logicalImage(raw);
-    try { checkUfw(img); } catch (_) { sayK("badpkg"); return; }
-    image = img;
-    pkgProduct = product;
-    $("go").disabled = writing;
-    say(`${f.name}: ${product}, ${(raw.length / 1024).toFixed(0)} KB. Bereit zum Install.`);
-  } catch (err) { sayK("error", err && err.message); }
+  try { takeRaw(new Uint8Array(await f.arrayBuffer()), f.name); } catch (err) { sayK("error", err && err.message); }
+});
+/* WASP: the newest firmware, built by GitHub at every push (the branch wasp-firmware; raw.githubusercontent.com
+ * answers any page), else the copy next to this page */
+const WASP_FW = ["https://raw.githubusercontent.com/polo317-wav/wasp-soundsystem-choppah-1/wasp-firmware/wasp-soundsystem-choppah.fwsc",
+                 "fw/wasp-soundsystem-choppah.fwsc"];
+$("wasp").addEventListener("click", async () => {
+  $("wasp").disabled = true;
+  say("Lade die neueste WASP-Firmware ...");
+  for (const u of WASP_FW) {
+    try {
+      const r = await fetch(u + "?t=" + Date.now(), {cache: "no-store"});
+      if (!r.ok) continue;
+      let ver = "";
+      try { const j = await (await fetch(u.replace(/[^/]*$/, "firmware.json") + "?t=" + Date.now())).json(); ver = j.version ? " " + j.version : ""; } catch (_) {}
+      if (takeRaw(new Uint8Array(await r.arrayBuffer()), "WASP SOUNDSYSTEM CHOPPAH" + ver)) { $("wasp").disabled = false; return; }
+    } catch (_) {}
+  }
+  say("Konnte die Firmware nicht laden. Lade sie bei GitHub herunter (Releases) und wähle die Datei unten.");
+  $("wasp").disabled = false;
 });
 $("go").addEventListener("click", () => image && run(image, pkgProduct, false));''')
 html = once(html, '''  <p><button type="button" id="go" disabled data-t="install">Install</button></p>''',
-            '''  <p class="pick"><label for="pkgfile">Firmware-Datei (.fwsc):</label><br><input type="file" id="pkgfile" accept=".fwsc"></p>
+            '''  <p><button type="button" id="wasp" class="wasp">WASP-Firmware laden (neueste)</button></p>
+  <p class="pick"><label for="pkgfile">Oder eine Firmware-Datei (.fwsc) wählen:</label><br><input type="file" id="pkgfile" accept=".fwsc"></p>
   <p><button type="button" id="go" disabled data-t="install">Install</button></p>''')
 html = once(html, '''  <h1>Install ''' + NAME + '''</h1>''', '''  <h1>FLASHER</h1>
-  <p class="de">FM-1 per USB anschließen, die .fwsc-Datei wählen, Install drücken (Chrome oder Edge, MIDI erlauben). Beim
+  <p class="de">FM-1 per USB anschließen, „WASP-Firmware laden“ drücken (oder eine .fwsc-Datei wählen), dann Install (Chrome oder Edge, MIDI erlauben). Beim
   Schreiben das Kabel nicht ziehen. Zurück zur Original-Firmware: unten.</p>''')
 html = once(html, '''  <p><a href="../" data-t="manual">Back to ''' + NAME + '''</a></p>\n''', "")
 # the WASP look
@@ -81,6 +102,7 @@ html = once(html, "</style>", """  body { font: 500 14px/1.6 "JetBrains Mono", u
   h2 { font-size: 1rem; }
   button { border-radius: 4px !important; text-transform: uppercase; font-weight: 700; letter-spacing: .03em; }
   input[type="file"] { color: var(--fg); }
+  button.wasp { background: var(--accent) !important; color: var(--on-accent) !important; font-size: 1rem; padding: 10px 16px !important; }
   .pick label { color: var(--dim); font-weight: 700; }
   #log { border-color: #3b3109 !important; }
 </style>""")
