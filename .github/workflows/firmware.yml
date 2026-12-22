@@ -168,7 +168,7 @@ jobs:
           PYTHON: /usr/bin/python3
         run: |
           ./build.sh --release "$PKG" | tee build.log
-          mv "app/build/loaf-breaker-$PKG.fwsc" "app/build/loaf-breaker-$VERSION.fwsc"
+          [ "$PKG" = "$VERSION" ] || mv "app/build/loaf-breaker-$PKG.fwsc" "app/build/loaf-breaker-$VERSION.fwsc"
           { echo '```'; grep -i -E 'image|flash|bank|slot' build.log | tail -15; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Size report   # (LOAF BREAKER: what takes the room, tools/size_report.py; its failing stops nothing)
