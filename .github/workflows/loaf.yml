@@ -38,6 +38,11 @@ jobs:
           submodules: recursive
           fetch-depth: 0                # (dev: its commits since loaf counted)
 
+      - name: Scripts executable (WASP: an upload through the web or from Windows drops the files' x bit)
+        run: |
+          find . -path ./.git -prune -o \( -name '*.sh' -o -name '*.py' -o -name '*.mjs' \) -type f -print0 | xargs -0 chmod +x
+          chmod +x build.sh scripts/* 2>/dev/null || true
+
       - name: Version
         run: |
           # (LOAF BREAKER's numbers: A.B.C since 0.9.1 (FLEXOR, 12 Nov 2026), the last tag's patch + 1, ./LOAF_FROM the
