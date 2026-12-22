@@ -22,13 +22,9 @@ eigene Menüseite **VOICE** für eigene Voice-Samples, gechoppt in 16 Slices wie
   Standard und sitzt an der Stelle des früheren Skins RED (SYSTEM › SETUP, K1 SKIN; die anderen Skins bleiben wählbar).
   Die farbigen Wellenformen (RGB, SERATO, …) bleiben als Information; unter SYSTEM › DISPLAY gibt es GREY, das jetzt gelb ist.
 - **VOICE-Seite:** Das Oszilloskop ist gelb statt grün.
-- **Bootlogo:** die Graffiti-Animation aus dem GIF. Ein Sprayer (Mütze, Brille, große Nase) sprüht in 2,4 s
-  WASP SOUNDSYSTEM in Straight Letters an die Wand, er verdeckt dabei, was hinter ihm ist. Danach glitcht das Bild
-  0,8 s (der Glitch von LOAF BREAKER), dann steht es mit leichtem Rot-Versatz. Der Splash dauert damit 3,9 s statt 1,5 s.
-  Das Startbild danach zeigt den Schriftzug, darunter die Wellenform und „BY DJ POLOCH 23 - BASED ON LOAF BREAKER“.
-  Daten: `app/splash_data.h` (das fertige Bild, 3,0 KB) und `app/boot_anim.h` (wann jeder Pixel gesprüht wird 1,6 KB,
-  der Sprayer 1,4 KB, seine Positionen), erzeugt mit `tools/wasp_graffiti.py` und `tools/make_wasp_boot.py`.
-  Im Host-Simulator läuft die Animation nicht (die Test-Szenarien behalten ihr Timing).
+- **Bootlogo:** das WASP CHOPPER Graffiti von DJ Poloch 23 (`art/wasp_chopper.jpg`). Es glitcht 0,8 s ins Bild (der Glitch
+  von LOAF BREAKER) und steht dann; zusammen 2,5 s. Danach steht es kleiner auf dem Startbildschirm, über der Wellenform.
+  Daten: `app/splash_data.h` und `app/start_data.h`, erzeugt mit `tools/make_wasp_logo.py`.
 - **Emulator-Seite:** WASP CHOPPER von DJ Poloch 23, basiert auf LOAF BREAKER. Oben ein animiertes
   Graffiti (der Sprayer sprüht WASP SOUNDSYSTEM), dann der Emulator, „So geht's“ in vier Bildern, „Was ist anders“
   mit Karten und Vergleichstabelle, Voice Chop, FX-Rack und der Flasher. Alles im Stil des Voice-Teils: schwarz,
@@ -124,7 +120,7 @@ Ist noch keine Stimme geladen, sagt die Seite, wo man eine lädt.
   - Voice-Slots in `app.c`
   - angepasste Test-Szenarien
   - HOT DRIVE / LOUD DIST (`dsp/brk_fx.c`, `dsp/brk_fx.h`, `ui/fx.c`), Test `magic.txt` angepasst
-  - Skin WASP (`ui/common.c`), Bootlogo (`app/splash_data.h`, `art/wasp_soundsystem.png`, `tools/make_wasp_splash.py`)
+  - Skin WASP (`ui/common.c`), Bootlogo (`app/splash_data.h`, `app/start_data.h`, `tools/make_wasp_logo.py`)
 - `vox_core.js`: Silben-Schnitt, ADPCM, Bank-Format und SysEx-Upload.
 - `voices/*.bank`: die vier mitgelieferten Voices als fertige Bänke.
 - `loaf-breaker-vox-emu.wasm`: der Browser-Build der Firmware.

@@ -48,6 +48,7 @@ Version.
 - Die Wellenform auf VOICE färbt sich nach der Lautstärke, wie bei einem XDJ.
 - Jede Stimme ist höchstens 2 Takte lang. AUTOTUNE klingt dadurch besser (22 kHz statt 11 kHz).
 - **Neuer Name:** Aus WASP SOUNDSYSTEM CHOPPAH wird WASP CHOPPER, die Firmware-Datei heißt `wasp-chopper.fwsc`.
+- **Neues Bootlogo:** das WASP CHOPPER Graffiti, selbst gezeichnet von DJ Poloch 23.
 - **Zwei Versionen:** Die normale Version kommt ohne Tutorial aus und bekommt jedes Update. Die Version mit Tutorial
   gibt es im Flasher über „Version mit Tutorial laden“; sie bekommt Design-Updates immer, neue Funktionen ab und zu.
 
@@ -70,7 +71,7 @@ Das FM-1 von M-VAVE kann statt seiner eigenen Firmware auch Firmware aus der Com
   das Tempo des Tracks gestreckt, die Tonhöhe bleibt dabei gleich. Dabei sind REGGAE (188 BPM), AUTOTUNE und
   DANCING (160 BPM).
 - **HOT DRIVE und LOUD DIST (neu)** in der Effektkette.
-- **Der WASP-Look (neu):** Gelb auf Schwarz, mit einer Graffiti-Animation beim Einschalten.
+- **Der WASP-Look (neu):** Gelb auf Schwarz, mit dem WASP CHOPPER Graffiti beim Einschalten.
 
 Keine Lust zu installieren? Auf der [Webseite](https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/)
 läuft genau diese Firmware im Browser, ganz ohne FM-1.
@@ -97,7 +98,7 @@ zurückspielen ([siehe unten](#zurück-zur-original-firmware)).
 4. **Install drücken:** Der Browser fragt einmal nach dem Zugriff auf **MIDI-Geräte**. Das musst du **erlauben**.
 5. **Warten:** Auf dem FM-1 erscheinen **UPDATING** und ein Balken. Das dauert etwa eine Minute.
    **Währenddessen das Kabel nicht ziehen** und den Computer nicht in den Ruhezustand schicken.
-6. **Fertig:** Das FM-1 startet neu und zeigt die Graffiti-Animation. Weiter geht's mit dem
+6. **Fertig:** Das FM-1 startet neu und zeigt das WASP CHOPPER Graffiti. Weiter geht's mit dem
    [ersten Start](#erster-start-so-gehts).
 
 > **Lieber mit Datei?** Lade [wasp-chopper.fwsc](https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-chopper.fwsc)
@@ -215,7 +216,7 @@ Sample hineinziehen. Die Seite erkennt das Tempo und schneidet an den Silben. Da
 | Mitgelieferte Vocals | – | REGGAE, AUTOTUNE, DANCING |
 | HOT DRIVE / LOUD DIST | – | |
 | Look | Rot | Gelb auf Schwarz (WASP) |
-| Startanimation | LOAF LORD | Graffiti-Sprayer |
+| Startbild | LOAF LORD | WASP CHOPPER Graffiti |
 | Tutorial | | 21 Schritte mit VOICE, in der Version mit Tutorial |
 | Kicks, Breaks, Drums, Sequencer, Songs | | alles übernommen |
 | Fernsteuerung „Studio“ | | – (aus Platzgründen auf dem Gerät entfernt) |

@@ -4822,7 +4822,7 @@ void app_frame(void)
     }
     break_poll();
     if (splash_t) {                      /* LOAF BREAKER: the splash 1.5 s, then the start screen from its start */
-        if (now - splash_t < SPLASH_MS) {   /* (WASP: the sprayer first, BOOT_MS) */
+        if (now - splash_t < SPLASH_MS) {   /* (WASP: held longer) */
             static uint32_t gl_drawn;    /* (the glitch, settling in the first 700 ms, a frame each 40 ms) */
             if (now - gl_drawn >= 40u) {
                 gl_drawn = now;
