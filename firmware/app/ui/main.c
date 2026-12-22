@@ -969,7 +969,12 @@ static void vfx_value(int i, char *t)
         text_cat(t, "OFF");
         return;
     }
-    int_text(f, t + strlen(t));
+    {
+        uint32_t n = 0u;                 /* (the device has no strlen) */
+        while (t[n])
+            n++;
+        int_text(f, t + n);
+    }
     text_cat(t, "%");
 }
 static void vfx_knob(int k, int32_t d)
