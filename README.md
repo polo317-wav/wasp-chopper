@@ -38,18 +38,19 @@ Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> 
 
 ## Update News
 
-Was mit jedem Update dazukommt, das neueste oben. Der Knopf „WASP-Firmware laden (neueste)“ im Flasher holt immer die
-aktuelle Version.
+Was mit jedem Update dazukommt, das neueste oben. Die Firmware ist noch in der Alpha, deshalb tragen die Versionen
+0.0.x (die ersten Builds hießen 1.0.x). Der Knopf „WASP-Firmware laden (neueste)“ im Flasher holt immer die aktuelle
+Version.
 
-**1.0.11** (22. Dezember 2026)
+**0.0.12** (22. Dezember 2026, zuerst als 1.0.11 erschienen)
 - Neuer Tab **VOICE FX** gleich neben VOICE: K1 SLICER, K2 DELAY, K3 FILTER, K4 CRUSH für die Stimme.
 - Die Wellenform auf VOICE färbt sich nach der Lautstärke, wie bei einem XDJ.
 - Jede Stimme ist höchstens 2 Takte lang. AUTOTUNE klingt dadurch besser (22 kHz statt 11 kHz).
 
-**1.0.7** (22. Dezember 2026)
+**0.0.7** (22. Dezember 2026)
 - REV streckt die Stimme rückwärts genauso aufs Tempo des Tracks wie vorwärts.
 
-**1.0.6** (22. Dezember 2026)
+**0.0.6** (22. Dezember 2026)
 - Auf der VOICE-Seite wirken die schwarzen Tasten auf die Stimme statt auf den Break.
 
 **Webseite** (22. Dezember 2026)

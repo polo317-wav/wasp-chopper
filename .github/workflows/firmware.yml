@@ -108,9 +108,12 @@ jobs:
             echo "TEST=1" >> "$GITHUB_ENV"
             echo "PERSO=$B" >> "$GITHUB_ENV"
           fi
-          if [ "$GITHUB_REF_NAME" = main ]; then   # (WASP: its own numbers, 1.0.1, 1.0.2 ... one a build, always higher)
+          if [ "$GITHUB_REF_NAME" = main ]; then   # (WASP: its own numbers, one a build, always higher)
+            # (22 Dec 2026, DJ Poloch 23: "alle Versionen in 0.0.* ... noch in der Alpha"): what people see 0.0.R (the
+            # release, the splash, firmware.json, the files); the package's own number stays 1.R/100.R%100 (the FM-1's
+            # identity), since the installer only puts a higher one over a lower one and 1.0.11 is out
             R=${{ github.run_number }}
-            V="1.$((R / 100)).$((R % 100))"; PKG="$V"; SHOW="$V"
+            V="0.0.$R"; PKG="1.$((R / 100)).$((R % 100))"; SHOW="$V"
           fi
           echo "VERSION=$V" >> "$GITHUB_ENV"
           echo "PKG=$PKG" >> "$GITHUB_ENV"
