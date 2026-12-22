@@ -1,0 +1,104 @@
+# LOAF BREAKER (0.9.86, FLEXOR: "une touche noire assignable pour le ON/OFF xsub freq afin de jouer en live ... un on
+# off qui ne remet pas le sub split à 100hz, juste activation désactivation, comme un mute"): XSB, the last black-key
+# function (ARP › BLACK K3, left of R8): a press mutes the kick's SUB SPLIT, its X FREQ kept, the next brings it back;
+# X FREQ never set by it; X FREQ turned on its page (KICK › DIST › SUB SPLIT) switches it back on; a knob given XSUB FREQ
+# (29 Nov 2026, FLEXOR) moves the frequency alone, 40 to 300 Hz, muted or not, and never reaches OFF.
+#   app/build/host/loaf-breaker_host tests/scenarios/xsbkey.txt app/build/scenarios
+wait 4200
+layout_0961   # (written as CUSTOM on the 0.9.61-0.9.77 layout)
+tap ARP
+wait 300
+turn SELECT 1 10
+wait 300
+turn K3 -21 60   # (0.9.86: MOT last, XSB before it; 0.9.93 PEQ last; 0.9.96 KDR KSN KHH KCP last; BRC, PLY, BTM last, SCH passed over; 4 Dec 2026 HRM .. CLK last; 5 Dec 2026 BMX; 8 Dec 2026 NTE)
+wait 200
+expect bk_fn 27
+# SEL + K1 given XSUB FREQ (ARP › ASSIGN): an X FREQ of 100 Hz
+turn SELECT 2 10
+wait 200
+expect opage 3
+turn K1 40 10
+wait 150
+turn K1 -3 10
+wait 150
+expect selk1_fn 29
+tap HOME
+wait 300
+press SEL
+turn K1 13 10
+release SEL
+wait 100
+expect xo 13
+expect xoff 0
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect xo 13
+expect xoff 1
+shot xsbkey.png
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect xo 13
+expect xoff 0
+# muted, then the knob turned: the frequency moves, still muted (29 Nov 2026, FLEXOR); the key brings it back
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect xoff 1
+press SEL
+turn K1 1 10
+release SEL
+wait 100
+expect xoff 1
+expect xo 14
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect xoff 0
+# the knob down: it stops at 40 Hz, never OFF, even after a pause
+press SEL
+turn K1 -20 10
+wait 400
+turn K1 -1 10
+release SEL
+wait 100
+expect xo 1
+expect xoff 0
+# (9 Dec 2026, FLEXOR: "mettre à 0 (off) le xsub sur la touche noire ... ne peut être réactivé par la touche noire a
+# moins que je sois remonté a au moins 40hz"): XSB held, its K1 goes on down to OFF after X FREQ's pause at 40 Hz;
+# OFF, the key switches nothing; K1 up again: 40 Hz, muted, the key brings it back
+key b0 down
+wait 100
+turn K1 -1 10
+wait 400
+turn K1 -1 10
+wait 100
+key b0 up
+wait 100
+expect xo 0
+expect xoff 1
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect xo 0
+expect xoff 1
+key b0 down
+wait 100
+turn K1 1 10
+wait 100
+key b0 up
+wait 100
+expect xo 1
+expect xoff 1
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect xo 1
+expect xoff 0

@@ -1,0 +1,54 @@
+/* ---- VOICE CHOP (design C: the scope) ---- */
+.vox { margin: 1.8rem 0 0; padding: 18px 20px 20px; background: #070602; color: #f6efd6; border: 1px solid #3b3109; border-radius: 14px;
+       font: 500 14px/1.5 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; }
+.vox h2 { font: 800 1.15rem "JetBrains Mono", ui-monospace, monospace; letter-spacing: .04em; margin: 0; color: #ffd400; }
+.vox .vxhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .3rem 1rem; margin: 0 0 .4rem; }
+.vox .vxsub { color: #c8b67a; margin: 0 0 .8rem; max-width: 78ch; }
+.vox button, .vox select, .vox input[type="text"], .vox input[type="number"] { font: 700 13px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .03em;
+       color: #f6efd6; background: #141006; border: 1px solid #5e4c0f; border-radius: 4px; padding: .55em .8em; min-height: 2.4em; }
+.vox button { cursor: pointer; text-transform: uppercase; }
+.vox button:hover:not(:disabled) { border-color: #ffd400; }
+.vox button.go { background: #ffd400; color: #120e03; border-color: #ffd400; }
+.vox button:disabled { opacity: .4; cursor: default; }
+.vox :focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+.vox .vxrow1 { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: end; margin: 0 0 .8rem; }
+.vox label { display: grid; gap: .25rem; font-size: 12px; color: #e2c24a; font-weight: 700; letter-spacing: .05em; }
+.vox input[type="text"] { width: 13ch; text-transform: uppercase; }
+.vox canvas { display: block; width: 100%; height: 190px; border: 1px solid #3b3109; border-radius: 3px; touch-action: none; }
+.vox canvas.over { border-color: #ffd400; box-shadow: 0 0 0 2px #ffd400 inset; }
+.vox .vxinfo { color: #efe3b4; margin: .4rem 0 .7rem; min-height: 1.5em; font-size: 13px; }
+.vox .vxpads { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px; }
+.vox .vxpad { display: grid; gap: 2px; padding: .45em .1em; min-height: 3.4em; text-transform: none; text-align: center; }
+.vox .vxpad b { font-size: 15px; color: #ffd400; }
+.vox .vxpad span { font-size: 10px; color: #c8b67a; font-weight: 500; }
+.vox .vxpad.sel { border-color: #ffd400; background: #2a2206; }
+@media (max-width: 760px) { .vox .vxpads { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.vox .vxbtns { display: flex; flex-wrap: wrap; gap: .6rem; margin: .9rem 0 .5rem; }
+.vox .vxmeter { height: 6px; background: #141006; border: 1px solid #3b3109; border-radius: 3px; overflow: hidden; }
+.vox .vxmeter i { display: block; height: 100%; width: 0; background: #ffd400; transition: width .1s; }
+.vox #vxStatus { margin: .5rem 0 0; min-height: 1.5em; color: #f6efd6; }
+.vox #vxStatus.bad { color: #ff9b85; }
+.vox #vxEmuNote { color: #ff9b3d; margin: .3rem 0 0; }
+.vox #vxEmuNote:empty { display: none; }
+.vox .vxlist { margin: 1rem 0 0; border-top: 1px solid #3b3109; padding-top: .8rem; }
+.vox .vxlist .vxrow { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; padding: .35rem 0; border-bottom: 1px solid #201a05; }
+.vox .vxlist .vxrow b { color: #ffffff; }
+.vox .vxlist .dim { color: #c8b67a; font-size: 12px; flex: 1 1 auto; }
+.vox .tag { font-size: 11px; font-weight: 800; padding: .15em .5em; border-radius: 3px; background: #3f3412; color: #efe3b4; }
+.vox .tag.v { background: #ffd400; color: #120e03; }
+.vox details { margin: 1rem 0 0; color: #c8b67a; }
+.vox details summary { cursor: pointer; color: #f6efd6; font-weight: 700; }
+.vox details ul { padding-left: 1.2rem; max-width: 78ch; }
+.vox .vxpre { margin: 0 0 1rem; padding: .7rem .8rem; border: 1px dashed #5e4c0f; border-radius: 6px; }
+.vox .vxpre h3 { font: 800 12px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .08em; color: #e2c24a; margin: 0 0 .5rem; }
+.vox .vxchips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.vox .vxchip { display: grid; gap: 3px; text-align: left; text-transform: none; padding: .5em .8em; }
+.vox .vxchip b { color: #ffd400; font-size: 13px; }
+.vox .vxchip span { color: #c8b67a; font-size: 11px; font-weight: 500; }
+.vox .vxpre .vxbtns { margin: .6rem 0 0; }
+.vox .vxbpmrow { align-items: center; margin-top: -.2rem; }
+.vox .vxbpmrow label { display: flex; align-items: center; gap: .5rem; }
+.vox input[type="number"] { width: 8ch; }
+.vox .vxsure { font-size: 12px; color: #c8b67a; }
+.vox .vxsure.bad { color: #ff9b3d; }
+.vox #vxTap.hit { background: #ffd400; color: #000; }

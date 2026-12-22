@@ -1,0 +1,58 @@
+<section class="vox" id="vox" lang="de" aria-labelledby="vx-h">
+  <div class="vxhead"><h2 id="vx-h">VOICE CHOP / 16 SLICES</h2><span class="vxsub" style="margin:0">eigene Samples, gechoppt wie die Amen-Breaks</span></div>
+  <p class="vxsub">Ein Sample (Stimme, Shout, Vocal) wird an seinen Silben in 16 Stücke geschnitten und landet auf der VOICE-Seite des FM-1 (HOME, Tab VOICE gleich nach PERFORM). Dort läuft es wie der Break auf PERFORM: mit PLAY spielt es seine 16 Slices im Takt durch, eine weiße Taste gedrückt springt auf der nächsten 16tel auf ihren Slice und wiederholt ihn, losgelassen geht es an der richtigen Stelle weiter. Dafür wird vorher die BPM der Stimme bestimmt: das FM-1 streckt sie dann live auf das Tempo des Tracks (die Tonhöhe bleibt), jeder Slice kommt auf seiner eigenen 16tel.</p>
+  <div class="vxpre" id="vxPreBox">
+    <h3>MITGELIEFERTE VOICES</h3>
+    <div class="vxchips" id="vxPre"></div>
+    <div class="vxbtns">
+      <button type="button" id="vxPreEmu" disabled>In den Emulator</button>
+      <button type="button" id="vxPreUsb">Aufs FM-1 (USB)</button>
+    </div>
+  </div>
+  <div class="vxrow1">
+    <button type="button" id="vxPick" class="go">Sample wählen</button>
+    <input type="file" id="vxFile" accept="audio/*,.wav,.mp3,.ogg,.m4a,.aif,.aiff,.flac" hidden>
+    <label>NAME<input type="text" id="vxName" maxlength="11" value="VOX" autocomplete="off" spellcheck="false"></label>
+    <label>SCHNITT<select id="vxMode"><option value="syllables" selected>An den Silben (auf 16tel)</option><option value="even">Auf dem Raster (gleich lang)</option></select></label>
+  </div>
+  <div class="vxrow1 vxbpmrow">
+    <label>BPM DER STIMME<input type="number" id="vxBpm" min="40" max="400" step="0.1" inputmode="decimal" disabled></label>
+    <button type="button" id="vxHalf" disabled title="Halbes Tempo">÷2</button>
+    <button type="button" id="vxDouble" disabled title="Doppeltes Tempo">×2</button>
+    <button type="button" id="vxTap" disabled title="Im Takt der Stimme tippen">Tap</button>
+    <button type="button" id="vxClick" disabled>Mit Klick anhören</button>
+    <span class="vxsure" id="vxSure" aria-live="polite"></span>
+  </div>
+  <canvas id="vxScope" role="img" aria-label="Wellenform des Samples mit den 16 Schnitten und dem Beat-Raster. Klick spielt ein Stück, die Linien lassen sich ziehen"></canvas>
+  <p class="vxinfo" id="vxInfo" aria-live="polite"></p>
+  <div class="vxpads" id="vxPads" role="group" aria-label="Die 16 Slices"></div>
+  <div class="vxbtns">
+    <button type="button" id="vxAll" disabled>Ganz anhören</button>
+    <button type="button" id="vxEmu" class="go" disabled>In den Emulator laden</button>
+    <button type="button" id="vxUsb" disabled>Aufs FM-1 senden (USB)</button>
+  </div>
+  <div class="vxmeter" aria-hidden="true"><i id="vxBar"></i></div>
+  <p id="vxStatus" role="status">Ein Sample wählen oder auf die schwarze Fläche ziehen.</p>
+  <p id="vxEmuNote"></p>
+  <div class="vxlist">
+    <div class="vxbtns" style="margin-top:0">
+      <button type="button" id="vxListEmu">Samples im Emulator zeigen</button>
+      <button type="button" id="vxListUsb">Samples auf dem FM-1 zeigen</button>
+    </div>
+    <div id="vxList"></div>
+  </div>
+  <details>
+    <summary>So funktioniert es</summary>
+    <ul>
+      <li>Der Schnitt sucht Silben- und Wortanfänge: zuerst Laute nach einer Pause, dann starke Anstiege. Gibt es weniger als 16, werden die längsten Stücke an ihrer leisesten Stelle geteilt. Jede Linie lässt sich mit der Maus ziehen; mit Tastatur: ein Feld wählen, Umschalt + Pfeil verschiebt seinen Anfang um 5 ms.</li>
+      <li>Was du hörst, ist schon das, was das FM-1 spielt: das Sample mono, in IMA ADPCM, mit 22,05 kHz (bis 4,8 s), sonst 16 oder 11,025 kHz (bis 18 s); Längeres wird gekürzt. Die Länge legt die Takte fest (1 bis 8 bei 170 BPM), über die sich die 16 Slices verteilen.</li>
+      <li>Am FM-1: HOME drücken, bis der Tab VOICE leuchtet (gleich nach PERFORM). Die Seite zeigt die Stimme als Oszilloskop mit ihren 16 Slices; der gespielte Slice leuchtet. ALGORITHM wählt zwischen den geladenen Stimmen.</li>
+      <li>Tempo: Beim Laden wird die BPM der Stimme erkannt (ihr erster Laut ist Schlag 1). Stimmt sie nicht, hilft „Mit Klick anhören“: der Klick muss auf den Silben liegen. Dann ÷2 / ×2, die Zahl eintippen oder mit „Tap“ mittippen. Das Raster im Bild zeigt die Schläge (hell) und 16tel. Am FM-1 wird die Stimme dann live von ihrer BPM auf das Tempo des Tracks gestreckt, ohne dass sich die Tonhöhe ändert; jeder Slice kommt auf der 16tel, auf der er in der Stimme liegt.</li>
+      <li>Wie beim Drum Chopping: Mit PLAY läuft die Stimme Slice für Slice im Takt mit (Slice 1 auf dem ersten Schlag). Eine weiße Taste gedrückt: ihr Slice kommt auf der nächsten 16tel und wiederholt sich im Abstand eines Slices, solange du hältst; loslassen, und die Stimme läuft an der Stelle weiter, wo sie ohne dich wäre. Gestoppt spielt eine Taste ihren Slice sofort.</li>
+      <li>K1 GATE: kürzt jeden Slice auf einen Teil seiner Länge (OFF = ganz), wie GATE auf PERFORM. K2 PITCH: ±12 Halbtöne. K3 MODE: CHOP (läuft mit, Tasten springen), KEYS (still, nur die Tasten spielen, im Raster), FREE (Tasten sofort, ohne Raster). K4 LEVEL.</li>
+      <li>Platz: zwei Speicherbereiche mit je bis zu 4 Samples (140 und 92 KB), geteilt mit eigenen Breaks von der LOAF-BREAKER-Seite. Stimmen erscheinen nur auf der VOICE-Seite, nicht in der Break-Liste. Ein Sample mit gleichem Namen wird ersetzt.</li>
+      <li>Laden geht nur im Stopp (PLAY aus). Im Emulator bleiben die Samples in diesem Browser gespeichert; „Factory reset“ löscht sie.</li>
+      <li>Die VOICE-Seite gibt es nur mit LOAF BREAKER VOX. Ein FM-1 mit der normalen LOAF BREAKER Firmware nimmt die Samples zwar an, spielt sie aber als Break (Tonhöhe folgt dem Tempo).</li>
+    </ul>
+  </details>
+</section>

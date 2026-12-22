@@ -1,0 +1,16 @@
+# FLEXOR's CUSTOM BLACK breaks (the black FM-1; CUSTOM_ORANGE.txt the orange one's, 16 Dec 2026) (14 Dec 2026, his choosing page https://claude.ai/artifact/8GoxJ1sTWrnLWschKcswGR, store
+# custom/choix): breaks.txt's paths, one a line; perso/custom's commit marks these `*` and nothing else. The same list
+# at every "custom" until he changes it. His functions put back: the splash (LB_CUSTOM_SPLASH 1),
+# SCREEN FX (LB_CUSTOM_SFX 1), VINYL BREAK's picture (LB_CUSTOM_VINYL 1); the metronome, TAP, BPM FINE out (_METRO 0).
+# The commit on perso/custom-black: python3 tools/custom_commit.py BLACK SPLASH SFX VINYL
+# 15 Dec 2026, his CUSTOM breaks page (store custom/breaks): seven, and seven more in memory (breaks/CUSTOM_MEM.txt).
+# 16 Dec 2026, his CUSTOM breaks page (store custom/breaks, BLACK): eight.
+# 17 Dec 2026 (store custom/breaks, BLACK, the one-page artifact): eight.
+# 19 Dec 2026, FLEXOR: "enlève detest": DETEST 175 out for room (the BLACK had 16 B left): seven.
+flexor/dolphin_bangphase.wav
+flexor/the_outside_agency_like_a_fire.wav
+flexor/dj_hidden_the_nightmare_connector_vip_outro_break.wav
+flexor/the_outside_agency_deep_sleep.wav
+flexor/the_outside_agency_enlightened_species.wav
+flexor/dolphin_the_polychronicon_vip.wav
+flexor/deathmachine_bad_man_crew.wav

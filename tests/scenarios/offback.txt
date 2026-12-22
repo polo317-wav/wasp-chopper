@@ -1,0 +1,42 @@
+# LOAF BREAKER (4 Dec 2026, FLEXOR: "un petit cran de sécurité qui dure quelques millisecondes pour que je puisse
+# retourner à off rapidement"; "quand je reparte, ça me le mette à fond"): a setting turned onto OFF stays there a
+# moment (common.c OFF_GUARD_MS), whatever comes, then goes on a detent at a time; no jump back to the value before.
+# HOME's GATE (OFF at the top), HOME › CHAOS's CHAOS (OFF at 0).
+#   app/build/host/loaf-breaker_host tests/scenarios/offback.txt app/build/scenarios
+wait 4200
+expect page 0
+turn K1 -6 10
+wait 100
+expect hgate 70
+turn K1 8 10
+wait 100
+expect hgate 100
+turn K1 -1 10
+wait 100
+expect hgate 100
+wait 400
+turn K1 -1 10
+wait 100
+expect hgate 95
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 300
+expect page 13
+turn K1 20 10
+wait 200
+expect chaos 40
+turn K1 -25 10
+wait 50
+expect chaos 0
+turn K1 1 10
+wait 100
+expect chaos 0
+wait 400
+turn K1 1 10
+wait 200
+expect chaos 2

@@ -1,0 +1,68 @@
+# LOAF BREAKER (29 Nov 2026, FLEXOR: "pour tous les raccourcis de copie spécifiquement il faut que SEL soit appuyé et
+# non pas latché (double cliqué) ça évitera les fausses copies"): SEL locked (SEL x2) + ARP on the KICK menu copies
+# nothing (the header: COPY HOLD SEL), nor on SEL + SEQ; SEL held + ARP copies as ever.
+#   app/build/host/loaf-breaker_host tests/scenarios/copyhold.txt app/build/scenarios
+wait 4200
+tap EDIT
+wait 300
+expect page 4
+expect clipk -1
+tap SEL
+wait 60
+tap SEL
+wait 300
+expect sel_lock 1
+tap ARP
+wait 300
+expect clipk -1
+expect page 4
+tap SEL
+wait 300
+expect sel_lock 0
+press SEL
+tap ARP
+release SEL
+wait 300
+expect clipk 3
+# SEL + SAVE (undo) and SEL + REC (SEQ's lane cleared, an effect reset): SEL held only too; locked, SAVE neither undoes
+# nor saves, REC does nothing (HOLD SEL)
+turn K1 3 10
+wait 200
+expect dirty 1
+tap SEL
+wait 60
+tap SEL
+wait 300
+expect sel_lock 1
+tap SAVE
+wait 300
+expect dirty 1
+tap SEL
+wait 300
+expect sel_lock 0
+tap SAVE
+wait 500
+expect dirty 0
+tap SEQ
+wait 400
+expect page 6
+expect lane_kick 0
+key w1 down
+key w1 up
+wait 200
+expect lane_kick 2
+tap SEL
+wait 60
+tap SEL
+wait 300
+expect sel_lock 1
+tap REC
+wait 300
+expect lane_kick 2
+tap SEL
+wait 300
+press SEL
+tap REC
+release SEL
+wait 300
+expect lane_kick 0
