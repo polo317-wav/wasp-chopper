@@ -1,4 +1,4 @@
-<p align="center"><img src="emulator/media/wasp_soundsystem_graffiti.gif" alt="Ein Sprayer sprüht WASP SOUNDSYSTEM an eine Wand" width="520"></p>
+<p align="center"><img src="emulator/media/wasp_soundsystem_graffiti.gif" alt="Ein Sprayer sprüht WASP SOUNDSYSTEM an eine Wand" width="640"></p>
 
 <h1 align="center">WASP SOUNDSYSTEM CHOPPAH</h1>
 <p align="center"><b>Firmware für das M-VAVE FM-1 von DJ Poloch 23</b><br>
@@ -6,10 +6,10 @@ Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals im Takt.<br>
 Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> von FLEXOR.</p>
 
 <p align="center">
-<a href="https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/"><b>▶ Im Browser ausprobieren</b></a> ·
-<a href="https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/#wasp-flash"><b>⚡ Aufs FM-1 spielen</b></a> ·
-<a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-soundsystem-choppah.fwsc"><b>⬇ Firmware herunterladen</b></a> ·
-<a href="firmware/ANLEITUNG.md">📖 Anleitung</a>
+<a href="https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/"><b>Im Browser ausprobieren</b></a> ·
+<a href="https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/#wasp-flash"><b>Aufs FM-1 spielen</b></a> ·
+<a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-soundsystem-choppah.fwsc"><b>Firmware herunterladen</b></a> ·
+<a href="firmware/ANLEITUNG.md">Anleitung</a>
 </p>
 
 <p align="center">
@@ -57,12 +57,10 @@ zurückspielen ([siehe unten](#zurück-zur-original-firmware)).
 
 ### Das brauchst du
 
-| | |
-|---|---|
-| 💻 | Einen **Computer** (Windows, Mac, Linux oder Chromebook). Handy und Tablet gehen nicht. |
-| 🌐 | **Google Chrome** oder **Microsoft Edge**. Safari und Firefox können das FM-1 nicht ansprechen. |
-| 🔌 | Ein **USB-Kabel, das Daten überträgt**, kein reines Ladekabel. Am besten das, das beim FM-1 dabei war. |
-| 🎹 | Dein **FM-1**, eingeschaltet. |
+- Einen **Computer** (Windows, Mac, Linux oder Chromebook). Handy und Tablet gehen nicht.
+- **Google Chrome** oder **Microsoft Edge**. Safari und Firefox können das FM-1 nicht ansprechen.
+- Ein **USB-Kabel, das Daten überträgt**, kein reines Ladekabel. Am besten das, das beim FM-1 dabei war.
+- Dein **FM-1**, eingeschaltet.
 
 ### Schritt für Schritt
 
@@ -173,14 +171,14 @@ Sample hineinziehen. Die Seite erkennt das Tempo und schneidet an den Silben. Da
 
 | | LOAF BREAKER | WASP SOUNDSYSTEM CHOPPAH |
 |---|---|---|
-| Eigene Vocals im Takt (VOICE) | – | ✔ 16 Slices, Time-Stretch, Tonhöhe bleibt |
+| Eigene Vocals im Takt (VOICE) | – | 16 Slices, Time-Stretch, Tonhöhe bleibt |
 | Mitgelieferte Vocals | – | REGGAE, AUTOTUNE, DANCING |
-| HOT DRIVE / LOUD DIST | – | ✔ |
+| HOT DRIVE / LOUD DIST | – | |
 | Look | Rot | Gelb auf Schwarz (WASP) |
 | Startanimation | LOAF LORD | Graffiti-Sprayer |
-| Tutorial | ✔ | ✔ mit VOICE-Schritten |
-| Kicks, Breaks, Drums, Sequencer, Songs | ✔ | ✔ alles übernommen |
-| Fernsteuerung „Studio“ | ✔ | – (aus Platzgründen auf dem Gerät entfernt) |
+| Tutorial | | mit VOICE-Schritten |
+| Kicks, Breaks, Drums, Sequencer, Songs | | alles übernommen |
+| Fernsteuerung „Studio“ | | – (aus Platzgründen auf dem Gerät entfernt) |
 
 ## Aufbau des Repos
 

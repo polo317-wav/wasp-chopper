@@ -178,88 +178,160 @@ kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); b
 .vox .vxsure { font-size: 12px; color: #c8b67a; }
 .vox .vxsure.bad { color: #ff9b3d; }
 .vox #vxTap.hit { background: #ffd400; color: #000; }
-/* ---- WASP: the whole page as the VOICE CHOP panel (design C: the scope), yellow on black ---- */
+/* ---- WASP SOUNDSYSTEM CHOPPAH: a night wall at a free party. Black concrete, yellow spray paint, one accent.
+   Graphite ramp, three text roles, the yellow only where it means something (the brand, the main action, live lights). ---- */
 :root, :root:not([data-theme="light"]), :root[data-theme="dark"], :root[data-theme="light"] {
-  --ground: #000; --ink: #f6efd6; --muted: #c8b67a; --rule: #3b3109; --accent: #ffd400; --teal: #ffd400; --card: #070602;
-  --bad: #ff6a3d; --focus: #ffffff; color-scheme: dark;
-  /* the FM-1's lights in the same yellow (the panel's own variables) */
-  --panel-lit: #ffd400; --panel-lit-ink: #120e03; --panel-lit-white: #ffe14d; --panel-lit-black: #ffd400;
-  --panel-dim: #5a4a10; --panel-dim-white: #9c8430; --panel-dim-black: #7a6418; }
-body { background: #000; font: 500 15px/1.55 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; }
-h1 { font: 800 1.9rem/1.1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .04em; color: #ffd400; text-transform: uppercase; }
-header p { color: #c8b67a; font-size: 13px; }
-.bar { font-size: 13px; }
-.bar button, .bar select, .speak button, .rack select, .rack input[type="number"], .rack button {
-  font: 700 13px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .03em; color: #f6efd6; background: #141006;
-  border: 1px solid #5e4c0f; border-radius: 4px; padding: .55em .8em; min-height: 2.4em; }
-.bar button, .speak button, .rack button { text-transform: uppercase; }
-.bar button:hover, .speak button:hover:not(:disabled), .rack button:hover { border-color: #ffd400; }
-.bar button[aria-pressed="true"], .rack .tg[aria-pressed="true"] { background: #ffd400; color: #120e03; border-color: #ffd400; }
-.start { background: rgba(0, 0, 0, .6); }
-.start button { font: 800 1.1rem "JetBrains Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase;
-  background: #ffd400; color: #120e03; border-radius: 4px; }
-.held .btnface, .held .keyface { stroke: #ffd400; }
-.speak, .rack { background: #070602; border: 1px solid #3b3109; border-radius: 14px; }
-.speak summary h2, .rack > h2, .help h2 { font: 800 1.15rem "JetBrains Mono", ui-monospace, monospace; letter-spacing: .04em;
-  color: #ffd400; text-transform: uppercase; }
-.rack .rtabs { border-bottom: 1px solid #3b3109; }
-.rack .rtabs button { font: 700 13px "JetBrains Mono", ui-monospace, monospace; text-transform: uppercase; border: 0;
-  border-bottom: 3px solid transparent; background: none; color: #c8b67a; min-height: 0; padding: .55em .9em; }
-.rack .rtabs button[aria-selected="true"] { color: #ffd400; border-bottom-color: #ffd400; }
-.mod { background: #000; border: 1px dashed #3b3109; border-radius: 6px; }
-.mod h3 { font: 800 13px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .08em; color: #e2c24a; }
-.rack .sw { border-radius: 4px; }
-.rack .sw[aria-pressed="true"] { background: #ffd400; border-color: #ffd400; color: #120e03; }
-.rack .tg.hold.held { background: #ff9b3d; border-color: #ff9b3d; color: #120e03; }
-.ctl output, .mod .sub { color: #c8b67a; }
-.led.on i { background: #ffd400; border-color: #ffd400; box-shadow: 0 0 7px #ffd400; }
-.meter { border-color: #5e4c0f; background: #000; }
-.meter i { background: linear-gradient(90deg, #7a6416, #ffd400); }
-.rack input[type="range"], .rack-head input[type="checkbox"], .speak input, .bar input[type="checkbox"] { accent-color: #ffd400; }
-kbd { background: #141006; border-color: #3b3109; color: #f6efd6; }
-a { color: #ffd400; }
-/* ---- WASP SOUNDSYSTEM CHOPPAH: hero, steps, differences, flasher ---- */
-header { align-items: center; }
-.wasp-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1.4rem; align-items: center;
-  margin: 0 0 1.4rem; padding: 18px 20px; background: #070602; border: 1px solid #3b3109; border-radius: 14px; }
-.wasp-hero h2 { font: 800 clamp(1.6rem, 4.2vw, 2.6rem)/1.02 "JetBrains Mono", ui-monospace, monospace; color: #ffd400; margin: .2rem 0 .5rem; letter-spacing: .02em; }
-.wasp-hero h2 span { color: #f6efd6; -webkit-text-stroke: 1px #ffd400; color: transparent; }
-.wasp-kicker { color: #c8b67a; font-size: 12px; letter-spacing: .14em; margin: 0; }
-.wasp-by { color: #e2c24a; margin: 0 0 .8rem; font-size: 14px; }
-.wasp-by b { color: #ffd400; }
-.wasp-hero p { margin: 0 0 .8rem; max-width: 52ch; }
-.wasp-hero-gif { margin: 0; }
-.wasp-hero-gif img { display: block; width: 100%; height: auto; border: 1px solid #3b3109; border-radius: 8px; image-rendering: auto; }
-.wasp-jump { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
-.wasp-jump a { font: 700 12px "JetBrains Mono", ui-monospace, monospace; text-transform: uppercase; text-decoration: none; color: #f6efd6;
-  border: 1px solid #5e4c0f; border-radius: 4px; padding: .45em .7em; background: #141006; }
-.wasp-jump a:hover, .wasp-jump a:focus-visible { border-color: #ffd400; color: #ffd400; }
-.wasp-sec { margin: 1.8rem 0 0; padding: 18px 20px 20px; background: #070602; border: 1px solid #3b3109; border-radius: 14px; }
-.wasp-sec > h2 { font: 800 1.15rem "JetBrains Mono", ui-monospace, monospace; letter-spacing: .04em; color: #ffd400; margin: 0 0 .7rem; }
-.wasp-lead { color: #c8b67a; margin: 0 0 1rem; max-width: 80ch; }
-.wasp-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .9rem; counter-reset: s; }
-.wasp-steps li { display: grid; gap: .35rem; align-content: start; background: #000; border: 1px dashed #3b3109; border-radius: 6px; padding: .7rem; }
-.wasp-steps img, .wasp-card img, .wasp-card svg { width: 100%; height: auto; image-rendering: pixelated; border: 1px solid #2a2207; border-radius: 4px; background: #000; display: block; }
-.wasp-steps b { color: #ffd400; font-size: 13px; letter-spacing: .06em; }
-.wasp-steps span { color: #c8b67a; font-size: 13px; line-height: 1.45; }
-.wasp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .9rem; }
-.wasp-card { background: #000; border: 1px dashed #3b3109; border-radius: 6px; padding: .7rem; }
-.wasp-card svg { aspect-ratio: 240 / 240; }
-.wasp-card h3 { font: 800 13px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .08em; color: #ffd400; margin: .6rem 0 .3rem; }
-.wasp-card p { color: #c8b67a; font-size: 13px; line-height: 1.45; margin: 0; }
-.wasp-tablewrap { overflow-x: auto; margin-top: 1.1rem; }
-.wasp-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
-.wasp-table caption { text-align: left; color: #e2c24a; font-weight: 700; margin: 0 0 .5rem; letter-spacing: .04em; }
-.wasp-table th, .wasp-table td { text-align: left; padding: .5em .6em; border-bottom: 1px solid #2a2207; vertical-align: top; }
-.wasp-table thead th { color: #ffd400; border-bottom-color: #5e4c0f; }
-.wasp-table tbody th { color: #f6efd6; font-weight: 700; }
-.wasp-table td:first-of-type { color: #8c7322; }
-.wasp-table td:last-child { color: #f6efd6; }
-.wasp-flasher { width: 100%; height: 560px; border: 1px solid #3b3109; border-radius: 8px; background: #070602; display: block; }
-@media (max-width: 760px) { .wasp-hero { grid-template-columns: 1fr; } }
+  --bg: #0e0e0d; --card: #171715; --raised: #20201d; --t1: #ecebe6; --t2: #a9a8a1; --t3: #85847d;
+  --line: rgba(236, 235, 230, .09); --line2: rgba(236, 235, 230, .16); --y: #ffd400; --on-y: #141200;
+  --ground: var(--bg); --ink: var(--t1); --muted: var(--t2); --rule: var(--line2); --accent: var(--y); --teal: var(--y); --card-bg: var(--card);
+  --bad: #ff7a59; --focus: #ffd400; color-scheme: dark;
+  /* the FM-1's lights in the yellow (the panel's own variables) */
+  --panel-lit: #ffd400; --panel-lit-ink: #141200; --panel-lit-white: #ffe14d; --panel-lit-black: #ffd400;
+  --panel-dim: #4d420f; --panel-dim-white: #8d7a2c; --panel-dim-black: #6a5a17;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); }
+body { background: var(--bg); color: var(--t1); font: 400 16px/1.6 Barlow, "Segoe UI", system-ui, sans-serif; }
+main { max-width: 1240px; }
+a { color: var(--t1); text-decoration-color: var(--y); text-underline-offset: 3px; text-decoration-thickness: 2px; transition: color .15s var(--ease); }
+a:hover { color: var(--y); }
+:focus-visible { outline: 2px solid var(--y); outline-offset: 3px; }
 body > header { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* (the hero says it) */
-.wasp-hero-gif video { display: block; width: 100%; height: auto; border: 1px solid #3b3109; border-radius: 8px; background: #000; }
+
+/* hero: the wall, the name sprayed, two actions */
+.wasp-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 32px; align-items: center; margin: 24px 0 8px; }
+.wasp-hero h2 { font: 400 clamp(44px, 6.2vw, 76px)/.95 Anton, Impact, "Arial Narrow", sans-serif; margin: 0; letter-spacing: 0; }
+.wasp-brand { display: block; color: var(--y); }
+.wasp-brand2 { display: block; color: var(--t1); }
+.wasp-drip { display: block; width: min(240px, 60%); height: auto; margin: 12px 0 20px; fill: var(--y); }
+.wasp-lead1 { font-size: 19px; line-height: 1.5; color: var(--t1); margin: 0 0 12px; max-width: 34em; }
+.wasp-by { color: var(--t3); font-size: 14px; margin: 0 0 24px; }
+.wasp-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.wasp-btn, .wasp-btn2 { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 10px; font: 600 16px/1 Barlow, sans-serif;
+  text-decoration: none; transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease); }
+.wasp-btn { background: var(--y); color: var(--on-y); }
+.wasp-btn:hover { background: #ffe14d; color: var(--on-y); }
+.wasp-btn2 { border: 1px solid var(--line2); color: var(--t1); }
+.wasp-btn2:hover { border-color: var(--y); color: var(--t1); }
+.wasp-hero-gif { margin: 0; }
+.wasp-hero-gif img, .wasp-hero-gif video { display: block; width: 100%; height: auto; border-radius: 16px; background: #000; }
+
+.wasp-jump { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 16px 0; margin: 24px 0 32px; border-block: 1px solid var(--line); font-size: 15px; }
+.wasp-jump a { color: var(--t2); text-decoration: none; }
+.wasp-jump a:hover { color: var(--y); }
+
+/* the sections: one card each, a sprayed drip under the title */
+.wasp-sec, .vox, .rack, .speak { margin: 32px 0 0; padding: 32px; background: var(--card); color: var(--t1); border: 1px solid var(--line); border-radius: 16px; }
+.wasp-sec > h2, .vox h2, .rack > h2, .speak summary h2 { font: 400 32px/1.1 Anton, Impact, "Arial Narrow", sans-serif; letter-spacing: 0; color: var(--t1);
+  text-transform: none; margin: 0 0 16px; padding-bottom: 12px; background: linear-gradient(var(--y), var(--y)) 0 100% / 48px 3px no-repeat; }
+.speak { padding: 16px 32px; }
+.speak summary h2 { display: inline; margin: 0; padding: 0; background: none; font: 600 16px/1.4 Barlow, sans-serif; color: var(--t2); }
+.wasp-lead { color: var(--t2); margin: 0 0 24px; max-width: 70ch; }
+.wasp-lead b, .wasp-howto b { color: var(--t1); font-weight: 600; }
+
+.wasp-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; counter-reset: s; }
+.wasp-steps li { display: grid; gap: 8px; align-content: start; counter-increment: s; }
+.wasp-steps b { font-weight: 600; font-size: 17px; color: var(--t1); }
+.wasp-steps b::before { content: counter(s); font: 400 22px/1 Anton, Impact, sans-serif; color: var(--y); margin-right: 8px; }
+.wasp-steps span { color: var(--t2); font-size: 15px; line-height: 1.5; }
+.wasp-steps img, .wasp-card img, .wasp-feature img, .wasp-feature svg { width: 100%; height: auto; image-rendering: pixelated; border-radius: 12px; background: #000; display: block; }
+
+.wasp-feature { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: center; padding: 24px; background: var(--raised); border-radius: 14px; }
+.wasp-feature-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; }
+.wasp-feature svg { aspect-ratio: 240 / 150; image-rendering: auto; }
+.wasp-feature h3, .wasp-card h3 { font: 600 20px/1.3 Barlow, sans-serif; color: var(--t1); margin: 0 0 8px; letter-spacing: 0; text-transform: none; }
+.wasp-feature p, .wasp-card p { color: var(--t2); margin: 0 0 12px; font-size: 15px; }
+.wasp-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 16px; }
+.wasp-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 20px; align-items: start; padding: 20px; background: var(--raised); border: 0; border-radius: 14px; }
+.wasp-card p { margin: 0; }
+
+.wasp-tablewrap { overflow-x: auto; margin-top: 32px; }
+.wasp-table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px; font-variant-numeric: tabular-nums; }
+.wasp-table caption { text-align: left; color: var(--t1); font-weight: 600; margin: 0 0 8px; }
+.wasp-table th, .wasp-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.wasp-table thead th { color: var(--t3); font-weight: 500; font-size: 13px; border-bottom-color: var(--line2); }
+.wasp-table tbody th { color: var(--t1); font-weight: 500; }
+.wasp-table td { color: var(--t3); }
+.wasp-table td:last-child { color: var(--t1); }
+
+.wasp-howto { margin: 0 0 24px; padding-left: 24px; display: grid; gap: 8px; max-width: 70ch; color: var(--t2); }
+.wasp-howto li::marker { color: var(--y); font-weight: 600; }
+.wasp-flasher { width: 100%; height: 900px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); display: block; }
+
+/* the emulator's bar and controls */
+.bar { font-size: 14px; color: var(--t2); gap: 8px 12px; }
+.bar button, .bar select, .speak button, .rack select, .rack input[type="number"], .rack button, .vox button, .vox select, .vox input[type="text"], .vox input[type="number"] {
+  font: 500 14px/1 Barlow, sans-serif; letter-spacing: 0; text-transform: none; color: var(--t1); background: var(--raised);
+  border: 1px solid var(--line2); border-radius: 8px; padding: 0 12px; min-height: 36px;
+  transition: border-color .15s var(--ease), background-color .15s var(--ease), color .15s var(--ease); }
+.bar button:hover, .speak button:hover:not(:disabled), .rack button:hover, .vox button:hover:not(:disabled) { border-color: var(--t3); }
+.bar button[aria-pressed="true"], .rack .tg[aria-pressed="true"], .rack .sw[aria-pressed="true"] { background: var(--y); color: var(--on-y); border-color: var(--y); }
+.vox button.go { background: var(--y); color: var(--on-y); border-color: var(--y); font-weight: 600; }
+.vox button.go:hover:not(:disabled) { background: #ffe14d; }
+.start { background: rgba(14, 14, 13, .55); }
+.start button { font: 600 18px/1 Barlow, sans-serif; letter-spacing: 0; text-transform: none; background: var(--y); color: var(--on-y); border-radius: 10px; padding: 14px 28px; }
+.held .btnface, .held .keyface { stroke: var(--y); }
+kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+/* the voice chopper */
+.vox { font: 400 15px/1.55 Barlow, sans-serif; }
+.vox .vxhead { display: block; margin: 0 0 8px; }
+.vox .vxhead .vxsub { display: block; color: var(--t1); font-size: 17px; }
+.vox .vxhead h2 { margin: 0; }
+.vox .vxsub { color: var(--t2); max-width: 70ch; }
+.vox label { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--t2); gap: 4px; }
+.vox input[type="text"] { text-transform: uppercase; font-family: "JetBrains Mono", ui-monospace, monospace; }
+.vox input[type="number"] { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.vox canvas { border: 1px solid var(--line2); border-radius: 10px; background: #000; }
+.vox canvas.over { border-color: var(--y); box-shadow: none; }
+.vox .vxinfo { color: var(--t2); font-variant-numeric: tabular-nums; }
+.vox .vxpad { min-height: 52px; padding: 6px 2px; }
+.vox .vxpad b { color: var(--t1); font: 600 15px/1 Barlow, sans-serif; }
+.vox .vxpad span { color: var(--t3); font-size: 11px; font-variant-numeric: tabular-nums; }
+.vox .vxpad.sel { border-color: var(--y); background: #2a2509; }
+.vox .vxpad.sel b { color: var(--y); }
+.vox .vxmeter { height: 4px; background: var(--raised); border: 0; border-radius: 2px; }
+.vox .vxmeter i { background: var(--y); transition: width .15s var(--ease); }
+.vox #vxStatus { color: var(--t1); }
+.vox .vxlist { border-top: 1px solid var(--line); }
+.vox .vxlist .vxrow { border-bottom: 1px solid var(--line); }
+.vox .vxlist .vxrow b { color: var(--t1); font-weight: 600; }
+.vox .vxlist .dim { color: var(--t3); font-size: 13px; }
+.vox .tag { font-weight: 600; background: var(--raised); color: var(--t2); border-radius: 6px; }
+.vox .tag.v { background: var(--y); color: var(--on-y); }
+.vox details { color: var(--t2); }
+.vox details summary, .rack details summary { color: var(--t1); font-weight: 600; }
+.vox .vxpre { margin: 0 0 24px; padding: 20px; border: 0; border-radius: 14px; background: var(--raised); }
+.vox .vxpre h3 { font: 600 15px/1.3 Barlow, sans-serif; letter-spacing: 0; color: var(--t1); margin: 0 0 12px; }
+.vox .vxchip { padding: 10px 14px; min-height: 52px; background: var(--card); }
+.vox .vxchip b { color: var(--t1); font: 600 15px/1.2 Barlow, sans-serif; }
+.vox .vxchip span { color: var(--t3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.vox .vxsure { color: var(--t3); }
+.vox #vxTap.hit { background: var(--y); color: var(--on-y); }
+
+/* the FX rack */
+.rack .rtabs { border-bottom: 1px solid var(--line); gap: 4px; }
+.rack .rtabs button { font: 500 15px/1 Barlow, sans-serif; text-transform: none; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--t2);
+  border-radius: 0; min-height: 40px; padding: 0 12px; }
+.rack .rtabs button[aria-selected="true"] { color: var(--t1); border-bottom-color: var(--y); }
+.mod { background: var(--raised); border: 0; border-radius: 12px; }
+.mod h3 { font: 600 15px/1.3 Barlow, sans-serif; letter-spacing: 0; color: var(--t1); text-transform: none; }
+.rack .sw { border-radius: 8px; }
+.rack .tg.hold.held { background: #ff9b3d; border-color: #ff9b3d; color: var(--on-y); }
+.ctl output, .mod .sub { color: var(--t3); font-variant-numeric: tabular-nums; }
+.led.on i { background: var(--y); border-color: var(--y); box-shadow: none; }
+.meter { border-color: var(--line2); background: var(--bg); }
+.meter i { background: var(--y); }
+.rack input[type="range"], .rack-head input[type="checkbox"], .speak input, .bar input[type="checkbox"] { accent-color: var(--y); }
+
+@media (max-width: 860px) {
+  .wasp-hero, .wasp-feature { grid-template-columns: 1fr; }
+  .wasp-hero-gif { order: -1; }
+  .wasp-sec, .vox, .rack, .speak { padding: 24px 20px; }
+}
+@media (max-width: 600px) { .wasp-steps { grid-template-columns: 1fr 1fr; gap: 20px 16px; } }
+@media (max-width: 480px) { .wasp-card { grid-template-columns: 1fr; } .wasp-card img { max-width: 160px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
 </head>
 <body>
 <header>
@@ -270,19 +342,23 @@ body > header { position: absolute; width: 1px; height: 1px; overflow: hidden; c
 
 <section class="wasp-hero" aria-labelledby="hero-h">
   <div class="wasp-hero-txt">
-    <p class="wasp-kicker">FM-1 FIRMWARE · IM BROWSER</p>
-    <h2 id="hero-h">WASP SOUNDSYSTEM<br><span>CHOPPAH</span></h2>
-    <p class="wasp-by">von <b>DJ POLOCH 23</b> · basiert auf <b>LOAF BREAKER</b> 0.9.137 von FLEXOR</p>
-    <p>Breaks choppen, Kicks bauen, eigene Vocals im Takt zerhacken: das ganze LOAF BREAKER, dazu eine VOICE-Seite,
-      die Stimmen live auf das Tempo streckt, zwei neue Verzerrer und das WASP-Design in Gelb auf Schwarz.</p>
-    <nav class="wasp-jump" aria-label="Auf dieser Seite">
-      <a href="#device">Emulator</a><a href="#wasp-steps">So geht's</a><a href="#wasp-diff">Was ist anders</a><a href="#vox">Voice Chop</a><a href="#rack">FX Rack</a><a href="#wasp-flash">Flasher</a>
-    </nav>
+    <h2 id="hero-h"><span class="wasp-brand">WASP SOUNDSYSTEM</span> <span class="wasp-brand2">CHOPPAH</span></h2>
+    <svg class="wasp-drip" viewBox="0 0 240 26" aria-hidden="true" focusable="false"><path d="M0 3h240v3h-12c-2 0-2 2-2 4v9a2.5 2.5 0 0 1-5 0V9c0-2-1-3-3-3H151c-2 0-2 1-2 3v4a2 2 0 0 1-4 0V9c0-2-1-3-3-3H64c-2 0-2 1-2 3v12a2.5 2.5 0 0 1-5 0V9c0-2-1-3-3-3H0z"/></svg>
+    <p class="wasp-lead1">Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals im Takt: eine Firmware für das M-VAVE FM-1.
+      Hier im Browser ausprobieren und mit einem Klick aufs Gerät spielen.</p>
+    <p class="wasp-by">Von DJ Poloch 23 · basiert auf LOAF BREAKER 0.9.137 von FLEXOR</p>
+    <div class="wasp-cta">
+      <a class="wasp-btn" href="#wasp-flash">Aufs FM-1 spielen</a>
+      <a class="wasp-btn2" href="#device">Im Browser ausprobieren</a>
+    </div>
   </div>
   <figure class="wasp-hero-gif">
-    <video src="media/wasp_soundsystem_graffiti.mp4" poster="media/poster.jpg" width="640" height="400" autoplay muted loop playsinline aria-label="Animation: ein Sprayer mit Mütze, Brille und großer Nase sprüht WASP SOUNDSYSTEM in Straight Letters, gelbe Outlines auf Schwarz; das Bild glitcht"></video>
+    <video src="media/wasp_soundsystem_graffiti.mp4" poster="media/poster.jpg" width="720" height="400" autoplay muted loop playsinline aria-label="Animation: ein Sprayer mit Mütze, Brille und großer Nase sprüht WASP SOUNDSYSTEM als gelbe Outlines an eine schwarze Wand, tritt zurück, das Bild glitcht"></video>
   </figure>
 </section>
+<nav class="wasp-jump" aria-label="Auf dieser Seite">
+  <a href="#device">Emulator</a><a href="#wasp-steps">So geht's</a><a href="#wasp-diff">Was ist neu</a><a href="#vox">Voice Chop</a><a href="#rack">FX-Rack</a><a href="#wasp-flash">Aufs FM-1 spielen</a>
+</nav>
 <h2 class="sr">The FM-1</h2>
 <p class="turn">Turn your phone sideways for bigger controls.</p>
 <div class="devicebox">
@@ -312,69 +388,76 @@ body > header { position: absolute; width: 1px; height: 1px; overflow: hidden; c
 
 
 <section class="wasp-sec" id="wasp-steps" aria-labelledby="steps-h">
-  <h2 id="steps-h">SO GEHT'S</h2>
+  <h2 id="steps-h">So geht's</h2>
+  <p class="wasp-lead">Vier Schritte im Emulator oben, am FM-1 genauso.</p>
   <ol class="wasp-steps">
-    <li><img src="media/shot_logo.png" width="240" height="240" alt="Bildschirm des FM-1: die Bootanimation, ein Sprayer sprüht WASP SOUNDSYSTEM"><b>1 · SWITCH ON</b><span>Oben „Switch on“ drücken. Beim Start sprüht ein Sprayer WASP SOUNDSYSTEM, dann glitcht es; die mitgelieferten Voices REGGAE, AUTOTUNE und DANCING landen von selbst im Speicher.</span></li>
-    <li><img src="media/shot_perform.png" width="240" height="240" alt="Bildschirm: PERFORM mit dem Break und seinen Slices"><b>2 · PLAY</b><span>PLAY startet den Break. Die 16 weißen Tasten spielen seine Slices, die schwarzen Rolls und Effekte.</span></li>
-    <li><img src="media/shot_voice.png" width="240" height="240" alt="Bildschirm: VOICE-Seite mit gelbem Oszilloskop und 16 Slices"><b>3 · HOME → VOICE</b><span>HOME bis zum Tab VOICE. Die Stimme läuft im Takt mit; eine weiße Taste springt auf ihren Slice.</span></li>
-    <li><img src="media/shot_hot.png" width="240" height="240" alt="Bildschirm: Effekt-Slot mit HOT DRIVE und seiner Kurve"><b>4 · FX → HOT DRIVE</b><span>FX drücken, PRESETS dreht den Effekt des Slots: hinter CLIP kommen HOT DRIVE und LOUD DIST.</span></li>
+    <li><img src="media/shot_logo.png" width="240" height="240" alt="Bildschirm des FM-1: die Bootanimation, ein Sprayer sprüht WASP SOUNDSYSTEM"><b>Einschalten</b><span>„Switch on“ drücken. Der Sprayer sprüht das Logo, die Vocals REGGAE, AUTOTUNE und DANCING sind schon geladen.</span></li>
+    <li><img src="media/shot_perform.png" width="240" height="240" alt="Bildschirm: PERFORM mit dem Break und seinen Slices"><b>PLAY</b><span>Der Break läuft. Die 16 weißen Tasten spielen seine Slices, die schwarzen Rolls und Effekte.</span></li>
+    <li><img src="media/shot_voice.png" width="240" height="240" alt="Bildschirm: VOICE-Seite mit Oszilloskop und 16 Slices"><b>HOME bis VOICE</b><span>Die Stimme läuft im Takt mit. Eine weiße Taste springt auf ihren Slice.</span></li>
+    <li><img src="media/shot_hot.png" width="240" height="240" alt="Bildschirm: Effekt-Slot mit HOT DRIVE und seiner Kurve"><b>FX, dann PRESETS</b><span>Hinter CLIP kommen HOT DRIVE und LOUD DIST.</span></li>
   </ol>
 </section>
 
 <section class="wasp-sec" id="wasp-diff" aria-labelledby="diff-h">
-  <h2 id="diff-h">WAS IST ANDERS ALS BEI LOAF BREAKER</h2>
-  <p class="wasp-lead">Alles aus LOAF BREAKER bleibt (Breaks, Kicks, Drums, SEQ, BRK SEQ, CHAOS, Songs, Effekte). Dazu kommt:</p>
-  <div class="wasp-cards">
-    <article class="wasp-card">
-      <img src="media/shot_voice.png" width="240" height="240" alt="">
-      <h3>VOICE-SEITE</h3>
-      <p>Ein eigener HOME-Tab gleich nach PERFORM: eigene Vocals in 16 Slices, gechoppt wie die Amen-Breaks. Weiße Taste halten: Slice auf der nächsten 16tel, wiederholt; loslassen: weiter im Takt.</p>
-    </article>
-    <article class="wasp-card">
+  <h2 id="diff-h">Was ist neu gegenüber LOAF BREAKER</h2>
+  <p class="wasp-lead">Alles aus LOAF BREAKER bleibt: Breaks, Kicks, Drums, Sequencer, BRK SEQ, CHAOS, Songs und Effekte. Dazu kommt:</p>
+  <div class="wasp-feature">
+    <div class="wasp-feature-pics">
+      <img src="media/shot_voice.png" width="240" height="240" alt="Bildschirm: die VOICE-Seite mit 16 Slices">
       <svg viewBox="0 0 240 150" role="img" aria-label="Schema: eine Stimme mit 150 BPM wird auf 170 BPM gestreckt; ihre Silben landen auf dem neuen Raster, die Tonhöhe bleibt">
-        <g stroke="#3b3109"><path d="M10 20v50M40 20v50M70 20v50M100 20v50M130 20v50M160 20v50M190 20v50M220 20v50"/><path d="M10 85v50M36.5 85v50M63 85v50M89.5 85v50M116 85v50M142.5 85v50M169 85v50M195.5 85v50M222 85v50"/></g>
-        <text x="10" y="14" fill="#c8b67a" font-size="10" font-family="monospace">STIMME 150 BPM</text>
-        <text x="10" y="148" fill="#c8b67a" font-size="10" font-family="monospace">TRACK 170 BPM · GLEICHE TONHÖHE</text>
+        <g stroke="#34342f"><path d="M10 20v50M40 20v50M70 20v50M100 20v50M130 20v50M160 20v50M190 20v50M220 20v50"/><path d="M10 85v50M36.5 85v50M63 85v50M89.5 85v50M116 85v50M142.5 85v50M169 85v50M195.5 85v50M222 85v50"/></g>
+        <text x="10" y="14" fill="#a9a8a1" font-size="10" font-family="Barlow, sans-serif">Stimme, 150 BPM</text>
+        <text x="10" y="148" fill="#a9a8a1" font-size="10" font-family="Barlow, sans-serif">Track, 170 BPM · gleiche Tonhöhe</text>
         <g fill="none" stroke="#ffd400" stroke-width="2"><path d="M10 45c4-18 8 18 12 0s8-14 12 0M70 45c4-20 8 20 12 0s8-14 12 0s6-10 10 0M130 45c4-18 8 18 12 0s8-12 12 0M190 45c4-20 8 20 12 0s6-12 10 0"/>
         <path d="M10 110c3.5-18 7 18 10.5 0s7-14 10.5 0M63 110c3.5-20 7 20 10.5 0s7-14 10.5 0s5-10 9 0M116 110c3.5-18 7 18 10.5 0s7-12 10.5 0M169 110c3.5-20 7 20 10.5 0s5-12 9 0"/></g>
-        <g stroke="#e2c24a" stroke-dasharray="3 3"><path d="M10 72L10 83M70 72L63 83M130 72L116 83M190 72L169 83"/></g>
+        <g stroke="#85847d" stroke-dasharray="3 3"><path d="M10 72L10 83M70 72L63 83M130 72L116 83M190 72L169 83"/></g>
       </svg>
-      <h3>IM TAKT GESTRECKT</h3>
-      <p>Die Seite erkennt die BPM einer Stimme (Klick-Kontrolle, ÷2 ×2, Tap). Das FM-1 streckt sie live auf das Tempo des Tracks, die Tonhöhe bleibt; jeder Slice kommt auf seiner eigenen 16tel.</p>
+    </div>
+    <div class="wasp-feature-txt">
+      <h3>Eigene Vocals, im Takt gestreckt</h3>
+      <p>Die VOICE-Seite kommt gleich nach PERFORM. Deine Samples liegen dort in 16 Slices, gechoppt wie die Amen-Breaks.
+        Die Webseite erkennt das Tempo einer Stimme, das FM-1 streckt sie live auf das Tempo des Tracks, und die Tonhöhe bleibt
+        gleich. Jeder Slice kommt auf seiner eigenen 16tel.</p>
+      <p>Weiße Taste halten: Der Slice kommt auf der nächsten 16tel und wiederholt sich. Loslassen: Die Stimme läuft an der
+        richtigen Stelle weiter.</p>
+    </div>
+  </div>
+  <div class="wasp-pair">
+    <article class="wasp-card">
+      <img src="media/shot_hot.png" width="240" height="240" alt="Bildschirm: HOT DRIVE im Effekt-Slot">
+      <div><h3>HOT DRIVE und LOUD DIST</h3>
+      <p>Zwei neue Verzerrer in der FX-Kette. HOT DRIVE: zwei warme, schiefe Stufen mit Schub in den Mitten, im Geist des Electribe 2.
+        LOUD DIST: eine harte Wand mit viel Gain und hellem Biss.</p></div>
     </article>
     <article class="wasp-card">
-      <img src="media/shot_hot.png" width="240" height="240" alt="">
-      <h3>HOT DRIVE · LOUD DIST</h3>
-      <p>Zwei neue Verzerrer in der FX-Kette: HOT DRIVE, zwei warme, schiefe Stufen mit Mitten-Schub (im Geist des Electribe 2), und LOUD DIST, eine harte Wand mit viel Gain und hellem Biss. Auch im FX-Rack der Seite.</p>
-    </article>
-    <article class="wasp-card">
-      <img src="media/shot_logo.png" width="240" height="240" alt="">
-      <h3>WASP-DESIGN</h3>
-      <p>Skin WASP (Gelb auf Schwarz) als Standard, gelbe Lichter, als Bootlogo die Graffiti-Animation: ein Sprayer sprüht WASP SOUNDSYSTEM, dann glitcht es. Die anderen Skins bleiben wählbar.</p>
+      <img src="media/shot_logo.png" width="240" height="240" alt="Bildschirm: die Graffiti-Bootanimation">
+      <div><h3>Der WASP-Look</h3>
+      <p>Gelb auf Schwarz mit gelben Lichtern. Beim Einschalten sprüht ein Sprayer WASP SOUNDSYSTEM, dann glitcht das Bild.
+        Die anderen Skins bleiben wählbar.</p></div>
     </article>
   </div>
   <div class="wasp-tablewrap">
   <table class="wasp-table">
     <caption>LOAF BREAKER und WASP SOUNDSYSTEM CHOPPAH im Vergleich</caption>
-    <thead><tr><th scope="col">Was</th><th scope="col">LOAF BREAKER 0.9.137</th><th scope="col">WASP SOUNDSYSTEM CHOPPAH</th></tr></thead>
+    <thead><tr><th scope="col"></th><th scope="col">LOAF BREAKER 0.9.137</th><th scope="col">WASP SOUNDSYSTEM CHOPPAH</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Eigene Vocals</th><td>–</td><td>VOICE-Seite, bis 8 Stimmen, 16 Slices, bis 18 s</td></tr>
-      <tr><th scope="row">Tempo der Stimme</th><td>–</td><td>BPM-Erkennung, Live-Stretch aufs Track-Tempo, Tonhöhe bleibt</td></tr>
-      <tr><th scope="row">Mitgelieferte Voices</th><td>–</td><td>REGGAE (188 BPM), AUTOTUNE und DANCING (160 BPM)</td></tr>
-      <tr><th scope="row">Verzerrer in der FX-Kette</th><td>DRIVE, CRUNCH, TAPE, CLIP</td><td>dazu HOT DRIVE und LOUD DIST</td></tr>
-      <tr><th scope="row">Standard-Skin</th><td>RED</td><td>WASP (Gelb auf Schwarz), RED entfällt</td></tr>
-      <tr><th scope="row">Bootlogo</th><td>LOAF BREAKER mit LOAF LORD</td><td>Animation: ein Sprayer sprüht WASP SOUNDSYSTEM, dann Glitch</td></tr>
-      <tr><th scope="row">Tutorial</th><td>18 Schritte</td><td>21 Schritte (Lektion THE VOICE)</td></tr>
-      <tr><th scope="row">Emulator-Seite</th><td>–</td><td>Voice-Manager, FX-Rack, Flasher, WASP-Design</td></tr>
+      <tr><th scope="row">Eigene Vocals</th><td>–</td><td>VOICE-Seite, bis 8 Stimmen, je 16 Slices, bis 18 s</td></tr>
+      <tr><th scope="row">Tempo der Stimme</th><td>–</td><td>Tempo-Erkennung, live auf das Track-Tempo gestreckt, Tonhöhe bleibt</td></tr>
+      <tr><th scope="row">Mitgelieferte Vocals</th><td>–</td><td>REGGAE (188 BPM), AUTOTUNE und DANCING (160 BPM)</td></tr>
+      <tr><th scope="row">Verzerrer</th><td>DRIVE, CRUNCH, TAPE, CLIP</td><td>dazu HOT DRIVE und LOUD DIST</td></tr>
+      <tr><th scope="row">Standard-Skin</th><td>RED</td><td>WASP, Gelb auf Schwarz</td></tr>
+      <tr><th scope="row">Startbild</th><td>LOAF LORD</td><td>Graffiti-Sprayer mit Glitch</td></tr>
+      <tr><th scope="row">Tutorial</th><td>18 Schritte</td><td>21 Schritte, mit einer Lektion zur VOICE-Seite</td></tr>
+      <tr><th scope="row">Fernsteuerung „Studio“</th><td>ja</td><td>auf dem Gerät entfernt, um Platz zu sparen</td></tr>
     </tbody>
   </table>
   </div>
 </section>
 <section class="vox" id="vox" lang="de" aria-labelledby="vx-h">
-  <div class="vxhead"><h2 id="vx-h">VOICE CHOP / 16 SLICES</h2><span class="vxsub" style="margin:0">eigene Samples, gechoppt wie die Amen-Breaks</span></div>
+  <div class="vxhead"><h2 id="vx-h">Voice Chop</h2><span class="vxsub" style="margin:0">eigene Samples, gechoppt wie die Amen-Breaks</span></div>
   <p class="vxsub">Ein Sample (Stimme, Shout, Vocal) wird an seinen Silben in 16 Stücke geschnitten und landet auf der VOICE-Seite des FM-1 (HOME, Tab VOICE gleich nach PERFORM). Dort läuft es wie der Break auf PERFORM: mit PLAY spielt es seine 16 Slices im Takt durch, eine weiße Taste gedrückt springt auf der nächsten 16tel auf ihren Slice und wiederholt ihn, losgelassen geht es an der richtigen Stelle weiter. Dafür wird vorher die BPM der Stimme bestimmt: das FM-1 streckt sie dann live auf das Tempo des Tracks (die Tonhöhe bleibt), jeder Slice kommt auf seiner eigenen 16tel.</p>
   <div class="vxpre" id="vxPreBox">
-    <h3>MITGELIEFERTE VOICES</h3>
+    <h3>Mitgelieferte Vocals</h3>
     <div class="vxchips" id="vxPre"></div>
     <div class="vxbtns">
       <button type="button" id="vxPreEmu" disabled>In den Emulator</button>
@@ -384,11 +467,11 @@ body > header { position: absolute; width: 1px; height: 1px; overflow: hidden; c
   <div class="vxrow1">
     <button type="button" id="vxPick" class="go">Sample wählen</button>
     <input type="file" id="vxFile" accept="audio/*,.wav,.mp3,.ogg,.m4a,.aif,.aiff,.flac" hidden>
-    <label>NAME<input type="text" id="vxName" maxlength="11" value="VOX" autocomplete="off" spellcheck="false"></label>
-    <label>SCHNITT<select id="vxMode"><option value="syllables" selected>An den Silben (auf 16tel)</option><option value="even">Auf dem Raster (gleich lang)</option></select></label>
+    <label>Name<input type="text" id="vxName" maxlength="11" value="VOX" autocomplete="off" spellcheck="false"></label>
+    <label>Schnitt<select id="vxMode"><option value="syllables" selected>An den Silben (auf 16tel)</option><option value="even">Auf dem Raster (gleich lang)</option></select></label>
   </div>
   <div class="vxrow1 vxbpmrow">
-    <label>BPM DER STIMME<input type="number" id="vxBpm" min="40" max="400" step="0.1" inputmode="decimal" disabled></label>
+    <label>Tempo der Stimme (BPM)<input type="number" id="vxBpm" min="40" max="400" step="0.1" inputmode="decimal" disabled></label>
     <button type="button" id="vxHalf" disabled title="Halbes Tempo">÷2</button>
     <button type="button" id="vxDouble" disabled title="Doppeltes Tempo">×2</button>
     <button type="button" id="vxTap" disabled title="Im Takt der Stimme tippen">Tap</button>
@@ -436,12 +519,17 @@ body > header { position: absolute; width: 1px; height: 1px; overflow: hidden; c
 
 
 <section class="wasp-sec" id="wasp-flash" aria-labelledby="flash-h">
-  <h2 id="flash-h">FLASHER: FIRMWARE AUFS FM-1</h2>
-  <p class="wasp-lead">FM-1 per USB anschließen, unten auf <b>„WASP-Firmware laden (neueste)“</b> drücken, dann <b>Install</b>.
-    Geht in Chrome und Edge (MIDI-Zugriff erlauben). Die Firmware wird bei jeder Änderung auf GitHub automatisch neu gebaut,
-    hier gibt es also immer die aktuelle Version. Lieber als Datei:
-    <a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-soundsystem-choppah.fwsc">wasp-soundsystem-choppah.fwsc herunterladen</a>.
-    Auch jede andere fm1-base-Firmware und die Original-Firmware von M-VAVE lassen sich hier schreiben.</p>
+  <h2 id="flash-h">Aufs FM-1 spielen</h2>
+  <ol class="wasp-howto">
+    <li>Einen <b>Computer</b> mit <b>Chrome oder Edge</b> nehmen. iPad, Handy, Safari und Firefox können das FM-1 nicht ansprechen.</li>
+    <li>Das FM-1 mit einem <b>Datenkabel</b> direkt per USB anschließen und einschalten.</li>
+    <li><b>„WASP-Firmware laden (neueste)“</b> drücken, dann <b>Install</b>. Den MIDI-Zugriff erlauben.</li>
+    <li>Warten, bis das FM-1 neu startet (etwa eine Minute). Dabei das Kabel nicht ziehen.</li>
+  </ol>
+  <p class="wasp-lead">Die Firmware wird bei jeder Änderung automatisch neu gebaut, der Knopf holt immer die aktuelle Version.
+    Lieber als Datei: <a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-soundsystem-choppah.fwsc">wasp-soundsystem-choppah.fwsc herunterladen</a>.
+    Zurück zur Original-Firmware geht im unteren Teil des Flashers. Mehr Hilfe:
+    <a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1#hilfe-bei-problemen">Hilfe bei Problemen</a>.</p>
   <iframe class="wasp-flasher" id="waspFlasher" title="Flasher" allow="midi" srcdoc="&lt;!doctype html&gt;
 &lt;!-- SPDX-License-Identifier: MPL-2.0
      Copyright (C) 2026 Charles Vestal
@@ -454,8 +542,8 @@ body > header { position: absolute; width: 1px; height: 1px; overflow: hidden; c
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
 &lt;title&gt;Install · WASP SOUNDSYSTEM CHOPPAH&lt;/title&gt;
 &lt;style&gt;
-  :root, :root:not([data-theme=&quot;light&quot;]), :root[data-theme=&quot;dark&quot;] { --bg: #070602; --fg: #f6efd6; --dim: #c8b67a;
-    --accent: #ffd400; --on-accent: #120e03; --bad: #ff6a3d; --focus: #ffffff; color-scheme: dark; }
+  :root, :root:not([data-theme=&quot;light&quot;]), :root[data-theme=&quot;dark&quot;] { --bg: #0e0e0d; --fg: #ecebe6; --dim: #a9a8a1;
+    --accent: #ffd400; --on-accent: #141200; --bad: #ff7a59; --focus: #ffd400; color-scheme: dark; }
   /* light: the coral and the dim brown darkened just enough for 4.5:1 on the cream (and white on the coral) */
   :root { --bg: #faf4e8; --fg: #48392f; --dim: #6e5c4b; --accent: #b84a1e; --on-accent: #fff; --bad: #a3271b; --focus: #1f6fd1; }
   @media (prefers-color-scheme: dark) {
@@ -502,25 +590,24 @@ body > header { position: absolute; width: 1px; height: 1px; overflow: hidden; c
   dialog .row { display: flex; gap: 12px; justify-content: flex-end; margin: 24px 0 0; }
   button.plain { background: none; color: var(--fg); border: 1px solid var(--dim); }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-  body { font: 500 14px/1.6 &quot;JetBrains Mono&quot;, ui-monospace, Menlo, Consolas, monospace !important; background: var(--bg) !important; }
-  main { max-width: none !important; padding: 18px 20px 0 !important; }
-  footer { max-width: none !important; padding: 12px 20px 20px !important; }
-  h1, h2 { color: var(--accent); letter-spacing: .04em; font-weight: 800 !important; }
-  h1 { font-size: 1.15rem !important; margin: 0 0 12px !important; }
-  h2 { font-size: 1rem; }
-  button { border-radius: 4px !important; text-transform: uppercase; font-weight: 700; letter-spacing: .03em; }
-  input[type=&quot;file&quot;] { color: var(--fg); }
-  button.wasp { background: var(--accent) !important; color: var(--on-accent) !important; font-size: 1rem; padding: 10px 16px !important; }
-  .pick label { color: var(--dim); font-weight: 700; }
-  #log { border-color: #3b3109 !important; }
+  body { font: 400 15px/1.6 Barlow, &quot;Segoe UI&quot;, system-ui, sans-serif !important; background: var(--bg) !important; }
+  main { max-width: none !important; padding: 20px 20px 0 !important; }
+  footer { max-width: none !important; padding: 12px 20px 20px !important; color: var(--dim); }
+  h1, h2 { color: var(--fg); letter-spacing: 0; font-weight: 600 !important; text-transform: none; }
+  h1 { font-size: 18px !important; margin: 0 0 12px !important; }
+  h2 { font-size: 16px; }
+  button { border-radius: 8px !important; text-transform: none; font: 500 15px/1 Barlow, sans-serif !important; letter-spacing: 0; min-height: 40px; }
+  input[type=&quot;file&quot;] { color: var(--fg); font: inherit; }
+  button.wasp { background: var(--accent) !important; color: var(--on-accent) !important; font-weight: 600 !important; font-size: 16px !important; padding: 0 20px !important; min-height: 48px; border: 0 !important; }
+  .pick label { color: var(--dim); font-weight: 500; }
+  #log { border-color: rgba(236,235,230,.16) !important; border-radius: 8px; font-family: &quot;JetBrains Mono&quot;, ui-monospace, monospace; font-size: 13px; }
 &lt;/style&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap&quot;&gt;
 &lt;/head&gt;
 &lt;body&gt;
 &lt;main&gt;
-  &lt;button type=&quot;button&quot; class=&quot;lang&quot; id=&quot;lang&quot; lang=&quot;ja&quot;&gt;日本語&lt;/button&gt;
-  &lt;h1&gt;FLASHER&lt;/h1&gt;
-  &lt;p class=&quot;de&quot;&gt;FM-1 per USB anschließen, „WASP-Firmware laden“ drücken (oder eine .fwsc-Datei wählen), dann Install (Chrome oder Edge, MIDI erlauben). Beim
-  Schreiben das Kabel nicht ziehen. Zurück zur Original-Firmware: unten.&lt;/p&gt;
+  &lt;button type=&quot;button&quot; class=&quot;lang&quot; id=&quot;lang&quot; lang=&quot;en&quot;&gt;English&lt;/button&gt;
+  &lt;h1&gt;Flasher&lt;/h1&gt;
   &lt;p data-t=&quot;intro&quot;&gt;Connect the FM-1 by USB, then press Install. It works in Chrome or Edge; the browser asks once to allow MIDI: allow it.&lt;/p&gt;
   &lt;p data-t=&quot;warn&quot;&gt;Do not unplug the USB cable while writing.&lt;/p&gt;
   &lt;p class=&quot;small&quot; data-t=&quot;direct&quot;&gt;&lt;/p&gt;
@@ -1383,7 +1470,7 @@ const TEXT = {
     intro: &quot;FM-1 を USB で接続し、「インストール」を押してください。Chrome か Edge で使えます。ブラウザが MIDI の使用許可を一度求めるので、許可してください。&quot;,
     newtab: &quot;（新しいタブで開きます）&quot;, progress: &quot;進行状況&quot;, pct: &quot; {n}%&quot;,
     warn: &quot;書き込み中は USB を抜かないでください。&quot;,
-    install: &quot;インストール&quot;, other: &quot;English&quot;,
+    install: &quot;インストール&quot;, other: &quot;Deutsch&quot;,
     manual: &quot;WASP SOUNDSYSTEM CHOPPAH のページへ&quot;,
     direct: &quot;USB ケーブルはパソコンに直接つないでください。Probe や Transporter などの機材は不要です。&quot;,
     brick: &quot;万一 FM-1 が起動しなくなった場合は、Mac から標準ファームウェアに戻せます:&quot;,
@@ -1446,6 +1533,7 @@ const TEXT = {
     resnoreturn: &quot;インストール後、FM-1 が応答しませんでした。&quot;, reslost: &quot;USB の接続が切れました。&quot;,
     resother: &quot;エラーコード &quot;,
   },
+  de: {&quot;intro&quot;: &quot;FM-1 per USB anschließen, dann Install drücken. Geht in Chrome oder Edge; der Browser fragt einmal nach MIDI: erlauben.&quot;, &quot;newtab&quot;: &quot; (öffnet in einem neuen Tab)&quot;, &quot;progress&quot;: &quot;Fortschritt&quot;, &quot;pct&quot;: &quot;, {n} Prozent&quot;, &quot;warn&quot;: &quot;Während des Schreibens das USB-Kabel nicht ziehen.&quot;, &quot;install&quot;: &quot;Install&quot;, &quot;other&quot;: &quot;English&quot;, &quot;manual&quot;: &quot;Zurück zu WASP SOUNDSYSTEM CHOPPAH&quot;, &quot;direct&quot;: &quot;Das USB-Kabel direkt an den Computer stecken, ohne Hub. Ein Programmieradapter ist nicht nötig.&quot;, &quot;brick&quot;: &quot;Startet das FM-1 nicht mehr, kann ein Mac die Original-Firmware zurückspielen:&quot;, &quot;bricklink&quot;: &quot;ein FM-1 retten, das nicht mehr startet&quot;, &quot;back&quot;: &quot;Zurück zur Original-Firmware geht unten mit „Zurück zur Original-Firmware“ oder mit M-VAVEs eigenem Updater M-UPGRADE (Downloads → PC Software → M-UPGRADE).&quot;, &quot;stockh&quot;: &quot;Zurück zur Original-Firmware&quot;, &quot;stockwhy&quot;: &quot;Das schreibt M-VAVEs eigene FM-1-Firmware zurück, über dasselbe USB-Kabel. Was WASP SOUNDSYSTEM CHOPPAH gespeichert hat, kann verloren gehen.&quot;, &quot;stock1&quot;: &quot;M-VAVEs FM-1-Firmware herunterladen:&quot;, &quot;stock2&quot;: &quot;Die heruntergeladene Datei wählen:&quot;, &quot;stock3&quot;: &quot;Das FM-1 per USB anschließen und unten drücken.&quot;, &quot;stockinstall&quot;: &quot;Original-Firmware installieren&quot;, &quot;stockok&quot;: &quot;Das ist M-VAVEs FM-1-Firmware, die Prüfsumme stimmt. Zum Installieren drücken.&quot;, &quot;stockbad&quot;: &quot;Das ist nicht M-VAVEs FM-1-Firmware. Die Datei über den Link oben nehmen.&quot;, &quot;stockdone&quot;: &quot;Fertig. Das FM-1 ist mit seiner Original-Firmware neu gestartet.&quot;, &quot;nomidi&quot;: &quot;Dieser Browser kann das nicht. Die Seite in Chrome oder Edge am Computer öffnen.&quot;, &quot;loadfail&quot;: &quot;Konnte nicht laden: &quot;, &quot;start&quot;: &quot;Start&quot;, &quot;verify&quot;: &quot;Prüfen&quot;, &quot;loader&quot;: &quot;Wechsel in den Update-Modus&quot;, &quot;write&quot;: &quot;Schreiben&quot;, &quot;reboot&quot;: &quot;Neustart&quot;, &quot;done&quot;: &quot;Fertig&quot;, &quot;stopped&quot;: &quot;Abgebrochen. USB-Kabel neu einstecken und noch einmal Install drücken.&quot;, &quot;error&quot;: &quot;Fehler: &quot;, &quot;denied&quot;: &quot;MIDI-Zugriff (SysEx) wurde nicht erlaubt. In den Website-Einstellungen (Adressleiste) MIDI erlauben und noch einmal Install drücken.&quot;, &quot;notfound&quot;: &quot;Kein FM-1 gefunden. USB-Kabel prüfen (ein Datenkabel), andere Apps und Tabs mit MIDI schließen und noch einmal Install drücken.&quot;, &quot;model&quot;: &quot;Das angeschlossene Gerät ist kein FM-1.&quot;, &quot;lost&quot;: &quot;Die USB-Verbindung ist abgebrochen. Neu einstecken und noch einmal Install drücken.&quot;, &quot;noloader&quot;: &quot;Das FM-1 im Update-Modus wurde nicht gefunden. USB-Kabel neu einstecken und noch einmal Install drücken (es bleibt im Update-Modus, bis es fertig ist).&quot;, &quot;noreturn&quot;: &quot;Das FM-1 hat sich nicht zurückgemeldet. Aus- und wieder einschalten.&quot;, &quot;mismatch&quot;: &quot;Geschrieben, aber das FM-1 meldet eine andere Version: &quot;, &quot;badpkg&quot;: &quot;Die Datei ist beschädigt. Die Seite neu laden.&quot;, &quot;leave&quot;: &quot;Schreibt. Die Seite nicht schließen.&quot;, &quot;license&quot;: &quot;MPL-2.0, ohne Gewähr. Quellcode:&quot;, &quot;reporth&quot;: &quot;Ein Problem melden&quot;, &quot;reportwhy&quot;: &quot;Ist das FM-1 abgestürzt, nicht ausschalten: per USB anschließen und unten drücken. Der Absturzbericht übersteht einen Neustart, aber kein Ausschalten. Kopieren und mit einer kurzen Beschreibung schicken.&quot;, &quot;reportread&quot;: &quot;Absturzbericht lesen&quot;, &quot;reportcopy&quot;: &quot;Kopieren&quot;, &quot;reportlabel&quot;: &quot;Absturzbericht&quot;, &quot;reportwait&quot;: &quot;Liest…&quot;, &quot;reportnone&quot;: &quot;Keine Antwort. Läuft auf dem FM-1 WASP SOUNDSYSTEM CHOPPAH?&quot;, &quot;reportok&quot;: &quot;Gelesen. Kopieren und schicken.&quot;, &quot;reportcopied&quot;: &quot;Kopiert.&quot;, &quot;mboot&quot;: &quot;Auch m-bootloader installieren: PLAY beim Einschalten halten öffnet ein Rettungsmenü, REC den Update-Modus, auch wenn eine Firmware nicht startet.&quot;, &quot;mbootwhy&quot;: &quot;Ein offener Bootloader von Julius Vitkauskas (MIT). Er ersetzt M-VAVEs Bootloader und bleibt bei Firmware-Updates; „Zurück zur Original-Firmware“ stellt M-VAVEs wieder her. WIPE USER DATA in seinem Menü löscht alles, was Firmwares gespeichert haben.&quot;, &quot;confirmh&quot;: &quot;Vor dem Installieren&quot;, &quot;confirm1&quot;: &quot;Beim Schreiben zeigt das FM-1 UPDATING und einen Balken oder bleibt dunkel. USB-Kabel nicht ziehen und nicht ausschalten, bis hier Fertig steht. Das kann ein paar Minuten dauern.&quot;, &quot;confirmboot&quot;: &quot;m-bootloader wird nach der Firmware geschrieben: das FM-1 startet dafür noch einmal neu.&quot;, &quot;bakh&quot;: &quot;Erst sichern.&quot;, &quot;confirmbak&quot;: &quot;Beim Installieren kann verloren gehen, was WASP SOUNDSYSTEM CHOPPAH gespeichert hat.&quot;, &quot;bakok&quot;: &quot;Ich habe gesichert oder nichts zu behalten.&quot;, &quot;backuplink&quot;: &quot;WASP SOUNDSYSTEM CHOPPAH sichern&quot;, &quot;confirmgo&quot;: &quot;Install&quot;, &quot;confirmcancel&quot;: &quot;Abbrechen&quot;, &quot;bootstart&quot;: &quot;m-bootloader wird installiert&quot;, &quot;bootwrite&quot;: &quot;m-bootloader wird installiert: das FM-1 startet von selbst neu&quot;, &quot;bootdone&quot;: &quot;Fertig, mit m-bootloader&quot;, &quot;stockdamaged&quot;: &quot;Die Datei ist beschädigt. Noch einmal herunterladen.&quot;, &quot;pickh&quot;: &quot;Hat das FM-1 einen anderen Namen?&quot;, &quot;pickwhy&quot;: &quot;Ein Computer kann den Anschluss eines FM-1 unter einem anderen Namen zeigen. Steht dein FM-1 in dieser Liste, dort auf Versuchen drücken.&quot;, &quot;tryport&quot;: &quot;Versuchen&quot;, &quot;pickwait&quot;: &quot;Fragt…&quot;, &quot;pickempty&quot;: &quot;Keine anderen MIDI-Anschlüsse.&quot;, &quot;picknone&quot;: &quot;Auf {port} hat kein FM-1 geantwortet.&quot;, &quot;pickok&quot;: &quot;{id} auf {port} gefunden. Der Browser merkt es sich. Noch einmal drücken.&quot;, &quot;res&quot;: &quot;Daten von WASP SOUNDSYSTEM CHOPPAH werden geschrieben&quot;, &quot;resdone&quot;: &quot;Fertig, auch die Daten sind geschrieben.&quot;, &quot;resother&quot;: &quot;Fehlercode &quot;},
   en: {
     intro: &quot;Connect the FM-1 by USB, then press Install. It works in Chrome or Edge; the browser asks once to allow MIDI: allow it.&quot;,
     newtab: &quot; (opens in a new tab)&quot;, progress: &quot;Progress&quot;, pct: &quot;, {n} percent&quot;,
@@ -1514,8 +1602,8 @@ const TEXT = {
     resother: &quot;error code &quot;,
   },
 };
-let lang = &quot;en&quot;;                                 /* English first; 日本語 is a click away */
-const t = (k) =&gt; TEXT[lang][k];
+let lang = &quot;de&quot;;                                 /* English first; 日本語 is a click away */
+const t = (k) =&gt; TEXT[lang][k] ?? TEXT.en[k];
 /* what happens goes to two regions: #status (polite) the steps and the progress, #alert a failure */
 const FAILS = new Set([&quot;nomidi&quot;, &quot;loadfail&quot;, &quot;stopped&quot;, &quot;error&quot;, &quot;denied&quot;, &quot;notfound&quot;, &quot;model&quot;, &quot;lost&quot;, &quot;noloader&quot;,
                        &quot;noreturn&quot;, &quot;mismatch&quot;, &quot;badpkg&quot;, &quot;stockbad&quot;, &quot;stockmodified&quot;, &quot;bootrefused&quot;, &quot;resfail&quot;, &quot;foreign&quot;]);
@@ -1532,10 +1620,10 @@ function applyLang() {
   document.querySelectorAll(&quot;[data-t]&quot;).forEach((e) =&gt; { e.textContent = t(e.dataset.t); });
   document.querySelectorAll(&quot;[data-t-label]&quot;).forEach((e) =&gt; { e.setAttribute(&quot;aria-label&quot;, t(e.dataset.tLabel)); });
   $(&quot;lang&quot;).textContent = t(&quot;other&quot;);
-  $(&quot;lang&quot;).lang = lang === &quot;ja&quot; ? &quot;en&quot; : &quot;ja&quot;;            /* the button names the other language, in it */
+  $(&quot;lang&quot;).lang = ({ de: &quot;en&quot;, en: &quot;ja&quot;, ja: &quot;de&quot; })[lang];            /* the button names the other language, in it */
   show();
 }
-$(&quot;lang&quot;).addEventListener(&quot;click&quot;, () =&gt; { lang = lang === &quot;ja&quot; ? &quot;en&quot; : &quot;ja&quot;; applyLang(); });
+$(&quot;lang&quot;).addEventListener(&quot;click&quot;, () =&gt; { lang = ({ de: &quot;en&quot;, en: &quot;ja&quot;, ja: &quot;de&quot; })[lang]; applyLang(); });
 applyLang();
 const sayK = (k, arg = &quot;&quot;) =&gt; { lastKey = k; lastArg = arg; lastPct = null; show(); };
 /* a step with its share done: said when the step changes, then every 10 percent or 2 seconds at most */
@@ -1878,7 +1966,7 @@ $(&quot;reportcopy&quot;).addEventListener(&quot;click&quot;, async () =&gt; {
 &lt;/body&gt;
 &lt;/html&gt;
 "></iframe>
-  <script>(() => { const f = document.getElementById("waspFlasher"), fit = () => { try { const h = f.contentDocument.documentElement.scrollHeight; if (h > 100) f.style.height = (h + 4) + "px"; } catch (e) {} }; f.addEventListener("load", () => { fit(); setInterval(fit, 800); }); })();</script>
+  <script>(() => { const f = document.getElementById("waspFlasher"), fit = () => { try { const d = f.contentDocument, h = Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0); if (h > 100 && Math.abs(f.offsetHeight - h - 4) > 2) f.style.height = (h + 4) + "px"; } catch (e) {} }; f.addEventListener("load", () => { fit(); setInterval(fit, 700); try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (e) {} }); })();</script>
 </section>
 <details class="speak" id="speak">
   <summary><h2>Screen Reader</h2></summary>
