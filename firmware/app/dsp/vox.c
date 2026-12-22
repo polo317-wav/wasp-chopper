@@ -137,6 +137,17 @@ void vox_set(const uint8_t *adpcm, uint32_t len, uint32_t rate, const uint32_t *
     v_gen++;
     if (!adpcm || !len || !rate || !nslices || nslices > VOX_SLICES)
         return;
+    if (bpm_x100 >= 4000u && bpm_x100 <= 40000u && steps && nslices <= 16u) {   /* WASP (22 Dec 2026, DJ Poloch 23:
+                                          * "alle Samples auf 2 Takte maximal"): a measured voice two bars at most, a
+                                          * longer one (sent before) cut there with its slices past them */
+        uint32_t cap = (uint32_t)((float)VOX_MAX_BARS * 16.0f * 1500.0f * (float)rate / (float)bpm_x100);
+        if (len > cap)
+            len = cap;
+        while (nslices > 1u && (steps[nslices - 1u] >= VOX_MAX_BARS * 16u || slice[nslices - 1u] >= len))
+            nslices--;
+    }
+    if (bars > VOX_MAX_BARS)
+        bars = VOX_MAX_BARS;
     for (k = 0; k <= nslices; k++)
         v_sl[k] = slice[k] > len ? len : slice[k];
     v_sl[nslices] = len;
