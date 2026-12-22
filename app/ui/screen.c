@@ -607,6 +607,8 @@ static void vx_cols(void)
         vx_key = vox_i;
     }
 }
+static uint32_t vx_slen(const char *s) { uint32_t n = 0u; while (s[n]) n++; return n; }   /* (the device has no strlen) */
+
 static void draw_voice_head(void)
 {
     const uint8_t *bk;
@@ -621,7 +623,7 @@ static void draw_voice_head(void)
         text_in(72, 2, 120, 18, nm, C_WHITE, 1, 1);
         int_text((int32_t)vox_i + 1, t);
         text_cat(t, "/");
-        int_text((int32_t)n, t + strlen(t));
+        int_text((int32_t)n, t + vx_slen(t));
         text_in(192, 2, 44, 18, t, VX_DIM, 0, 0);
         t[0] = 0;
         int_text((int32_t)(sl->len * 100u / sl->rate / 100u), t);
@@ -635,14 +637,14 @@ static void draw_voice_head(void)
         if (vox_bpm() > 0.0f) {          /* (measured: its own tempo, which it is stretched from) */
             uint32_t b10 = (uint32_t)(vox_bpm() * 10.0f + 0.5f);
             char c1[3] = {'.', (char)('0' + b10 % 10u), 0};
-            int_text((int32_t)(b10 / 10u), t + strlen(t));
+            int_text((int32_t)(b10 / 10u), t + vx_slen(t));
             text_cat(t, c1);
             text_cat(t, " BPM  ");
         } else {
-            int_text((int32_t)(sl->rate / 1000u), t + strlen(t));
+            int_text((int32_t)(sl->rate / 1000u), t + vx_slen(t));
             text_cat(t, " KHZ  ");
         }
-        int_text((int32_t)sl->nslices, t + strlen(t));
+        int_text((int32_t)sl->nslices, t + vx_slen(t));
         text_cat(t, " SLICES  ");
         text_cat(t, VOX_MODE[set2.vox_mode % VOX_MODES]);
         text_in(4, 22, 232, 16, t, VX_DIM, 0, 1);
@@ -701,9 +703,9 @@ static void draw_voice_rows(const brk_status_t *st, uint32_t keys)   /* (its 104
         uint32_t ms = (sl->slice[cur + 1] - sl->slice[cur]) * 1000u / sl->rate;
         t[0] = 0;
         text_cat(t, "SLICE ");
-        int_text(cur + 1, t + strlen(t));
+        int_text(cur + 1, t + vx_slen(t));
         text_cat(t, "  ");
-        int_text((int32_t)ms, t + strlen(t));
+        int_text((int32_t)ms, t + vx_slen(t));
         text_cat(t, " MS");
         text_in(4, y0 + h + 3, 150, 14, t, VX_ACID, 0, 1);
     } else
