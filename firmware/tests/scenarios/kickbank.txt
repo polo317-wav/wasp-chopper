@@ -111,6 +111,8 @@ turn SELECT 1 10
 wait 300
 turn SELECT 1 10
 wait 300
+turn SELECT 1 10
+wait 300
 release HOME
 wait 300
 expect hpos 9
