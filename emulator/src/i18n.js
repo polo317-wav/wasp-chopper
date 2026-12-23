@@ -15,6 +15,11 @@ const EN = {
 "Jetzt du": "Your turn", "Direkt hier drunter läuft die echte Firmware im Browser.": "Right below, the real firmware runs in your browser.",
 /* news */
 "Nur noch eine Version:": "One version only:", "Die Version mit Tutorial gibt es nicht mehr. Wer sie hat, spielt einfach die aktuelle auf.": "The version with the tutorial is gone. If you have it, just install the current one.",
+"Sofort loslegen:": "Play right away:",
+"Die Frage „YOUR MODE“ beim Einschalten ist weg. Das FM-1 startet gleich auf der Seite PERFORM im Modus BEGINNER.": "The “YOUR MODE” question at power-on is gone. The FM-1 starts straight on the PERFORM page in BEGINNER mode.",
+"Alle Seiten:": "Every page:",
+"EXPERT findest du unter GLO › SETUP. Dort K3 MODE nach rechts drehen.": "EXPERT is under GLO › SETUP. Turn K3 MODE to the right there.",
+"eigener Tab: Slicer, Delay, acht Filter, Crush": "a tab of its own: slicer, delay, eight filters, crush",
 "Acht Filter für die Stimme:": "Eight filters for the voice:",
 "Auf VOICE FX wählst du mit dem Regler ALGORITHM den Filter, K3 stellt ein, wie stark er wirkt. SWEEP ist der bisherige Tief- und Hochpass, neu sind LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA und VOWEL.": "On VOICE FX the ALGORITHM knob picks the filter and K3 sets how strong it is. SWEEP is the low-pass and high-pass you know; new are LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA and VOWEL.",
 "Stimme wechseln:": "Changing the voice:",

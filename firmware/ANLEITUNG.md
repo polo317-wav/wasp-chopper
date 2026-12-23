@@ -84,7 +84,7 @@ Der Tab gleich nach VOICE. Die Effekte wirken nur auf die Stimme und bleiben an,
 
 ## Samples laden
 
-Auf der Emulator-Seite unter dem Gerät, im Abschnitt „VOICE CHOP / 16 SLICES“:
+Auf der Emulator-Seite unter dem Gerät, im Abschnitt „Voice Chop“ unter „Sample schneiden“:
 
 1. Sample wählen oder auf die Fläche ziehen. Die Seite bestimmt die BPM der Stimme (ihr erster Laut ist Schlag 1) und
    schneidet sie an den Silben, jede Silbe auf ihre 16tel. Das Bild zeigt das Beat-Raster (Takte hell, Schläge mittel, 16tel dunkel).
@@ -105,8 +105,8 @@ höchstens 2 Takte lang; was darüber hinausgeht, wird abgeschnitten.
 | AUTOTUNE | 3,00 s | 160 | 2 |
 | DANCING | 2,39 s | 160 | 2 |
 
-Sie werden beim ersten Start des Emulators geladen. Über „In den Emulator“ und „Aufs FM-1 (USB)“ geht das jederzeit
-wieder. Ein Klick auf einen Namen holt die Voice ins Fenster zum Anhören und Nachschneiden.
+Sie werden beim ersten Start des Emulators geladen. Auf der Webseite unter **Deine Vocals** kannst du jede anhören, durch
+ein eigenes Sample ersetzen oder löschen, im Emulator und auf dem FM-1. „Mitgelieferte zurückholen“ lädt sie wieder.
 
 ## Geprüft
 

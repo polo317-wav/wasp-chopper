@@ -148,7 +148,7 @@ static void ask_pick(uint32_t c)
         set.tut = 0u;
         tut_go(1u);
         app_say("TUTORIAL", "GLO: QUIT, SEL+GLO: SKIP");
-    } else
+    } else if (WASP_TUT)
         app_say("MODE", ASK_NAME[c % 3u]);
     set_dirty = 1u;
     changed();
