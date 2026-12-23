@@ -35,6 +35,7 @@ Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> 
 - [Was ist anders als bei LOAF BREAKER?](#was-ist-anders-als-bei-loaf-breaker)
 - [Aufbau des Repos](#aufbau-des-repos)
 - [Selbst bauen](#selbst-bauen)
+- [Auch von DJ Poloch 23](#auch-von-dj-poloch-23)
 - [Lizenz und Dank](#lizenz-und-dank)
 
 ## Update News
@@ -289,6 +290,11 @@ scripts/bootstrap.sh     # einmal: fm1-base, JieLi-Toolchain, Python-Pakete
 ```
 
 Die Webseite baut `emulator/src/build_page.py`.
+
+## Auch von DJ Poloch 23
+
+[**Wasptribe**](https://github.com/polo317-wav/wasp-Tribe-): Firmware für die Korg Electribe 2 Sampler. Gerade in der
+Alpha: Sie startet im Emulator, lief aber noch auf keinem Gerät.
 
 ## Lizenz und Dank
 

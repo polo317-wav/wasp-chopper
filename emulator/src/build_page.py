@@ -123,7 +123,7 @@ def _data(f, mime):
 _sec = open(B + 'wasp_sections.html').read()
 for k, f, m in (('ART', 'assets/graffiti.webp', 'image/webp'), ('LOGO', 'assets/shot_logo.png', 'image/png'),
                 ('PERFORM', 'assets/shot_perform.png', 'image/png'), ('VOICE', 'assets/shot_voice.png', 'image/png'),
-                ('HOT', 'assets/shot_hot.png', 'image/png'), ('VFX', 'assets/shot_voicefx.png', 'image/png'), ('WASPS', 'assets/shot_wasps.png', 'image/png')):
+                ('HOT', 'assets/shot_hot.png', 'image/png'), ('VFX', 'assets/shot_voicefx.png', 'image/png'), ('WASPS', 'assets/shot_wasps.png', 'image/png'), ('TRIBE', 'assets/wasptribe.png', 'image/png')):
     _sec = _sec.replace('{{' + k + '}}', _data(f, m))
 _sec = _sec.replace('{{FLASHER}}', _h.escape(open(B + 'flasher.html').read(), quote=True))
 for k, f in FONTS: out = once(out, '{{' + k + '}}', _data(f, 'font/woff2'))
@@ -133,7 +133,7 @@ out = once(out, '<header>\n', _part('NAV') + '<header>\n')
 out = once(out, '<h2 class="sr">The FM-1</h2>', '<section class="emu" id="emulator" aria-label="Emulator">\n<h2 class="sr">Emulator</h2>')
 out = once(out, 'document.title = FIRMWARES[FIRMWARE].name + " in the browser";', 'document.title = FIRMWARES[FIRMWARE].name + " im Browser";')
 out = once(out, '<section class="rack" id="rack"', '</section>\n' + _part('TAPE') + _part('VIDEO') + _part('NEWS') + _part('DIFF') + open(B + 'vox_section.html').read() + '\n' + _part('BANG') + '<section class="rack" id="rack"')
-out = once(out, '<details class="speak" id="speak">', _part('TUTV') + _part('FLASH') + _part('MELDEN') + _part('OUTRO') + _part('BETA') + '<details class="speak" id="speak">')
+out = once(out, '<details class="speak" id="speak">', _part('TUTV') + _part('FLASH') + _part('MELDEN') + _part('TRIBE') + _part('OUTRO') + _part('BETA') + '<details class="speak" id="speak">')
 # fm1-base's backup protocol, from its page (between its markers), filled in for this firmware (app.h, fm1.toml)
 _base = '/home/claude/wasp-soundsystem-choppah-1/firmware/base/web/'
 _strip = lambda s: re.sub(r"^import .*?;\n", "", re.sub(r"^export\s+", "", s, flags=re.M), flags=re.M)
@@ -172,7 +172,7 @@ site = once(site, 'function wasmBytes() { const b = atob(WASM_FW_B64), u = new U
 site = once(site, '    const wasm = wasmBytes();', '    const wasm = await wasmBytes();')
 for k, f, m in (('LOGO', 'assets/shot_logo.png', 'image/png'), ('PERFORM', 'assets/shot_perform.png', 'image/png'),
                 ('VOICE', 'assets/shot_voice.png', 'image/png'), ('HOT', 'assets/shot_hot.png', 'image/png'),
-                ('VFX', 'assets/shot_voicefx.png', 'image/png'), ('WASPS', 'assets/shot_wasps.png', 'image/png')):
+                ('VFX', 'assets/shot_voicefx.png', 'image/png'), ('WASPS', 'assets/shot_wasps.png', 'image/png'), ('TRIBE', 'assets/wasptribe.png', 'image/png')):
     name = os.path.basename(f)
     shutil.copy(B + f, SITE + 'media/' + name)
     site = site.replace(_data(f, m), 'media/' + name)
