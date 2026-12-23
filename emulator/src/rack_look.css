@@ -43,13 +43,13 @@
 .rack .ctl.dis { opacity: .35; }
 .rack .ctl.sel { grid-column: 1 / -1; align-items: stretch; text-align: left; }
 .rack .ctl.sel select { width: 100%; min-height: 44px; background: #000; color: #ecebe6; border: 0; border-radius: 8px; font-size: 16px; }
-.knob { position: relative; width: 60px; height: 60px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.knob:active { cursor: grabbing; }
-.knob svg { display: block; width: 100%; height: 100%; }
-.knob path { fill: none; stroke-linecap: butt; }
+.rack .knob { position: relative; width: 60px; height: 60px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.rack .knob:active { cursor: grabbing; }
+.rack .knob svg { display: block; width: 100%; height: 100%; }
+.rack .knob path { fill: none; stroke-linecap: butt; }
 .kt { stroke: var(--tr); stroke-width: 4; } .kv { stroke: var(--va); stroke-width: 4; } .kc { fill: var(--kn); } .kh { stroke: var(--hd); stroke-width: 3; }
 .rack .knob input[type="range"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; margin: 0; }
-.knob:has(input:focus-visible) { outline: 2px solid var(--in); outline-offset: 2px; border-radius: 50%; }
+.rack .knob:has(input:focus-visible) { outline: 2px solid var(--in); outline-offset: 2px; border-radius: 50%; }
 .rack .ctl.btn { grid-column: span 2; align-items: stretch; }
 .rack .mod .tg { min-height: 44px; border: 0; background: #000; color: #ecebe6; border-radius: 8px; }
 .rack .mod .tg[aria-pressed="true"] { background: #000; color: #fbd200; box-shadow: inset 0 0 0 2px #fbd200; }
@@ -67,7 +67,7 @@
 .mod[data-m="mb"] .ctl.sel { grid-column: 1 / span 2; } .mod[data-m="mb"] .ctl:is(:nth-child(1), :nth-child(2), :last-child) { order: -1; }
 .mod[data-m="ring"] .ctl.sel { order: -1; } .mod[data-m="out"] .ctl.btn { order: 1; grid-column: 1 / -1; }
 .mod:is([data-m="filter"], [data-m="flfo"], [data-m="trig"], [data-m="crush"], [data-m="duck"], [data-m="width"], [data-m="out"], [data-m="trem"], [data-m="ring"]) .grid { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
-.mod:is([data-m="filter"], [data-m="flfo"], [data-m="trig"], [data-m="crush"], [data-m="duck"], [data-m="width"], [data-m="out"], [data-m="trem"], [data-m="ring"]) .knob { width: 84px; height: 84px; }
+.rack .mod:is([data-m="filter"], [data-m="flfo"], [data-m="trig"], [data-m="crush"], [data-m="duck"], [data-m="width"], [data-m="out"], [data-m="trem"], [data-m="ring"]) .knob { width: 84px; height: 84px; }
 .mod[data-m="flfo"] .ctl.sel, .mod[data-m="trem"] .ctl.sel { grid-column: 1 / -1; }
 @media (min-width: 1001px) {
   .mod[data-m="delay"] .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
@@ -89,13 +89,6 @@
 .outro { background: #000; color: #fbd200; padding: clamp(72px, 12vw, 180px) 20px clamp(48px, 7vw, 96px); overflow: clip; }
 .outro p { font: 400 clamp(46px, 12.6vw, 215px)/.92 "Dela Gothic One", "Arial Black", sans-serif; margin: 0; letter-spacing: -.02em; }
 .outro span { display: block; } .outro span:last-child { color: #ff7332; }
-
-/* the version with the tutorial: a short strip */
-.tut { padding-block: 40px; }
-.tut .in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px 48px; align-items: start; }
-.tut h2 { font-size: clamp(24px, 2.2vw, 30px); line-height: 1.15; margin: 0; }
-.tut p { margin: 0 0 8px; color: var(--t2); font-size: 16px; max-width: 66ch; } .tut .tut-dl { margin: 0; } .tut-dl a { margin-left: 8px; }
-@media (max-width: 820px) { .tut { padding-block: 32px; } .tut .in { grid-template-columns: minmax(0, 1fr); } }
 
 /* the language, always at the top right */
 .lang { flex: none; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #262623; margin-right: 0; }

@@ -54,6 +54,30 @@ out = once(out, '"Doppelklick auf einen Schieber setzt ihn auf den Startwert zur
 out = once(out, 'nicht auf Off steht', 'nicht auf „Aus“ steht')
 out = once(out, '<h2 id="rack-h">FX Rack: Filter, Envelopes und Effekte</h2>', '<h2 id="rack-h">FX-Rack</h2>\n  <p class="rack-lead">Filter, Envelopes und Effekte hinter dem Emulator. Erst oben „Einschalten“ drücken und PLAY, dann hier drehen.</p>')
 out = once(out, '<title>BASEFW in the browser</title>', '<title>WASP CHOPPER im Browser</title>\n<meta name="theme-color" content="#000000">\n<script>document.documentElement.classList.add("has3d")</script>')
+# (23 Dec 2026: a tap shorter than the firmware's look at its keys was lost, on a phone busy for a moment any tap: held 60 ms)
+out = once(out, '''function pointerUp(e) {
+  const id = "p" + e.pointerId;
+  if (btnHeldBy.delete(id)) syncButtons();
+  if (keyHeldBy.delete(id)) syncKeys();
+}
+const device = $("device");
+''', '''const TAP_MS = 60, tapAt = new Map(), tapEnd = new Map();
+function tapRelease(id) {
+  clearTimeout(tapEnd.get(id)); tapEnd.delete(id);
+  if (btnHeldBy.delete(id)) syncButtons();
+  if (keyHeldBy.delete(id)) syncKeys();
+}
+function pointerUp(e) {
+  const id = "p" + e.pointerId;
+  if (tapEnd.has(id) || !(btnHeldBy.has(id) || keyHeldBy.has(id))) return;
+  const left = TAP_MS - (performance.now() - (tapAt.get(id) || 0));
+  if (left > 0) tapEnd.set(id, setTimeout(tapRelease, left, id));
+  else tapRelease(id);
+}
+const device = $("device");
+device.addEventListener("pointerdown", (e) => { const id = "p" + e.pointerId; if (tapEnd.has(id)) tapRelease(id); tapAt.set(id, performance.now()); }, true);
+''')
+out = once(out, '<div class="device" id="device">', '<div class="device" id="device" data-lenis-prevent>')
 # 4. the flash kept in IndexedDB, the SysEx both ways, the voice panel told
 out = once(out, 'let appPart = null;', '''let appPart = null;
 /* the emulator's data area (its flash: your breaks and voices) kept in this browser, one record a firmware */

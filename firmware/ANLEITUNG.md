@@ -33,7 +33,7 @@ Original-Firmware von M-VAVE zurück. Gebaut wird die .fwsc bei jeder Änderung 
 
 ## Die VOICE-Seite am FM-1
 
-- **Hinkommen:** HOME drücken, bis der Tab **VOICE** leuchtet (gleich nach PERFORM; im Anfänger-Modus und im Tutorial ebenso).
+- **Hinkommen:** HOME drücken, bis der Tab **VOICE** leuchtet (gleich nach PERFORM; im Anfänger-Modus ebenso).
 - **Bildschirm (Design C):** Oben stehen Name, Länge, Abtastrate und Spielart. Darunter zeigt ein Oszilloskop die
   Stimme mit ihren 16 Slices. Der gespielte Slice leuchtet, der Abspielkopf läuft mit, unten stehen Nummer und Länge des Slices.
 - **Im Takt, auf jedes Tempo gestreckt:** Jede Stimme kennt ihre eigene BPM (die Seite bestimmt sie beim Laden). Das
@@ -85,18 +85,6 @@ höchstens 2 Takte lang; was darüber hinausgeht, wird abgeschnitten.
 
 Sie werden beim ersten Start des Emulators geladen. Über „In den Emulator“ und „Aufs FM-1 (USB)“ geht das jederzeit
 wieder. Ein Klick auf einen Namen holt die Voice ins Fenster zum Anhören und Nachschneiden.
-
-## Tutorial
-
-Das Tutorial gibt es nur in der Version mit Tutorial (Branch `tutorial`, Schalter `WASP_TUT 1` in `app/lb_custom.h`).
-Auf `main` ist es entfernt (`WASP_TUT 0`), die Modusfrage bietet dort nur BEGINNER und EXPERT. Das Tutorial hat
-21 Schritte. Nach dem Break-Teil kommt die Lektion THE VOICE mit drei Schritten:
-
-- HOME: der Tab VOICE
-- weiße Tasten: die Slices der Stimme
-- KNOB 2: ihre Tonhöhe
-
-Ist noch keine Stimme geladen, sagt die Seite, wo man eine lädt.
 
 ## Geprüft
 

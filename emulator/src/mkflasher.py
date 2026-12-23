@@ -65,13 +65,11 @@ $("pkgfile").addEventListener("change", async (e) => {
 /* WASP: the newest firmware, built by GitHub at every push (the branch wasp-firmware; raw.githubusercontent.com
  * answers any page), else the copy next to this page */
 const RAW = "https://raw.githubusercontent.com/polo317-wav/wasp-soundsystem-choppah-1/";
-/* (22 Dec 2026: two versions: the one worked on, without the TUTORIAL, and the one with it; each its branch) */
-const WASP_FW = {wasp: [RAW + "wasp-firmware/wasp-chopper.fwsc", "fw/wasp-chopper.fwsc"],
-                 wasptut: [RAW + "wasp-firmware-tutorial/wasp-chopper-tutorial.fwsc"]};
-const WASP_NAME = {wasp: "WASP CHOPPER", get wasptut() { return lang === "en" ? "WASP CHOPPER with tutorial" : "WASP CHOPPER mit Tutorial"; }};
-for (const id of ["wasp", "wasptut"]) $(id).addEventListener("click", async () => {
+const WASP_FW = {wasp: [RAW + "wasp-firmware/wasp-chopper.fwsc", "fw/wasp-chopper.fwsc"]};
+const WASP_NAME = {wasp: "WASP CHOPPER"};
+for (const id of ["wasp"]) $(id).addEventListener("click", async () => {
   $(id).disabled = true;
-  sayK(id === "wasp" ? "waspload" : "wasptutload");
+  sayK("waspload");
   for (const u of WASP_FW[id]) {
     try {
       const r = await fetch(u + "?t=" + Date.now(), {cache: "no-store"});
@@ -86,8 +84,7 @@ for (const id of ["wasp", "wasptut"]) $(id).addEventListener("click", async () =
 });
 $("go").addEventListener("click", () => image && run(image, pkgProduct, false));''')
 html = once(html, '''  <p><button type="button" id="go" disabled data-t="install">Install</button></p>''',
-            '''  <p><button type="button" id="wasp" class="wasp" data-t="wasp">WASP-Firmware laden (neueste)</button>
-  <button type="button" id="wasptut" class="wasp2" data-t="wasptut">Version mit Tutorial laden</button></p>
+            '''  <p><button type="button" id="wasp" class="wasp" data-t="wasp">WASP-Firmware laden (neueste)</button></p>
   <p class="pick"><label for="pkgfile" data-t="picklabel">Oder eine Firmware-Datei (.fwsc) wählen:</label><br><input type="file" id="pkgfile" accept=".fwsc"></p>
   <p><button type="button" id="go" disabled data-t="install">Install</button></p>''')
 html = once(html, '''  <h1>Install ''' + NAME + '''</h1>''', '''  <h1>FLASHER</h1>''')
@@ -116,8 +113,8 @@ print(len(html))
 # ---- German first (the page is German); English and Japanese stay a click away; missing keys fall back to English
 N = "WASP CHOPPER"
 DE = {
- "wasp": "WASP-Firmware laden (neueste)", "wasptut": "Version mit Tutorial laden", "picklabel": "Oder eine Firmware-Datei (.fwsc) wählen:", "choose": "Firmware-Datei (.fwsc) wählen, dann Install.",
- "waspload": "Lade die neueste WASP-Firmware ...", "wasptutload": "Lade die WASP-Firmware mit Tutorial ...",
+ "wasp": "WASP-Firmware laden (neueste)", "picklabel": "Oder eine Firmware-Datei (.fwsc) wählen:", "choose": "Firmware-Datei (.fwsc) wählen, dann Install.",
+ "waspload": "Lade die neueste WASP-Firmware ...",
  "waspfail": "Konnte die Firmware nicht laden. Lade sie bei GitHub herunter (Releases) und wähle die Datei unten.",
  "intro": "FM-1 per USB anschließen, dann Install drücken. Geht in Chrome oder Edge; der Browser fragt einmal nach MIDI: erlauben.",
  "newtab": " (öffnet in einem neuen Tab)", "progress": "Fortschritt", "pct": ", {n} Prozent",
@@ -173,8 +170,8 @@ DE = {
 }
 import json as _j
 html = Path("/home/claude/vox/flasher.html").read_text(encoding="utf-8")
-EN2 = {"wasp": "Load WASP firmware (latest)", "wasptut": "Load version with tutorial", "picklabel": "Or choose a firmware file (.fwsc):", "choose": "Choose a firmware file (.fwsc), then Install.",
- "waspload": "Loading the latest WASP firmware ...", "wasptutload": "Loading the WASP firmware with tutorial ...", "waspfail": "Could not load the firmware. Download it from GitHub (Releases) and choose the file below."}
+EN2 = {"wasp": "Load WASP firmware (latest)", "picklabel": "Or choose a firmware file (.fwsc):", "choose": "Choose a firmware file (.fwsc), then Install.",
+ "waspload": "Loading the latest WASP firmware ...", "waspfail": "Could not load the firmware. Download it from GitHub (Releases) and choose the file below."}
 html = once(html, "  en: {\n", "  de: " + _j.dumps(DE, ensure_ascii=False) + ",\n  en: {\n    " + _j.dumps(EN2, ensure_ascii=False)[1:-1] + ",\n")
 html = once(html, "\napplyLang();\n", "\napplyLang();\nwindow.waspLang = (l) => { if (TEXT[l]) { lang = l; applyLang(); } };      /* (the page's switch, top right) */\n")
 html = html.replace("</style>\n", "  .lang { display: none !important; }\n</style>\n", 1)
