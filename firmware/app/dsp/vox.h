@@ -50,10 +50,11 @@ void vox_fx(uint32_t slicer, float delay, float filter, float crush);
  * VOWEL    a mouth: A E I O U, one into the next */
 enum { VF_SWEEP, VF_LOWCUT, VF_BODY, VF_CLEAR, VF_DEESS, VF_PHONE, VF_MEGA, VF_VOWEL, VF_N };
 void vox_filter(uint32_t kind, float amount);
-/* render: adds the voices into x (n samples at BRK_SR), DUB's throws into echo (the delay's send; 0 none). The clock:
+/* render: adds the voices into x (n samples at BRK_SR), DUB's throws into echo (the delay's send); b the caller's, n
+ * samples to work in. The clock:
  * playing, the 16ths since PLAY, how far into the 16th playing at the block's end (0..1), the 16th's length in
  * samples */
-void vox_render(float *x, float *echo, uint32_t n, int playing, uint32_t step, float phase16, float steplen);
+void vox_render(float *x, float *echo, float *b, uint32_t n, int playing, uint32_t step, float phase16, float steplen);
 /* for the screen: the slice sounding last (-1 none) and where its playhead is in the voice's samples */
 int32_t vox_slice(void);
 float vox_pos(void);

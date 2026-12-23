@@ -23,7 +23,7 @@ def once(s, a, b):
 html = (BASE / "web" / "installer.html").read_text(encoding="utf-8")
 lib = "\n".join(strip_module((BASE / "web" / f).read_text(encoding="utf-8")) for f in ("fm1ports.js", "fm1pkg.js", "fm1ota.js"))
 meta = json.dumps({"version": "", "product": "", "pkg": None, "backup": False, "res": None, "boot": None})
-repo = "https://github.com/polo317-wav/wasp-soundsystem-choppah-1"
+repo = "https://github.com/polo317-wav/wasp-chopper"
 for key, val in (("RES", NAME + "'s data"), ("RES_JA", NAME + " のデータ"), ("NAME", NAME), ("REPO", repo),
                  ("REPO_SHORT", re.sub(r"^https?://", "", repo)), ("LICENSE", "MPL-2.0"),
                  ("CREDITS", " By DJ Poloch 23, based on LOAF BREAKER by FLEXOR, built on CHOPPAH.")):
@@ -64,7 +64,7 @@ $("pkgfile").addEventListener("change", async (e) => {
 });
 /* WASP: the newest firmware, built by GitHub at every push (the branch wasp-firmware; raw.githubusercontent.com
  * answers any page), else the copy next to this page */
-const RAW = "https://raw.githubusercontent.com/polo317-wav/wasp-soundsystem-choppah-1/";
+const RAW = "https://raw.githubusercontent.com/polo317-wav/wasp-chopper/";
 const WASP_FW = {wasp: [RAW + "wasp-firmware/wasp-chopper.fwsc", "fw/wasp-chopper.fwsc"]};
 const WASP_NAME = {wasp: "WASP CHOPPER"};
 for (const id of ["wasp"]) $(id).addEventListener("click", async () => {

@@ -5,8 +5,8 @@
   "kinds": [
     "drums"
   ],
-  "play": "https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/",
-  "cheat": "https://github.com/polo317-wav/wasp-soundsystem-choppah-1#zum-ersten-mal-firmware-wechseln",
+  "play": "https://polo317-wav.github.io/wasp-chopper/emulator/",
+  "cheat": "https://github.com/polo317-wav/wasp-chopper#zum-ersten-mal-firmware-wechseln",
   "image": "firmware/docs/img/wasp_card.png",
   "color": "#FFD400"
 }
