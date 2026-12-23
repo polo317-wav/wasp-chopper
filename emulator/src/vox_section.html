@@ -25,6 +25,23 @@
   <canvas id="vxScope" role="img" aria-label="Wellenform des Samples mit den 16 Schnitten und dem Beat-Raster. Klick spielt ein Stück, die Linien lassen sich ziehen"></canvas>
   <p class="vxinfo" id="vxInfo" aria-live="polite"></p>
   <div class="vxpads" id="vxPads" role="group" aria-label="Die 16 Slices"></div>
+  <div class="vxfx off" id="vxFx" role="group" aria-labelledby="vxFxH">
+    <div class="vxtop"><h3 id="vxFxH">Effekte</h3><button type="button" id="vxDry" disabled>Original anhören</button></div>
+    <p class="vxsub">Pepp dein Sample auf, bevor es aufs FM-1 geht. Antippen und hören, danach mit den Reglern feiner einstellen.</p>
+    <div class="vxfxpre" id="vxFxPre"></div>
+    <div class="vxfxs">
+      <label>Tonhöhe<span><input type="range" data-fx="pitch" min="-12" max="12" step="1" value="0"><output>0</output></span></label>
+      <label>Verzerrung<span><input type="range" data-fx="drive" min="0" max="100" step="1" value="0"><output>0</output></span></label>
+      <label>Crush<span><input type="range" data-fx="crush" min="0" max="100" step="1" value="0"><output>0</output></span></label>
+      <label>Filter<span><input type="range" data-fx="filter" min="-100" max="100" step="1" value="0"><output>0</output></span></label>
+      <label>Telefon<span><input type="range" data-fx="phone" min="0" max="100" step="1" value="0"><output>0</output></span></label>
+      <label>Roboter<span><input type="range" data-fx="robot" min="0" max="100" step="1" value="0"><output>0</output></span></label>
+      <label>Echo im Takt<span><input type="range" data-fx="echo" min="0" max="100" step="1" value="0"><output>0</output></span></label>
+      <label>Hall<span><input type="range" data-fx="hall" min="0" max="100" step="1" value="0"><output>0</output></span></label>
+      <label>Zerhacken<select data-fx="chop"><option value="">Aus</option><option value="g16">Gate 1/16</option><option value="g32">Gate 1/32</option><option value="x2">Stottern 2×</option><option value="x4">Stottern 4×</option></select></label>
+      <label class="chk"><input type="checkbox" data-fx="rev"> Slices rückwärts</label>
+    </div>
+  </div>
   <div class="vxbtns">
     <button type="button" id="vxAll" disabled>Ganz anhören</button>
     <button type="button" id="vxEmu" class="go" disabled>In den Emulator laden</button>
@@ -38,6 +55,7 @@
     <ul>
       <li>Der Schnitt sucht Silben- und Wortanfänge: zuerst Laute nach einer Pause, dann starke Anstiege. Gibt es weniger als 16, werden die längsten Stücke an ihrer leisesten Stelle geteilt. Jede Linie lässt sich mit der Maus ziehen; mit Tastatur: ein Feld wählen, Umschalt + Pfeil verschiebt seinen Anfang um 5 ms.</li>
       <li>Was du hörst, ist schon das, was das FM-1 spielt: das Sample mono, in IMA ADPCM, mit 22,05 kHz (bis 4,8 s), sonst 16 oder 11,025 kHz. Jede Stimme ist höchstens 2 Takte lang, gemessen an ihrem eigenen Tempo; was darüber hinausgeht, wird abgeschnitten. Auf diese 1 oder 2 Takte verteilen sich die 16 Slices.</li>
+      <li>Effekte: Sie werden fest ins Sample gerechnet und brauchen auf dem FM-1 keinen Speicherplatz und keine Rechenzeit. Tonhöhe ändert die Länge nicht, Echo läuft im Takt der Stimme. Echo und Hall klingen höchstens bis zum Ende des letzten Takts aus. Live drehst du am FM-1 auf dem Tab VOICE FX.</li>
       <li>Am FM-1: HOME drücken, bis der Tab VOICE leuchtet (gleich nach PERFORM). Die Seite zeigt die Stimme als Oszilloskop mit ihren 16 Slices; der gespielte Slice leuchtet. ALGORITHM wählt zwischen den geladenen Stimmen.</li>
       <li>Tempo: Beim Laden wird die BPM der Stimme erkannt (ihr erster Laut ist Schlag 1). Stimmt sie nicht, hilft „Mit Klick anhören“: der Klick muss auf den Silben liegen. Dann ÷2 / ×2, die Zahl eintippen oder mit „Tap“ mittippen. Das Raster im Bild zeigt die Schläge (hell) und 16tel. Am FM-1 wird die Stimme dann live von ihrer BPM auf das Tempo des Tracks gestreckt, ohne dass sich die Tonhöhe ändert; jeder Slice kommt auf der 16tel, auf der er in der Stimme liegt.</li>
       <li>Wie beim Drum Chopping: Mit PLAY läuft die Stimme Slice für Slice im Takt mit (Slice 1 auf dem ersten Schlag). Eine weiße Taste gedrückt: ihr Slice kommt auf der nächsten 16tel und wiederholt sich im Abstand eines Slices, solange du hältst; loslassen, und die Stimme läuft an der Stelle weiter, wo sie ohne dich wäre. Gestoppt spielt eine Taste ihren Slice sofort.</li>

@@ -142,7 +142,7 @@ for k, v in (('NAME', 'WASP CHOPPER'), ('ID', 'FM-1_2317'), ('MAGIC', 'LBRK'), (
     PB = PB.replace('{{' + k + '}}', v)
 assert '{{' not in PB
 PB = 'const PB = (() => {\n' + PB.replace('const PB =', 'const PB_ =', 1) + '\nreturn PB_;\n})();\n'
-js = 'const VOX_PRESETS = ' + open(B + 'presets/presets.json').read().strip() + ';\n' + open(B + 'vox_core.js').read() + '\n' + open(B + 'vox_ui.js').read() + '\nVOXUI.init();\n' + PB + open(B + 'sichern.js').read() + 'SICH.init();\nMELDEN.init();\n'
+js = 'const VOX_PRESETS = ' + open(B + 'presets/presets.json').read().strip() + ';\n' + open(B + 'vox_core.js').read() + '\n' + open(B + 'vox_fx.js').read() + '\n' + open(B + 'vox_ui.js').read() + '\nVOXUI.init();\n' + PB + open(B + 'sichern.js').read() + 'SICH.init();\nMELDEN.init();\n'
 assert '</script' not in js
 out = once(out, 'FT_RACK.mount(document.getElementById("rack-root"));\n', 'FT_RACK.mount(document.getElementById("rack-root"));\n' + js)
 out = once(out, 'cpu.textContent = `BASEFW uses ${m.load}% of this computer\'s time`', 'cpu.textContent = `${FIRMWARES[FIRMWARE].name} uses ${m.load}% of this computer\'s time`')

@@ -221,7 +221,8 @@ Seiten, Regler und Tastenkürzel erklärt das [Handbuch](firmware/MANUAL.md) (au
 ### Eigene Vocals aufs FM-1
 
 Auf der [Webseite](https://polo317-wav.github.io/wasp-chopper/emulator/) unter **VOICE CHOP**:
-Sample hineinziehen. Die Seite erkennt das Tempo und schneidet an den Silben. Dann **„Aufs FM-1 senden (USB)“** drücken.
+Sample hineinziehen. Die Seite erkennt das Tempo und schneidet an den Silben. Unter **Effekte** peppst du es auf, zum
+Beispiel mit Hardcore, Dämon, Megafon, Roboter oder Stotter. Dann **„Aufs FM-1 senden (USB)“** drücken.
 
 Unter **Deine Vocals** kannst du jedes Sample ersetzen oder löschen, auch die mitgelieferten. Oben rechts wählst du
 zwischen Emulator und FM-1. Die mitgelieferten holst du jederzeit zurück.
