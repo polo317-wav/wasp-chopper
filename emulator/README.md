@@ -5,6 +5,8 @@ Die Webseite von WASP CHOPPER: <https://polo317-wav.github.io/wasp-chopper/emula
 - **Emulator:** die Firmware im Browser (`fw/wasp.wasm`), die Seite auf Deutsch und Englisch
 - **Voice Chop:** eigene Vocals in 16 Slices schneiden, das Tempo erkennen und sie in den Emulator oder aufs FM-1 schicken
 - **FX-Rack:** Effekte im Browser ausprobieren
+- **Sichern:** alles vom FM-1 in eine Datei und wieder zurück (`src/sichern.js`)
+- **Fehler melden:** ein GitHub-Issue mit ausgefüllten Angaben
 - **Flasher:** die Firmware per USB aufs FM-1 spielen (Chrome oder Edge); „WASP-Firmware laden (neueste)“ holt den
   letzten Build vom Branch `wasp-firmware`, `fw/wasp-chopper.fwsc` ist die Reserve
 

@@ -120,6 +120,19 @@ Keine Angst: Der Flasher kann die Original-Firmware von M-VAVE jederzeit wieder 
 
 > **Tipp:** Was du in der vorherigen Firmware gespeichert hast, kann beim Wechsel verloren gehen.
 
+### Vor einem Update: sichern
+
+Läuft auf deinem FM-1 schon WASP CHOPPER, speichert die
+[Webseite](https://polo317-wav.github.io/wasp-chopper/emulator/#sichern) unter **„Erst sichern, dann updaten“** alles in
+eine Datei: Einstellungen, Kicks, Patterns, Songs und deine Samples. Nicht dabei ist die Kalibrierung der Tasten, die
+gehört zum Gerät.
+
+- **Sichern:** Track stoppen, **„Jetzt sichern“** drücken. Auf dem FM-1 ändert sich nichts.
+- **Zurückspielen:** Datei wählen, **„Zurückspielen“** drücken und am FM-1 mit **SEL** bestätigen (**HOME** bricht ab).
+  Das FM-1 startet dabei neu.
+
+Diese Funktion ist neu und noch in der Testphase.
+
 ## Erster Start: so geht's
 
 1. Nach der Animation bist du sofort auf der Seite PERFORM, im Modus **BEGINNER** mit dem Wichtigsten.
@@ -172,7 +185,7 @@ Den **MASTER**-Knopf aufdrehen und **PLAY** drücken. Kopfhörer stecken? Dann k
 <details>
 <summary><b>Ich habe noch eine Frage oder einen Fehler gefunden</b></summary>
 
-Schreib ein [Issue](https://github.com/polo317-wav/wasp-chopper/issues): was du gemacht hast, was
+Am einfachsten über [„Fehler gefunden?“](https://polo317-wav.github.io/wasp-chopper/emulator/#melden) auf der Webseite, oder schreib direkt ein [Issue](https://github.com/polo317-wav/wasp-chopper/issues): was du gemacht hast, was
 passiert ist und welche Version auf dem Startbild steht.
 </details>
 

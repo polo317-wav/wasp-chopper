@@ -2,7 +2,7 @@
 <nav class="top" aria-label="Auf dieser Seite">
   <a class="top-name" href="#tour">WASP CHOPPER</a>
   <details><summary>Menü</summary><div class="top-links">
-    <a href="#emulator">Emulator</a><a href="#wasp-news">Update News</a><a href="#wasp-diff">Funktionen</a><a href="#vox">Voice Chop</a><a href="#rack">FX-Rack</a><a class="only-m" href="#wasp-flash">Aufs FM-1 spielen</a>
+    <a href="#emulator">Emulator</a><a href="#wasp-news">Update News</a><a href="#wasp-diff">Funktionen</a><a href="#vox">Voice Chop</a><a href="#rack">FX-Rack</a><a href="#melden">Fehler melden</a><a class="only-m" href="#wasp-flash">Aufs FM-1 spielen</a>
   </div></details>
   <a class="top-flash" href="#wasp-flash">Aufs FM-1 spielen</a>
   <div class="lang" role="group" aria-label="Sprache / Language"><button type="button" value="de" lang="de" aria-label="Deutsch" aria-pressed="true">DE</button><button type="button" value="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div>
@@ -27,12 +27,36 @@
   </div>
   <span class="tour-mark" id="wasp-steps"></span>
 </section>
+<!--MELDEN-->
+<section class="band black" id="melden" aria-labelledby="me-h">
+  <div class="in">
+    <h2 id="me-h">Fehler gefunden?</h2>
+    <p class="wasp-lead">Die Beta wird mit jeder Meldung besser. Schreib kurz, was du gemacht hast und was passiert ist.</p>
+    <div class="me-form">
+      <label>Wo?<select id="meWhere"><option>Auf dem FM-1</option><option>Im Emulator</option><option>Voice Chop oder FX-Rack</option><option>Beim Aufspielen oder Sichern</option><option>Webseite</option></select></label>
+      <label>Version auf dem Startbild (falls FM-1)<input type="text" id="meVer" placeholder="0.9.0.9 BETA" maxlength="40"></label>
+      <label class="wide">Was ist passiert?<textarea id="meWhat" rows="5" maxlength="4000" placeholder="Zum Beispiel: Auf VOICE FX den Filter VOWEL gewählt, REV gehalten, dann setzt der Ton aus."></textarea></label>
+      <p class="wide me-facts">Das kommt automatisch dazu: <output id="meFacts"></output></p>
+      <div class="wide cta"><a class="btn1" id="meGo" href="https://github.com/polo317-wav/wasp-chopper/issues/new" target="_blank" rel="noopener">Auf GitHub melden</a><button type="button" class="btn2" id="meCopy">Text kopieren</button></div>
+      <output class="wide si-status" id="meStatus" role="status"></output>
+      <p class="wide si-note">Für GitHub brauchst du ein Konto, die Meldung ist dort öffentlich. Ohne Konto: Text kopieren und an DJ Poloch 23 schicken.</p>
+    </div>
+  </div>
+</section>
 <!--TAPE-->
 <div class="tape" aria-label="Super duper hardcore chopper"><div class="tape-run"><span>SUPER DUPER HARDCORE CHOPPER <i></i></span></div></div>
 <!--BANG-->
 <div class="tape bang" aria-label="Bang corrupt music"><div class="tape-run"><span>BANG CORRUPT MUSIC <i></i></span></div></div>
 <!--OUTRO-->
 <div class="outro"><p><span>MAKE FIRMWARE</span><span>NOT WAR</span></p></div>
+<!--VIDEO-->
+<section class="band black vid" id="video" aria-labelledby="vid-h">
+  <div class="in">
+    <h2 id="vid-h">WASP CHOPPER in Aktion</h2>
+    <div class="vid-frame"><div class="vid-soon"><img class="art" width="1034" height="943" alt=""><p>Coming Soon</p></div></div>
+    <p class="wasp-lead">Das Video ist in Arbeit. Bis dahin läuft die Firmware oben im Emulator.</p>
+  </div>
+</section>
 <!--NEWS-->
 <section class="band cream" id="wasp-news" aria-labelledby="news-h">
   <div class="in">
@@ -66,7 +90,7 @@
           <li><b>Ohne Fragen:</b> Einschalten, PLAY drücken, los. Alle Seiten gibt es im Modus EXPERT unter GLO › SETUP.</li>
           <li><b>Jeder Tipp zählt:</b> Auch ganz kurze Tipps auf die weißen Tasten kommen an.</li>
         </ul></section>
-        <section class="rel-beta"><h3>Was heißt Beta?</h3><p>Die Funktionen stehen, kleine Fehler kann es noch geben. Findest du einen, melde ihn auf <a href="https://github.com/polo317-wav/wasp-chopper/issues">GitHub</a>.</p></section>
+        <section class="rel-beta"><h3>Was heißt Beta?</h3><p>Die Funktionen stehen, kleine Fehler kann es noch geben. Findest du einen, <a href="#melden">melde ihn hier</a>.</p></section>
       </div>
     </article>
   </div>
@@ -132,6 +156,20 @@
     Lieber als Datei: <a href="https://github.com/polo317-wav/wasp-chopper/releases/latest/download/wasp-chopper.fwsc">wasp-chopper.fwsc herunterladen</a>.
     Zurück zur Original-Firmware geht im unteren Teil des Flashers. Mehr Hilfe:
     <a href="https://github.com/polo317-wav/wasp-chopper#hilfe-bei-problemen">Hilfe bei Problemen</a>.</p>
+  <div class="sich" id="sichern" role="group" aria-labelledby="si-h">
+    <h3 id="si-h">Erst sichern, dann updaten</h3>
+    <p>Speichert Einstellungen, Kicks, Patterns, Songs und deine Samples vom FM-1 in eine Datei. Geht etwas verloren, spielst du sie wieder zurück.</p>
+    <div class="si-cols">
+      <div><h4>Sichern</h4><p>FM-1 per USB anschließen, den Track stoppen und drücken. Auf dem FM-1 ändert sich dabei nichts.</p><button type="button" class="btn1" id="siSave">Jetzt sichern</button></div>
+      <div><h4>Zurückspielen</h4><p>Ersetzt alles auf dem FM-1 durch die Sicherung. Das FM-1 fragt vorher noch einmal nach.</p>
+        <div class="si-row"><label class="btn2" id="siPick">Sicherung wählen<input type="file" id="siFile" accept=".wasp"></label><button type="button" class="btn1" id="siBack" disabled>Zurückspielen</button></div>
+        <div class="si-ask" id="siAsk" role="group" aria-label="Zurückspielen bestätigen" hidden><p>Alles auf dem FM-1 ersetzen, auch die Samples?</p><button type="button" class="btn1" id="siYes">Ja, ersetzen</button> <button type="button" class="btn2" id="siNo">Abbrechen</button></div>
+      </div>
+    </div>
+    <progress id="siBar" max="100" value="0" aria-label="Fortschritt" hidden></progress>
+    <output class="si-status" id="siStatus" role="status"></output>
+    <p class="si-note">Neu und noch in der Testphase. Geht in Chrome und Edge am Computer.</p>
+  </div>
   <iframe class="wasp-flasher" id="waspFlasher" title="Flasher" allow="midi" srcdoc="{{FLASHER}}"></iframe>
   <script>(() => { const f = document.getElementById("waspFlasher"), fit = () => { try { const d = f.contentDocument, h = Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0); if (h > 100 && Math.abs(f.offsetHeight - h - 4) > 2) f.style.height = (h + 4) + "px"; } catch (e) {} }; f.addEventListener("load", () => { fit(); setInterval(fit, 700); try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (e) {} }); })();</script>
 </div></section>
@@ -150,7 +188,7 @@
 /* the beta's announcement: once a browser, for this version */
 {
   const d = document.getElementById("ann"), K = "wasp-ann-0.9.0.9";
-  d.querySelector("img").src = document.querySelector(".hero-art").src;
+  for (const i of document.querySelectorAll("#ann img, img.art")) i.src = document.querySelector(".hero-art").src;
   let seen = false;
   try { seen = localStorage.getItem(K) === "1"; } catch (e) {}
   const shut = () => d.close();
