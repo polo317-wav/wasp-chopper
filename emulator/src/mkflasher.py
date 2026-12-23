@@ -176,6 +176,9 @@ html = once(html, "  en: {\n", "  de: " + _j.dumps(DE, ensure_ascii=False) + ",\
 html = once(html, "\napplyLang();\n", "\napplyLang();\nwindow.waspLang = (l) => { if (TEXT[l]) { lang = l; applyLang(); } };      /* (the page's switch, top right) */\n")
 html = html.replace("</style>\n", "  .lang { display: none !important; }\n</style>\n", 1)
 html = once(html, 'other: "English",', 'other: "Deutsch",')        # the Japanese dict's button now leads to German
+# (a backup first: the page's own section, #sichern)
+html = once(html, "a.hidden = !meta.backup; });", """a.hidden = false; a.removeAttribute("target"); a.href = "#"; a.addEventListener("click", (e) => { e.preventDefault(); const d = a.closest("dialog"); if (d) d.close(); try { parent.document.getElementById("sichern").scrollIntoView(); } catch (_) {} }); });""")
+html = html.replace('<span class="sr" data-t="newtab"> (opens in a new tab)</span></a></p>', '</a></p>')
 html = once(html, 'let lang = "en";', 'let lang = "de";')
 html = once(html, 'const t = (k) => TEXT[lang][k];', 'const t = (k) => TEXT[lang][k] ?? TEXT.en[k];')
 html = once(html, '$("lang").lang = lang === "ja" ? "en" : "ja";', '$("lang").lang = ({ de: "en", en: "ja", ja: "de" })[lang];')

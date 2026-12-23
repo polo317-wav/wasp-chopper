@@ -547,6 +547,28 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
 html:has(.ann[open]) { overflow: hidden; }
 @media (max-width: 720px) { .ann[open] { grid-template-columns: minmax(0, 1fr); } .ann img { height: 170px; padding: 14px 20px; object-position: left center; } .ann-t { padding: 24px 20px 20px; } .ann-x { color: #fbd200; background: #000; } .ann .cta a { flex: 1 1 auto; justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { .ann[open] { animation: none; } }
+
+/* the video to come */
+.vid h2 { max-width: none; } .vid-frame { position: relative; aspect-ratio: 16 / 9; background: #0b0b0a; border: 1px solid var(--line2); border-radius: 16px; overflow: hidden; margin-bottom: 20px; }
+.vid-frame video, .vid-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.vid-soon { position: absolute; inset: 0; display: grid; place-items: center; }
+.vid-soon img.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; image-rendering: auto; background: none; border-radius: 0; opacity: .28; }
+.vid-soon p { position: relative; margin: 0; width: 112%; text-align: center; background: #ff7332; color: #000; font: 400 clamp(28px, 6vw, 84px)/1 "Dela Gothic One", "Arial Black", sans-serif; padding: .32em 0 .38em; transform: rotate(-4deg); }
+/* backing up; a fault told */
+.sich { background: #0e0e0d; color: #ecebe6; --t1: #ecebe6; --t2: #a9a8a1; --t3: #85847d; --line2: rgba(236, 235, 230, .16); border-radius: 14px; padding: clamp(20px, 3vw, 32px); margin: 0 0 16px; scroll-margin-top: 72px; }
+.sich p { color: var(--t2); margin: 0 0 16px; max-width: 62ch; } .sich h4 { font: 600 18px/1.3 "Hanken Grotesk", sans-serif; margin: 0 0 6px; }
+.si-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; border-top: 1px solid var(--line2); padding-top: 20px; margin-top: 4px; }
+.sich button, .si-row label, #melden button { cursor: pointer; font-family: inherit; border-width: 1px; } .sich .btn1, #melden .btn1 { border: 1px solid transparent; background: #fbd200; color: #000; } .sich .btn1:hover:not(:disabled), #melden .btn1:hover { background: #fff7d7; } .sich button:disabled { opacity: .4; cursor: default; }
+.sich :focus-visible, .si-row label:focus-within { outline: 2px solid #fbd200; outline-offset: 3px; }
+.si-row { display: flex; flex-wrap: wrap; gap: 10px; } .si-row label { position: relative; } .si-row label.off { opacity: .4; pointer-events: none; } .si-row input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.si-ask { margin-top: 16px; border-left: 3px solid #ff7332; padding-left: 16px; } .si-ask[hidden] { display: none; } .sich .si-ask p { color: var(--t1); }
+#siBar { width: 100%; height: 8px; accent-color: #fbd200; margin: 20px 0 0; display: block; } #siBar[hidden] { display: none; }
+.si-status { display: block; margin-top: 16px; color: var(--t1); font-weight: 600; max-width: 70ch; } .si-status:empty { display: none; } .si-status.bad { color: #ff8a66; } .si-status.ask { color: #fbd200; font-size: 20px; } .si-status.ok { color: #fbd200; }
+.sich .si-note, .si-note { color: var(--t3); font-size: 14px; margin: 16px 0 0; }
+.me-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; max-width: 860px; } .me-form .wide { grid-column: 1 / -1; margin: 0; }
+.me-form label { display: grid; gap: 8px; font-weight: 600; } .me-form :is(select, input, textarea) { font: 400 17px/1.45 "Hanken Grotesk", sans-serif; background: #171715; color: var(--t1); border: 1px solid #6b6a63; border-radius: 8px; padding: 11px 14px; min-height: 48px; width: 100%; box-sizing: border-box; }
+.me-form textarea { resize: vertical; min-height: 130px; } .me-form ::placeholder { color: #85847d; } .me-facts { color: var(--t3); font-size: 14px; } .me-form .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+@media (max-width: 720px) { .si-cols, .me-form { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -554,7 +576,7 @@ html:has(.ann[open]) { overflow: hidden; }
 <nav class="top" aria-label="Auf dieser Seite">
   <a class="top-name" href="#tour">WASP CHOPPER</a>
   <details><summary>Menü</summary><div class="top-links">
-    <a href="#emulator">Emulator</a><a href="#wasp-news">Update News</a><a href="#wasp-diff">Funktionen</a><a href="#vox">Voice Chop</a><a href="#rack">FX-Rack</a><a class="only-m" href="#wasp-flash">Aufs FM-1 spielen</a>
+    <a href="#emulator">Emulator</a><a href="#wasp-news">Update News</a><a href="#wasp-diff">Funktionen</a><a href="#vox">Voice Chop</a><a href="#rack">FX-Rack</a><a href="#melden">Fehler melden</a><a class="only-m" href="#wasp-flash">Aufs FM-1 spielen</a>
   </div></details>
   <a class="top-flash" href="#wasp-flash">Aufs FM-1 spielen</a>
   <div class="lang" role="group" aria-label="Sprache / Language"><button type="button" value="de" lang="de" aria-label="Deutsch" aria-pressed="true">DE</button><button type="button" value="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div>
@@ -616,6 +638,14 @@ html:has(.ann[open]) { overflow: hidden; }
 
 <div class="tape" aria-label="Super duper hardcore chopper"><div class="tape-run"><span>SUPER DUPER HARDCORE CHOPPER <i></i></span></div></div>
 
+<section class="band black vid" id="video" aria-labelledby="vid-h">
+  <div class="in">
+    <h2 id="vid-h">WASP CHOPPER in Aktion</h2>
+    <div class="vid-frame"><div class="vid-soon"><img class="art" width="1034" height="943" alt=""><p>Coming Soon</p></div></div>
+    <p class="wasp-lead">Das Video ist in Arbeit. Bis dahin läuft die Firmware oben im Emulator.</p>
+  </div>
+</section>
+
 <section class="band cream" id="wasp-news" aria-labelledby="news-h">
   <div class="in">
 <h2 id="news-h">Update News</h2>
@@ -648,7 +678,7 @@ html:has(.ann[open]) { overflow: hidden; }
           <li><b>Ohne Fragen:</b> Einschalten, PLAY drücken, los. Alle Seiten gibt es im Modus EXPERT unter GLO › SETUP.</li>
           <li><b>Jeder Tipp zählt:</b> Auch ganz kurze Tipps auf die weißen Tasten kommen an.</li>
         </ul></section>
-        <section class="rel-beta"><h3>Was heißt Beta?</h3><p>Die Funktionen stehen, kleine Fehler kann es noch geben. Findest du einen, melde ihn auf <a href="https://github.com/polo317-wav/wasp-chopper/issues">GitHub</a>.</p></section>
+        <section class="rel-beta"><h3>Was heißt Beta?</h3><p>Die Funktionen stehen, kleine Fehler kann es noch geben. Findest du einen, <a href="#melden">melde ihn hier</a>.</p></section>
       </div>
     </article>
   </div>
@@ -775,6 +805,20 @@ html:has(.ann[open]) { overflow: hidden; }
     Lieber als Datei: <a href="https://github.com/polo317-wav/wasp-chopper/releases/latest/download/wasp-chopper.fwsc">wasp-chopper.fwsc herunterladen</a>.
     Zurück zur Original-Firmware geht im unteren Teil des Flashers. Mehr Hilfe:
     <a href="https://github.com/polo317-wav/wasp-chopper#hilfe-bei-problemen">Hilfe bei Problemen</a>.</p>
+  <div class="sich" id="sichern" role="group" aria-labelledby="si-h">
+    <h3 id="si-h">Erst sichern, dann updaten</h3>
+    <p>Speichert Einstellungen, Kicks, Patterns, Songs und deine Samples vom FM-1 in eine Datei. Geht etwas verloren, spielst du sie wieder zurück.</p>
+    <div class="si-cols">
+      <div><h4>Sichern</h4><p>FM-1 per USB anschließen, den Track stoppen und drücken. Auf dem FM-1 ändert sich dabei nichts.</p><button type="button" class="btn1" id="siSave">Jetzt sichern</button></div>
+      <div><h4>Zurückspielen</h4><p>Ersetzt alles auf dem FM-1 durch die Sicherung. Das FM-1 fragt vorher noch einmal nach.</p>
+        <div class="si-row"><label class="btn2" id="siPick">Sicherung wählen<input type="file" id="siFile" accept=".wasp"></label><button type="button" class="btn1" id="siBack" disabled>Zurückspielen</button></div>
+        <div class="si-ask" id="siAsk" role="group" aria-label="Zurückspielen bestätigen" hidden><p>Alles auf dem FM-1 ersetzen, auch die Samples?</p><button type="button" class="btn1" id="siYes">Ja, ersetzen</button> <button type="button" class="btn2" id="siNo">Abbrechen</button></div>
+      </div>
+    </div>
+    <progress id="siBar" max="100" value="0" aria-label="Fortschritt" hidden></progress>
+    <output class="si-status" id="siStatus" role="status"></output>
+    <p class="si-note">Neu und noch in der Testphase. Geht in Chrome und Edge am Computer.</p>
+  </div>
   <iframe class="wasp-flasher" id="waspFlasher" title="Flasher" allow="midi" srcdoc="&lt;!doctype html&gt;
 &lt;!-- SPDX-License-Identifier: MPL-2.0
      Copyright (C) 2026 Charles Vestal
@@ -861,14 +905,14 @@ html:has(.ann[open]) { overflow: hidden; }
   &lt;p class=&quot;small&quot;&gt;&lt;span data-t=&quot;brick&quot;&gt;&lt;/span&gt;
     &lt;a href=&quot;https://github.com/hugelton/felucca-bsp/tree/main/tools&quot; data-t=&quot;bricklink&quot;&gt;recovering an FM-1 that won&#x27;t start&lt;/a&gt;&lt;/p&gt;
   &lt;p class=&quot;small&quot; data-t=&quot;back&quot;&gt;&lt;/p&gt;
-  &lt;p class=&quot;small&quot;&gt;&lt;a href=&quot;https://www.m-vave.com/download&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;www.m-vave.com/download&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+  &lt;p class=&quot;small&quot;&gt;&lt;a href=&quot;https://www.m-vave.com/download&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;www.m-vave.com/download&lt;/a&gt;&lt;/p&gt;
   &lt;div id=&quot;mbootopt&quot; hidden&gt;
     &lt;p class=&quot;opt&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;mboot&quot;&gt;&lt;label for=&quot;mboot&quot; data-t=&quot;mboot&quot;&gt;&lt;/label&gt;&lt;/p&gt;
     &lt;p class=&quot;small&quot;&gt;&lt;span data-t=&quot;mbootwhy&quot;&gt;&lt;/span&gt;
-      &lt;a href=&quot;https://github.com/jvitkauskas/m-bootloader&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;github.com/jvitkauskas/m-bootloader&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+      &lt;a href=&quot;https://github.com/jvitkauskas/m-bootloader&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;github.com/jvitkauskas/m-bootloader&lt;/a&gt;&lt;/p&gt;
   &lt;/div&gt;
   &lt;p class=&quot;backup&quot;&gt;&lt;strong data-t=&quot;bakh&quot;&gt;Back up first.&lt;/strong&gt; &lt;span data-t=&quot;confirmbak&quot;&gt;&lt;/span&gt;
-    &lt;a class=&quot;baklink&quot; href=&quot;../backup/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;span data-t=&quot;backuplink&quot;&gt;&lt;/span&gt;&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+    &lt;a class=&quot;baklink&quot; href=&quot;../backup/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;span data-t=&quot;backuplink&quot;&gt;&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
   &lt;p&gt;&lt;button type=&quot;button&quot; id=&quot;wasp&quot; class=&quot;wasp&quot; data-t=&quot;wasp&quot;&gt;WASP-Firmware laden (neueste)&lt;/button&gt;&lt;/p&gt;
   &lt;p class=&quot;pick&quot;&gt;&lt;label for=&quot;pkgfile&quot; data-t=&quot;picklabel&quot;&gt;Oder eine Firmware-Datei (.fwsc) wählen:&lt;/label&gt;&lt;br&gt;&lt;input type=&quot;file&quot; id=&quot;pkgfile&quot; accept=&quot;.fwsc&quot;&gt;&lt;/p&gt;
   &lt;p&gt;&lt;button type=&quot;button&quot; id=&quot;go&quot; disabled data-t=&quot;install&quot;&gt;Install&lt;/button&gt;&lt;/p&gt;
@@ -910,7 +954,7 @@ html:has(.ann[open]) { overflow: hidden; }
   &lt;form method=&quot;dialog&quot;&gt;
     &lt;h2 id=&quot;confirmh&quot; data-t=&quot;confirmh&quot;&gt;&lt;/h2&gt;
     &lt;p class=&quot;backup&quot;&gt;&lt;strong data-t=&quot;bakh&quot;&gt;Back up first.&lt;/strong&gt; &lt;span data-t=&quot;confirmbak&quot;&gt;&lt;/span&gt;
-      &lt;a class=&quot;baklink&quot; href=&quot;../backup/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;span data-t=&quot;backuplink&quot;&gt;&lt;/span&gt;&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+      &lt;a class=&quot;baklink&quot; href=&quot;../backup/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;span data-t=&quot;backuplink&quot;&gt;&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
     &lt;p class=&quot;opt&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;bakok&quot;&gt;&lt;label for=&quot;bakok&quot; data-t=&quot;bakok&quot;&gt;&lt;/label&gt;&lt;/p&gt;
     &lt;p data-t=&quot;confirm1&quot;&gt;&lt;/p&gt;
     &lt;p id=&quot;confirmboot&quot; data-t=&quot;confirmboot&quot;&gt;&lt;/p&gt;
@@ -921,7 +965,7 @@ html:has(.ann[open]) { overflow: hidden; }
 &lt;footer&gt;
   &lt;p class=&quot;small&quot;&gt;WASP CHOPPER is built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (@kurogedelic), &lt;a href=&quot;https://hugelton.com&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Hügelton Instruments&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;. By DJ Poloch 23, based on LOAF BREAKER by FLEXOR, built on CHOPPAH.&lt;br&gt;
     M-VAVE and FM-1 are trademarks of their respective owners.&lt;br&gt;
-    &lt;span data-t=&quot;license&quot;&gt;&lt;/span&gt; &lt;a href=&quot;https://github.com/polo317-wav/wasp-chopper&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;github.com/polo317-wav/wasp-chopper&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+    &lt;span data-t=&quot;license&quot;&gt;&lt;/span&gt; &lt;a href=&quot;https://github.com/polo317-wav/wasp-chopper&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;github.com/polo317-wav/wasp-chopper&lt;/a&gt;&lt;/p&gt;
 &lt;/footer&gt;
 &lt;script type=&quot;module&quot;&gt;
 // SPDX-License-Identifier: MPL-2.0
@@ -1918,7 +1962,7 @@ const appUi = {
 };
 
 /* the backup: a requirement before every install; the link where the site has the backup page */
-document.querySelectorAll(&quot;.baklink&quot;).forEach((a) =&gt; { a.hidden = !meta.backup; });
+document.querySelectorAll(&quot;.baklink&quot;).forEach((a) =&gt; { a.hidden = false; a.removeAttribute(&quot;target&quot;); a.href = &quot;#&quot;; a.addEventListener(&quot;click&quot;, (e) =&gt; { e.preventDefault(); const d = a.closest(&quot;dialog&quot;); if (d) d.close(); try { parent.document.getElementById(&quot;sichern&quot;).scrollIntoView(); } catch (_) {} }); });
 $(&quot;bakok&quot;).addEventListener(&quot;change&quot;, () =&gt; { $(&quot;confirmgo&quot;).disabled = !$(&quot;bakok&quot;).checked; });
 
 let writing = false;
@@ -2219,6 +2263,22 @@ $(&quot;reportcopy&quot;).addEventListener(&quot;click&quot;, async () =&gt; {
   <script>(() => { const f = document.getElementById("waspFlasher"), fit = () => { try { const d = f.contentDocument, h = Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0); if (h > 100 && Math.abs(f.offsetHeight - h - 4) > 2) f.style.height = (h + 4) + "px"; } catch (e) {} }; f.addEventListener("load", () => { fit(); setInterval(fit, 700); try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (e) {} }); })();</script>
 </div></section>
 
+<section class="band black" id="melden" aria-labelledby="me-h">
+  <div class="in">
+    <h2 id="me-h">Fehler gefunden?</h2>
+    <p class="wasp-lead">Die Beta wird mit jeder Meldung besser. Schreib kurz, was du gemacht hast und was passiert ist.</p>
+    <div class="me-form">
+      <label>Wo?<select id="meWhere"><option>Auf dem FM-1</option><option>Im Emulator</option><option>Voice Chop oder FX-Rack</option><option>Beim Aufspielen oder Sichern</option><option>Webseite</option></select></label>
+      <label>Version auf dem Startbild (falls FM-1)<input type="text" id="meVer" placeholder="0.9.0.9 BETA" maxlength="40"></label>
+      <label class="wide">Was ist passiert?<textarea id="meWhat" rows="5" maxlength="4000" placeholder="Zum Beispiel: Auf VOICE FX den Filter VOWEL gewählt, REV gehalten, dann setzt der Ton aus."></textarea></label>
+      <p class="wide me-facts">Das kommt automatisch dazu: <output id="meFacts"></output></p>
+      <div class="wide cta"><a class="btn1" id="meGo" href="https://github.com/polo317-wav/wasp-chopper/issues/new" target="_blank" rel="noopener">Auf GitHub melden</a><button type="button" class="btn2" id="meCopy">Text kopieren</button></div>
+      <output class="wide si-status" id="meStatus" role="status"></output>
+      <p class="wide si-note">Für GitHub brauchst du ein Konto, die Meldung ist dort öffentlich. Ohne Konto: Text kopieren und an DJ Poloch 23 schicken.</p>
+    </div>
+  </div>
+</section>
+
 <div class="outro"><p><span>MAKE FIRMWARE</span><span>NOT WAR</span></p></div>
 
 <dialog class="ann" id="ann" aria-labelledby="ann-h" data-lenis-prevent>
@@ -2235,7 +2295,7 @@ $(&quot;reportcopy&quot;).addEventListener(&quot;click&quot;, async () =&gt; {
 /* the beta's announcement: once a browser, for this version */
 {
   const d = document.getElementById("ann"), K = "wasp-ann-0.9.0.9";
-  d.querySelector("img").src = document.querySelector(".hero-art").src;
+  for (const i of document.querySelectorAll("#ann img, img.art")) i.src = document.querySelector(".hero-art").src;
   let seen = false;
   try { seen = localStorage.getItem(K) === "1"; } catch (e) {}
   const shut = () => d.close();
@@ -3862,7 +3922,7 @@ const VOX = (() => {
     return { reply, info, readZone, writeZone };
   }
 
-  return { _cand: candidates, capBars, MAX_BARS, prepare, slices, detectBpm, slicesTimed, buildBank, readBank, splitBank, mergeBanks, bankBytes, adpcmDecode, link, cleanName, barsOf,
+  return { _cand: candidates, capBars, MAX_BARS, prepare, slices, detectBpm, slicesTimed, buildBank, readBank, splitBank, mergeBanks, bankBytes, adpcmDecode, link, pack7, unpack7, cleanName, barsOf,
            ZONE_CAP, MAX_ZONE, NSL, BANK_VOICE, BANK_VTEMPO, timedBars };
 })();
 if (typeof module !== "undefined") module.exports = VOX;
@@ -4382,6 +4442,655 @@ const VOXUI = (() => {
 })();
 
 VOXUI.init();
+const PB = (() => {
+const FW = { name: "WASP CHOPPER", id: "FM-1_2317", magic: "LBRK", version: Number("1"), ext: "wasp" };
+const PB_ = (() => {
+  const HS_QUERY = [0xF0, 0x00, 0x32, 0x45, 0x00, 0x00, 0x00, 0x40, 0x7F, 0xF7];   // fm1_install.py / fm1ota.js
+  // the one with the body 01: the whole identity (HS_QUERY gets NAME_ and three digits, M-UPGRADE 3.11's limit)
+  const HS_FULL = [0xF0, 0x00, 0x32, 0x45, 0x08, 0x00, 0x00, 0x40, 0x00, 0x7E, 0x01, 0xF7];
+  const RS_REQ = 0x41, BU_REQ = 0x42, BU_END = 0x43;
+  const OK_ADDR = 0xC0000000, ASK_ADDR = 0xC1000000, FAIL_ADDR = 0xCF000000;
+  const NAME = FW.name, MAGIC = [...FW.magic].map((c) => c.charCodeAt(0)), VERSION = FW.version;   // app.h's
+  const HEAD = 16, REC = 8, PAYLOAD_MAX = 3840, MAXDATA = 512;
+  const PLAYING = 10, DECLINED = 11;
+  const ID = FW.id;                                                // the firmware's package identity (its prefix)
+  const DELAY = { poll: 500, idle: 10000, ask: 75000, first: 3000, hs: 1000, hsFull: 600 };   // ms, as fm1_backup.py
+  const ERRORS = {
+    1: "the file's size", 2: "the transfer (a piece of the file did not arrive)", 3: "the file's head",
+    4: "a part's header", 5: "a part's check (a byte changed on the way)", 6: "the whole file's check",
+    7: `erasing ${NAME}'s memory`, 8: `writing ${NAME}'s memory`, 9: "reading back what was written",
+    10: `${NAME} is playing`, 11: "HOME was pressed on the FM-1",
+    12: `writing the last step (${NAME} finishes it when it's switched on again)`,
+  };
+
+  function fail(code, msg) { const e = new Error(msg); e.code = code; return e; }
+
+  function pack7(data) {
+    const out = []; let acc = 0, nb = 0;
+    for (const b of data) { acc |= b << nb; nb += 8; while (nb >= 7) { out.push(acc & 0x7F); acc >>>= 7; nb -= 7; } }
+    if (nb) out.push(acc & 0x7F);
+    return out;
+  }
+  function unpack7(s) {
+    const out = []; let acc = 0, nb = 0;
+    for (const b of s) { acc |= (b & 0x7F) << nb; nb += 7; while (nb >= 8) { out.push(acc & 0xFF); acc >>>= 8; nb -= 8; } }
+    return out;
+  }
+  const CRC_T = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(bytes, start = 0, end = bytes.length) {          // zlib's
+    let c = 0xFFFFFFFF;
+    for (let i = start; i < end; i++) c = CRC_T[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  const u16 = (b, o) => b[o] | b[o + 1] << 8;
+  const u32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
+  const le32 = (v) => [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF];
+
+  // a host message in the update's framing (ota.c ota_take)
+  function frame(cmd, body) {
+    const n = body.length; let s = 0;
+    for (const b of body) s += b;
+    return [0xF0, ...pack7([0x00, 0x59, cmd, n & 0xFF, (n >> 8) & 0xFF, 0, ...body, ~s & 0xFF]), 0xF7];
+  }
+  // a device message -> {cmd, body} or null
+  function parseFrame(pkt) {
+    if (pkt.length < 2 || pkt[0] !== 0xF0 || pkt[pkt.length - 1] !== 0xF7) return null;
+    const u = unpack7(pkt.slice(1, -1));
+    if (u.length < 7 || u[0] !== 0 || u[1] !== 0x59) return null;
+    const n = u[3] | u[4] << 8 | u[5] << 16;
+    if (n + 7 !== u.length) return null;
+    let s = 0;
+    for (let i = 6; i < 6 + n; i++) s += u[i];
+    if ((~s & 0xFF) !== u[6 + n]) return null;
+    return { cmd: u[2], body: u.slice(6, 6 + n) };
+  }
+  // the answer to a read request (fm1_install.py response)
+  function response(addr, data, fl = 0) {
+    const n = data.length;
+    const body = [0x00, 0x59, 0x30, (n + 8) & 0xFF, ((n + 8) >> 8) & 0xFF, 0, fl, ...le32(addr), n & 0xFF, (n >> 8) & 0xFF, 0, ...data];
+    let s = 0;
+    for (let i = 6; i < body.length; i++) s += body[i];
+    body.push(~s & 0xFF);
+    return [0xF0, ...pack7(body), 0xF7];
+  }
+  function parseRequest(pkt) {
+    if (pkt.length < 2 || pkt[0] !== 0xF0 || pkt[pkt.length - 1] !== 0xF7) return null;
+    const u = unpack7(pkt.slice(1, -1));
+    if (u.length !== 15 || u[0] !== 0 || u[1] !== 0x59 || u[2] !== 0x30) return null;
+    let s = 0;
+    for (let i = 6; i < 14; i++) s += u[i];
+    if ((~s & 0xFF) !== u[14]) return null;
+    return { fl: u[6], addr: u32(u, 7), len: u[11] | u[12] << 8 | u[13] << 16 };
+  }
+  function parseIdentity(pkt) {
+    if (pkt.length < 2 || pkt[0] !== 0xF0 || pkt[pkt.length - 1] !== 0xF7) return null;
+    const d = unpack7(pkt.slice(1, -1));
+    if (d.length !== 34 || d[0] !== 0 || d[1] !== 0x59 || d[2] !== 0x11) return null;
+    const z = d.indexOf(0, 6);                   // the text up to its first zero (bytes after it may carry data)
+    const txt = String.fromCharCode(...d.slice(6, z < 0 || z > 33 ? 33 : z));
+    return /^[^_]+_\d+$/.test(txt) ? txt : null;
+  }
+
+  // a backup file checked whole -> {flags, objs: [{obj, data}]}; throws (code "file") with what is wrong in plain words
+  function parse(image) {
+    const bad = (m) => fail("file", m);
+    if (image.length < HEAD + 4) throw bad(`This file is too short to be a ${NAME} backup.`);
+    if (MAGIC.some((b, i) => image[i] !== b)) throw bad(`This file is not a ${NAME} backup.`);
+    const ver = u16(image, 4), n = u16(image, 6), flags = u32(image, 8);
+    if (u32(image, 12) !== crc32(image, 0, 12)) throw bad("This backup is damaged (its head).");
+    if (ver < VERSION) throw bad(`This is a backup from an older ${NAME} (version ${ver}). This ${NAME} can't restore it. Nothing was changed.`);
+    if (ver !== VERSION) throw bad(`This is a backup from another version of ${NAME} (version ${ver}). This ${NAME} can't restore it.`);
+    if (image.length < HEAD + n * REC + 4) throw bad("This backup is cut short.");
+    const objs = []; let pos = HEAD;
+    for (let k = 0; k < n; k++) {
+      if (pos + REC > image.length) throw bad("This backup is cut short.");
+      const obj = u16(image, pos), ln = u16(image, pos + 2), crc = u32(image, pos + 4);
+      pos += REC;
+      if (ln > PAYLOAD_MAX || pos + ln + 4 > image.length) throw bad(`This backup is damaged (part ${k + 1}).`);
+      if (crc32(image, pos, pos + ln) !== crc) throw bad(`This backup is damaged (part ${k + 1}: a byte changed).`);
+      objs.push({ obj, data: image.subarray(pos, pos + ln) });
+      pos += ln;
+    }
+    if (pos + 4 !== image.length || u32(image, pos) !== crc32(image, 0, pos)) throw bad("This backup is damaged (the whole file's check).");
+    return { flags, objs };
+  }
+  // a file -> {image: the backup itself, sections: [{tag, data}]}: the firmware's sections after the backup's own
+  // CRC (EXTRAS); throws (code "file") on a damaged one. The backup itself is checked by parse.
+  function split(file) {
+    const bad = (m) => fail("file", m);
+    let pos = HEAD;
+    if (file.length >= HEAD) {
+      const n = u16(file, 6);
+      for (let k = 0; k < n && pos + REC <= file.length; k++) pos += REC + u16(file, pos + 2);
+    }
+    pos += 4;
+    if (pos >= file.length) return { image: file, sections: [] };
+    const sections = []; let at = pos;
+    while (at < file.length) {
+      if (at + 8 > file.length) throw bad("This backup is damaged (a section after it is cut short).");
+      const tag = String.fromCharCode(...file.subarray(at, at + 4)), ln = u32(file, at + 4);
+      if (at + 8 + ln + 4 > file.length) throw bad(`This backup is damaged (its section ${tag} is cut short).`);
+      const data = file.subarray(at + 8, at + 8 + ln);
+      if (u32(file, at + 8 + ln) !== crc32(data)) throw bad(`This backup is damaged (its section ${tag}: a byte changed).`);
+      sections.push({ tag, data });
+      at += 8 + ln + 4;
+    }
+    return { image: file.subarray(0, pos), sections };
+  }
+  function join(image, sections) {
+    const parts = [image];
+    for (const { tag, data } of sections) {
+      const head = new Uint8Array(8);
+      for (let i = 0; i < 4; i++) head[i] = tag.charCodeAt(i);
+      head.set(le32(data.length), 4);
+      parts.push(head, data, Uint8Array.from(le32(crc32(data))));
+    }
+    const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0));
+    let o = 0;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  }
+  function summary(objs) {
+    const used = objs.filter((o) => o.data.length).length;
+    const total = objs.reduce((a, o) => a + o.data.length, 0);
+    return `${used} of ${objs.length} parts with something saved (${total.toLocaleString("en")} bytes)`;
+  }
+
+  // send a handshake -> the identity answered, null (no answer in ms), false (the send failed)
+  async function ask(link, query, ms) {
+    if (!link.send(query)) return false;
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      const p = await link.read(end - Date.now());
+      if (!p) break;
+      const id = parseIdentity(p);
+      if (id) return id;
+    }
+    return null;
+  }
+  // the identity (fm1ota.js handshake): HS_QUERY, then HS_FULL when the answer is NAME_ and three digits; the plain
+  // answer when nothing answers HS_FULL (M-VAVE's, an older build)
+  async function handshake(link, tries = 2) {
+    link.drain();
+    for (let t = 0; t < tries; t++) {
+      const id = await ask(link, HS_QUERY, DELAY.hs);
+      if (id === false) return null;
+      if (id === null) continue;
+      if (/^ota-/i.test(id) || !/^[^_]+_\d{3}$/.test(id)) return id;
+      const full = await ask(link, HS_FULL, DELAY.hsFull);
+      return full && full.split("_")[0] === id.split("_")[0] && full.startsWith(id) ? full : id;
+    }
+    return null;
+  }
+
+  // finding FM-1s on Web MIDI: web/fm1ports.js, inlined by tools/make_site.py
+  // SPDX-License-Identifier: MPL-2.0
+// Copyright (C) 2026 Charles Vestal
+// Copyright (C) 2026 Chris Farrell (the FM-1's usual port names, and other ports asked only once allowed: from
+//   fm-static, github.com/seajaysec/fm-static, by his permission under MPL-2.0: seajaysec/fm-static#1)
+//
+// Finding FM-1s on Web MIDI, one copy for every page: fm1-base's installer (through fm1ota.js) and backup page, and
+// the FM-1 Screen Reader's page (fm1-reader web/reader.js). fm1-reader keeps a copy of this file, made and checked by
+// its tools/sync_announce.sh: change it here.
+//
+// A port is asked who it is in one of two ways:
+//  - The screen reader's HELLO (fm1-reader PROTOCOL.md): F0 7D 53 52 01 01 F7. 7D is the ID for non-commercial use,
+//    which other gear ignores, so a HELLO goes to every port, ASK_TRIES times while the port stays plugged in. Every
+//    firmware on fm1-base answers it (device/announce.c) with its name and the link to its words file, whatever its
+//    port is called. M-VAVE's firmware and the update loader don't.
+//  - The update protocol's identity query (fm1ota.js handshake): M-VAVE's own SysEx, which the stock firmware and the
+//    loader answer too. It goes only to an askable port: one with a usual name (PORT_NAMES), one the user picked, or
+//    one that answered a HELLO.
+// A HELLO answer is told from the HELLO itself by the name in it: a loopback (macOS's IAC bus, a DAW's MIDI through)
+// sends the HELLO back as it went out, with no name.
+
+// port names asked without being picked (any case, part of the name). "FM1": the Open firmware's "FM1 Community"
+// The FM-1 firmwares of the family name their own port after themselves (an FM-1 running one shows as that name alone):
+// "optimist", "sloop", "melodee", "loom-8" / "loom8", as tools/fm1ports.py asks them too.
+const PORT_NAMES = ["fm-1", "fm1", "felucca", "ota", "composite", "sinco", "usb-midi", "optimist", "sloop", "melodee", "loom-8", "loom8"];
+function usualName(name, names = PORT_NAMES) {
+  const n = (name || "").toLowerCase();
+  return names.some((p) => n.includes(p));
+}
+
+const livePorts = (map) => [...map.values()].filter((p) => p.state !== "disconnected");
+
+// an input's output: the one with its name; else the only one with its name but for a number at the end (Windows
+// numbers each port); else the only output there is. null: none
+function outputFor(access, input) {
+  const outs = livePorts(access.outputs);
+  const bare = (s) => (s || "").replace(/\s+\d+$/, "");
+  const same = outs.filter((o) => bare(o.name) === bare(input.name));
+  return outs.find((o) => o.name === input.name) || (same.length === 1 ? same[0] : null) ||
+    (outs.length === 1 ? outs[0] : null);
+}
+
+// every plugged-in input that has an output: [{ name, input, output }]
+function pairs(access) {
+  return livePorts(access.inputs).map((input) => ({ name: input.name || "", input, output: outputFor(access, input) }))
+    .filter((p) => p.output);
+}
+
+// ---------------------------------------------------------------- the screen reader's HELLO (fm1-reader PROTOCOL.md)
+const SR = [0x7D, 0x53, 0x52];
+const SR_HELLO = 1, SR_BYE = 2, SR_WHERE = 3, SR_SAY = 16, SR_VER = 1;
+const ASK_TRIES = 3;
+const srFrame = (cmd, ...args) => [0xF0, ...SR, cmd, ...args, 0xF7];
+const isSr = (d) => !!d && d[0] === 0xF0 && d[1] === SR[0] && d[2] === SR[1] && d[3] === SR[2];
+
+// a HELLO answer -> { name, words } (words: the https link to its words file, or ""), or null when it is none: a
+// HELLO sent back by a loopback has no name
+function srHello(d) {
+  if (!isSr(d) || d[4] !== SR_HELLO || d[d.length - 1] !== 0xF7) return null;
+  const [name = "", words = ""] = String.fromCharCode(...Array.from(d.slice(6, d.length - 1)).filter((b) => b < 128))
+    .split("\0");
+  if (!name) return null;
+  return { name, words: /^https:\/\/[^\s"']+\.json$/.test(words) ? words : "" };
+}
+
+// which outputs a HELLO goes to now: every output ASK_TRIES times after it appears, then only the ones that answered
+// (a reader keeps those listening). Other gear on the computer gets three short SysEx it ignores, not one every two
+// seconds. forget(id) when a port is unplugged or lost: it is asked again
+class Asking {
+  constructor(tries = ASK_TRIES) { this.tries = tries; this.n = new Map(); }
+  due(output, answered = false) {
+    const k = this.n.get(output.id) || 0;
+    if (!answered && k >= this.tries) return false;
+    this.n.set(output.id, k + 1);
+    return true;
+  }
+  forget(id) { this.n.delete(id); }
+  clear() { this.n.clear(); }
+}
+
+// one search: the port pairs that answer a HELLO -> [{ name, firmware, words, input, output }] (firmware: the name
+// and version it gives, e.g. "X0X 1.1"). Asks up to `tries` times, `ms` apart, stopping when every port has answered;
+// skip(name): ports not to ask. No BYE after it: a device stops by itself 5 s after the last HELLO, and a BYE would
+// also stop a reader page that is listening to it
+async function askAll(access, { ms = 500, tries = ASK_TRIES, skip = () => false } = {}) {
+  const ps = pairs(access).filter((p) => !skip(p.name));
+  const got = new Map();
+  const ears = ps.map((p) => [p, (e) => {
+    const h = srHello(e.data);
+    if (h && !got.has(p.input)) got.set(p.input, { name: p.name, firmware: h.name, words: h.words, input: p.input, output: p.output });
+  }]);
+  for (const [p, f] of ears) {
+    try { await p.input.open(); } catch (_) { /* taken: it answers nothing */ }
+    p.input.addEventListener("midimessage", f);
+  }
+  try {
+    for (let t = 0; t < tries && got.size < ps.length; t++) {
+      const sent = new Set();
+      for (const p of ps) {
+        if (got.has(p.input) || sent.has(p.output)) continue;
+        sent.add(p.output);
+        try { p.output.send(srFrame(SR_HELLO, SR_VER)); } catch (_) { /* unplugged */ }
+      }
+      await new Promise((r) => setTimeout(r, ms));
+    }
+  } finally {
+    for (const [p, f] of ears) p.input.removeEventListener("midimessage", f);
+  }
+  return [...got.values()];
+}
+
+  // the first MIDI port pair that answers as an FM-1 (ports named after the firmware first); a Link from makeLink(input, output).
+  // Never probe other gear with the identity query: only ports with an FM-1's usual names (fm1ports.js PORT_NAMES, but
+  // the update loader's "ota": a backup is never made from it), the ones in allowed (the user's picks, web/fm1ota.js's
+  // allow), and the ones that answer the screen reader's HELLO (every fm1-base firmware does; asked when no other
+  // port answers); with only, that one port
+  const NAME_RE = new RegExp(NAME.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+  const USUAL = PORT_NAMES.filter((n) => n !== "ota");
+  // never a Bluetooth MIDI port: an FM-1 paired over Bluetooth shows one beside its USB port and it never answers
+  const BLUETOOTH_RE = /bluetooth/i;
+  const askable = (name, allowed) => !BLUETOOTH_RE.test(name || "") &&
+    (NAME_RE.test(name || "") || usualName(name, USUAL) || allowed.includes(name));
+  // the input port names the page does not ask by itself, that have an output (for Try)
+  function others(access, allowed = []) {
+    return [...new Set(pairs(access).map((p) => p.name).filter((n) => !askable(n, allowed) && !BLUETOOTH_RE.test(n)))];
+  }
+  async function find(access, makeLink, allowed = [], only = null) {
+    let other = null;
+    const ask = async (ins) => {
+      for (const input of ins) {
+        const output = outputFor(access, input);
+        if (!output) continue;
+        try { await input.open(); await output.open(); } catch (_) { continue; }
+        const link = makeLink(input, output);
+        const id = await handshake(link);
+        if (id && id.startsWith(ID)) return { link, id, name: input.name };
+        if (id) other = other || id;
+        link.close();
+      }
+      return null;
+    };
+    const ins = livePorts(access.inputs).filter((p) => !BLUETOOTH_RE.test(p.name || "") &&
+      (only != null ? p.name === only : askable(p.name, allowed)));
+    ins.sort((a, b) => NAME_RE.test(b.name) - NAME_RE.test(a.name));
+    let dev = await ask(ins);
+    if (!dev && only == null) {
+      const heard = await askAll(access, { skip: (n) => askable(n, allowed) || BLUETOOTH_RE.test(n) });
+      dev = await ask(heard.map((h) => h.input));
+    }
+    if (dev) return dev;
+    if (other) throw fail("model", `The FM-1 runs other firmware (${other}), not ${NAME}. Install ${NAME} first.`);
+    throw fail("notfound", `${NAME} not found. Plug the FM-1 in with a USB data cable, close other apps that use its MIDI, and try again.`);
+  }
+
+  // the device's backup frames until its end frame -> {image, flags} (checked)
+  async function backup(link, onProgress = () => {}) {
+    link.drain();
+    link.send(frame(BU_REQ, MAGIC));
+    const got = []; let last = Date.now(), first = true;
+    for (;;) {
+      const pkt = await link.read(DELAY.poll);
+      if (!pkt) {
+        if (link.lost) throw fail("lost", "The FM-1 was disconnected. Plug it in and press Back up again.");
+        if (Date.now() - last > (first ? DELAY.first : DELAY.idle)) {
+          throw fail("stopped", first ? `${NAME} didn't answer. If it's an older ${NAME} without backup, update it on the Install page.`
+                                      : `${NAME} stopped sending. Press Back up again.`);
+        }
+        continue;
+      }
+      const f = parseFrame(pkt);
+      if (!f) continue;
+      last = Date.now();
+      if (f.cmd === BU_REQ && f.body.length >= 4) {
+        first = false;
+        if (u32(f.body, 0) !== got.length) throw fail("lost", "A piece of the backup went missing on the way. Press Back up again.");
+        for (let i = 4; i < f.body.length; i++) got.push(f.body[i]);
+        onProgress(got.length);
+      } else if (f.cmd === BU_END && f.body.length >= 10) {
+        const n = u32(f.body, 0), crc = u32(f.body, 4), status = f.body[8], flags = f.body[9];
+        if (status) throw fail("flash", `${NAME} could not read its memory (status ${status}). Try again.`);
+        const image = Uint8Array.from(got);
+        if (n !== image.length || crc !== crc32(image)) throw fail("lost", "The backup arrived damaged. Press Back up again.");
+        try { parse(image); } catch (e) { throw fail("lost", `The backup arrived damaged (${e.message}). Press Back up again.`); }
+        return { image, flags };
+      }
+    }
+  }
+
+  // send a checked backup image: answer the FM-1's reads until it reports -> 0 restored, else its code (PLAYING, DECLINED, ...)
+  async function restore(link, image, onEvent = () => {}) {
+    parse(image);                                                  // (the page checked it already: never send a bad one)
+    link.drain();
+    link.send(frame(RS_REQ, [...le32(image.length), ...le32(crc32(image))]));
+    let last = Date.now(), idle = DELAY.first, asked = 0;
+    for (;;) {
+      const pkt = await link.read(DELAY.poll);
+      if (!pkt) {
+        if (link.lost) throw fail("lost", `The FM-1 was disconnected. Nothing changed, unless ${NAME} said RESTORED.`);
+        if (Date.now() - last > idle) {
+          throw fail("stopped", asked ? `${NAME} stopped asking for the file. Nothing changed.`
+                                      : `${NAME} didn't answer. If it's an older ${NAME} without restore, update it on the Install page.`);
+        }
+        continue;
+      }
+      const r = parseRequest(pkt);
+      if (!r) continue;
+      last = Date.now(); idle = DELAY.idle; asked++;
+      const top = (r.addr & 0xFF000000) >>> 0;
+      if (top === OK_ADDR || top === FAIL_ADDR || top === ASK_ADDR) {
+        link.send(response(r.addr, [0x73, 0x75, 0x63, 0x63, 0x65, 0x73, 0x73, 0], r.fl));   // "success\0"
+        if (r.addr === ASK_ADDR) { idle = DELAY.ask; onEvent("ask"); continue; }
+        return r.addr === OK_ADDR ? 0 : (r.addr & 0xFFFF) || 99;
+      }
+      if (r.len > MAXDATA || r.addr >= image.length) throw fail("badreq", `${NAME} asked for a part outside the file (${r.addr.toString(16)}+${r.len}). Nothing changed.`);
+      const data = Array.from(image.subarray(r.addr, r.addr + r.len));
+      while (data.length < r.len) data.push(0);
+      if (!link.send(response(r.addr, data, r.fl))) throw fail("lost", "The FM-1 was disconnected. Nothing changed.");
+      onEvent("progress", Math.min(r.addr + r.len, image.length) * 100 / image.length);
+    }
+  }
+
+  return { HS_QUERY, HS_FULL, RS_REQ, BU_REQ, BU_END, OK_ADDR, ASK_ADDR, FAIL_ADDR, VERSION, PLAYING, DECLINED, ID, NAME, MAGIC, DELAY, ERRORS,
+           pack7, unpack7, crc32, frame, parseFrame, response, parseRequest, parseIdentity, parse, split, join, summary, find, others, backup,
+           restore };
+})();
+
+return PB_;
+})();
+/* ---------------------------------------------------------------- the FM-1's memory to a file and back (section #sichern).
+ * What WASP CHOPPER saves: fm1-base's backup protocol (PB, from its web/backup/index.html, device/backup.c); the player's
+ * samples (the two zones of VOICE CHOP, the drum kit) after it, in the file's section "SMPL": for each of zones 0, 1, 2:
+ * u8 zone, u32 size, its bytes as they lie in the flash. This firmware starts again as soon as a restore is in, before
+ * it says so (app_backup_restored: plat_restart): the USB port going after SEL is the yes; then it is found again, the
+ * samples sent, and its memory read once more and compared. */
+const SICH = (() => {
+  const $ = (id) => document.getElementById(id), L = (de, en) => (window.WASP_LANG === "en" ? en : de);
+  const TAG = "SMPL", EXT = "wasp", ZN = 3, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  let access = null, busy = false, picked = null, last = null;
+  const T = { find: 40000, step: 1500 };
+  class Link {
+    constructor(input, output) {
+      this.input = input; this.output = output; this.q = []; this.waiter = null; this.gone = false;
+      input.onmidimessage = (ev) => { if (ev.data[0] !== 0xF0) return; this.q.push(Array.from(ev.data)); if (this.waiter) { const w = this.waiter; this.waiter = null; w(); } };
+      this.watch = (e) => { if ((e.port === input || e.port === output || e.port?.id === input.id || e.port?.id === output.id) && e.port.state === "disconnected") this.gone = true; };
+      access?.addEventListener?.("statechange", this.watch);
+    }
+    get lost() { return this.gone || this.input.state === "disconnected" || this.output.state === "disconnected"; }
+    send(b) { try { this.output.send(b); return true; } catch { return false; } }
+    drain() { this.q.length = 0; }
+    async read(ms) {
+      if (!this.q.length) { let t; await Promise.race([new Promise((r) => { this.waiter = r; }), new Promise((r) => { t = setTimeout(r, Math.max(ms, 0)); })]); clearTimeout(t); this.waiter = null; }
+      return this.q.shift() || null;
+    }
+    close() { this.input.onmidimessage = null; access?.removeEventListener?.("statechange", this.watch); }
+  }
+  /* ---- the samples: F0 7D 43 48, zone << 4 | command, 7-bit data, F7 (as VOX.link) */
+  const le = (v) => [v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255];
+  const err = (code, m) => Object.assign(new Error(m || code), { code });
+  async function ask(link, cmd, data = [], ms = 4000) {
+    link.drain();
+    link.send(Uint8Array.from([0xF0, 0x7D, 0x43, 0x48, cmd, ...VOX.pack7(Uint8Array.from(data)), 0xF7]));
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      const d = await link.read(Math.min(500, end - Date.now()));
+      if (!d) { if (link.lost) throw err("lost"); continue; }
+      if (d[1] === 0x7D && d[2] === 0x43 && d[3] === 0x48 && (d[4] & 0x3F) === cmd) {
+        if (d[5]) throw err(d[5] === 1 ? "playing" : "zone", "Code " + d[5]);
+        return VOX.unpack7(Uint8Array.from(d.slice(6, -1)));
+      }
+    }
+    throw err("stopped");
+  }
+  async function sizes(link) {
+    const a = await ask(link, 1), v = new DataView(a.buffer, a.byteOffset, a.byteLength), k = await ask(link, 0x21), w = new DataView(k.buffer, k.byteOffset, k.byteLength);
+    return [v.getUint32(12, true), v.getUint32(24, true), w.getUint32(4, true)];
+  }
+  async function readSamples(link, on) {
+    const sz = await sizes(link), all = sz.reduce((a, b) => a + b, 0) || 1, out = [];
+    let done = 0;
+    for (let z = 0; z < ZN; z++) {
+      out.push(z, ...le(sz[z]));
+      for (let off = 0; off < sz[z]; off += 256) {
+        const n = Math.min(256, sz[z] - off), r = await ask(link, z << 4 | 5, [...le(off), ...le(n)]);
+        if (r.length < 4 + n) throw err("lost");
+        for (let i = 0; i < n; i++) out.push(r[4 + i]);
+        on((done += n) / all);
+      }
+    }
+    return Uint8Array.from(out);
+  }
+  function zones(data) {                         /* the section's zones, or a throw */
+    const o = [];
+    for (let p = 0; p < data.length;) {
+      if (p + 5 > data.length) throw err("file");
+      const z = data[p], n = (data[p + 1] | data[p + 2] << 8 | data[p + 3] << 16 | data[p + 4] << 24) >>> 0;
+      if (z !== o.length || z >= ZN || n > (z === 2 ? 8192 : VOX.ZONE_CAP[z]) || (n && n < 32) || p + 5 + n > data.length) throw err("file");
+      o.push(data.subarray(p + 5, p + 5 + n));
+      p += 5 + n;
+    }
+    if (o.length !== ZN) throw err("file");
+    return o;
+  }
+  const names = (zs) => zs.slice(0, 2).flatMap((z) => (z.length ? VOX.splitBank(z).map((b) => VOX.readBank(b).name) : []));
+  async function writeSamples(link, zs, on) {
+    const all = zs.reduce((a, z) => a + z.length, 0) || 1, have = await sizes(link);
+    let done = 0;
+    for (let z = 0; z < ZN; z++) {
+      const img = zs[z];
+      if (!img.length) { if (have[z]) await ask(link, z << 4 | 6, [], 20000); continue; }
+      await ask(link, z << 4 | 2, le(img.length), 20000);
+      for (let off = 16; off < img.length; off += 512) {
+        await ask(link, z << 4 | 3, [...le(off), ...img.subarray(off, off + 512)], 6000);
+        on((done + Math.min(off + 512, img.length)) / all);
+      }
+      await ask(link, z << 4 | 4, img.subarray(0, 16), 8000);
+      done += img.length;
+    }
+  }
+  /* ---- the page */
+  function say(de, en, kind = "") { last = [de, en, kind]; const s = $("siStatus"); s.textContent = L(de, en); s.className = "si-status " + kind; }
+  function bar(p) { const b = $("siBar"); b.hidden = p == null; if (p != null) b.value = Math.round(p * 100); }
+  function setBusy(on) { busy = on; $("siSave").disabled = on; $("siFile").disabled = on; $("siPick").classList.toggle("off", on); $("siBack").disabled = on || !picked; if (on) $("siAsk").hidden = true; }
+  function fail(e) {
+    const M = {
+      nomidi: ["Das geht nur in Chrome oder Edge am Computer.", "This works only in Chrome or Edge on a computer."],
+      denied: ["Der MIDI-Zugriff wurde nicht erlaubt. Links in der Adresszeile MIDI erlauben und noch einmal drücken.", "MIDI access was not allowed. Allow MIDI at the left of the address bar and press again."],
+      notfound: ["Kein FM-1 mit WASP CHOPPER gefunden. Datenkabel prüfen, einschalten und andere MIDI-Programme schließen.", "No FM-1 with WASP CHOPPER found. Check the data cable, switch it on and close other MIDI programs."],
+      model: ["Auf dem FM-1 läuft eine andere Firmware. Sichern geht nur mit WASP CHOPPER.", "The FM-1 runs another firmware. This works only with WASP CHOPPER."],
+      lost: ["Die Verbindung ist abgebrochen. Kabel prüfen und noch einmal versuchen.", "The connection was lost. Check the cable and try again."],
+      stopped: ["Das FM-1 antwortet nicht mehr. Noch einmal versuchen.", "The FM-1 stopped answering. Try again."],
+      playing: ["Erst STOP: PLAY am FM-1 drücken, bis der Track steht, dann noch einmal.", "Stop first: press PLAY on the FM-1 until the track has stopped, then try again."],
+      file: ["Diese Datei ist keine Sicherung von WASP CHOPPER oder sie ist beschädigt.", "This file is no WASP CHOPPER backup, or it is damaged."],
+    }[e && e.code] || ["Das hat nicht geklappt: " + (e && e.message || e), "That did not work: " + (e && e.message || e)];
+    const add = e && e.after ? ["Einstellungen und Patterns sind zurück, die Samples noch nicht. ", "Settings and patterns are back, the samples are not yet. "] : ["", ""];
+    say(add[0] + M[0], add[1] + M[1], "bad");
+  }
+  async function connect() {
+    if (!navigator.requestMIDIAccess) throw err("nomidi");
+    if (!access) { try { access = await navigator.requestMIDIAccess({ sysex: true }); } catch { throw err("denied"); } }
+    return PB.find(access, (i, o) => new Link(i, o));
+  }
+  async function again() {                       /* the FM-1 back after its restart */
+    const end = Date.now() + T.find;
+    await wait(T.step);
+    for (;;) {
+      try { return await connect(); } catch (e) { if (Date.now() > end || (e.code !== "notfound" && e.code !== "lost")) throw e; }
+      await wait(T.step);
+    }
+  }
+  const fileName = () => { const d = new Date(), p = (v) => String(v).padStart(2, "0"); return `wasp-chopper-sicherung-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.${EXT}`; };
+  async function save() {
+    if (busy) return;
+    setBusy(true);
+    let dev = null;
+    try {
+      say("Suche dein FM-1 …", "Looking for your FM-1 …");
+      dev = await connect();
+      bar(0);
+      const { image, flags } = await PB.backup(dev.link, (n) => { bar(Math.min(0.2, n / 60000 * 0.2)); say("Lese Einstellungen, Kicks und Patterns …", "Reading settings, kicks and patterns …"); });
+      const smp = await readSamples(dev.link, (p) => { bar(0.2 + 0.8 * p); say(`Lese deine Samples … ${Math.round(p * 100)} %`, `Reading your samples … ${Math.round(p * 100)}%`); });
+      const file = PB.join(image, [{ tag: TAG, data: smp }]), chk = PB.split(file);
+      PB.parse(chk.image);
+      const nm = names(zones(chk.sections[0].data)), a = document.createElement("a"), url = URL.createObjectURL(new Blob([file], { type: "application/octet-stream" }));
+      a.href = url; a.download = fileName();
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      const play = flags & 1;
+      say(`Gesichert: ${a.download} liegt in deinen Downloads, mit ${nm.length} ${nm.length === 1 ? "Sample" : "Samples"}.` + (play ? " Der Track lief: Was noch nicht gespeichert war, fehlt darin. Für alles erst STOP drücken und noch einmal sichern." : ""),
+          `Backed up: ${a.download} is in your downloads, with ${nm.length} ${nm.length === 1 ? "sample" : "samples"}.` + (play ? " The track was running: what was not saved yet is missing. For everything, stop first and back up again." : ""), "ok");
+    } catch (e) { fail(e); } finally { bar(null); dev?.link.close(); setBusy(false); }
+  }
+  async function choose(f) {
+    picked = null;
+    $("siAsk").hidden = true;
+    if (f) try {
+      const { image, sections } = PB.split(new Uint8Array(await f.arrayBuffer())), objs = PB.parse(image).objs, s = sections.find((x) => x.tag === TAG), zs = s ? zones(s.data) : null, nm = zs ? names(zs) : [];
+      picked = { name: f.name, image, objs, zs };
+      say(`${f.name} ist in Ordnung. ` + (zs ? `Samples darin: ${nm.length ? nm.join(", ") : "keine"}.` : "Samples sind nicht darin, die auf dem FM-1 bleiben."),
+          `${f.name} is fine. ` + (zs ? `Samples in it: ${nm.length ? nm.join(", ") : "none"}.` : "It holds no samples, those on the FM-1 stay."));
+    } catch (e) { fail(e.code ? e : err("file")); }
+    setBusy(false);
+  }
+  /* the memory read again: the same as the file's? (the settings aside, object 0 and the last: they change by being used) */
+  async function same(link, objs) {
+    const now = PB.parse((await PB.backup(link)).image).objs;
+    return objs.slice(1, -1).every((o) => { const n = now.find((x) => x.obj === o.obj); return n && n.data.length === o.data.length && n.data.every((b, i) => b === o.data[i]); });
+  }
+  async function back() {
+    if (busy || !picked) return;
+    const p = picked;
+    setBusy(true);
+    let dev = null, asked = false, after = false;
+    try {
+      say("Suche dein FM-1 …", "Looking for your FM-1 …");
+      dev = await connect();
+      bar(0);
+      let code = 0;
+      try {
+        code = await PB.restore(dev.link, p.image, (what, pct) => {
+          if (what === "progress") { bar(pct / 100 * 0.2); say("Schicke die Sicherung und prüfe sie …", "Sending the backup and checking it …"); }
+          if (what === "ask") { asked = true; say("Jetzt am FM-1: SEL drücken zum Zurückspielen, HOME zum Abbrechen.", "Now on the FM-1: press SEL to restore, HOME to cancel.", "ask"); }
+        });
+      } catch (e) { if (!(asked && e.code === "lost")) throw e; }   /* (gone after the question: its restart, the yes) */
+      if (code === PB.PLAYING) throw err("playing");
+      if (code === PB.DECLINED) { say("Abgebrochen. Auf dem FM-1 ist alles, wie es war.", "Cancelled. Everything on the FM-1 is as it was."); return; }
+      if (code) throw err("code", PB.ERRORS[code] || "Code " + code);
+      dev.link.close(); dev = null;
+      say("Das FM-1 startet neu …", "The FM-1 restarts …");
+      dev = await again();
+      say("Prüfe, ob alles angekommen ist …", "Checking that everything arrived …");
+      if (!(await same(dev.link, p.objs))) { say("Das FM-1 hat nicht alles übernommen. Noch einmal zurückspielen und am FM-1 SEL drücken.", "The FM-1 did not take everything. Restore again and press SEL on the FM-1.", "bad"); return; }
+      after = true;
+      if (p.zs) await writeSamples(dev.link, p.zs, (q) => { bar(0.2 + 0.8 * q); say(`Schicke deine Samples … ${Math.round(q * 100)} %`, `Sending your samples … ${Math.round(q * 100)}%`); });
+      say("Fertig. Alles ist wieder auf dem FM-1.", "Done. Everything is back on the FM-1.", "ok");
+    } catch (e) { if (after) e.after = true; fail(e); } finally { bar(null); dev?.link.close(); setBusy(false); }
+  }
+  function init() {
+    $("siSave").addEventListener("click", save);
+    if (/iPhone|iPad|iPod|Android/.test(navigator.userAgent)) $("siFile").removeAttribute("accept");
+    $("siFile").addEventListener("change", (e) => { choose(e.target.files[0]); e.target.value = ""; });
+    $("siBack").addEventListener("click", () => { $("siAsk").hidden = false; $("siYes").focus(); });
+    $("siNo").addEventListener("click", () => { $("siAsk").hidden = true; $("siBack").focus(); });
+    $("siYes").addEventListener("click", back);
+    addEventListener("resize", () => { if (last) $("siStatus").textContent = L(last[0], last[1]); });   /* (the language's switch tells by it) */
+    addEventListener("beforeunload", (e) => { if (busy) { e.preventDefault(); e.returnValue = ""; } });
+  }
+  return { init, T };
+})();
+/* ---------------------------------------------------------------- a fault told (section #melden): a GitHub issue filled in, or its text to copy */
+const MELDEN = (() => {
+  const $ = (id) => document.getElementById(id), L = (de, en) => (window.WASP_LANG === "en" ? en : de), VER = "0.9.0.9";
+  const ISSUES = "https://github.com/polo317-wav/wasp-chopper/issues/new";
+  function browser() {
+    const u = navigator.userAgent, m = /(Edg|OPR|Firefox|CriOS|FxiOS|Chrome)\/(\d+)/.exec(u) || /(Version)\/([\d.]+).*Safari/.exec(u);
+    const os = /iPhone|iPad/.test(u) ? "iOS" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "macOS" : /CrOS/.test(u) ? "ChromeOS" : /Linux/.test(u) ? "Linux" : "?";
+    return `${m ? ({ Edg: "Edge", OPR: "Opera", CriOS: "Chrome", FxiOS: "Firefox", Version: "Safari" }[m[1]] || m[1]) + " " + m[2] : "?"}, ${os}`;
+  }
+  const facts = () => `${L("Webseite", "Website")}: ${VER} · Browser: ${browser()} · ${L("Fenster", "Window")}: ${innerWidth} × ${innerHeight}`;
+  const text = () => {
+    const w = $("meWhere"), v = $("meVer").value.trim();
+    return [`**${L("Wo", "Where")}:** ${w.options[w.selectedIndex].text}`, `**${L("Version auf dem Startbild", "Version on the start screen")}:** ${v || L("nicht angegeben", "not given")}`, "",
+            `**${L("Was ist passiert?", "What happened?")}**`, $("meWhat").value.trim() || "…", "", facts()].join("\n");
+  };
+  const title = () => { const t = $("meWhat").value.trim().split(/[\n.!?]/)[0].slice(0, 70).trim(); return t || L("Fehler in der Beta", "Fault in the beta"); };
+  function note(de, en, bad) { const s = $("meStatus"); s.textContent = L(de, en); s.classList.toggle("bad", !!bad); }
+  function ok() { if ($("meWhat").value.trim().length > 4) return true; note("Schreib kurz, was passiert ist.", "Write a few words on what happened.", true); $("meWhat").focus(); return false; }
+  function init() {
+    const f = () => { $("meFacts").textContent = facts(); };
+    f(); addEventListener("resize", f);
+    $("meGo").addEventListener("click", (e) => {
+      if (!ok()) { e.preventDefault(); return; }
+      $("meGo").href = `${ISSUES}?title=${encodeURIComponent(title())}&body=${encodeURIComponent(text().slice(0, 5000))}`;
+      note("GitHub öffnet sich mit deinem Text. Dort noch auf „Create“ drücken.", "GitHub opens with your text. Press “Create” there.");
+    });
+    $("meCopy").addEventListener("click", async () => {
+      if (!ok()) return;
+      try { await navigator.clipboard.writeText(title() + "\n\n" + text()); note("Kopiert. Schick den Text an DJ Poloch 23.", "Copied. Send the text to DJ Poloch 23."); }
+      catch { note("Kopieren geht hier nicht. Nimm den Knopf für GitHub.", "Copying does not work here. Use the GitHub button.", true); }
+    });
+  }
+  return { init };
+})();
+SICH.init();
+MELDEN.init();
 </script>
 <script>
 "use strict";
@@ -5153,6 +5862,40 @@ const EN = {
 "Was ist neu?": "What's new?",
 "Schließen": "Close",
 "Ankündigung schließen": "Close the announcement",
+"Fehler melden": "Report a fault",
+"WASP CHOPPER in Aktion": "WASP CHOPPER in action",
+"Das Video ist in Arbeit. Bis dahin läuft die Firmware oben im Emulator.": "The video is in the works. Until then the firmware runs in the emulator above.",
+"Erst sichern, dann updaten": "Back up first, then update",
+"Speichert Einstellungen, Kicks, Patterns, Songs und deine Samples vom FM-1 in eine Datei. Geht etwas verloren, spielst du sie wieder zurück.": "Saves settings, kicks, patterns, songs and your samples from the FM-1 to a file. If something gets lost, you put it back.",
+"Sichern": "Back up",
+"FM-1 per USB anschließen, den Track stoppen und drücken. Auf dem FM-1 ändert sich dabei nichts.": "Connect the FM-1 by USB, stop the track and press. Nothing changes on the FM-1.",
+"Jetzt sichern": "Back up now",
+"Zurückspielen": "Restore",
+"Ersetzt alles auf dem FM-1 durch die Sicherung. Das FM-1 fragt vorher noch einmal nach.": "Replaces everything on the FM-1 with the backup. The FM-1 asks once more before it does.",
+"Sicherung wählen": "Choose a backup",
+"Zurückspielen bestätigen": "Confirm the restore",
+"Alles auf dem FM-1 ersetzen, auch die Samples?": "Replace everything on the FM-1, the samples too?",
+"Ja, ersetzen": "Yes, replace",
+"Abbrechen": "Cancel",
+"Fortschritt": "Progress",
+"Neu und noch in der Testphase. Geht in Chrome und Edge am Computer.": "New and still being tested. Works in Chrome and Edge on a computer.",
+"Fehler gefunden?": "Found a fault?",
+"Die Beta wird mit jeder Meldung besser. Schreib kurz, was du gemacht hast und was passiert ist.": "Every report makes the beta better. Write briefly what you did and what happened.",
+"Wo?": "Where?",
+"Auf dem FM-1": "On the FM-1",
+"Im Emulator": "In the emulator",
+"Voice Chop oder FX-Rack": "Voice Chop or FX rack",
+"Beim Aufspielen oder Sichern": "While installing or backing up",
+"Webseite": "Website",
+"Version auf dem Startbild (falls FM-1)": "Version on the start screen (if FM-1)",
+"Was ist passiert?": "What happened?",
+"Zum Beispiel: Auf VOICE FX den Filter VOWEL gewählt, REV gehalten, dann setzt der Ton aus.": "For example: picked the VOWEL filter on VOICE FX, held REV, then the sound drops out.",
+"Das kommt automatisch dazu:": "Added automatically:",
+"Auf GitHub melden": "Report on GitHub",
+"Text kopieren": "Copy the text",
+"Für GitHub brauchst du ein Konto, die Meldung ist dort öffentlich. Ohne Konto: Text kopieren und an DJ Poloch 23 schicken.": "GitHub needs an account, and the report is public there. Without one: copy the text and send it to DJ Poloch 23.",
+"Die Funktionen stehen, kleine Fehler kann es noch geben. Findest du einen,": "The features are in place, small faults may still turn up. If you find one,",
+"melde ihn hier": "report it here",
 "Lautere Vocals:": "Louder vocals:",
 "Alle Stimmen sind deutlich lauter, auch deine eigenen. Leise Samples werden stärker angehoben, damit sie ähnlich laut klingen. Zu laut für dich? Auf VOICE regelt K4 LEVEL.": "Every voice is clearly louder, your own ones too. Quiet samples are raised more, so they sound about as loud as the others. Too loud for you? K4 LEVEL on VOICE.",
 "Sofort loslegen:": "Play right away:",

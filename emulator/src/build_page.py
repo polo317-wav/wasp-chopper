@@ -132,9 +132,17 @@ out = once(out, '<main>\n', '<main>\n' + _part('HERO'))
 out = once(out, '<header>\n', _part('NAV') + '<header>\n')
 out = once(out, '<h2 class="sr">The FM-1</h2>', '<section class="emu" id="emulator" aria-label="Emulator">\n<h2 class="sr">Emulator</h2>')
 out = once(out, 'document.title = FIRMWARES[FIRMWARE].name + " in the browser";', 'document.title = FIRMWARES[FIRMWARE].name + " im Browser";')
-out = once(out, '<section class="rack" id="rack"', '</section>\n' + _part('TAPE') + _part('NEWS') + _part('DIFF') + open(B + 'vox_section.html').read() + '\n' + _part('BANG') + '<section class="rack" id="rack"')
-out = once(out, '<details class="speak" id="speak">', _part('TUTV') + _part('FLASH') + _part('OUTRO') + _part('BETA') + '<details class="speak" id="speak">')
-js = 'const VOX_PRESETS = ' + open(B + 'presets/presets.json').read().strip() + ';\n' + open(B + 'vox_core.js').read() + '\n' + open(B + 'vox_ui.js').read() + '\nVOXUI.init();\n'
+out = once(out, '<section class="rack" id="rack"', '</section>\n' + _part('TAPE') + _part('VIDEO') + _part('NEWS') + _part('DIFF') + open(B + 'vox_section.html').read() + '\n' + _part('BANG') + '<section class="rack" id="rack"')
+out = once(out, '<details class="speak" id="speak">', _part('TUTV') + _part('FLASH') + _part('MELDEN') + _part('OUTRO') + _part('BETA') + '<details class="speak" id="speak">')
+# fm1-base's backup protocol, from its page (between its markers), filled in for this firmware (app.h, fm1.toml)
+_base = '/home/claude/wasp-soundsystem-choppah-1/firmware/base/web/'
+_strip = lambda s: re.sub(r"^import .*?;\n", "", re.sub(r"^export\s+", "", s, flags=re.M), flags=re.M)
+PB = re.search(r'// --- backup protocol: begin[^\n]*\n(.*?)// --- backup protocol: end', open(_base + 'backup/index.html').read(), re.S).group(1)
+for k, v in (('NAME', 'WASP CHOPPER'), ('ID', 'FM-1_2317'), ('MAGIC', 'LBRK'), ('BACKUP_VERSION', '1'), ('EXT', 'wasp'), ('PORTS_JS', _strip(open(_base + 'fm1ports.js').read()))):
+    PB = PB.replace('{{' + k + '}}', v)
+assert '{{' not in PB
+PB = 'const PB = (() => {\n' + PB.replace('const PB =', 'const PB_ =', 1) + '\nreturn PB_;\n})();\n'
+js = 'const VOX_PRESETS = ' + open(B + 'presets/presets.json').read().strip() + ';\n' + open(B + 'vox_core.js').read() + '\n' + open(B + 'vox_ui.js').read() + '\nVOXUI.init();\n' + PB + open(B + 'sichern.js').read() + 'SICH.init();\nMELDEN.init();\n'
 assert '</script' not in js
 out = once(out, 'FT_RACK.mount(document.getElementById("rack-root"));\n', 'FT_RACK.mount(document.getElementById("rack-root"));\n' + js)
 out = once(out, 'cpu.textContent = `BASEFW uses ${m.load}% of this computer\'s time`', 'cpu.textContent = `${FIRMWARES[FIRMWARE].name} uses ${m.load}% of this computer\'s time`')

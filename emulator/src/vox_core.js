@@ -498,7 +498,7 @@ const VOX = (() => {
     return { reply, info, readZone, writeZone };
   }
 
-  return { _cand: candidates, capBars, MAX_BARS, prepare, slices, detectBpm, slicesTimed, buildBank, readBank, splitBank, mergeBanks, bankBytes, adpcmDecode, link, cleanName, barsOf,
+  return { _cand: candidates, capBars, MAX_BARS, prepare, slices, detectBpm, slicesTimed, buildBank, readBank, splitBank, mergeBanks, bankBytes, adpcmDecode, link, pack7, unpack7, cleanName, barsOf,
            ZONE_CAP, MAX_ZONE, NSL, BANK_VOICE, BANK_VTEMPO, timedBars };
 })();
 if (typeof module !== "undefined") module.exports = VOX;
