@@ -1,7 +1,7 @@
 <p align="center"><img src="emulator/media/wasp_chopper_graffiti.gif" alt="Das WASP CHOPPER Graffiti von DJ Poloch 23" width="520"></p>
 
 <h1 align="center">WASP CHOPPER</h1>
-<p align="center"><b>Firmware für das M-VAVE FM-1 von DJ Poloch 23</b><br>
+<p align="center"><b>Firmware für das M-VAVE FM-1 von DJ Poloch 23 · Beta 0.9.0.9</b><br>
 Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals im Takt.<br>
 <b>Bang Corrupt Music. Make Firmware Not War.</b><br>
 Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> von FLEXOR.</p>
@@ -39,43 +39,41 @@ Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> 
 
 ## Update News
 
-Was mit jedem Update dazukommt, das neueste oben. Die Firmware ist noch in der Alpha, deshalb tragen die Versionen
-0.0.x. Der Knopf „WASP-Firmware laden (neueste)“ im Flasher holt immer die aktuelle
-Version.
+WASP CHOPPER ist in der **Beta**. Der Knopf „WASP-Firmware laden (neueste)“ im Flasher holt immer die aktuelle Version.
 
-**0.0.21** (23. Dezember 2026)
-- **Lautere Vocals:** Alle Stimmen sind deutlich lauter, auch deine eigenen. Leise Samples werden stärker angehoben, damit sie ähnlich laut klingen. Zu laut für dich? Auf VOICE regelt K4 LEVEL.
+### 0.9.0.9 Beta (23. Dezember 2026)
 
-**0.0.20** (23. Dezember 2026)
-- **Sofort loslegen:** Die Frage „YOUR MODE“ beim Einschalten ist weg. Das FM-1 startet gleich auf der Seite PERFORM im Modus BEGINNER.
-- **Alle Seiten:** EXPERT findest du unter GLO › SETUP. Dort K3 MODE nach rechts drehen.
-- **Kurze Tipps auf VOICE:** Auch ein ganz kurzer Druck auf eine weiße Taste spielt jetzt seinen Slice. Vorher ging er beim laufenden Track oft verloren.
-- **Stimme wechseln ohne Störgeräusch:** Bei laufendem Track konnte der Wechsel kurz knistern.
-- **Keine Hänger mehr:** Eine Stimme lief endlos weiter, wenn du beim Halten einer Taste die Seite gewechselt hast.
+Das erste große Release. Alles, was seit dem Start dazugekommen ist, in einer Version.
 
-**0.0.19** (23. Dezember 2026)
-- **Acht Filter für die Stimme:** Auf VOICE FX wählst du mit dem Regler ALGORITHM den Filter, K3 stellt ein, wie stark er wirkt. SWEEP ist der bisherige Tief- und Hochpass, neu sind LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA und VOWEL.
-- **Stimme wechseln:** Das geht weiter mit ALGORITHM auf dem Tab VOICE, auf VOICE FX steuert der Regler jetzt den Filter.
+**Deine Vocals**
 
-**0.0.16** (23. Dezember 2026)
-- **Komplett eigenständig:** Namen, Dateien und Bilder sind jetzt überall die von WASP CHOPPER. Dass er auf LOAF BREAKER basiert, steht weiter auf dem Startbildschirm.
-- **Es regnet Wespen:** Der Bildschirm-Effekt WASPS (SYSTEM › SCREEN FX) lässt Wespenköpfe über das Display fallen. Eine Wespe dreht sich auch auf der Platte von VINYL BREAK.
-- **Neuer Update-Bildschirm:** Beim Aufspielen zeigt das FM-1 jetzt das WASP CHOPPER Graffiti.
-- **Neue Namen:** Das Tasten-Layout heißt WASP LAYOUT, das ursprüngliche CLASSIC, und die Skins AMBER, CORAL und HONEY haben ihren Namen bekommen.
-- **Nur noch eine Version:** Die Version mit Tutorial gibt es nicht mehr. Wer sie hat, spielt einfach die aktuelle auf.
+- **Eigene Samples im Takt:** Bis zu 8 Stimmen, jede in 16 Slices auf den weißen Tasten. Das FM-1 streckt sie live auf dein Tempo, die Tonhöhe bleibt gleich.
+- **Mitgeliefert:** REGGAE, AUTOTUNE und DANCING.
+- **Effekte auf der Stimme:** Auf VOICE spielen die schwarzen Tasten Rolls, Reverse, Freeze, Half Speed, Bandstopp, Gate, Random, Filter und Dub auf der Stimme. Der Break läuft weiter.
+- **Laut genug:** Alle Stimmen werden auf eine ähnliche Lautheit gebracht. K4 LEVEL regelt nach.
+- **Farbige Wellenform:** leise Stellen orange, laute fast weiß, wie bei einem XDJ.
 
-**0.0.15** (23. Dezember 2026)
-- Neuer Tab **VOICE FX** gleich neben VOICE: K1 SLICER, K2 DELAY, K3 FILTER, K4 CRUSH für die Stimme.
-- Die Wellenform auf VOICE färbt sich nach der Lautstärke, wie bei einem XDJ.
-- Jede Stimme ist höchstens 2 Takte lang. AUTOTUNE klingt dadurch besser (22 kHz statt 11 kHz).
-- **Neuer Name:** Aus WASP SOUNDSYSTEM CHOPPAH wird WASP CHOPPER, die Firmware-Datei heißt `wasp-chopper.fwsc`.
-- **Neues Bootlogo:** das WASP CHOPPER Graffiti, selbst gezeichnet von DJ Poloch 23.
+**VOICE FX**
 
-**0.0.7** (22. Dezember 2026)
-- REV streckt die Stimme rückwärts genauso aufs Tempo des Tracks wie vorwärts.
+- **Ein eigener Tab** neben VOICE: SLICER, DELAY, FILTER und CRUSH nur für die Stimme.
+- **Acht Filter:** SWEEP, LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA und VOWEL. ALGORITHM wählt, K3 stellt die Stärke ein.
 
-**0.0.6** (22. Dezember 2026)
-- Auf der VOICE-Seite wirken die schwarzen Tasten auf die Stimme statt auf den Break.
+**Sound**
+
+- **HOT DRIVE:** warme, schiefe Verzerrung mit Schub in den Mitten.
+- **LOUD DIST:** eine harte Wand mit viel Gain und hellem Biss.
+
+**Der WASP-Look**
+
+- **Gelb auf Schwarz,** mit dem WASP CHOPPER Graffiti von DJ Poloch 23 beim Einschalten und beim Update.
+- **Es regnet Wespen:** der Bildschirm-Effekt WASPS unter SYSTEM › SCREEN FX.
+
+**Sofort spielbereit**
+
+- **Ohne Fragen:** Einschalten, PLAY drücken, los. Alle Seiten gibt es im Modus EXPERT unter GLO › SETUP.
+- **Jeder Tipp zählt:** Auch ganz kurze Tipps auf die weißen Tasten kommen an.
+
+**Was heißt Beta?** Die Funktionen stehen, kleine Fehler kann es noch geben. Findest du einen, melde ihn auf [GitHub](https://github.com/polo317-wav/wasp-chopper/issues).
 
 ## Was ist das?
 
