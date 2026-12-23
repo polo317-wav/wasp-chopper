@@ -941,6 +941,16 @@ static void vox_knob(int k, int32_t d)
 /* WASP (22 Dec 2026, DJ Poloch 23): HOME › VOICE FX (home_pos 11, after VOICE): effects always on the voice, its keys
  * and black keys as VOICE's. K1 SLICER, K2 DELAY (into the delay, the DUB key's time), K3 FILTER, K4 CRUSH (set2.vfx) */
 static const char *const VFX_KN[4] = {"SLICER", "DELAY", "FILTER", "CRUSH"};
+static void vft_turn(int32_t d)
+{
+    uint32_t k = (vfx_kind() + (d > 0 ? 1u : VF_N - 1u)) % VF_N;
+    set2.vflt = (uint8_t)k;
+    set2.vfx[2] = VFT_AT[k] ? (uint8_t)(100 + VFT_AT[k]) : 0u;
+    vfx_send();
+    set_dirty = 1u;
+    app_say("VOICE FILTER", VFT_NAME[k]);
+    ui.redraw |= RG_FOOT | RG_WAVE;
+}
 static const char *const VFX_SL[7] = {"OFF", "1/4", "1/8", "1/16", "1/32", "1/8T", "1/16T"};
 static void vfx_value(int i, char *t)
 {
@@ -954,7 +964,12 @@ static void vfx_value(int i, char *t)
             text_cat(t, "OFF");
             return;
         }
-        text_cat(t, f < 0 ? "LP " : "HP ");
+        if (vfx_kind() == VF_VOWEL) {    /* (its vowel, or the two it is between) */
+            static const char *const V[9] = {"A", "A-E", "E", "E-I", "I", "I-O", "O", "O-U", "U"};
+            text_cat(t, V[clamp((f * 8 + 50) / 100, 0, 8)]);
+            return;
+        }
+        text_cat(t, vfx_kind() ? (f < 0 ? "-" : VFT_2 >> vfx_kind() & 1u ? "+" : "") : f < 0 ? "LP " : "HP ");
         f = f < 0 ? -f : f;
     } else
         f = set2.vfx[i];
@@ -979,7 +994,7 @@ static void vfx_knob(int k, int32_t d)
     if (i == 0)
         set2.vfx[0] = (uint8_t)clamp((int32_t)(set2.vfx[0] % 7u) + (d > 0 ? 1 : -1), 0, 6);
     else if (i == 2)
-        set2.vfx[2] = (uint8_t)(100 + clamp(vfx_flt() + 2 * d, -100, 100));
+        set2.vfx[2] = (uint8_t)(100 + clamp(vfx_flt() + 2 * d, VFT_2 >> vfx_kind() & 1u ? -100 : 0, 100));
     else
         set2.vfx[i] = (uint8_t)clamp((int32_t)set2.vfx[i] + 2 * d, 0, 100);
     if (i == 2 && set2.vfx[2] == 100u)
@@ -987,7 +1002,7 @@ static void vfx_knob(int k, int32_t d)
     vfx_send();
     set_dirty = 1u;
     vfx_value(i, t);
-    app_say(i == 0 ? "VOICE SLICER" : i == 1 ? "VOICE DELAY" : i == 2 ? "VOICE FILTER" : "VOICE CRUSH", t);
+    app_say(i == 0 ? "VOICE SLICER" : i == 1 ? "VOICE DELAY" : i == 2 ? (vfx_kind() ? VFT_NAME[vfx_kind()] : "VOICE FILTER") : "VOICE CRUSH", t);
     ui.redraw |= RG_FOOT;
 }
 static void vox_pick_turn(int32_t d)     /* ALGORITHM: the next voice, round */
@@ -1914,6 +1929,8 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         } else if (btn & 1u << B_SEL)
             break_turn(d);           /* (4 Dec 2026, UPSTREAM: SEL + ALGORITHM the break on every page; BREAK TIME, there
                                       * where ALGORITHM alone was the break since 0.9.26, REC + ALGORITHM's now) */
+        else if (vox_page() && ui.hvox == 2u)
+            vft_turn(d);             /* (WASP: HOME › VOICE FX, its FILTER's kind) */
         else if (vox_page())
             vox_pick_turn(d);        /* (WASP: HOME › VOICE, the voice) */
         else if (ui.page == PG_CHAOS && ui.chpg == 3u && !NOVICE)
@@ -4203,7 +4220,8 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
         if (i <= 1 && ui.hkick)
             return -1.0f;                /* (KICKS's K1 LATCH, K2: choices) */
         if (ui.hvox == 2u)               /* (WASP: VOICE FX: FILTER from the middle, SLICER a choice) */
-            return i == 0 ? -1.0f : i == 2 ? (foot_bip = 1u, (float)(vfx_flt() + 100) / 200.0f) : (float)set2.vfx[i] * 0.01f;
+            return i == 0 ? -1.0f : i == 2 && VFT_2 >> vfx_kind() & 1u ?
+                   (foot_bip = 1u, (float)(vfx_flt() + 100) / 200.0f) : i == 2 ? (float)vfx_flt() * 0.01f : (float)set2.vfx[i] * 0.01f;
         if (ui.hvox)                     /* (WASP: LEVEL, PITCH from the middle) */
             return i == 0 ? (float)vox_gate() * 0.01f : i == 3 ? (float)vox_lvl() * 0.01f :
                    i == 1 ? (foot_bip = 1u, (float)(vox_pit() + 12) / 24.0f) : -1.0f;
@@ -4322,7 +4340,7 @@ static const char *knob_name(int i)
     if (ui.page == PG_HOME && i <= 1 && ui.hkick)
         name = i ? "KICK KEYS" : "LATCH";
     if (ui.page == PG_HOME && ui.hvox)
-        name = ui.hvox == 2u ? VFX_KN[i & 3] : VOX_KN[i & 3];            /* (WASP) */   /* (18 Dec 2026, a TEST: HOME › KICKS) */
+        name = ui.hvox == 2u ? ((i & 3) == 2 && vfx_kind() ? VFT_NAME[vfx_kind()] : VFX_KN[i & 3]) : VOX_KN[i & 3];            /* (WASP) */   /* (18 Dec 2026, a TEST: HOME › KICKS) */
     if (ui.page == PG_OVL && ui.opage == 1u && i == 3 && bk_fn(ui.bk_sel) == BKF_ARP)
         name = "ARP FX";                 /* (0.9.45: BLACK KEYS, an ARP key's own effect) */
     if (!LB_CUSTOM && ui.page == PG_TRACK && !ui.tpage && !RST_ON && i >= 2 && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP)

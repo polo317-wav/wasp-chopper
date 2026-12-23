@@ -1,0 +1,55 @@
+# WASP (23 Dec 2026, DJ Poloch 23): HOME › VOICE FX, the FILTER for voices: ALGORITHM its kind (each comes in heard, the
+# knob's card named after it), K3 how much; round; kept by a SAVE
+#   app/build/host/wasp-chopper_host tests/scenarios/voicefilter.txt app/build/scenarios
+wait 4200
+home_pages 1
+wait 200
+tap SEQ
+wait 300
+tap HOME
+wait 500
+tap HOME
+wait 500
+expect hpos 12
+turn ALGO 1 60
+wait 100
+expect_msg VOICE FILTER / LOW CUT
+wait 600
+shot vf_lowcut.png
+turn ALGO 1 60
+wait 100
+expect_msg VOICE FILTER / BODY
+turn K3 -1 60
+wait 100
+expect_msg BODY / -52%
+wait 2500
+shot vf_body.png
+turn ALGO 1 60
+wait 100
+expect_msg VOICE FILTER / CLEAR
+turn ALGO 1 60
+wait 100
+expect_msg VOICE FILTER / DE-ESS
+wait 2500
+shot vf_deess.png
+turn ALGO 1 60
+wait 100
+expect_msg VOICE FILTER / PHONE
+turn ALGO 1 60
+wait 100
+expect_msg VOICE FILTER / MEGA
+wait 2500
+shot vf_mega.png
+turn ALGO 1 60
+wait 100
+expect_msg VOICE FILTER / VOWEL
+wait 2500
+shot vf_vowel.png
+turn ALGO 1 60
+wait 100
+expect_msg VOICE FILTER / SWEEP
+wait 2500
+shot vf_sweep.png
+turn K3 -1 60
+wait 100
+expect_msg VOICE FILTER / LP 2%

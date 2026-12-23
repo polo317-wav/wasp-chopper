@@ -17,7 +17,7 @@ Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> 
 <img src="emulator/media/shot_logo.png" width="200" alt="Startbild">
 <img src="emulator/media/shot_perform.png" width="200" alt="PERFORM: der Break in 16 Slices">
 <img src="emulator/media/shot_voice.png" width="200" alt="VOICE: eigene Vocals in 16 Slices">
-<img src="emulator/media/shot_voicefx.png" width="200" alt="VOICE FX: Slicer, Delay, Filter, Crush">
+<img src="emulator/media/shot_voicefx.png" width="200" alt="VOICE FX: Slicer, Delay, acht Filter, Crush">
 <img src="emulator/media/shot_hot.png" width="200" alt="HOT DRIVE in der FX-Kette">
 </p>
 
@@ -42,6 +42,10 @@ Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> 
 Was mit jedem Update dazukommt, das neueste oben. Die Firmware ist noch in der Alpha, deshalb tragen die Versionen
 0.0.x. Der Knopf „WASP-Firmware laden (neueste)“ im Flasher holt immer die aktuelle
 Version.
+
+**0.0.17** (23. Dezember 2026)
+- **Acht Filter für die Stimme:** Auf VOICE FX wählst du mit dem Regler ALGORITHM den Filter, K3 stellt ein, wie stark er wirkt. SWEEP ist der bisherige Tief- und Hochpass, neu sind LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA und VOWEL.
+- **Stimme wechseln:** Das geht weiter mit ALGORITHM auf dem Tab VOICE, auf VOICE FX steuert der Regler jetzt den Filter.
 
 **0.0.16** (23. Dezember 2026)
 - **Komplett eigenständig:** Namen, Dateien und Bilder sind jetzt überall die von WASP CHOPPER. Dass er auf LOAF BREAKER basiert, steht weiter auf dem Startbildschirm.
