@@ -4431,6 +4431,7 @@ const VOXUI = (() => {
       if (done.length) say((done.length === 1 ? `${done[0]} ist drauf.` : `${done.join(", ")} sind drauf.`) +
           (left.length ? ` Kein Platz mehr für ${left.join(", ")}: oben etwas löschen.` : "") +
           " Am FM-1: HOME bis zum Tab VOICE, ALGORITHM wählt die Stimme, PLAY: sie läuft im Takt mit, die 16 weißen Tasten springen auf einen Slice.", !!left.length);
+      if (where === "emu") try { node.port.postMessage({ type: "app", part: "data", flush: 1 }); } catch { /* its own look every 2 s then */ }   /* (kept at once: a page loaded again right after lost it) */
       if (!quiet) await listNow(where);
       return true;
     } catch (e) {
