@@ -49,12 +49,6 @@ Version.
 - **Neuer Update-Bildschirm:** Beim Aufspielen zeigt das FM-1 jetzt das WASP CHOPPER Graffiti.
 - **Neue Namen:** Das Tasten-Layout heißt WASP LAYOUT, das ursprüngliche CLASSIC, und die Skins AMBER, CORAL und HONEY haben ihren Namen bekommen.
 - **Nur noch eine Version:** Die Version mit Tutorial gibt es nicht mehr. Wer sie hat, spielt einfach die aktuelle auf.
-- **Emulator:** Auch ganz kurze Tipps auf Knöpfe und Tasten kommen jetzt sicher an.
-
-**Webseite** (23. Dezember 2026)
-- Komplett neu gestaltet: Ein FM-1 in 3D zeigt beim Scrollen die vier ersten Schritte, direkt darunter kommt der Emulator.
-- FX-Rack neu gebaut: Drehregler statt Schieber, und jedes Modul zeigt auf einem kleinen Bildschirm, was seine Einstellungen machen.
-- Schalter oben rechts: die ganze Seite auf Deutsch oder Englisch.
 
 **0.0.15** (23. Dezember 2026)
 - Neuer Tab **VOICE FX** gleich neben VOICE: K1 SLICER, K2 DELAY, K3 FILTER, K4 CRUSH für die Stimme.
@@ -68,9 +62,6 @@ Version.
 
 **0.0.6** (22. Dezember 2026)
 - Auf der VOICE-Seite wirken die schwarzen Tasten auf die Stimme statt auf den Break.
-
-**Webseite** (22. Dezember 2026)
-- Neue Gestaltung, überarbeitete Graffiti-Animation, der Flasher auf Deutsch.
 
 ## Was ist das?
 
