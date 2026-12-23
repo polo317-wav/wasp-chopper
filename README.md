@@ -1,13 +1,14 @@
 <p align="center"><img src="emulator/media/wasp_chopper_graffiti.gif" alt="Das WASP CHOPPER Graffiti von DJ Poloch 23" width="520"></p>
 
 <h1 align="center">WASP CHOPPER</h1>
-<p align="center"><b>Firmware für das M-VAVE FM-1 von DJ Poloch 23 · Beta 0.9.1.0</b><br>
+<p align="center"><b>Firmware für das M-VAVE FM-1 von DJ Poloch 23 · Beta Release 0.9.1.0</b><br>
 Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals im Takt.<br>
 <b>Bang Corrupt Music. Make Firmware Not War.</b><br>
 Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> von FLEXOR.</p>
 
 <p align="center">
 <a href="https://polo317-wav.github.io/wasp-chopper/emulator/"><b>Im Browser ausprobieren</b></a> ·
+<a href="https://polo317-wav.github.io/wasp-chopper/emulator/#video"><b>Video ansehen</b></a> ·
 <a href="https://polo317-wav.github.io/wasp-chopper/emulator/#wasp-flash"><b>Aufs FM-1 spielen</b></a> ·
 <a href="https://github.com/polo317-wav/wasp-chopper/releases/latest/download/wasp-chopper.fwsc"><b>Firmware herunterladen</b></a> ·
 <a href="firmware/ANLEITUNG.md">Anleitung</a>
