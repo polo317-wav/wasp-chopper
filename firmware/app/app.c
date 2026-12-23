@@ -3721,10 +3721,10 @@ static uint32_t vfx_kind(void) { return set2.vflt < VF_N ? set2.vflt : 0u; }
  * HOME › VOICE FX ALGORITHM picks the
  * FILTER's kind, each coming in heard at once (VFT_AT), K3 how much of it (VFT_2: both ways from the middle) */
 static const char *const VFT_NAME[VF_N] = {"SWEEP", "LOW CUT", "BODY", "CLEAR", "DE-ESS", "PHONE", "MEGA", "VOWEL"};
-static const char *const VFT_TEXT[VF_N] = {"LEFT: LOW-PASS   RIGHT: HIGH-PASS", "RUMBLE OUT, ROOM FOR THE KICK",
-                                           "LEFT: MUD OUT   RIGHT: WARMER", "LEFT: SOFTER   RIGHT: WORDS UP FRONT",
-                                           "SHARP S AND T TURNED DOWN", "A TELEPHONE'S BAND, NARROWER ON",
-                                           "A MEGAPHONE: HARD MIDDLE, DRIVEN", "A MOUTH: A E I O U"};
+static const char *const VFT_TEXT[VF_N] = {"LEFT: LOW-PASS   RIGHT: HIGH-PASS", "ROOM FOR THE KICK",
+                                           "LEFT: MUD OUT   RIGHT: WARMER", "LEFT: SOFTER   RIGHT: CLEARER",
+                                           "SOFTER S AND T", "ON THE TELEPHONE",
+                                           "MEGAPHONE, DRIVEN", "A MOUTH: A E I O U"};
 static const int8_t VFT_AT[VF_N] = {0, 50, -50, 50, 60, 60, 60, 1};
 #define VFT_2 (1u << VF_SWEEP | 1u << VF_BODY | 1u << VF_CLEAR)
 static int32_t vfx_flt(void) { return set2.vfx[2] ? (int32_t)set2.vfx[2] - 100 : 0; }
@@ -5034,7 +5034,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         {                                /* (WASP: HOME › VOICE's voice over the break, through its effects, on
                                           * the tempo's 16ths as the break) */
             float bpm = brk_get_tempo();
-            vox_render(mono, echo, m, st.playing && st.bar64 >= 0, st.play_pos, st.phase16,
+            vox_render(mono, echo, l, m, st.playing && st.bar64 >= 0, st.play_pos, st.phase16,
                        (float)BRK_SR * 15.0f / (bpm > 40.0f ? bpm : 40.0f));
         }
         {                                /* (16 Dec 2026) a restart playing (HOME + PLAY, a MIDI Start, a track from its

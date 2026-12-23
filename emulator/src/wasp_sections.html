@@ -136,9 +136,9 @@
     <li>Warten, bis das FM-1 neu startet (etwa eine Minute). Dabei das Kabel nicht ziehen.</li>
   </ol>
   <p class="wasp-lead">Die Firmware wird bei jeder Änderung automatisch neu gebaut, der Knopf holt immer die aktuelle Version.
-    Lieber als Datei: <a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-chopper.fwsc">wasp-chopper.fwsc herunterladen</a>.
+    Lieber als Datei: <a href="https://github.com/polo317-wav/wasp-chopper/releases/latest/download/wasp-chopper.fwsc">wasp-chopper.fwsc herunterladen</a>.
     Zurück zur Original-Firmware geht im unteren Teil des Flashers. Mehr Hilfe:
-    <a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1#hilfe-bei-problemen">Hilfe bei Problemen</a>.</p>
+    <a href="https://github.com/polo317-wav/wasp-chopper#hilfe-bei-problemen">Hilfe bei Problemen</a>.</p>
   <iframe class="wasp-flasher" id="waspFlasher" title="Flasher" allow="midi" srcdoc="{{FLASHER}}"></iframe>
   <script>(() => { const f = document.getElementById("waspFlasher"), fit = () => { try { const d = f.contentDocument, h = Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0); if (h > 100 && Math.abs(f.offsetHeight - h - 4) > 2) f.style.height = (h + 4) + "px"; } catch (e) {} }; f.addEventListener("load", () => { fit(); setInterval(fit, 700); try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (e) {} }); })();</script>
 </div></section>

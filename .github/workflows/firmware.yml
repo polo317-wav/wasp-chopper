@@ -93,6 +93,7 @@ jobs:
         env:
           PYTHON: /usr/bin/python3
         run: |
+          set -o pipefail                # (a build that fails, its size too, stops here)
           ./build.sh --release "$PKG" | tee build.log
           { echo '```'; grep -i -E 'image|flash|bank|slot' build.log | tail -15; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 

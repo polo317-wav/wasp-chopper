@@ -7,9 +7,9 @@ Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals im Takt.<br>
 Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> von FLEXOR.</p>
 
 <p align="center">
-<a href="https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/"><b>Im Browser ausprobieren</b></a> ·
-<a href="https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/#wasp-flash"><b>Aufs FM-1 spielen</b></a> ·
-<a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-chopper.fwsc"><b>Firmware herunterladen</b></a> ·
+<a href="https://polo317-wav.github.io/wasp-chopper/emulator/"><b>Im Browser ausprobieren</b></a> ·
+<a href="https://polo317-wav.github.io/wasp-chopper/emulator/#wasp-flash"><b>Aufs FM-1 spielen</b></a> ·
+<a href="https://github.com/polo317-wav/wasp-chopper/releases/latest/download/wasp-chopper.fwsc"><b>Firmware herunterladen</b></a> ·
 <a href="firmware/ANLEITUNG.md">Anleitung</a>
 </p>
 
@@ -79,7 +79,7 @@ Das FM-1 von M-VAVE kann statt seiner eigenen Firmware auch Firmware aus der Com
 - **HOT DRIVE und LOUD DIST (neu)** in der Effektkette.
 - **Der WASP-Look (neu):** Gelb auf Schwarz, mit dem WASP CHOPPER Graffiti beim Einschalten.
 
-Keine Lust zu installieren? Auf der [Webseite](https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/)
+Keine Lust zu installieren? Auf der [Webseite](https://polo317-wav.github.io/wasp-chopper/emulator/)
 läuft genau diese Firmware im Browser, ganz ohne FM-1.
 
 ## Zum ersten Mal Firmware wechseln?
@@ -96,7 +96,7 @@ zurückspielen ([siehe unten](#zurück-zur-original-firmware)).
 
 ### Schritt für Schritt
 
-1. **Webseite öffnen:** [polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator](https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/#wasp-flash)
+1. **Webseite öffnen:** [polo317-wav.github.io/wasp-chopper/emulator](https://polo317-wav.github.io/wasp-chopper/emulator/#wasp-flash)
    in Chrome oder Edge. Ganz unten ist der **FLASHER**.
 2. **FM-1 anschließen:** Das FM-1 per USB direkt an den Computer anschließen, ohne Hub, und einschalten.
 3. **Firmware laden:** Auf den gelben Knopf **„WASP-Firmware laden (neueste)“** drücken. Er holt automatisch die
@@ -107,7 +107,7 @@ zurückspielen ([siehe unten](#zurück-zur-original-firmware)).
 6. **Fertig:** Das FM-1 startet neu und zeigt das WASP CHOPPER Graffiti. Weiter geht's mit dem
    [ersten Start](#erster-start-so-gehts).
 
-> **Lieber mit Datei?** Lade [wasp-chopper.fwsc](https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-chopper.fwsc)
+> **Lieber mit Datei?** Lade [wasp-chopper.fwsc](https://github.com/polo317-wav/wasp-chopper/releases/latest/download/wasp-chopper.fwsc)
 > herunter und wähle sie im Flasher unter „Oder eine Firmware-Datei wählen“ aus. Der Rest bleibt gleich.
 
 > **Tipp:** Was du in der vorherigen Firmware gespeichert hast, kann beim Wechsel verloren gehen.
@@ -166,7 +166,7 @@ Den **MASTER**-Knopf aufdrehen und **PLAY** drücken. Kopfhörer stecken? Dann k
 <details>
 <summary><b>Ich habe noch eine Frage oder einen Fehler gefunden</b></summary>
 
-Schreib ein [Issue](https://github.com/polo317-wav/wasp-soundsystem-choppah-1/issues): was du gemacht hast, was
+Schreib ein [Issue](https://github.com/polo317-wav/wasp-chopper/issues): was du gemacht hast, was
 passiert ist und welche Version auf dem Startbild steht.
 </details>
 
@@ -197,7 +197,7 @@ Seiten, Regler und Tastenkürzel erklärt das [Handbuch](firmware/MANUAL.md) (au
 
 ### Eigene Vocals aufs FM-1
 
-Auf der [Webseite](https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/) unter **VOICE CHOP**:
+Auf der [Webseite](https://polo317-wav.github.io/wasp-chopper/emulator/) unter **VOICE CHOP**:
 Sample hineinziehen. Die Seite erkennt das Tempo und schneidet an den Silben. Dann **„Aufs FM-1 (USB)“** drücken.
 
 ## Was ist anders als bei LOAF BREAKER?
@@ -217,7 +217,7 @@ Sample hineinziehen. Die Seite erkennt das Tempo und schneidet an den Silben. Da
 ## Aufbau des Repos
 
 ```
-wasp-soundsystem-choppah-1/
+wasp-chopper/
 ├── README.md          diese Seite
 ├── fmhub.json         die Karte für The Firmware Hub
 ├── firmware.json      die Beschreibung der Firmware (für Hubs und Apps)

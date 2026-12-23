@@ -751,9 +751,9 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
     <li>Warten, bis das FM-1 neu startet (etwa eine Minute). Dabei das Kabel nicht ziehen.</li>
   </ol>
   <p class="wasp-lead">Die Firmware wird bei jeder Änderung automatisch neu gebaut, der Knopf holt immer die aktuelle Version.
-    Lieber als Datei: <a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-chopper.fwsc">wasp-chopper.fwsc herunterladen</a>.
+    Lieber als Datei: <a href="https://github.com/polo317-wav/wasp-chopper/releases/latest/download/wasp-chopper.fwsc">wasp-chopper.fwsc herunterladen</a>.
     Zurück zur Original-Firmware geht im unteren Teil des Flashers. Mehr Hilfe:
-    <a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1#hilfe-bei-problemen">Hilfe bei Problemen</a>.</p>
+    <a href="https://github.com/polo317-wav/wasp-chopper#hilfe-bei-problemen">Hilfe bei Problemen</a>.</p>
   <iframe class="wasp-flasher" id="waspFlasher" title="Flasher" allow="midi" srcdoc="&lt;!doctype html&gt;
 &lt;!-- SPDX-License-Identifier: MPL-2.0
      Copyright (C) 2026 Charles Vestal
@@ -900,7 +900,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
 &lt;footer&gt;
   &lt;p class=&quot;small&quot;&gt;WASP CHOPPER is built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (@kurogedelic), &lt;a href=&quot;https://hugelton.com&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Hügelton Instruments&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;. By DJ Poloch 23, based on LOAF BREAKER by FLEXOR, built on CHOPPAH.&lt;br&gt;
     M-VAVE and FM-1 are trademarks of their respective owners.&lt;br&gt;
-    &lt;span data-t=&quot;license&quot;&gt;&lt;/span&gt; &lt;a href=&quot;https://github.com/polo317-wav/wasp-soundsystem-choppah-1&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;github.com/polo317-wav/wasp-soundsystem-choppah-1&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+    &lt;span data-t=&quot;license&quot;&gt;&lt;/span&gt; &lt;a href=&quot;https://github.com/polo317-wav/wasp-chopper&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;github.com/polo317-wav/wasp-chopper&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;/footer&gt;
 &lt;script type=&quot;module&quot;&gt;
 // SPDX-License-Identifier: MPL-2.0
@@ -2128,7 +2128,7 @@ $(&quot;pkgfile&quot;).addEventListener(&quot;change&quot;, async (e) =&gt; {
 });
 /* WASP: the newest firmware, built by GitHub at every push (the branch wasp-firmware; raw.githubusercontent.com
  * answers any page), else the copy next to this page */
-const RAW = &quot;https://raw.githubusercontent.com/polo317-wav/wasp-soundsystem-choppah-1/&quot;;
+const RAW = &quot;https://raw.githubusercontent.com/polo317-wav/wasp-chopper/&quot;;
 const WASP_FW = {wasp: [RAW + &quot;wasp-firmware/wasp-chopper.fwsc&quot;, &quot;fw/wasp-chopper.fwsc&quot;]};
 const WASP_NAME = {wasp: &quot;WASP CHOPPER&quot;};
 for (const id of [&quot;wasp&quot;]) $(id).addEventListener(&quot;click&quot;, async () =&gt; {

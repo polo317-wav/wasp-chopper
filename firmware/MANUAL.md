@@ -1443,7 +1443,7 @@ Your own breaks and drum samples survive RESET ALL; WIPE MEMORY erases the sampl
 
 The website (Chrome or Edge, the FM-1 on USB) has the emulator, **Voice Chop** for your own vocals, an FX rack for the
 browser and the **flasher**, which installs WASP CHOPPER or puts M-VAVE's own firmware back:
-<https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/>. The FM-1 also records over USB as a sound card and
+<https://polo317-wav.github.io/wasp-chopper/emulator/>. The FM-1 also records over USB as a sound card and
 takes MIDI (SYSTEM › MIDI, §13).
 
 ## 15. Every shortcut

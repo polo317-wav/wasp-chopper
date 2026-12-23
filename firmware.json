@@ -7,9 +7,9 @@
   "tagline": "Hardcore kicks, chopped breaks and your own vocals on the beat, for the FM-1",
   "description": "A break, kick and voice machine for the FM-1 by DJ Poloch 23: your own vocals cut into 16 slices on the beat, stretched live to the tempo with the pitch kept, on their own VOICE page with VOICE FX; hardcore kicks with DISTO and KICK LAB, HOT DRIVE and LOUD DIST, chopped breaks, drums, a 64-step sequencer, songs with drops. Based on LOAF BREAKER by FLEXOR.",
   "tags": ["drum-machine", "sampler"],
-  "install": "https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/#wasp-flash",
-  "site": "https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/",
-  "source": "https://github.com/polo317-wav/wasp-soundsystem-choppah-1",
+  "install": "https://polo317-wav.github.io/wasp-chopper/emulator/#wasp-flash",
+  "site": "https://polo317-wav.github.io/wasp-chopper/emulator/",
+  "source": "https://github.com/polo317-wav/wasp-chopper",
   "screenshot": "firmware/docs/img/wasp_card.png",
   "hardware": {
     "models": ["FM-1"],

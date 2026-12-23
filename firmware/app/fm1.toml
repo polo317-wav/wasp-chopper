@@ -37,13 +37,13 @@ boot_pack = true               # the start-up's RAM images stored LZMA-packed: s
 # the site (tools/make_site.py)
 title = "WASP CHOPPER"         # the name people see (firmware.json; the site: tools/site_style.py)
 tagline = "Hardcore kicks, chopped breaks and your own vocals on the beat, for the FM-1"
-repo = "https://github.com/polo317-wav/wasp-soundsystem-choppah-1"
+repo = "https://github.com/polo317-wav/wasp-chopper"
 licence = "MPL-2.0"
 credits = "By DJ Poloch 23, based on LOAF BREAKER by FLEXOR, built on CHOPPAH by Laurens Profittlich, on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments)."
 # firmware.json (required by fm1-base for a --release build: the releases of firmware.yml)
 author = "DJ Poloch 23"
 description = "A break, kick and voice machine for the FM-1 by DJ Poloch 23: your own vocals cut into 16 slices on the beat, stretched live to the tempo with the pitch kept, on their own VOICE page with VOICE FX; hardcore kicks with DISTO and KICK LAB, HOT DRIVE and LOUD DIST, chopped breaks, drums, a 64-step sequencer, songs with drops. Based on LOAF BREAKER by FLEXOR."
 tags = ["drum-machine", "sampler"]
-install = "https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/#wasp-flash"
-site = "https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/"
+install = "https://polo317-wav.github.io/wasp-chopper/emulator/#wasp-flash"
+site = "https://polo317-wav.github.io/wasp-chopper/emulator/"
 screenshot = "docs/img/wasp_card.png"
