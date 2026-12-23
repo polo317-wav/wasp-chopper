@@ -265,6 +265,9 @@ h2, .tour-step h3, .top-name { font-family: "Dela Gothic One", "Arial Black", sa
 .emu { background: #000; padding-block: 24px 80px; }
 .emu .devicebox { max-width: 1000px; margin: 0 auto; }
 .emu .bar { max-width: 1000px; margin: 16px auto 0; }
+/* the panel on a phone held upright (phone_panel.js) */
+.emu .device.tall { min-width: 0; aspect-ratio: 1000 / 1690; } .emu .device.tall canvas { left: 25%; top: 3.55%; width: 50%; height: auto; aspect-ratio: 1; }
+.emu .device.tall .start { border-radius: 5.6% / 3.3%; }
 
 /* the tape: it only runs while you scroll */
 .tape { background: #ff7332; color: #000; overflow: clip; position: relative; z-index: 1; }
@@ -400,6 +403,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
   .f-hot { align-items: start; }
   .wasp-table { min-width: 0; table-layout: fixed; font-size: 14px; hyphens: auto; overflow-wrap: break-word; }
   .wasp-table th, .wasp-table td { padding: 10px 8px 10px 0; } .wasp-table thead th { font-size: 13px; }
+  .wasp-table thead th:nth-child(1) { width: 30%; } .wasp-table thead th:nth-child(2) { width: 25%; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
@@ -577,7 +581,7 @@ html:has(.ann[open]) { overflow: hidden; }
 @media (max-width: 820px) { .tribe { grid-template-columns: minmax(0, 1fr); } }
 
 /* a sample's effects */
-.vox .vxfx { background: #000; border-radius: 16px; padding: 20px; margin: 24px 0; transition: opacity .15s var(--ease); } .vox .vxfx.off { opacity: .45; }
+.vox .vxfx { background: #000; border-radius: 16px; padding: 20px; margin: 24px 0; transition: opacity .15s var(--ease); } .vox .vxfx.off :is(.vxfxpre, .vxfxs, #vxDry) { opacity: .45; }
 .vox .vxfxpre { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; } .vox .vxfxpre button { min-height: 44px; padding: 0 16px; } .vox .vxfxpre button[aria-pressed="true"] { background: var(--y); color: #000; border-color: var(--y); }
 .vox .vxfxs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 28px; align-items: start; } .vox .vxfxs label { font-size: 14px; color: var(--t1); }
 .vox .vxfxs label > span { display: grid; grid-template-columns: minmax(0, 1fr) 5ch; gap: 10px; align-items: center; } .vox .vxfxs output { color: var(--t2); font-variant-numeric: tabular-nums; text-align: right; font-weight: 400; }
@@ -623,7 +627,7 @@ html:has(.ann[open]) { overflow: hidden; }
 </section>
 <section class="emu" id="emulator" aria-label="Emulator">
 <h2 class="sr">Emulator</h2>
-<p class="turn">Turn your phone sideways for bigger controls.</p>
+<p class="turn">Turn your phone sideways to see the FM-1 as it is.</p>
 <div class="devicebox">
 <div class="device" id="device" data-lenis-prevent>
   <svg id="panel" viewBox="0 0 1000 640" aria-hidden="true" focusable="false"></svg>
@@ -735,7 +739,7 @@ html:has(.ann[open]) { overflow: hidden; }
   <div class="wasp-tablewrap">
   <table class="wasp-table">
     <caption>LOAF BREAKER und WASP CHOPPER im Vergleich</caption>
-    <thead><tr><th scope="col"></th><th scope="col">LOAF BREAKER 0.9.137</th><th scope="col">WASP CHOPPER</th></tr></thead>
+    <thead><tr><th scope="col"><span class="sr">Merkmal</span></th><th scope="col">LOAF BREAKER 0.9.137</th><th scope="col">WASP CHOPPER</th></tr></thead>
     <tbody>
       <tr><th scope="row">Eigene Vocals</th><td>–</td><td>VOICE-Seite, bis 8 Stimmen, je 16 Slices, höchstens 2 Takte</td></tr>
       <tr><th scope="row">Tempo der Stimme</th><td>–</td><td>Tempo-Erkennung, live auf das Track-Tempo gestreckt, Tonhöhe bleibt</td></tr>
@@ -780,7 +784,7 @@ html:has(.ann[open]) { overflow: hidden; }
   <div class="vxpads" id="vxPads" role="group" aria-label="Die 16 Slices"></div>
   <div class="vxfx off" id="vxFx" role="group" aria-labelledby="vxFxH">
     <div class="vxtop"><h3 id="vxFxH">Effekte</h3><button type="button" id="vxDry" disabled>Original anhören</button></div>
-    <p class="vxsub">Pepp dein Sample auf, bevor es aufs FM-1 geht. Antippen und hören, danach mit den Reglern feiner einstellen.</p>
+    <p class="vxsub">Wähl oben ein Sample und pepp es auf, bevor es aufs FM-1 geht. Antippen und hören, danach mit den Reglern feiner einstellen.</p>
     <div class="vxfxpre" id="vxFxPre"></div>
     <div class="vxfxs">
       <label>Tonhöhe<span><input type="range" data-fx="pitch" min="-12" max="12" step="1" value="0"><output>0</output></span></label>
@@ -2381,7 +2385,7 @@ $(&quot;reportcopy&quot;).addEventListener(&quot;click&quot;, async () =&gt; {
 // WASP CHOPPER, based on LOAF BREAKER 0.9.137 by FLEXOR (MPL-2.0, source: https://github.com/FLEXOR-R/loaf-breaker), built on CHOPPAH
 // and fm1-base, modified: a slot's BANK_VOICE (rsv bit 2) plays at its own pitch (dsp brk.c brk_tempo_k); emulator parts midi, data
 const WASM_FW_B64 = "";
-const WORKLET_SRC = "// SPDX-License-Identifier: MPL-2.0\n// Copyright (C) 2026 Henri David\n// The worklet's side of the emulator's optional parts (fm1.toml emu = [...], tools/build.py --web): the build's\n// app_worklet.js loads the app's own app_worklet.js (as app_own_worklet.js), this, then each part's NAME_worklet.js,\n// which calls\n//   fm1Part({ name, load(fm1, data), message(fm1, m), process(fm1) })\n//   load      after the wasm is instantiated, before the device boots; data: what the page's side put in the load\n//             message (msg.parts[name], parts.js beforeLoad)\n//   message   the page side's messages ({ type: \"app\", part: name, ... })\n//   process   before each render quantum (after the app's own)\n// fm1 is the worklet's processor (worklet.js: ex, the wasm's exports; mem; port); fm1.part(name, m, transfer) sends\n// a message to the part's page side. The app's own fm1App (load, message, process, env) keeps working beside them.\n\nconst own = globalThis.fm1App || {};\nconst parts = [];\nglobalThis.fm1Part = (p) => { parts.push(p); };\n\n// the load message's part data, which fm1App.load is not given: kept by the processor as it comes\nconst register = globalThis.registerProcessor;\nglobalThis.registerProcessor = (name, Proc) => register(name, name !== \"fm1\" ? Proc : class extends Proc {\n  onMessage(m) {\n    if (m && m.type === \"load\") this.partData = m.parts || {};\n    return super.onMessage(m);\n  }\n});\n\nglobalThis.fm1App = {\n  env: own.env,                          // (the app's own imports for app.wasm, worklet.js: kept as the app gave them)\n  load(fm1) {\n    fm1.part = (name, m, transfer) => fm1.port.postMessage({ ...m, type: \"app\", part: name }, transfer || []);\n    for (const p of parts) if (p.load) p.load(fm1, (fm1.partData || {})[p.name]);\n    if (own.load) own.load(fm1);\n  },\n  message(fm1, m) {\n    if (m.part) {\n      for (const p of parts) if (p.name === m.part && p.message) p.message(fm1, m);\n    } else if (own.message) {\n      own.message(fm1, m);\n    }\n  },\n  process(fm1) {\n    if (own.process) own.process(fm1);\n    for (const p of parts) if (p.process) p.process(fm1);\n  },\n};\n\n// SPDX-License-Identifier: MPL-2.0\n// Copyright (C) 2026 Henri David\n// Emulator part \"resample\" (on in every build whose page takes parts; fm1.toml emu = [\"-resample\"] leaves it out,\n// tools/build.py EMU_DEFAULT): the FM-1 makes 44.1 kHz; the page asks the browser for an\n// AudioContext at 44,100 Hz, and a browser that runs it at another rate (48 kHz, 96 kHz, 22.05 kHz...) would play\n// the device's samples one for one: off pitch and off tempo. With this part the worklet runs the device at its own\n// rate and resamples (a 4-point cubic Hermite curve through the device's samples) to the context's, so the device's\n// clock keeps time with the page's. At 44.1 kHz it does nothing.\n\nconst DEVICE_RATE = 44100;\nconst KEEP = 8192;                       // device frames held: a quantum's worth at any rate down to 3 kHz\n\nfunction hermite(a, b, c, d, f) {        // the curve through b (f = 0) and c (f = 1), its slopes from a and d\n  const c1 = 0.5 * (c - a), c2 = a - 2.5 * b + 2 * c - 0.5 * d, c3 = 0.5 * (d - a) + 1.5 * (b - c);\n  return ((c3 * f + c2) * f + c1) * f + b;\n}\n\nfm1Part({\n  name: \"resample\",\n  load(fm1) {\n    if (sampleRate === DEVICE_RATE) return;\n    const ex = fm1.ex, step = DEVICE_RATE / sampleRate;\n    const src = [new Float32Array(KEEP), new Float32Array(KEEP)];\n    let len = 1, at = 1;                 // frames held (a silent one before the first); the read position among them\n    const render = (n) => {\n      const need = Math.floor(at + n * step) + 3;\n      while (len < need) {\n        const k = Math.min(1024, need - len);\n        ex.web_render(k);\n        src[0].set(new Float32Array(ex.memory.buffer, ex.web_out_l(), k), len);\n        src[1].set(new Float32Array(ex.memory.buffer, ex.web_out_r(), k), len);\n        len += k;\n      }\n      const outs = [new Float32Array(ex.memory.buffer, ex.web_out_l(), n), new Float32Array(ex.memory.buffer, ex.web_out_r(), n)];\n      for (let i = 0; i < n; i++, at += step) {\n        const j = Math.floor(at), f = at - j;\n        for (let ch = 0; ch < 2; ch++) {\n          const s = src[ch];\n          outs[ch][i] = hermite(s[j - 1], s[j], s[j + 1], s[j + 2], f);\n        }\n      }\n      const drop = Math.floor(at) - 1;   // keep one frame before the read position\n      for (const s of src) s.copyWithin(0, drop, len);\n      len -= drop;\n      at -= drop;\n    };\n    fm1.ex = { ...ex, web_render: (n) => render(Math.min(n >>> 0, 1024)) };\n  },\n});\n\n// SPDX-License-Identifier: MPL-2.0\n// Copyright (C) 2026 Charles Vestal\n// An fm1-base app in an AudioWorklet: app.wasm is the whole FM-1 app (web/emu/emu_web.c). Each render\n// quantum asks it for 128 frames, which runs the device's clock forward; between quanta the page's\n// input goes in and, about 30 times a second, the screen, the lights, any saved objects and what the\n// firmware said to a screen reader (fm1-reader's SysEx frames) go out.\n// An app can add its own part (APP_DIR/web/emu/app_worklet.js, loaded first): globalThis.fm1App with any of\n// load(fm1), message(fm1, m) for the page's { type: \"app\" } messages, process(fm1) before each quantum, and env:\n// functions app.wasm imports (its \"env\" imports; any other is a stub that returns 0).\n\n/** the dim controls' opacity for the dim layer's pulse of ns (APP_DIM_LEVELS, plat_dim_ns): 0.25 at 500 ns up to 1 at\n *  4,000 (a plain linear step: the page's view of the levels, not a measure of the light) */\nfunction dimOpacity(ns) {\n  const t = Math.min(4000, Math.max(500, ns));\n  return +(0.25 + 0.75 * (t - 500) / 3500).toFixed(3);\n}\n\nconst clock = globalThis.performance ? () => globalThis.performance.now() : () => Date.now();\n\nclass Fm1 extends AudioWorkletProcessor {\n  constructor() {\n    super();\n    this.ex = null;\n    this.input = null;\n    this.sentBlits = -1;\n    this.sentWrites = -1;\n    this.lastFrame = 0;\n    this.busy = 0;\n    this.frames = 0;\n    this.log = [];                                    // the session: [device ms, kind, value] (the page's \"Copy session\")\n    this.port.onmessage = (e) => this.onMessage(e.data);\n  }\n\n  async onMessage(m) {\n    if (m.type === \"load\") {\n      const now = () => BigInt(Math.round(currentTime * 1e9));\n      const wasi = {\n        clock_time_get: (id, prec, out) => {\n          new DataView(this.mem.buffer).setBigUint64(out, now(), true);\n          return 0;\n        },\n        fd_write: (fd, iov, n, out) => { new DataView(this.mem.buffer).setUint32(out, 0, true); return 0; },\n        proc_exit: () => {},\n      };\n      const stub = new Proxy(wasi, { get: (t, k) => (k in t ? t[k] : () => 0) });\n      const appEnv = (globalThis.fm1App && globalThis.fm1App.env) || {};\n      const env = new Proxy(appEnv, { get: (t, k) => (k in t ? t[k] : () => 0) });\n      const { instance } = await WebAssembly.instantiate(m.wasm, { wasi_snapshot_preview1: stub, env });\n      this.ex = instance.exports;\n      this.mem = this.ex.memory;\n      if (this.ex._initialize) this.ex._initialize();\n      this.app = globalThis.fm1App || {};\n      if (this.app.load) this.app.load(this);\n      const max = this.ex.web_store_max();\n      for (const [obj, bytes] of Object.entries(m.store || {})) {\n        const b = new Uint8Array(bytes).subarray(0, max);\n        new Uint8Array(this.mem.buffer, this.ex.web_store(+obj), b.length).set(b);\n        this.ex.web_store_set_len(+obj, b.length);\n      }\n      this.sentWrites = this.ex.web_store_writes();\n      this.ex.web_master(m.master ?? 2800);\n      this.ex.web_boot();\n      this.port.postMessage({ type: \"ready\" });\n    } else if (!this.ex) {\n      return;\n    } else if (m.type === \"buttons\") {\n      this.rec(\"b\", m.mask >>> 0);\n      this.ex.web_buttons(m.mask >>> 0);\n    } else if (m.type === \"keys\") {\n      this.rec(\"k\", m.mask >>> 0);\n      this.ex.web_keys(m.mask >>> 0);\n    } else if (m.type === \"enc\") {\n      this.rec(\"e\", [m.role, m.n | 0]);\n      this.ex.web_enc(m.role, m.n | 0);\n    } else if (m.type === \"master\") {\n      this.rec(\"m\", m.value | 0);\n      this.ex.web_master(m.value | 0);\n    } else if (m.type === \"log\") {                    // the session so far, for the page to turn into a script\n      this.port.postMessage({ type: \"log\", log: this.log, now: this.ex.web_now() >>> 0 });\n    } else if (m.type === \"sysex\") {                  // a screen reader's frame: the bytes between F0 and F7\n      const b = Uint8Array.from(m.bytes).subarray(0, 64);\n      new Uint8Array(this.mem.buffer, this.ex.web_sysex_buf(), b.length).set(b);\n      this.ex.web_sysex(b.length);\n    } else if (m.type === \"app\" && this.app.message) {\n      this.app.message(this, m);\n    }\n  }\n\n  rec(kind, v) {\n    if (this.log.length < 200000) this.log.push([this.ex.web_now() >>> 0, kind, v]);\n  }\n\n  publish() {\n    const ex = this.ex;\n    const blits = ex.web_blits();\n    const msg = { type: \"frame\", buttons: ex.web_lit_buttons() >>> 0, keys: ex.web_lit_keys() >>> 0,\n                  dimButtons: ex.web_dim_buttons() >>> 0, dimKeys: ex.web_dim_keys() >>> 0 };\n    if (ex.web_backlight) msg.backlight = ex.web_backlight() >>> 0;   // plat_backlight, 0 .. 16\n    if (ex.web_dim_ns) msg.dimOp = dimOpacity(ex.web_dim_ns() >>> 0);   // only an app with APP_DIM_LEVELS\n    if (this.frames >= 44100) {                       // the share of real time spent running the device\n      msg.load = Math.round(100 * this.busy / (this.frames / 44.1));\n      this.rec(\"l\", msg.load);\n      this.busy = this.frames = 0;\n    }\n    const transfer = [];\n    const said = ex.web_said_len();\n    if (said) {                                       // whole F0..F7 frames\n      msg.said = new Uint8Array(this.mem.buffer, ex.web_said_buf(), said).slice();\n      ex.web_said_clear();\n      transfer.push(msg.said.buffer);\n    }\n    if (blits !== this.sentBlits) {\n      this.sentBlits = blits;\n      msg.fb = new Uint16Array(this.mem.buffer, ex.web_fb(), 240 * 240).slice();\n      transfer.push(msg.fb.buffer);\n    }\n    const writes = ex.web_store_writes();\n    if (writes !== this.sentWrites) {\n      this.sentWrites = writes;\n      msg.store = {};\n      for (let o = 0; o < ex.web_nobj(); o++) {\n        const n = ex.web_store_len(o);\n        if (n >= 0) msg.store[o] = new Uint8Array(this.mem.buffer, ex.web_store(o), n).slice();\n      }\n    }\n    this.port.postMessage(msg, transfer);\n  }\n\n  process(inputs, outputs) {\n    if (!this.ex) return true;\n    const out = outputs[0];\n    const n = out[0].length;\n    const t0 = clock();\n    if (this.app.process) this.app.process(this);\n    this.ex.web_render(n);\n    this.busy += clock() - t0;\n    this.frames += n;\n    out[0].set(new Float32Array(this.mem.buffer, this.ex.web_out_l(), n));\n    if (out[1]) out[1].set(new Float32Array(this.mem.buffer, this.ex.web_out_r(), n));\n    if (currentTime - this.lastFrame >= 1 / 30) {\n      this.lastFrame = currentTime;\n      this.publish();\n    }\n    return true;\n  }\n}\n\nregisterProcessor(\"fm1\", Fm1);\n\n// SPDX-License-Identifier: MPL-2.0\n// Copyright (C) 2026 Henri David\n// Emulator part \"midi\" (fm1.toml emu = [\"midi\"]), the worklet's side: MIDI bytes from the page (whole messages, as\n// Web MIDI gives them; running status too) into the device as its USB port takes them: channel and system messages\n// as USB-MIDI packets (web_midi_in, PORT_USB), a SysEx frame whole to the app (web_sx_in, an app with APP_SYSEX;\n// dropped otherwise, as a device without a SysEx handler drops it). Out, before each render quantum: what the app\n// sent (web_out_pkts, as USB-MIDI packets; web_sx_out_*, its SysEx frames) as whole messages to the page,\n// { msgs: [Uint8Array, ...] }. The page's side is midi.js.\n\nconst PORT_USB = 0;\nconst dataLen = (s) => (s >= 0xf8 || s === 0xf6 ? 0 : s === 0xf1 || s === 0xf3 || (s & 0xe0) === 0xc0 ? 1 : 2);\nconst CIN_BYTES = [0, 0, 2, 3, 3, 1, 2, 3, 3, 3, 3, 3, 2, 2, 3, 1];   // a USB-MIDI packet's bytes by its code index\n\nfunction packet(m) {\n  const s = m[0];\n  const cin = s < 0xf0 ? s >> 4 : s >= 0xf8 ? 0xf : s === 0xf2 ? 3 : s === 0xf6 ? 5 : 2;\n  return (cin | s << 8 | (m[1] || 0) << 16 | (m[2] || 0) << 24) >>> 0;\n}\n\n// the bytes in: SysEx collected, channel messages with running status, real time anywhere\nlet sx = null, status = 0, cur = [];\nfunction feed(fm1, bytes) {\n  const ex = fm1.ex;\n  for (const b of bytes) {\n    if (b >= 0xf8) { ex.web_midi_in(PORT_USB, packet([b])); continue; }\n    if (b === 0xf0) { sx = [b]; continue; }\n    if (sx) {\n      if (b < 0x80 || b === 0xf7) {\n        sx.push(b);\n        if (b === 0xf7) { sysexIn(ex, sx); sx = null; }\n        continue;\n      }\n      sx = null;                            // (a status byte inside: the frame is lost, the status taken)\n    }\n    if (b & 0x80) {\n      if (b === 0xf7) continue;\n      status = b < 0xf0 ? b : 0;\n      cur = [b];\n    } else if (cur.length) {\n      cur.push(b);\n    } else if (status) {\n      cur = [status, b];\n    } else {\n      continue;\n    }\n    if (cur.length === 1 + dataLen(cur[0])) { ex.web_midi_in(PORT_USB, packet(cur)); cur = []; }\n  }\n}\nfunction sysexIn(ex, frame) {\n  if (!ex.web_sx_in || frame.length > ex.web_sx_in_max()) return;\n  new Uint8Array(ex.memory.buffer, ex.web_sx_in_buf(), frame.length).set(frame);\n  ex.web_sx_in(frame.length);\n}\n\n// the bytes out: packets (a SysEx in packets too, CIN 4..7) and the app's frames, as whole messages\nlet osx = null;\nfunction drain(fm1) {\n  const ex = fm1.ex, msgs = [];\n  const n = ex.web_out_n();\n  if (n) {\n    const pk = new Uint32Array(ex.memory.buffer, ex.web_out_pkts(), n);\n    for (const p of pk) {\n      const cin = p & 0xf, bytes = [p >> 8 & 0xff, p >> 16 & 0xff, p >>> 24].slice(0, CIN_BYTES[cin]);\n      if (cin >= 4 && cin <= 7) {\n        for (const b of bytes) {\n          if (b === 0xf0) osx = [];\n          if (osx) osx.push(b);\n          if (b === 0xf7 && osx) { msgs.push(Uint8Array.from(osx)); osx = null; }\n        }\n      } else if (bytes.length) {\n        msgs.push(Uint8Array.from(bytes));\n      }\n    }\n    ex.web_out_clear();\n  }\n  if (ex.web_sx_out_len && ex.web_sx_out_len()) {\n    const all = new Uint8Array(ex.memory.buffer, ex.web_sx_out_buf(), ex.web_sx_out_len());\n    for (let at = 0; at < all.length;) {\n      let k = at + 1;\n      while (k < all.length && all[k] !== 0xf7 && all[k] !== 0xf0) k++;\n      const end = k < all.length && all[k] === 0xf7 ? k + 1 : k;   // (a frame cut short: up to the next F0)\n      if (all[end - 1] === 0xf7) msgs.push(all.slice(at, end));\n      at = end;\n    }\n    ex.web_sx_out_clear();\n  }\n  if (msgs.length) fm1.part(\"midi\", { msgs }, msgs.map((m) => m.buffer));\n}\n\nfm1Part({\n  name: \"midi\",\n  message(fm1, m) { if (m.data) feed(fm1, m.data); },\n  process(fm1) { drain(fm1); },\n});\n\n// SPDX-License-Identifier: MPL-2.0\n// Copyright (C) 2026 Henri David\n// Emulator part \"data\" (fm1.toml emu = [\"data\"]), the worklet's side: the data area (plat_data and its windows,\n// web_data: what an app keeps beyond its saved objects, as on the FM-1's flash) put back before the device boots\n// from what the page kept, and sent to the page when it changed, looked at every 2 s of the page's time and when the\n// page asks ({ flush: 1 }); { dump: 1 } sends it as it is, changed or not ({ dump: 1 } back). The page's side is\n// data.js.\n\nconst EVERY_S = 2;\nlet snap = null, lastLook = 0;\n\nfunction area(ex) {\n  return new Uint8Array(ex.memory.buffer, ex.web_data(), ex.web_data_len());\n}\nfunction changed(now) {                  // (a word at a time where it can)\n  if (now.byteOffset & 3 || now.length & 3) return now.some((v, i) => v !== snap[i]);\n  const a = new Uint32Array(now.buffer, now.byteOffset, now.length >> 2), b = new Uint32Array(snap.buffer);\n  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return true;\n  return false;\n}\nfunction send(fm1, always, extra = {}) {\n  const now = area(fm1.ex);\n  if (!always && !changed(now)) return;\n  snap.set(now);\n  const copy = now.slice();\n  fm1.part(\"data\", { ...extra, data: copy.buffer, base: fm1.ex.web_data_base() }, [copy.buffer]);\n}\n\nfm1Part({\n  name: \"data\",\n  load(fm1, kept) {\n    if (!fm1.ex.web_data) return;        // (built without FM1B_EMU_DATA)\n    const now = area(fm1.ex);\n    if (kept instanceof ArrayBuffer && kept.byteLength === now.length) now.set(new Uint8Array(kept));\n    snap = now.slice();\n  },\n  message(fm1, m) {\n    if (snap && (m.flush || m.dump)) send(fm1, !!m.dump, m.dump ? { dump: 1 } : {});\n  },\n  process(fm1) {\n    if (!snap || currentTime - lastLook < EVERY_S) return;\n    lastLook = currentTime;\n    send(fm1, false);\n  },\n});\n";
+const WORKLET_SRC = "// SPDX-License-Identifier: MPL-2.0\n// Copyright (C) 2026 Henri David\n// The worklet's side of the emulator's optional parts (fm1.toml emu = [...], tools/build.py --web): the build's\n// app_worklet.js loads the app's own app_worklet.js (as app_own_worklet.js), this, then each part's NAME_worklet.js,\n// which calls\n//   fm1Part({ name, load(fm1, data), message(fm1, m), process(fm1) })\n//   load      after the wasm is instantiated, before the device boots; data: what the page's side put in the load\n//             message (msg.parts[name], parts.js beforeLoad)\n//   message   the page side's messages ({ type: \"app\", part: name, ... })\n//   process   before each render quantum (after the app's own)\n// fm1 is the worklet's processor (worklet.js: ex, the wasm's exports; mem; port); fm1.part(name, m, transfer) sends\n// a message to the part's page side. The app's own fm1App (load, message, process, env) keeps working beside them.\n\nconst own = globalThis.fm1App || {};\nconst parts = [];\nglobalThis.fm1Part = (p) => { parts.push(p); };\n\n// the load message's part data, which fm1App.load is not given: kept by the processor as it comes\nconst register = globalThis.registerProcessor;\nglobalThis.registerProcessor = (name, Proc) => register(name, name !== \"fm1\" ? Proc : class extends Proc {\n  onMessage(m) {\n    if (m && m.type === \"load\") this.partData = m.parts || {};\n    return super.onMessage(m);\n  }\n});\n\nglobalThis.fm1App = {\n  env: own.env,                          // (the app's own imports for app.wasm, worklet.js: kept as the app gave them)\n  load(fm1) {\n    fm1.part = (name, m, transfer) => fm1.port.postMessage({ ...m, type: \"app\", part: name }, transfer || []);\n    for (const p of parts) if (p.load) p.load(fm1, (fm1.partData || {})[p.name]);\n    if (own.load) own.load(fm1);\n  },\n  message(fm1, m) {\n    if (m.part) {\n      for (const p of parts) if (p.name === m.part && p.message) p.message(fm1, m);\n    } else if (own.message) {\n      own.message(fm1, m);\n    }\n  },\n  process(fm1) {\n    if (own.process) own.process(fm1);\n    for (const p of parts) if (p.process) p.process(fm1);\n  },\n};\n\n// SPDX-License-Identifier: MPL-2.0\n// Copyright (C) 2026 Henri David\n// Emulator part \"resample\" (on in every build whose page takes parts; fm1.toml emu = [\"-resample\"] leaves it out,\n// tools/build.py EMU_DEFAULT): the FM-1 makes 44.1 kHz; the page asks the browser for an\n// AudioContext at 44,100 Hz, and a browser that runs it at another rate (48 kHz, 96 kHz, 22.05 kHz...) would play\n// the device's samples one for one: off pitch and off tempo. With this part the worklet runs the device at its own\n// rate and resamples (a 4-point cubic Hermite curve through the device's samples) to the context's, so the device's\n// clock keeps time with the page's. At 44.1 kHz it does nothing.\n\nconst DEVICE_RATE = 44100;\nconst KEEP = 8192;                       // device frames held: a quantum's worth at any rate down to 3 kHz\n\nfunction hermite(a, b, c, d, f) {        // the curve through b (f = 0) and c (f = 1), its slopes from a and d\n  const c1 = 0.5 * (c - a), c2 = a - 2.5 * b + 2 * c - 0.5 * d, c3 = 0.5 * (d - a) + 1.5 * (b - c);\n  return ((c3 * f + c2) * f + c1) * f + b;\n}\n\nfm1Part({\n  name: \"resample\",\n  load(fm1) {\n    if (sampleRate === DEVICE_RATE) return;\n    const ex = fm1.ex, step = DEVICE_RATE / sampleRate;\n    const src = [new Float32Array(KEEP), new Float32Array(KEEP)];\n    let len = 1, at = 1;                 // frames held (a silent one before the first); the read position among them\n    const render = (n) => {\n      const need = Math.floor(at + n * step) + 3;\n      while (len < need) {\n        const k = Math.min(1024, need - len);\n        ex.web_render(k);\n        src[0].set(new Float32Array(ex.memory.buffer, ex.web_out_l(), k), len);\n        src[1].set(new Float32Array(ex.memory.buffer, ex.web_out_r(), k), len);\n        len += k;\n      }\n      const outs = [new Float32Array(ex.memory.buffer, ex.web_out_l(), n), new Float32Array(ex.memory.buffer, ex.web_out_r(), n)];\n      for (let i = 0; i < n; i++, at += step) {\n        const j = Math.floor(at), f = at - j;\n        for (let ch = 0; ch < 2; ch++) {\n          const s = src[ch];\n          outs[ch][i] = hermite(s[j - 1], s[j], s[j + 1], s[j + 2], f);\n        }\n      }\n      const drop = Math.floor(at) - 1;   // keep one frame before the read position\n      for (const s of src) s.copyWithin(0, drop, len);\n      len -= drop;\n      at -= drop;\n    };\n    fm1.ex = { ...ex, web_render: (n) => render(Math.min(n >>> 0, 1024)) };\n  },\n});\n\n// SPDX-License-Identifier: MPL-2.0\n// Copyright (C) 2026 Charles Vestal\n// An fm1-base app in an AudioWorklet: app.wasm is the whole FM-1 app (web/emu/emu_web.c). Each render\n// quantum asks it for 128 frames, which runs the device's clock forward; between quanta the page's\n// input goes in and, about 30 times a second, the screen, the lights, any saved objects and what the\n// firmware said to a screen reader (fm1-reader's SysEx frames) go out.\n// An app can add its own part (APP_DIR/web/emu/app_worklet.js, loaded first): globalThis.fm1App with any of\n// load(fm1), message(fm1, m) for the page's { type: \"app\" } messages, process(fm1) before each quantum, and env:\n// functions app.wasm imports (its \"env\" imports; any other is a stub that returns 0).\n\n/** the dim controls' opacity for the dim layer's pulse of ns (APP_DIM_LEVELS, plat_dim_ns): 0.25 at 500 ns up to 1 at\n *  4,000 (a plain linear step: the page's view of the levels, not a measure of the light) */\nfunction dimOpacity(ns) {\n  const t = Math.min(4000, Math.max(500, ns));\n  return +(0.25 + 0.75 * (t - 500) / 3500).toFixed(3);\n}\n\nconst clock = globalThis.performance ? () => globalThis.performance.now() : () => Date.now();\n\nclass Fm1 extends AudioWorkletProcessor {\n  constructor() {\n    super();\n    this.ex = null;\n    this.input = null;\n    this.sentBlits = -1;\n    this.sentWrites = -1;\n    this.lastFrame = 0;\n    this.busy = 0;\n    this.frames = 0;\n    this.log = [];                                    // the session: [device ms, kind, value] (the page's \"Copy session\")\n    this.port.onmessage = (e) => this.onMessage(e.data);\n  }\n\n  async onMessage(m) {\n    if (m.type === \"load\") {\n      const now = () => BigInt(Math.round(currentTime * 1e9));\n      const wasi = {\n        clock_time_get: (id, prec, out) => {\n          new DataView(this.mem.buffer).setBigUint64(out, now(), true);\n          return 0;\n        },\n        fd_write: (fd, iov, n, out) => { new DataView(this.mem.buffer).setUint32(out, 0, true); return 0; },\n        proc_exit: () => {},\n      };\n      const stub = new Proxy(wasi, { get: (t, k) => (k in t ? t[k] : () => 0) });\n      const appEnv = (globalThis.fm1App && globalThis.fm1App.env) || {};\n      const env = new Proxy(appEnv, { get: (t, k) => (k in t ? t[k] : () => 0) });\n      const { instance } = await WebAssembly.instantiate(m.wasm, { wasi_snapshot_preview1: stub, env });\n      this.ex = instance.exports;\n      this.mem = this.ex.memory;\n      if (this.ex._initialize) this.ex._initialize();\n      this.app = globalThis.fm1App || {};\n      if (this.app.load) this.app.load(this);\n      const max = this.ex.web_store_max();\n      for (const [obj, bytes] of Object.entries(m.store || {})) {\n        const b = new Uint8Array(bytes).subarray(0, max);\n        new Uint8Array(this.mem.buffer, this.ex.web_store(+obj), b.length).set(b);\n        this.ex.web_store_set_len(+obj, b.length);\n      }\n      this.sentWrites = this.ex.web_store_writes();\n      this.ex.web_master(m.master ?? 2800);\n      this.ex.web_boot();\n      this.port.postMessage({ type: \"ready\" });\n    } else if (!this.ex) {\n      return;\n    } else if (m.type === \"buttons\") {\n      this.rec(\"b\", m.mask >>> 0);\n      this.ex.web_buttons(m.mask >>> 0);\n    } else if (m.type === \"keys\") {\n      this.rec(\"k\", m.mask >>> 0);\n      this.ex.web_keys(m.mask >>> 0);\n    } else if (m.type === \"enc\") {\n      this.rec(\"e\", [m.role, m.n | 0]);\n      this.ex.web_enc(m.role, m.n | 0);\n    } else if (m.type === \"master\") {\n      this.rec(\"m\", m.value | 0);\n      this.ex.web_master(m.value | 0);\n    } else if (m.type === \"log\") {                    // the session so far, for the page to turn into a script\n      this.port.postMessage({ type: \"log\", log: this.log, now: this.ex.web_now() >>> 0 });\n    } else if (m.type === \"sysex\") {                  // a screen reader's frame: the bytes between F0 and F7\n      const b = Uint8Array.from(m.bytes).subarray(0, 64);\n      new Uint8Array(this.mem.buffer, this.ex.web_sysex_buf(), b.length).set(b);\n      this.ex.web_sysex(b.length);\n    } else if (m.type === \"app\" && this.app.message) {\n      this.app.message(this, m);\n    }\n  }\n\n  rec(kind, v) {\n    if (this.log.length < 200000) this.log.push([this.ex.web_now() >>> 0, kind, v]);\n  }\n\n  publish() {\n    const ex = this.ex;\n    const blits = ex.web_blits();\n    const msg = { type: \"frame\", buttons: ex.web_lit_buttons() >>> 0, keys: ex.web_lit_keys() >>> 0,\n                  dimButtons: ex.web_dim_buttons() >>> 0, dimKeys: ex.web_dim_keys() >>> 0 };\n    if (ex.web_backlight) msg.backlight = ex.web_backlight() >>> 0;   // plat_backlight, 0 .. 16\n    if (ex.web_dim_ns) msg.dimOp = dimOpacity(ex.web_dim_ns() >>> 0);   // only an app with APP_DIM_LEVELS\n    if (this.frames >= 44100) {                       // the share of real time spent running the device\n      msg.load = Math.round(100 * this.busy / (this.frames / 44.1));\n      this.rec(\"l\", msg.load);\n      this.busy = this.frames = 0;\n    }\n    const transfer = [];\n    const said = ex.web_said_len();\n    if (said) {                                       // whole F0..F7 frames\n      msg.said = new Uint8Array(this.mem.buffer, ex.web_said_buf(), said).slice();\n      ex.web_said_clear();\n      transfer.push(msg.said.buffer);\n    }\n    if (blits !== this.sentBlits) {\n      this.sentBlits = blits;\n      msg.fb = new Uint16Array(this.mem.buffer, ex.web_fb(), 240 * 240).slice();\n      transfer.push(msg.fb.buffer);\n    }\n    const writes = ex.web_store_writes();\n    if (writes !== this.sentWrites) {\n      this.sentWrites = writes;\n      msg.store = {};\n      for (let o = 0; o < ex.web_nobj(); o++) {\n        const n = ex.web_store_len(o);\n        if (n >= 0) msg.store[o] = new Uint8Array(this.mem.buffer, ex.web_store(o), n).slice();\n      }\n    }\n    this.port.postMessage(msg, transfer);\n  }\n\n  process(inputs, outputs) {\n    if (!this.ex) return true;\n    const out = outputs[0];\n    const n = out[0].length;\n    const t0 = clock();\n    if (this.app.process) this.app.process(this);\n    this.ex.web_render(n);\n    this.busy += clock() - t0;\n    this.frames += n;\n    out[0].set(new Float32Array(this.mem.buffer, this.ex.web_out_l(), n));\n    if (out[1]) out[1].set(new Float32Array(this.mem.buffer, this.ex.web_out_r(), n));\n    if (currentTime - this.lastFrame >= 1 / 30) {\n      this.lastFrame = currentTime;\n      this.publish();\n    }\n    return true;\n  }\n}\n\nregisterProcessor(\"fm1\", Fm1);\n\n// SPDX-License-Identifier: MPL-2.0\n// Copyright (C) 2026 Henri David\n// Emulator part \"midi\" (fm1.toml emu = [\"midi\"]), the worklet's side: MIDI bytes from the page (whole messages, as\n// Web MIDI gives them; running status too) into the device as its USB port takes them: channel and system messages\n// as USB-MIDI packets (web_midi_in, PORT_USB), a SysEx frame whole to the app (web_sx_in, an app with APP_SYSEX;\n// dropped otherwise, as a device without a SysEx handler drops it). Out, before each render quantum: what the app\n// sent (web_out_pkts, as USB-MIDI packets; web_sx_out_*, its SysEx frames) as whole messages to the page,\n// { msgs: [Uint8Array, ...] }. The page's side is midi.js.\n\nconst PORT_USB = 0;\nconst dataLen = (s) => (s >= 0xf8 || s === 0xf6 ? 0 : s === 0xf1 || s === 0xf3 || (s & 0xe0) === 0xc0 ? 1 : 2);\nconst CIN_BYTES = [0, 0, 2, 3, 3, 1, 2, 3, 3, 3, 3, 3, 2, 2, 3, 1];   // a USB-MIDI packet's bytes by its code index\n\nfunction packet(m) {\n  const s = m[0];\n  const cin = s < 0xf0 ? s >> 4 : s >= 0xf8 ? 0xf : s === 0xf2 ? 3 : s === 0xf6 ? 5 : 2;\n  return (cin | s << 8 | (m[1] || 0) << 16 | (m[2] || 0) << 24) >>> 0;\n}\n\n// the bytes in: SysEx collected, channel messages with running status, real time anywhere\nlet sx = null, status = 0, cur = [];\nfunction feed(fm1, bytes) {\n  const ex = fm1.ex;\n  for (const b of bytes) {\n    if (b >= 0xf8) { ex.web_midi_in(PORT_USB, packet([b])); continue; }\n    if (b === 0xf0) { sx = [b]; continue; }\n    if (sx) {\n      if (b < 0x80 || b === 0xf7) {\n        sx.push(b);\n        if (b === 0xf7) { sysexIn(ex, sx); sx = null; }\n        continue;\n      }\n      sx = null;                            // (a status byte inside: the frame is lost, the status taken)\n    }\n    if (b & 0x80) {\n      if (b === 0xf7) continue;\n      status = b < 0xf0 ? b : 0;\n      cur = [b];\n    } else if (cur.length) {\n      cur.push(b);\n    } else if (status) {\n      cur = [status, b];\n    } else {\n      continue;\n    }\n    if (cur.length === 1 + dataLen(cur[0])) { ex.web_midi_in(PORT_USB, packet(cur)); cur = []; }\n  }\n}\nfunction sysexIn(ex, frame) {\n  if (!ex.web_sx_in || frame.length > ex.web_sx_in_max()) return;\n  new Uint8Array(ex.memory.buffer, ex.web_sx_in_buf(), frame.length).set(frame);\n  ex.web_sx_in(frame.length);\n}\n\n// the bytes out: packets (a SysEx in packets too, CIN 4..7) and the app's frames, as whole messages\nlet osx = null;\nfunction drain(fm1) {\n  const ex = fm1.ex, msgs = [];\n  const n = ex.web_out_n();\n  if (n) {\n    const pk = new Uint32Array(ex.memory.buffer, ex.web_out_pkts(), n);\n    for (const p of pk) {\n      const cin = p & 0xf, bytes = [p >> 8 & 0xff, p >> 16 & 0xff, p >>> 24].slice(0, CIN_BYTES[cin]);\n      if (cin >= 4 && cin <= 7) {\n        for (const b of bytes) {\n          if (b === 0xf0) osx = [];\n          if (osx) osx.push(b);\n          if (b === 0xf7 && osx) { msgs.push(Uint8Array.from(osx)); osx = null; }\n        }\n      } else if (bytes.length) {\n        msgs.push(Uint8Array.from(bytes));\n      }\n    }\n    ex.web_out_clear();\n  }\n  if (ex.web_sx_out_len && ex.web_sx_out_len()) {\n    const all = new Uint8Array(ex.memory.buffer, ex.web_sx_out_buf(), ex.web_sx_out_len());\n    for (let at = 0; at < all.length;) {\n      let k = at + 1;\n      while (k < all.length && all[k] !== 0xf7 && all[k] !== 0xf0) k++;\n      const end = k < all.length && all[k] === 0xf7 ? k + 1 : k;   // (a frame cut short: up to the next F0)\n      if (all[end - 1] === 0xf7) msgs.push(all.slice(at, end));\n      at = end;\n    }\n    ex.web_sx_out_clear();\n  }\n  if (msgs.length) fm1.part(\"midi\", { msgs }, msgs.map((m) => m.buffer));\n}\n\nfm1Part({\n  name: \"midi\",\n  message(fm1, m) { if (m.data) feed(fm1, m.data); },\n  process(fm1) { drain(fm1); },\n});\n\n// SPDX-License-Identifier: MPL-2.0\n// Copyright (C) 2026 Henri David\n// Emulator part \"data\" (fm1.toml emu = [\"data\"]), the worklet's side: the data area (plat_data and its windows,\n// web_data: what an app keeps beyond its saved objects, as on the FM-1's flash) put back before the device boots\n// from what the page kept, and sent to the page when it changed, looked at every 2 s of the page's time and when the\n// page asks ({ flush: 1 }); { dump: 1 } sends it as it is, changed or not ({ dump: 1 } back). The page's side is\n// data.js.\n\nconst EVERY_S = 2;\nlet snap = null, lastLook = 0;\n\nfunction area(ex) {\n  return new Uint8Array(ex.memory.buffer, ex.web_data(), ex.web_data_len());\n}\nfunction changed(now) {                  // (a word at a time where it can)\n  if (now.byteOffset & 3 || now.length & 3) return now.some((v, i) => v !== snap[i]);\n  const a = new Uint32Array(now.buffer, now.byteOffset, now.length >> 2), b = new Uint32Array(snap.buffer);\n  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return true;\n  return false;\n}\nfunction send(fm1, always, extra = {}) {\n  const now = area(fm1.ex);\n  if (!always && !changed(now)) return;\n  snap.set(now);\n  const copy = now.slice();\n  fm1.part(\"data\", { ...extra, data: copy.buffer, base: fm1.ex.web_data_base() }, [copy.buffer]);\n}\n\nfm1Part({\n  name: \"data\",\n  load(fm1, { kept, put }) {\n    if (!fm1.ex.web_data) return;        // (built without FM1B_EMU_DATA)\n    const now = area(fm1.ex);\n    if (kept instanceof ArrayBuffer && kept.byteLength === now.length) now.set(new Uint8Array(kept));\n    snap = now.slice();\n    for (const p of put) { now.fill(0xFF, p.off, p.off + p.cap); now.set(p.img, p.off); }\n  },\n  message(fm1, m) {\n    if (snap && (m.flush || m.dump)) send(fm1, !!m.dump, m.dump ? { dump: 1 } : {});\n  },\n  process(fm1) {\n    if (!snap || currentTime - lastLook < EVERY_S) return;\n    lastLook = currentTime;\n    send(fm1, false);\n  },\n});\n";
 async function wasmBytes() { const f = "fw/wasp.wasm", r = await fetch(f); if (!r.ok) throw new Error(f + ": HTTP " + r.status); return await r.arrayBuffer(); }
 function workletUrl() { return "data:text/javascript;base64," + btoa(unescape(encodeURIComponent(WORKLET_SRC))); }
 </script>
@@ -3895,6 +3899,15 @@ const VOX = (() => {
     new DataView(b.buffer).setUint32(12, crc32(b.subarray(16)), true);
     return b;
   }
+  /* the emulator's data area as the page kept it (from ZONE_AT[0] on; null: none yet) -> each zone's banks */
+  function zonesOf(area) {
+    return ZONE_AT.map((at, z) => {
+      const a = area && area.byteLength ? new Uint8Array(area).subarray(at - ZONE_AT[0], at - ZONE_AT[0] + ZONE_CAP[z]) : null;
+      return a && a.length >= 16 && readBank(a) ? splitBank(a) : [];
+    });
+  }
+  /* zone z holding these, for the worklet to lay down before the device starts: { off (in the area), cap, img } */
+  const zonePut = (list, z) => ({ off: ZONE_AT[z] - ZONE_AT[0], cap: ZONE_CAP[z], img: list.length ? atFix(mergeBanks(list), z) : new Uint8Array(0) });
   function bankBytes(list) {
     let d = 0;
     for (const one of list) { d += (4 - d % 4) % 4; d += new DataView(one.buffer, one.byteOffset, one.byteLength).getUint32(16 + 28, true); }
@@ -3974,7 +3987,7 @@ const VOX = (() => {
   }
 
   return { _cand: candidates, capBars, MAX_BARS, prepare, slices, detectBpm, slicesTimed, buildBank, readBank, splitBank, mergeBanks, bankBytes, adpcmDecode, link, pack7, unpack7, cleanName, barsOf,
-           ZONE_CAP, MAX_ZONE, NSL, BANK_VOICE, BANK_VTEMPO, timedBars };
+           ZONE_CAP, MAX_ZONE, zonesOf, zonePut, NSL, BANK_VOICE, BANK_VTEMPO, timedBars };
 })();
 if (typeof module !== "undefined") module.exports = VOX;
 
@@ -4352,6 +4365,7 @@ const VOXUI = (() => {
     cv.addEventListener("dragleave", () => cv.classList.remove("over"));
     cv.addEventListener("drop", (e) => { e.preventDefault(); cv.classList.remove("over"); if (e.dataTransfer.files[0]) load(e.dataTransfer.files[0]); });
     new ResizeObserver(draw).observe(cv);
+    addEventListener("resize", draw);              /* (the language changed: i18n.js, its words in the picture) */
   }
 
   /* ---------------------------------------------------------------- the 16 pads */
@@ -4400,6 +4414,23 @@ const VOXUI = (() => {
   let chain = Promise.resolve();
   const inTurn = (f) => { const p = chain.then(f, f); chain = p.catch(() => {}); return p; };   /* (two at once took each other's answers) */
   const put = (...a) => inTurn(() => putNow(...a));
+  /* items into zones (each its banks), names in drop taken out, the first one where `at` was: { touched zones, left out } */
+  function fit(zones, items, drop, at) {
+    const names = new Set([...items.map((it) => it.name), ...(drop || [])]), touched = new Set(), left = [];
+    let spot = null;
+    if (at) zones.forEach((list, z) => { const i = list.findIndex((one) => VOX.readBank(one).name === at); if (i >= 0) spot = [z, i]; });
+    zones.forEach((list, z) => { for (let i = list.length - 1; i >= 0; i--) if (names.has(VOX.readBank(list[i]).name)) { list.splice(i, 1); touched.add(z); } });
+    for (const it of [...items].sort((x, y) => y.bank.length - x.bank.length)) {   /* (the largest first: they pack better) */
+      if (spot && zones[spot[0]].length < VOX.MAX_ZONE && VOX.bankBytes([...zones[spot[0]], it.bank]) <= VOX.ZONE_CAP[spot[0]]) {
+        zones[spot[0]].splice(spot[1], 0, it.bank); touched.add(spot[0]); spot = null; continue;
+      }
+      const z = zones.findIndex((list, i) => list.length < VOX.MAX_ZONE && VOX.bankBytes([...list, it.bank]) <= VOX.ZONE_CAP[i]);
+      if (z < 0) { left.push(it.name); continue; }
+      zones[z].push(it.bank);
+      touched.add(z);
+    }
+    return { touched, left };
+  }
   async function putNow(where, many, quiet, drop, at) {   /* (drop: names taken off the device as well; at: the name whose place the first one takes) */
     const items = many || (bank ? [{ name: cur.name, bank }] : []);
     if (!items.length && !(drop && drop.length)) return false;
@@ -4413,22 +4444,7 @@ const VOXUI = (() => {
       const zones = [];
       for (let z = 0; z < inf.zones.length; z++)
         zones.push(inf.zones[z].n ? await L.readZone(z, inf.zones[z].size, (p) => { bar.style.width = (p * 30).toFixed(0) + "%"; say("Lese, was schon drauf ist … " + Math.round(p * 100) + " %"); }) : []);
-      const names = new Set([...items.map((it) => it.name), ...(drop || [])]);
-      const touched = new Set();
-      let spot = null;
-      if (at) zones.forEach((list, z) => { const i = list.findIndex((one) => VOX.readBank(one).name === at); if (i >= 0) spot = [z, i]; });
-      zones.forEach((list, z) => { for (let i = list.length - 1; i >= 0; i--) if (names.has(VOX.readBank(list[i]).name)) { list.splice(i, 1); touched.add(z); } });
-      const order = [...items].sort((x, y) => y.bank.length - x.bank.length);   /* (the largest first: they pack better) */
-      const left = [];
-      for (const it of order) {
-        if (spot && zones[spot[0]].length < VOX.MAX_ZONE && VOX.bankBytes([...zones[spot[0]], it.bank]) <= VOX.ZONE_CAP[spot[0]]) {
-          zones[spot[0]].splice(spot[1], 0, it.bank); touched.add(spot[0]); spot = null; continue;
-        }
-        const z = zones.findIndex((list, i) => list.length < VOX.MAX_ZONE && VOX.bankBytes([...list, it.bank]) <= VOX.ZONE_CAP[i]);
-        if (z < 0) { left.push(it.name); continue; }
-        zones[z].push(it.bank);
-        touched.add(z);
-      }
+      const { touched, left } = fit(zones, items, drop, at);
       if (items.length && left.length === items.length)
         throw new Error("Kein Platz mehr: beide Speicherplätze sind voll (je 4 Samples, 140 und 92 KB). Lösche oben eins.");
       const zs = [...touched].sort();
@@ -4559,7 +4575,19 @@ const VOXUI = (() => {
     await change([{ name: n, bank }], old ? [old] : [], old || null, (old && old !== n ? `${old} durch ${n} ersetzt.` : old ? `${n} ersetzt.` : `${n} hinzugefügt.`) + unsure);
   }
   /* the emulator's start: what is still to do for it, then what it holds */
-  let autoT = null;
+  let autoT = null, laid = false;
+  /* before the emulator starts (its data area as kept, or none): what is still to do for it, laid down with it. Written
+   * over SysEx after the start it took 20 s and waited for STOP: PLAY pressed first, VOICE stayed empty (23 Dec 2026) */
+  function beforeEmu(kept) {
+    laid = false;
+    if (!SET.todo || !SET.items) return [];
+    try {
+      const zones = VOX.zonesOf(kept), { touched, left } = fit(zones, SET.items, SET.drop);
+      if (left.length) return [];                /* (no room: the way over SysEx says so) */
+      laid = true;
+      return [...touched].map((z) => VOX.zonePut(zones[z], z));
+    } catch (e) { return []; }
+  }
   function autoLoad(tries) {
     clearTimeout(autoT);
     if (!links.emu || tries > 12) return;
@@ -4567,16 +4595,19 @@ const VOXUI = (() => {
       try {
         const inf = await inTurn(() => links.emu.info());
         if (SET.todo) {
-          if (inf.playing) return autoLoad(tries + 1);
           const first = SET.drop.includes(OLD_PRE[0]);
-          if (!await put("emu", SET.items, true, SET.drop)) return autoLoad(tries + 1);
+          if (laid && inf.zones.reduce((n, z) => n + z.n, 0) >= SET.items.length) laid = false;   /* (there since the start) */
+          else {
+            if (inf.playing) return autoLoad(tries + 1);
+            if (!await put("emu", SET.items, true, SET.drop)) return autoLoad(tries + 1);
+          }
           SET.todo = false; SET.drop = []; setSave();
           try { localStorage.setItem("vx.pre.auto3", "1"); } catch (e) {}
           say(first ? "Die Vocals sind im Emulator. HOME bis zum Tab VOICE, PLAY drücken." : "Deine Vocals sind im Emulator. HOME bis zum Tab VOICE, PLAY drücken.");
         }
         await list_("emu");
       } catch (e) { autoLoad(tries + 1); }
-    }, tries ? 3000 : 4500);
+    }, tries ? 3000 : laid ? 500 : 4500);
   }
   const list_ = (where) => inTurn(() => listNow(where));
   async function listNow(where) {                /* what the device holds of yours */
@@ -4636,6 +4667,7 @@ const VOXUI = (() => {
   return {
     init,
     /* the emulator switched on: send(bytes) writes a SysEx frame into it; ok: its firmware takes them */
+    beforeEmu,
     attachEmu(send, ok) {
       emuOk = !!ok;
       links.emu = ok ? VOX.link(send) : null;
@@ -5496,6 +5528,53 @@ for (const lbl of ["OCT-", "OCT+", ...ROW1, ...ROW2])
   hit(buttons[lbl], gButtons, { role: "button", "aria-label": buttons[lbl].name, "aria-pressed": "false"});
 BLACK_K.forEach((n) => hit(keys[n], gBlack, { role: "button", "aria-label": keys[n].name, "aria-pressed": "false" }));
 WHITE_K.forEach((n) => hit(keys[n], gWhite, { role: "button", "aria-label": keys[n].name, "aria-pressed": "false" }));
+/* The FM-1 on a phone held upright (23 Dec 2026): its panel was cut off at the right, PLAY and KNOB1-4 out of sight. Under
+ * 620 px the same drawing is set in a tall frame: the screen large with a knob column each side, KNOB1-4, the buttons, the
+ * white keys in two rows of eight. Only places and sizes change; every control stays the one it was */
+{
+  const W = 1000, H = 1690, PITCH = 120, KW = 104, X0 = 20;
+  const back = [...svg.children].filter((e) => e.tagName === "rect");   /* body, OCT's tray, bezel, buttons' tray, keybed */
+  const BACK = [[4, 4, 992, H - 8, 56], null, [220, 30, 560, 560, 40], [12, 764, 976, 296, 26], [12, 1072, 976, 600, 26]];
+  const at = new Map();                          /* a control: [x, y of its middle, scale] */
+  const knobAt = (k, x, y, s = 1.7) => at.set(k, [x - k.x * s, y - k.y * s, s]);
+  knobAt(knobs.MASTER, 112, 130); knobAt(knobs.PRESETS, 112, 335); knobAt(knobs.SELECT, 888, 130); knobAt(knobs.ALGORITHM, 888, 335);
+  for (let i = 0; i < 4; i++) knobAt(knobs["KNOB" + (i + 1)], 140 + 240 * i, 700, 1.9);
+  const face = (c) => c.g.querySelector("rect"), num = (e, a) => +e.getAttribute(a);
+  const btnAt = (label, x, y, s) => { const r = face(buttons[label]); at.set(buttons[label], [x - num(r, "x") * s, y - num(r, "y") * s, s]); };
+  btnAt("OCT-", 26, 470, 2.1); btnAt("OCT+", 802, 470, 2.1);
+  [ROW1, ROW2].forEach((row, q) => row.forEach((l, i) => btnAt(l, 30 + 160 * i, 780 + 140 * q, 2.6)));
+  const keyAt = new Map();                       /* a key's face: x, y, width, height */
+  WHITE_K.forEach((k, i) => keyAt.set(keys[k], [X0 + (i % 8) * PITCH + (PITCH - KW) / 2, i < 8 ? 1200 : 1498, KW, 158]));
+  [0, 1, 2, 4, 5, 7, 8, 9, 11, 12, 14].forEach((a, i) => {   /* (the one between the rows: at the first row's end) */
+    const x = Math.min(X0 + (a % 8 + 1) * PITCH - KW / 2, X0 + 8 * PITCH - KW - (PITCH - KW) / 2);
+    keyAt.set(keys[BLACK_K[i]], [x, a < 8 ? 1088 : 1386, KW, 96]);
+  });
+  const set = (e, v) => ["x", "y", "width", "height", "rx"].forEach((a, i) => e.setAttribute(a, v[i]));
+  const was = new Map([...back, ...keys.map(face)].map((e) => [e, ["x", "y", "width", "height", "rx"].map((a) => num(e, a))]));
+  const place = (c, x, y, w, h, vw, vh) => Object.assign(c.hit.style, { left: `${x / vw * 100}%`, top: `${y / vh * 100}%`, width: `${w / vw * 100}%`, height: `${h / vh * 100}%` });
+  const tall = matchMedia("(max-width: 620px)");
+  const layPanel = () => {
+    const t = tall.matches, h = t ? H : 640;
+    $("device").classList.toggle("tall", t);
+    svg.setAttribute("viewBox", `0 0 ${W} ${h}`);
+    back.forEach((e, i) => { e.style.display = t && !BACK[i] ? "none" : ""; set(e, t && BACK[i] || was.get(e)); });
+    for (const [c, [x, y, s]] of at) {
+      const b = c.g.getBBox();                   /* (its own transform not in it) */
+      if (t) {
+        c.g.setAttribute("transform", `translate(${x} ${y}) scale(${s})`);
+        const m = c.name.startsWith("OCT") ? 18 : 0;   /* (OCT is flat: more to touch above and below) */
+        place(c, b.x * s + x, b.y * s + y - m, b.width * s, b.height * s + 2 * m, W, h);
+      } else { c.g.removeAttribute("transform"); place(c, b.x, b.y, b.width, b.height, W, h); }
+    }
+    for (const [c, k] of keyAt) {
+      const v = t ? [...k, 40] : was.get(face(c));
+      set(face(c), v);
+      place(c, v[0], v[1], v[2], v[3], W, h);
+    }
+  };
+  tall.addEventListener("change", layPanel);
+  layPanel();
+}
 
 // ---------------------------------------------------------------- state and input
 let node = null, gain = null, btnMask = 0, keyMask = 0, latched = 0, keyLatched = 0;   // latched: held down until pressed again
@@ -5811,7 +5890,7 @@ $("speak").addEventListener("toggle", () => { prefs.speakOpen = $("speak").open;
 if (["sr", "voice", "off"].includes(prefs.speak)) document.querySelector(`input[name="speak"][value="${prefs.speak}"]`).checked = true;
 let helloTimer = null, heard = false, said = false, words = [], wordsReady = null, chain = Promise.resolve();
 let spoken = (s) => s, tts = null, ttsReady = null, last = null, liveFlip = false, keeping = 0;
-const wordsLib = import("./reader/words.js").then((m) => { spoken = m.spoken; return m; }).catch(() => null);
+const wordsLib = Promise.resolve(null);
 function sysex(bytes) { send({ type: "sysex", bytes }); }
 function readerOn() {
   if (!node || helloTimer || speakMode() === "off") return;
@@ -5974,7 +6053,7 @@ async function switchOn() {
     if (appPart && appPart.attach) appPart.attach({ node, ac, status: (t) => showAlert(t) });
     let kept;
     try { kept = await vxData.get(STORE_KEY); } catch { /* none kept */ }
-    node.port.postMessage({ type: "load", wasm, store: loadStore(), master, parts: { data: kept } }, [wasm]);
+    node.port.postMessage({ type: "load", wasm, store: loadStore(), master, parts: { data: { kept, put: VOXUI.beforeEmu(kept) } } }, [wasm]);
     await ready;
     await ac.resume();
     $("start").hidden = true;
@@ -6049,6 +6128,7 @@ const EN = {
 "Ein eigener Tab": "A tab of its own",
 "neben VOICE: SLICER, DELAY, FILTER und CRUSH nur für die Stimme.": "next to VOICE: SLICER, DELAY, FILTER and CRUSH for the voice alone.",
 "Acht Filter:": "Eight filters:",
+"Merkmal": "Feature",
 "SWEEP, LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA und VOWEL. ALGORITHM wählt, K3 stellt die Stärke ein.": "SWEEP, LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA and VOWEL. ALGORITHM picks, K3 sets how strong.",
 "Sicherer:": "Safer:",
 "Die Seite VOICE berechnet ihre Wellenform jetzt anders. Eine mögliche Ursache für Abstürze ist damit weg.": "The VOICE page works out its waveform in a new way. That removes a possible cause of crashes.",
@@ -6117,7 +6197,7 @@ const EN = {
 "Wespenkopf in Pixelgrafik, das Startbild von Wasptribe": "Wasp head in pixel art, Wasptribe's start screen",
 "Effekte": "Effects",
 "Original anhören": "Hear the original",
-"Pepp dein Sample auf, bevor es aufs FM-1 geht. Antippen und hören, danach mit den Reglern feiner einstellen.": "Spice up your sample before it goes to the FM-1. Tap and listen, then fine-tune with the sliders.",
+"Wähl oben ein Sample und pepp es auf, bevor es aufs FM-1 geht. Antippen und hören, danach mit den Reglern feiner einstellen.": "Choose a sample above and spice it up before it goes to the FM-1. Tap and listen, then fine-tune with the sliders.",
 "Sauber": "Clean",
 "Dämon": "Demon",
 "Hoch": "High",
@@ -6265,7 +6345,7 @@ const PARTS = [[" Der Emulator übernimmt es beim Einschalten.", " The emulator 
 ["Kein MIDI mit SysEx hier: Chrome oder Edge nehmen und erlauben.", "No MIDI with SysEx here: use Chrome or Edge and allow it."], ["Kein FM-1 gefunden: per USB anschließen und WASP CHOPPER starten.", "No FM-1 found: connect it by USB and start WASP CHOPPER."], ["Erst den Emulator einschalten.", "Switch the emulator on first."], [/^Lese (.*) …/, "Reading $1 …"]];
 /* what the emulator says in English */
 const DE = {
-"Turn your phone sideways for bigger controls.": "Dreh dein Handy quer, dann sind die Regler größer.", "Switch on": "Einschalten", "Starting…": "Startet …", "On.": "An.", "Off.": "Aus.", "Off. Sound starts when you switch it on.": "Aus. Der Ton startet beim Einschalten.", "Mute": "Stumm", "Keyboard shortcuts": "Tastenkürzel",
+"Turn your phone sideways to see the FM-1 as it is.": "Dreh dein Handy quer, dann siehst du das FM-1 wie in echt.", "Switch on": "Einschalten", "Starting…": "Startet …", "On.": "An.", "Off.": "Aus.", "Off. Sound starts when you switch it on.": "Aus. Der Ton startet beim Einschalten.", "Mute": "Stumm", "Keyboard shortcuts": "Tastenkürzel",
 "Copy session": "Session kopieren", "Copied": "Kopiert", "Select and copy below": "Unten markieren und kopieren", "Copy what you played as a script for the simulator, to report a problem": "Kopiert, was du gespielt hast, als Skript für den Simulator, um ein Problem zu melden", "Factory reset": "Alles zurücksetzen", "Press again to forget everything": "Noch einmal drücken: alles löschen", "Forget what was saved and start again from the factory settings": "Löscht alles Gespeicherte und startet mit den Werkseinstellungen neu",
 "Tab moves through the knobs, the buttons, the black keys and the white keys. Arrow keys turn a knob, Page Up and Page Down faster. Space or Enter holds a button or key down while you hold it; Shift and Enter keeps it down until you press it again (with a mouse: Shift-click or right-click).": "Tab geht durch die Regler, die Knöpfe, die schwarzen und die weißen Tasten. Pfeiltasten drehen einen Regler, Bild auf und Bild ab schneller. Leertaste oder Enter hält einen Knopf oder eine Taste, solange du drückst; Umschalt und Enter hält sie fest, bis du noch einmal drückst (mit der Maus: Umschalt-Klick oder Rechtsklick).",
 "Screen Reader": "Screenreader", "Output": "Output", "System screen reader": "Screenreader des Systems", "Built-in voice": "Eingebaute Stimme", "Off": "Aus", "Read whole screen": "Ganzen Bildschirm vorlesen", "Repeat last": "Letztes wiederholen", "Output level": "Ausgangspegel", "FX rack sections": "Bereiche des FX-Racks",

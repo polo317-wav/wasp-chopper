@@ -420,6 +420,15 @@ const VOX = (() => {
     new DataView(b.buffer).setUint32(12, crc32(b.subarray(16)), true);
     return b;
   }
+  /* the emulator's data area as the page kept it (from ZONE_AT[0] on; null: none yet) -> each zone's banks */
+  function zonesOf(area) {
+    return ZONE_AT.map((at, z) => {
+      const a = area && area.byteLength ? new Uint8Array(area).subarray(at - ZONE_AT[0], at - ZONE_AT[0] + ZONE_CAP[z]) : null;
+      return a && a.length >= 16 && readBank(a) ? splitBank(a) : [];
+    });
+  }
+  /* zone z holding these, for the worklet to lay down before the device starts: { off (in the area), cap, img } */
+  const zonePut = (list, z) => ({ off: ZONE_AT[z] - ZONE_AT[0], cap: ZONE_CAP[z], img: list.length ? atFix(mergeBanks(list), z) : new Uint8Array(0) });
   function bankBytes(list) {
     let d = 0;
     for (const one of list) { d += (4 - d % 4) % 4; d += new DataView(one.buffer, one.byteOffset, one.byteLength).getUint32(16 + 28, true); }
@@ -499,6 +508,6 @@ const VOX = (() => {
   }
 
   return { _cand: candidates, capBars, MAX_BARS, prepare, slices, detectBpm, slicesTimed, buildBank, readBank, splitBank, mergeBanks, bankBytes, adpcmDecode, link, pack7, unpack7, cleanName, barsOf,
-           ZONE_CAP, MAX_ZONE, NSL, BANK_VOICE, BANK_VTEMPO, timedBars };
+           ZONE_CAP, MAX_ZONE, zonesOf, zonePut, NSL, BANK_VOICE, BANK_VTEMPO, timedBars };
 })();
 if (typeof module !== "undefined") module.exports = VOX;

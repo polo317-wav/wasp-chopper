@@ -13,6 +13,16 @@ m = re.match(r'const WORKLET_SRC = (".*");\s*$', lines[i[0]])
 wsrc = json.loads(m.group(1))
 for part in ('midi_worklet.js', 'data_worklet.js'):
     wsrc += '\n' + open('/home/claude/fm1base/web/emu/parts/' + part).read()
+# (WASP: the vocals still to load, laid into the data area before the device starts: vox_ui.js beforeEmu; after snap, so the page keeps them)
+wsrc = once(wsrc, '''  load(fm1, kept) {
+    if (!fm1.ex.web_data) return;        // (built without FM1B_EMU_DATA)
+''', '''  load(fm1, { kept, put }) {
+    if (!fm1.ex.web_data) return;        // (built without FM1B_EMU_DATA)
+''')
+wsrc = once(wsrc, '''    snap = now.slice();
+  },''', '''    snap = now.slice();
+    for (const p of put) { now.fill(0xFF, p.off, p.off + p.cap); now.set(p.img, p.off); }
+  },''')
 lines[i[0]] = 'const WORKLET_SRC = ' + json.dumps(wsrc) + ';'
 # 2. the firmware
 j = [k for k, l in enumerate(lines) if l.startswith('const WASM_FW_B64 = "')]
@@ -35,6 +45,12 @@ out = once(out, '# BASEFW emulator session', '# WASP CHOPPER emulator session')
 out = once(out, '  <h1>BASEFW</h1>', '  <h1>WASP CHOPPER</h1>')
 m = re.search(r'<meta name="description" content="[^"]*">', out); out = out.replace(m.group(0), '<meta name="description" content="WASP CHOPPER von DJ Poloch 23: Firmware für das M-VAVE FM-1. Im Browser ausprobieren, eigene Vocals choppen, aufs Gerät spielen."><link rel="canonical" href="https://polo317-wav.github.io/wasp-chopper/emulator/"><meta property="og:type" content="website"><meta property="og:title" content="WASP CHOPPER"><meta property="og:description" content="Firmware für das M-VAVE FM-1 von DJ Poloch 23: Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals."><meta property="og:url" content="https://polo317-wav.github.io/wasp-chopper/emulator/"><meta property="og:image" content="https://raw.githubusercontent.com/polo317-wav/wasp-chopper/main/firmware/docs/img/wasp_card.png"><meta name="twitter:card" content="summary">')
 out = once(out, '<label class="keys">Firmware <select id="firmware"><option value="basefw">BASEFW</option><option value="loaf">LOAF BREAKER 0.9.137</option></select></label>', '')
+# the panel on a phone held upright (phone_panel.js)
+out = once(out, 'Turn your phone sideways for bigger controls.', 'Turn your phone sideways to see the FM-1 as it is.')
+_w = 'WHITE_K.forEach((n) => hit(keys[n], gWhite, { role: "button", "aria-label": keys[n].name, "aria-pressed": "false" }));'
+out = once(out, _w, _w + '\n' + open(B + 'phone_panel.js', encoding='utf-8').read().rstrip())
+# (fm1-reader is not on this site: asking for its words was a 404 on every visit)
+out = once(out, 'import("./reader/words.js").then((m) => { spoken = m.spoken; return m; }).catch(() => null)', 'Promise.resolve(null)')
 # the rack's look (rack_look.js, rack_look.css)
 out = once(out, 'function buildRackUI(root, state, hooks) {', open(B + 'rack_look.js').read() + '\nfunction buildRackUI(root, state, hooks) {')
 out = once(out, '    input.addEventListener("dblclick", () => state.set(key, c.def));', '    input.addEventListener("dblclick", () => state.set(key, c.def));\n    const knob = rackKnob(input, c);')
@@ -98,7 +114,7 @@ out = once(out, '        } else if (m.type === "app" && appPart && appPart.messa
 out = once(out, '    node.port.postMessage({ type: "load", wasm, store: loadStore(), master }, [wasm]);',
            '''    let kept;
     try { kept = await vxData.get(STORE_KEY); } catch { /* none kept */ }
-    node.port.postMessage({ type: "load", wasm, store: loadStore(), master, parts: { data: kept } }, [wasm]);''')
+    node.port.postMessage({ type: "load", wasm, store: loadStore(), master, parts: { data: { kept, put: VOXUI.beforeEmu(kept) } } }, [wasm]);''')
 out = once(out, '    readerOn();\n    knobs.MASTER.hit.focus();',
            '    readerOn();\n    VOXUI.attachEmu((b) => node.port.postMessage({ type: "app", part: "midi", data: b }), FIRMWARE === "loaf");\n    knobs.MASTER.hit.focus();')
 out = once(out, '    try { localStorage.removeItem(STORE_KEY); } catch {}\n    location.reload();',

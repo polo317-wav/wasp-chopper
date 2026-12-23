@@ -267,6 +267,7 @@ const VOXUI = (() => {
     cv.addEventListener("dragleave", () => cv.classList.remove("over"));
     cv.addEventListener("drop", (e) => { e.preventDefault(); cv.classList.remove("over"); if (e.dataTransfer.files[0]) load(e.dataTransfer.files[0]); });
     new ResizeObserver(draw).observe(cv);
+    addEventListener("resize", draw);              /* (the language changed: i18n.js, its words in the picture) */
   }
 
   /* ---------------------------------------------------------------- the 16 pads */
@@ -315,6 +316,23 @@ const VOXUI = (() => {
   let chain = Promise.resolve();
   const inTurn = (f) => { const p = chain.then(f, f); chain = p.catch(() => {}); return p; };   /* (two at once took each other's answers) */
   const put = (...a) => inTurn(() => putNow(...a));
+  /* items into zones (each its banks), names in drop taken out, the first one where `at` was: { touched zones, left out } */
+  function fit(zones, items, drop, at) {
+    const names = new Set([...items.map((it) => it.name), ...(drop || [])]), touched = new Set(), left = [];
+    let spot = null;
+    if (at) zones.forEach((list, z) => { const i = list.findIndex((one) => VOX.readBank(one).name === at); if (i >= 0) spot = [z, i]; });
+    zones.forEach((list, z) => { for (let i = list.length - 1; i >= 0; i--) if (names.has(VOX.readBank(list[i]).name)) { list.splice(i, 1); touched.add(z); } });
+    for (const it of [...items].sort((x, y) => y.bank.length - x.bank.length)) {   /* (the largest first: they pack better) */
+      if (spot && zones[spot[0]].length < VOX.MAX_ZONE && VOX.bankBytes([...zones[spot[0]], it.bank]) <= VOX.ZONE_CAP[spot[0]]) {
+        zones[spot[0]].splice(spot[1], 0, it.bank); touched.add(spot[0]); spot = null; continue;
+      }
+      const z = zones.findIndex((list, i) => list.length < VOX.MAX_ZONE && VOX.bankBytes([...list, it.bank]) <= VOX.ZONE_CAP[i]);
+      if (z < 0) { left.push(it.name); continue; }
+      zones[z].push(it.bank);
+      touched.add(z);
+    }
+    return { touched, left };
+  }
   async function putNow(where, many, quiet, drop, at) {   /* (drop: names taken off the device as well; at: the name whose place the first one takes) */
     const items = many || (bank ? [{ name: cur.name, bank }] : []);
     if (!items.length && !(drop && drop.length)) return false;
@@ -328,22 +346,7 @@ const VOXUI = (() => {
       const zones = [];
       for (let z = 0; z < inf.zones.length; z++)
         zones.push(inf.zones[z].n ? await L.readZone(z, inf.zones[z].size, (p) => { bar.style.width = (p * 30).toFixed(0) + "%"; say("Lese, was schon drauf ist … " + Math.round(p * 100) + " %"); }) : []);
-      const names = new Set([...items.map((it) => it.name), ...(drop || [])]);
-      const touched = new Set();
-      let spot = null;
-      if (at) zones.forEach((list, z) => { const i = list.findIndex((one) => VOX.readBank(one).name === at); if (i >= 0) spot = [z, i]; });
-      zones.forEach((list, z) => { for (let i = list.length - 1; i >= 0; i--) if (names.has(VOX.readBank(list[i]).name)) { list.splice(i, 1); touched.add(z); } });
-      const order = [...items].sort((x, y) => y.bank.length - x.bank.length);   /* (the largest first: they pack better) */
-      const left = [];
-      for (const it of order) {
-        if (spot && zones[spot[0]].length < VOX.MAX_ZONE && VOX.bankBytes([...zones[spot[0]], it.bank]) <= VOX.ZONE_CAP[spot[0]]) {
-          zones[spot[0]].splice(spot[1], 0, it.bank); touched.add(spot[0]); spot = null; continue;
-        }
-        const z = zones.findIndex((list, i) => list.length < VOX.MAX_ZONE && VOX.bankBytes([...list, it.bank]) <= VOX.ZONE_CAP[i]);
-        if (z < 0) { left.push(it.name); continue; }
-        zones[z].push(it.bank);
-        touched.add(z);
-      }
+      const { touched, left } = fit(zones, items, drop, at);
       if (items.length && left.length === items.length)
         throw new Error("Kein Platz mehr: beide Speicherplätze sind voll (je 4 Samples, 140 und 92 KB). Lösche oben eins.");
       const zs = [...touched].sort();
@@ -474,7 +477,19 @@ const VOXUI = (() => {
     await change([{ name: n, bank }], old ? [old] : [], old || null, (old && old !== n ? `${old} durch ${n} ersetzt.` : old ? `${n} ersetzt.` : `${n} hinzugefügt.`) + unsure);
   }
   /* the emulator's start: what is still to do for it, then what it holds */
-  let autoT = null;
+  let autoT = null, laid = false;
+  /* before the emulator starts (its data area as kept, or none): what is still to do for it, laid down with it. Written
+   * over SysEx after the start it took 20 s and waited for STOP: PLAY pressed first, VOICE stayed empty (23 Dec 2026) */
+  function beforeEmu(kept) {
+    laid = false;
+    if (!SET.todo || !SET.items) return [];
+    try {
+      const zones = VOX.zonesOf(kept), { touched, left } = fit(zones, SET.items, SET.drop);
+      if (left.length) return [];                /* (no room: the way over SysEx says so) */
+      laid = true;
+      return [...touched].map((z) => VOX.zonePut(zones[z], z));
+    } catch (e) { return []; }
+  }
   function autoLoad(tries) {
     clearTimeout(autoT);
     if (!links.emu || tries > 12) return;
@@ -482,16 +497,19 @@ const VOXUI = (() => {
       try {
         const inf = await inTurn(() => links.emu.info());
         if (SET.todo) {
-          if (inf.playing) return autoLoad(tries + 1);
           const first = SET.drop.includes(OLD_PRE[0]);
-          if (!await put("emu", SET.items, true, SET.drop)) return autoLoad(tries + 1);
+          if (laid && inf.zones.reduce((n, z) => n + z.n, 0) >= SET.items.length) laid = false;   /* (there since the start) */
+          else {
+            if (inf.playing) return autoLoad(tries + 1);
+            if (!await put("emu", SET.items, true, SET.drop)) return autoLoad(tries + 1);
+          }
           SET.todo = false; SET.drop = []; setSave();
           try { localStorage.setItem("vx.pre.auto3", "1"); } catch (e) {}
           say(first ? "Die Vocals sind im Emulator. HOME bis zum Tab VOICE, PLAY drücken." : "Deine Vocals sind im Emulator. HOME bis zum Tab VOICE, PLAY drücken.");
         }
         await list_("emu");
       } catch (e) { autoLoad(tries + 1); }
-    }, tries ? 3000 : 4500);
+    }, tries ? 3000 : laid ? 500 : 4500);
   }
   const list_ = (where) => inTurn(() => listNow(where));
   async function listNow(where) {                /* what the device holds of yours */
@@ -551,6 +569,7 @@ const VOXUI = (() => {
   return {
     init,
     /* the emulator switched on: send(bytes) writes a SysEx frame into it; ok: its firmware takes them */
+    beforeEmu,
     attachEmu(send, ok) {
       emuOk = !!ok;
       links.emu = ok ? VOX.link(send) : null;

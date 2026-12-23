@@ -86,6 +86,9 @@ h2, .tour-step h3, .top-name { font-family: "Dela Gothic One", "Arial Black", sa
 .emu { background: #000; padding-block: 24px 80px; }
 .emu .devicebox { max-width: 1000px; margin: 0 auto; }
 .emu .bar { max-width: 1000px; margin: 16px auto 0; }
+/* the panel on a phone held upright (phone_panel.js) */
+.emu .device.tall { min-width: 0; aspect-ratio: 1000 / 1690; } .emu .device.tall canvas { left: 25%; top: 3.55%; width: 50%; height: auto; aspect-ratio: 1; }
+.emu .device.tall .start { border-radius: 5.6% / 3.3%; }
 
 /* the tape: it only runs while you scroll */
 .tape { background: #ff7332; color: #000; overflow: clip; position: relative; z-index: 1; }
@@ -221,5 +224,6 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
   .f-hot { align-items: start; }
   .wasp-table { min-width: 0; table-layout: fixed; font-size: 14px; hyphens: auto; overflow-wrap: break-word; }
   .wasp-table th, .wasp-table td { padding: 10px 8px 10px 0; } .wasp-table thead th { font-size: 13px; }
+  .wasp-table thead th:nth-child(1) { width: 30%; } .wasp-table thead th:nth-child(2) { width: 25%; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

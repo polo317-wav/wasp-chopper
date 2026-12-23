@@ -37,6 +37,7 @@ const EN = {
 "Ein eigener Tab": "A tab of its own",
 "neben VOICE: SLICER, DELAY, FILTER und CRUSH nur für die Stimme.": "next to VOICE: SLICER, DELAY, FILTER and CRUSH for the voice alone.",
 "Acht Filter:": "Eight filters:",
+"Merkmal": "Feature",
 "SWEEP, LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA und VOWEL. ALGORITHM wählt, K3 stellt die Stärke ein.": "SWEEP, LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA and VOWEL. ALGORITHM picks, K3 sets how strong.",
 "Sicherer:": "Safer:",
 "Die Seite VOICE berechnet ihre Wellenform jetzt anders. Eine mögliche Ursache für Abstürze ist damit weg.": "The VOICE page works out its waveform in a new way. That removes a possible cause of crashes.",
@@ -105,7 +106,7 @@ const EN = {
 "Wespenkopf in Pixelgrafik, das Startbild von Wasptribe": "Wasp head in pixel art, Wasptribe's start screen",
 "Effekte": "Effects",
 "Original anhören": "Hear the original",
-"Pepp dein Sample auf, bevor es aufs FM-1 geht. Antippen und hören, danach mit den Reglern feiner einstellen.": "Spice up your sample before it goes to the FM-1. Tap and listen, then fine-tune with the sliders.",
+"Wähl oben ein Sample und pepp es auf, bevor es aufs FM-1 geht. Antippen und hören, danach mit den Reglern feiner einstellen.": "Choose a sample above and spice it up before it goes to the FM-1. Tap and listen, then fine-tune with the sliders.",
 "Sauber": "Clean",
 "Dämon": "Demon",
 "Hoch": "High",
@@ -253,7 +254,7 @@ const PARTS = [[" Der Emulator übernimmt es beim Einschalten.", " The emulator 
 ["Kein MIDI mit SysEx hier: Chrome oder Edge nehmen und erlauben.", "No MIDI with SysEx here: use Chrome or Edge and allow it."], ["Kein FM-1 gefunden: per USB anschließen und WASP CHOPPER starten.", "No FM-1 found: connect it by USB and start WASP CHOPPER."], ["Erst den Emulator einschalten.", "Switch the emulator on first."], [/^Lese (.*) …/, "Reading $1 …"]];
 /* what the emulator says in English */
 const DE = {
-"Turn your phone sideways for bigger controls.": "Dreh dein Handy quer, dann sind die Regler größer.", "Switch on": "Einschalten", "Starting…": "Startet …", "On.": "An.", "Off.": "Aus.", "Off. Sound starts when you switch it on.": "Aus. Der Ton startet beim Einschalten.", "Mute": "Stumm", "Keyboard shortcuts": "Tastenkürzel",
+"Turn your phone sideways to see the FM-1 as it is.": "Dreh dein Handy quer, dann siehst du das FM-1 wie in echt.", "Switch on": "Einschalten", "Starting…": "Startet …", "On.": "An.", "Off.": "Aus.", "Off. Sound starts when you switch it on.": "Aus. Der Ton startet beim Einschalten.", "Mute": "Stumm", "Keyboard shortcuts": "Tastenkürzel",
 "Copy session": "Session kopieren", "Copied": "Kopiert", "Select and copy below": "Unten markieren und kopieren", "Copy what you played as a script for the simulator, to report a problem": "Kopiert, was du gespielt hast, als Skript für den Simulator, um ein Problem zu melden", "Factory reset": "Alles zurücksetzen", "Press again to forget everything": "Noch einmal drücken: alles löschen", "Forget what was saved and start again from the factory settings": "Löscht alles Gespeicherte und startet mit den Werkseinstellungen neu",
 "Tab moves through the knobs, the buttons, the black keys and the white keys. Arrow keys turn a knob, Page Up and Page Down faster. Space or Enter holds a button or key down while you hold it; Shift and Enter keeps it down until you press it again (with a mouse: Shift-click or right-click).": "Tab geht durch die Regler, die Knöpfe, die schwarzen und die weißen Tasten. Pfeiltasten drehen einen Regler, Bild auf und Bild ab schneller. Leertaste oder Enter hält einen Knopf oder eine Taste, solange du drückst; Umschalt und Enter hält sie fest, bis du noch einmal drückst (mit der Maus: Umschalt-Klick oder Rechtsklick).",
 "Screen Reader": "Screenreader", "Output": "Output", "System screen reader": "Screenreader des Systems", "Built-in voice": "Eingebaute Stimme", "Off": "Aus", "Read whole screen": "Ganzen Bildschirm vorlesen", "Repeat last": "Letztes wiederholen", "Output level": "Ausgangspegel", "FX rack sections": "Bereiche des FX-Racks",
