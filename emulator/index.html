@@ -569,6 +569,11 @@ html:has(.ann[open]) { overflow: hidden; }
 .me-form label { display: grid; gap: 8px; font-weight: 600; } .me-form :is(select, input, textarea) { font: 400 17px/1.45 "Hanken Grotesk", sans-serif; background: #171715; color: var(--t1); border: 1px solid #6b6a63; border-radius: 8px; padding: 11px 14px; min-height: 48px; width: 100%; box-sizing: border-box; }
 .me-form textarea { resize: vertical; min-height: 130px; } .me-form ::placeholder { color: #85847d; } .me-facts { color: var(--t3); font-size: 14px; } .me-form .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
 @media (max-width: 720px) { .si-cols, .me-form { grid-template-columns: minmax(0, 1fr); } }
+
+/* the other project */
+.tribe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px 56px; align-items: center; } .band.cream .tribe h2 { font-size: clamp(28px, 3.6vw, 48px); } .tribe p { margin: 0; color: var(--t2); max-width: 52ch; font-size: 18px; }
+.tribe .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; } .tribe .btn1 { background: #000; color: #fbd200; } .tribe .btn1:hover { background: #2b2606; } .tribe .btn2 { background: none; color: #000; border-color: #000; }
+@media (max-width: 820px) { .tribe { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -2275,6 +2280,17 @@ $(&quot;reportcopy&quot;).addEventListener(&quot;click&quot;, async () =&gt; {
       <div class="wide cta"><a class="btn1" id="meGo" href="https://github.com/polo317-wav/wasp-chopper/issues/new" target="_blank" rel="noopener">Auf GitHub melden</a><button type="button" class="btn2" id="meCopy">Text kopieren</button></div>
       <output class="wide si-status" id="meStatus" role="status"></output>
       <p class="wide si-note">Für GitHub brauchst du ein Konto, die Meldung ist dort öffentlich. Ohne Konto: Text kopieren und an DJ Poloch 23 schicken.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band cream" id="wasptribe" aria-labelledby="tr-h">
+  <div class="in tribe">
+    <img src="media/wasptribe.png" width="1024" height="512" alt="Wespenkopf in Pixelgrafik, das Startbild von Wasptribe">
+    <div>
+      <h2 id="tr-h">Auch in Arbeit: Wasptribe</h2>
+      <p>Meine Firmware für die <b>Korg Electribe 2 Sampler</b>. Sie ist gerade in der <b>Alpha</b>: Sie startet im Emulator, lief aber noch auf keinem Gerät.</p>
+      <div class="cta"><a class="btn1" href="https://polo317-wav.github.io/wasp-Tribe-/">Wasptribe ansehen</a><a class="btn2" href="https://github.com/polo317-wav/wasp-Tribe-">Auf GitHub</a></div>
     </div>
   </div>
 </section>
@@ -5896,6 +5912,15 @@ const EN = {
 "Für GitHub brauchst du ein Konto, die Meldung ist dort öffentlich. Ohne Konto: Text kopieren und an DJ Poloch 23 schicken.": "GitHub needs an account, and the report is public there. Without one: copy the text and send it to DJ Poloch 23.",
 "Die Funktionen stehen, kleine Fehler kann es noch geben. Findest du einen,": "The features are in place, small faults may still turn up. If you find one,",
 "melde ihn hier": "report it here",
+"Auch in Arbeit: Wasptribe": "Also in the works: Wasptribe",
+"Meine Firmware für die": "My firmware for the",
+"Korg Electribe 2 Sampler": "Korg Electribe 2 Sampler",
+". Sie ist gerade in der": ". It is in",
+"Alpha": "alpha",
+": Sie startet im Emulator, lief aber noch auf keinem Gerät.": " right now: it starts in the emulator but has not run on a device yet.",
+"Wasptribe ansehen": "See Wasptribe",
+"Auf GitHub": "On GitHub",
+"Wespenkopf in Pixelgrafik, das Startbild von Wasptribe": "Wasp head in pixel art, Wasptribe's start screen",
 "Lautere Vocals:": "Louder vocals:",
 "Alle Stimmen sind deutlich lauter, auch deine eigenen. Leise Samples werden stärker angehoben, damit sie ähnlich laut klingen. Zu laut für dich? Auf VOICE regelt K4 LEVEL.": "Every voice is clearly louder, your own ones too. Quiet samples are raised more, so they sound about as loud as the others. Too loud for you? K4 LEVEL on VOICE.",
 "Sofort loslegen:": "Play right away:",
