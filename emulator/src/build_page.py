@@ -1,5 +1,5 @@
 import json, base64, re
-B = '/home/claude/vox/'
+B = '/home/wasp/vox/'
 src = open(B + 'base.html', encoding='utf-8').read()
 def once(s, a, b):
     assert s.count(a) == 1, (a[:80], s.count(a))
@@ -12,7 +12,7 @@ assert len(i) == 1
 m = re.match(r'const WORKLET_SRC = (".*");\s*$', lines[i[0]])
 wsrc = json.loads(m.group(1))
 for part in ('midi_worklet.js', 'data_worklet.js'):
-    wsrc += '\n' + open('/home/claude/fm1base/web/emu/parts/' + part).read()
+    wsrc += '\n' + open('/home/wasp/fm1base/web/emu/parts/' + part).read()
 # (WASP: the vocals still to load, laid into the data area before the device starts: vox_ui.js beforeEmu; after snap, so the page keeps them)
 wsrc = once(wsrc, '''  load(fm1, kept) {
     if (!fm1.ex.web_data) return;        // (built without FM1B_EMU_DATA)
@@ -27,7 +27,7 @@ lines[i[0]] = 'const WORKLET_SRC = ' + json.dumps(wsrc) + ';'
 # 2. the firmware
 j = [k for k, l in enumerate(lines) if l.startswith('const WASM_FW_B64 = "')]
 assert len(j) == 1
-lines[j[0]] = 'const WASM_FW_B64 = "' + base64.b64encode(open('/home/claude/wasp-soundsystem-choppah-1/firmware/app/build/emu/app.wasm', 'rb').read()).decode() + '";'
+lines[j[0]] = 'const WASM_FW_B64 = "' + base64.b64encode(open('/home/wasp/wasp-soundsystem-choppah-1/firmware/app/build/emu/app.wasm', 'rb').read()).decode() + '";'
 lines[j[0] - 1] = ('// WASP CHOPPER, based on LOAF BREAKER 0.9.137 by FLEXOR (MPL-2.0, source: https://github.com/FLEXOR-R/loaf-breaker), built on CHOPPAH\n'
                    '// and fm1-base, modified: a slot\'s BANK_VOICE (rsv bit 2) plays at its own pitch (dsp brk.c brk_tempo_k); emulator parts midi, data')
 out = '\n'.join(lines)
@@ -155,7 +155,7 @@ _sp = re.search(r'<details class="speak" id="speak">.*?</details>\n', out, re.S)
 out = once(out, _sp, '')
 out = once(out, '</section>\n' + _part('TAPE'), _sp + '</section>\n' + _part('TAPE'))
 # fm1-base's backup protocol, from its page (between its markers), filled in for this firmware (app.h, fm1.toml)
-_base = '/home/claude/wasp-soundsystem-choppah-1/firmware/base/web/'
+_base = '/home/wasp/wasp-soundsystem-choppah-1/firmware/base/web/'
 _strip = lambda s: re.sub(r"^import .*?;\n", "", re.sub(r"^export\s+", "", s, flags=re.M), flags=re.M)
 PB = re.search(r'// --- backup protocol: begin[^\n]*\n(.*?)// --- backup protocol: end', open(_base + 'backup/index.html').read(), re.S).group(1)
 for k, v in (('NAME', 'WASP CHOPPER'), ('ID', 'FM-1_2317'), ('MAGIC', 'LBRK'), ('BACKUP_VERSION', '1'), ('EXT', 'wasp'), ('PORTS_JS', _strip(open(_base + 'fm1ports.js').read()))):

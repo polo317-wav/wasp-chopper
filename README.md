@@ -320,6 +320,8 @@ Die Breaks: Cyberworm's Amens sind lizenzfrei, die Rechte an den Funk-Klassikern
 [firmware/breaks](firmware/breaks)). Die Installation geschieht auf eigene Gefahr; die Original-Firmware lässt sich
 jederzeit zurückspielen. Nicht verbunden mit M-VAVE.
 
+Beim Programmieren wurde Claude, eine KI von Anthropic, als Werkzeug benutzt.
+
 Die Webseite nutzt [three.js](https://threejs.org) (MIT), [GSAP](https://gsap.com) (Standard-Lizenz von GreenSock),
 [Lenis](https://github.com/darkroomengineering/lenis) (MIT) und die Schriften Dela Gothic One und Hanken Grotesk (SIL OFL 1.1).
 Das orange Laufband ist eine Anpassung von ScrollVelocity aus [React Bits](https://reactbits.dev) (MIT + Commons Clause).

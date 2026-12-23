@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-BASE = Path("/home/claude/wasp-soundsystem-choppah-1/firmware/base")
+BASE = Path("/home/wasp/wasp-soundsystem-choppah-1/firmware/base")
 NAME = "WASP CHOPPER"
 
 
@@ -121,7 +121,7 @@ html = once(html, "</style>", """  body { font: 400 15px/1.6 "Segoe UI", system-
   #log { border-color: rgba(236,235,230,.16) !important; border-radius: 8px; font-family: ui-monospace, monospace; font-size: 13px; }
 </style>
 """)
-Path("/home/claude/vox/flasher.html").write_text(html, encoding="utf-8")
+Path("/home/wasp/vox/flasher.html").write_text(html, encoding="utf-8")
 print(len(html))
 
 # ---- German first (the page is German); English and Japanese stay a click away; missing keys fall back to English
@@ -183,7 +183,7 @@ DE = {
  "resother": "Fehlercode ",
 }
 import json as _j
-html = Path("/home/claude/vox/flasher.html").read_text(encoding="utf-8")
+html = Path("/home/wasp/vox/flasher.html").read_text(encoding="utf-8")
 EN2 = {"wasp": "Load WASP firmware (latest)", "picklabel": "Or choose a firmware file (.fwsc):", "choose": "Choose a firmware file (.fwsc), then Install.",
  "waspload": "Loading the latest WASP firmware ...", "waspfail": "Could not load the firmware. Download it from GitHub (Releases) and choose the file below."}
 html = once(html, "  en: {\n", "  de: " + _j.dumps(DE, ensure_ascii=False) + ",\n  en: {\n    " + _j.dumps(EN2, ensure_ascii=False)[1:-1] + ",\n")
@@ -199,9 +199,9 @@ html = once(html, '$("lang").lang = lang === "ja" ? "en" : "ja";', '$("lang").la
 html = once(html, 'lang = lang === "ja" ? "en" : "ja"; applyLang();', 'lang = ({ de: "en", en: "ja", ja: "de" })[lang]; applyLang();')
 html = once(html, '<h1>FLASHER</h1>', '<h1>Flasher</h1>')
 html = once(html, '<button type="button" class="lang" id="lang" lang="ja">日本語</button>', '<button type="button" class="lang" id="lang" lang="en">English</button>')
-Path("/home/claude/vox/flasher.html").write_text(html, encoding="utf-8")
+Path("/home/wasp/vox/flasher.html").write_text(html, encoding="utf-8")
 html = html.replace("Fonts: Barlow Semi Condensed (SIL OFL 1.1). ", "")
 # (the credits stand at the page's end, in both languages: here the licence alone)
 html = re.sub(r'(<footer>\n  <p class="small">).*?(<span data-t="license">)', r'\1\2', html, flags=re.S)
-Path("/home/claude/vox/flasher.html").write_text(html, encoding="utf-8")
+Path("/home/wasp/vox/flasher.html").write_text(html, encoding="utf-8")
 print("de", len(html))
