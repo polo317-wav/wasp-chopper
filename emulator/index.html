@@ -447,13 +447,13 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
 .rack .ctl.dis { opacity: .35; }
 .rack .ctl.sel { grid-column: 1 / -1; align-items: stretch; text-align: left; }
 .rack .ctl.sel select { width: 100%; min-height: 44px; background: #000; color: #ecebe6; border: 0; border-radius: 8px; font-size: 16px; }
-.knob { position: relative; width: 60px; height: 60px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.knob:active { cursor: grabbing; }
-.knob svg { display: block; width: 100%; height: 100%; }
-.knob path { fill: none; stroke-linecap: butt; }
+.rack .knob { position: relative; width: 60px; height: 60px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.rack .knob:active { cursor: grabbing; }
+.rack .knob svg { display: block; width: 100%; height: 100%; }
+.rack .knob path { fill: none; stroke-linecap: butt; }
 .kt { stroke: var(--tr); stroke-width: 4; } .kv { stroke: var(--va); stroke-width: 4; } .kc { fill: var(--kn); } .kh { stroke: var(--hd); stroke-width: 3; }
 .rack .knob input[type="range"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; margin: 0; }
-.knob:has(input:focus-visible) { outline: 2px solid var(--in); outline-offset: 2px; border-radius: 50%; }
+.rack .knob:has(input:focus-visible) { outline: 2px solid var(--in); outline-offset: 2px; border-radius: 50%; }
 .rack .ctl.btn { grid-column: span 2; align-items: stretch; }
 .rack .mod .tg { min-height: 44px; border: 0; background: #000; color: #ecebe6; border-radius: 8px; }
 .rack .mod .tg[aria-pressed="true"] { background: #000; color: #fbd200; box-shadow: inset 0 0 0 2px #fbd200; }
@@ -471,7 +471,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
 .mod[data-m="mb"] .ctl.sel { grid-column: 1 / span 2; } .mod[data-m="mb"] .ctl:is(:nth-child(1), :nth-child(2), :last-child) { order: -1; }
 .mod[data-m="ring"] .ctl.sel { order: -1; } .mod[data-m="out"] .ctl.btn { order: 1; grid-column: 1 / -1; }
 .mod:is([data-m="filter"], [data-m="flfo"], [data-m="trig"], [data-m="crush"], [data-m="duck"], [data-m="width"], [data-m="out"], [data-m="trem"], [data-m="ring"]) .grid { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
-.mod:is([data-m="filter"], [data-m="flfo"], [data-m="trig"], [data-m="crush"], [data-m="duck"], [data-m="width"], [data-m="out"], [data-m="trem"], [data-m="ring"]) .knob { width: 84px; height: 84px; }
+.rack .mod:is([data-m="filter"], [data-m="flfo"], [data-m="trig"], [data-m="crush"], [data-m="duck"], [data-m="width"], [data-m="out"], [data-m="trem"], [data-m="ring"]) .knob { width: 84px; height: 84px; }
 .mod[data-m="flfo"] .ctl.sel, .mod[data-m="trem"] .ctl.sel { grid-column: 1 / -1; }
 @media (min-width: 1001px) {
   .mod[data-m="delay"] .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
@@ -494,13 +494,6 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
 .outro p { font: 400 clamp(46px, 12.6vw, 215px)/.92 "Dela Gothic One", "Arial Black", sans-serif; margin: 0; letter-spacing: -.02em; }
 .outro span { display: block; } .outro span:last-child { color: #ff7332; }
 
-/* the version with the tutorial: a short strip */
-.tut { padding-block: 40px; }
-.tut .in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px 48px; align-items: start; }
-.tut h2 { font-size: clamp(24px, 2.2vw, 30px); line-height: 1.15; margin: 0; }
-.tut p { margin: 0 0 8px; color: var(--t2); font-size: 16px; max-width: 66ch; } .tut .tut-dl { margin: 0; } .tut-dl a { margin-left: 8px; }
-@media (max-width: 820px) { .tut { padding-block: 32px; } .tut .in { grid-template-columns: minmax(0, 1fr); } }
-
 /* the language, always at the top right */
 .lang { flex: none; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #262623; margin-right: 0; }
 .lang button { font: 600 14px/1 "Hanken Grotesk", sans-serif; min-width: 38px; min-height: 32px; padding: 0 8px; border: 0; border-radius: 7px; background: none; color: var(--t2); cursor: pointer; transition: background-color .15s var(--ease), color .15s var(--ease); }
@@ -517,7 +510,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
 <nav class="top" aria-label="Auf dieser Seite">
   <a class="top-name" href="#tour">WASP CHOPPER</a>
   <details><summary>Menü</summary><div class="top-links">
-    <a href="#emulator">Emulator</a><a href="#wasp-news">Update News</a><a href="#wasp-diff">Funktionen</a><a href="#vox">Voice Chop</a><a href="#rack">FX-Rack</a><a href="#wasp-tutorial">Tutorial</a><a class="only-m" href="#wasp-flash">Aufs FM-1 spielen</a>
+    <a href="#emulator">Emulator</a><a href="#wasp-news">Update News</a><a href="#wasp-diff">Funktionen</a><a href="#vox">Voice Chop</a><a href="#rack">FX-Rack</a><a class="only-m" href="#wasp-flash">Aufs FM-1 spielen</a>
   </div></details>
   <a class="top-flash" href="#wasp-flash">Aufs FM-1 spielen</a>
   <div class="lang" role="group" aria-label="Sprache / Language"><button type="button" value="de" lang="de" aria-label="Deutsch" aria-pressed="true">DE</button><button type="button" value="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div>
@@ -551,7 +544,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
 <h2 class="sr">Emulator</h2>
 <p class="turn">Turn your phone sideways for bigger controls.</p>
 <div class="devicebox">
-<div class="device" id="device">
+<div class="device" id="device" data-lenis-prevent>
   <svg id="panel" viewBox="0 0 1000 640" aria-hidden="true" focusable="false"></svg>
   <canvas id="screen" width="240" height="240" role="img" aria-label="The FM-1's screen. Its text is read out: see Screen Reader, below the panel"></canvas>
   <div id="controls" role="group" aria-label="The FM-1's panel" aria-describedby="panel-keys" inert></div>
@@ -593,6 +586,8 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
           <li><b>Es regnet Wespen:</b> Der Bildschirm-Effekt WASPS (SYSTEM › SCREEN FX) lässt Wespenköpfe über das Display fallen. Eine Wespe dreht sich auch auf der Platte von VINYL BREAK.</li>
           <li><b>Neuer Update-Bildschirm:</b> Beim Aufspielen zeigt das FM-1 jetzt das WASP CHOPPER Graffiti.</li>
           <li><b>Neue Namen:</b> Das Tasten-Layout heißt WASP LAYOUT, das ursprüngliche CLASSIC, und die Skins AMBER, CORAL und HONEY haben ihren Namen bekommen.</li>
+          <li><b>Nur noch eine Version:</b> Die Version mit Tutorial gibt es nicht mehr. Wer sie hat, spielt einfach die aktuelle auf.</li>
+          <li><b>Emulator:</b> Auch ganz kurze Tipps auf Knöpfe und Tasten kommen jetzt sicher an.</li>
         </ul>
       </div>
     </article>
@@ -609,7 +604,6 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
           <li><b>Farbige Wellenform</b> auf VOICE wie bei einem XDJ: leise Stellen orange, das meiste gelb, die lautesten fast weiß.</li>
           <li><b>Neuer Name:</b> Aus WASP SOUNDSYSTEM CHOPPAH wird WASP CHOPPER. Die Firmware-Datei heißt jetzt wasp-chopper.fwsc.</li>
           <li><b>Neues Bootlogo:</b> das WASP CHOPPER Graffiti, selbst gezeichnet von DJ Poloch 23, beim Einschalten groß mit Glitch und auf dem Startbildschirm.</li>
-          <li><b>Zwei Versionen:</b> Die normale Version kommt ohne Tutorial aus und bekommt jedes Update. Die Version mit Tutorial gibt es im Flasher über „Version mit Tutorial laden“, siehe <a href="#wasp-tutorial">Tutorial-Version</a>.</li>
           <li><b>Jede Stimme höchstens 2 Takte.</b> Der Voice Chop auf dieser Seite schneidet längere Samples ab, das FM-1 auch bei älteren Stimmen. AUTOTUNE ist dadurch kurz und klingt besser (22 kHz statt 11 kHz).</li>
         </ul>
     </article>
@@ -666,7 +660,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
       <tr><th scope="row">Verzerrer</th><td>DRIVE, CRUNCH, TAPE, CLIP</td><td>dazu HOT DRIVE und LOUD DIST</td></tr>
       <tr><th scope="row">Standard-Skin</th><td>RED</td><td>WASP, Gelb auf Schwarz</td></tr>
       <tr><th scope="row">Startbild</th><td>LOAF LORD</td><td>WASP CHOPPER Graffiti mit Glitch</td></tr>
-      <tr><th scope="row">Tutorial</th><td>18 Schritte</td><td>21 Schritte mit einer Lektion zur VOICE-Seite, in der Version mit Tutorial</td></tr>
+      <tr><th scope="row">Tutorial</th><td>18 Schritte</td><td>entfernt, um Platz für neue Funktionen zu schaffen</td></tr>
       <tr><th scope="row">Fernsteuerung „Studio“</th><td>ja</td><td>auf dem Gerät entfernt, um Platz zu sparen</td></tr>
     </tbody>
   </table>
@@ -741,13 +735,6 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
 </section>
 
 
-<section class="band cream tut" id="wasp-tutorial" aria-labelledby="tutv-h"><div class="in">
-  <h2 id="tutv-h">Lieber mit Tutorial?</h2>
-  <div>
-    <p>Diese Version führt dich beim ersten Start in 21 Schritten durch das FM-1. Design-Updates bekommt sie immer, neue Funktionen nur ab und zu. Im <a href="#wasp-flash">Flasher</a> heißt sie „Version mit Tutorial laden“, wechseln geht jederzeit.</p>
-    <p class="tut-dl">Als Datei: <a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/download/wasp-tutorial/wasp-chopper-tutorial.fwsc">mit Tutorial</a> <a href="https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-chopper.fwsc">ohne Tutorial</a></p>
-  </div>
-</div></section>
 
 <section class="band yellow" id="wasp-flash" aria-labelledby="flash-h">
   <div class="in">
@@ -856,8 +843,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
   &lt;/div&gt;
   &lt;p class=&quot;backup&quot;&gt;&lt;strong data-t=&quot;bakh&quot;&gt;Back up first.&lt;/strong&gt; &lt;span data-t=&quot;confirmbak&quot;&gt;&lt;/span&gt;
     &lt;a class=&quot;baklink&quot; href=&quot;../backup/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;span data-t=&quot;backuplink&quot;&gt;&lt;/span&gt;&lt;span class=&quot;sr&quot; data-t=&quot;newtab&quot;&gt; (opens in a new tab)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
-  &lt;p&gt;&lt;button type=&quot;button&quot; id=&quot;wasp&quot; class=&quot;wasp&quot; data-t=&quot;wasp&quot;&gt;WASP-Firmware laden (neueste)&lt;/button&gt;
-  &lt;button type=&quot;button&quot; id=&quot;wasptut&quot; class=&quot;wasp2&quot; data-t=&quot;wasptut&quot;&gt;Version mit Tutorial laden&lt;/button&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;button type=&quot;button&quot; id=&quot;wasp&quot; class=&quot;wasp&quot; data-t=&quot;wasp&quot;&gt;WASP-Firmware laden (neueste)&lt;/button&gt;&lt;/p&gt;
   &lt;p class=&quot;pick&quot;&gt;&lt;label for=&quot;pkgfile&quot; data-t=&quot;picklabel&quot;&gt;Oder eine Firmware-Datei (.fwsc) wählen:&lt;/label&gt;&lt;br&gt;&lt;input type=&quot;file&quot; id=&quot;pkgfile&quot; accept=&quot;.fwsc&quot;&gt;&lt;/p&gt;
   &lt;p&gt;&lt;button type=&quot;button&quot; id=&quot;go&quot; disabled data-t=&quot;install&quot;&gt;Install&lt;/button&gt;&lt;/p&gt;
   &lt;label class=&quot;sr&quot; for=&quot;bar&quot; data-t=&quot;progress&quot;&gt;Progress&lt;/label&gt;
@@ -1768,9 +1754,9 @@ const TEXT = {
     resnoreturn: &quot;インストール後、FM-1 が応答しませんでした。&quot;, reslost: &quot;USB の接続が切れました。&quot;,
     resother: &quot;エラーコード &quot;,
   },
-  de: {&quot;wasp&quot;: &quot;WASP-Firmware laden (neueste)&quot;, &quot;wasptut&quot;: &quot;Version mit Tutorial laden&quot;, &quot;picklabel&quot;: &quot;Oder eine Firmware-Datei (.fwsc) wählen:&quot;, &quot;choose&quot;: &quot;Firmware-Datei (.fwsc) wählen, dann Install.&quot;, &quot;waspload&quot;: &quot;Lade die neueste WASP-Firmware ...&quot;, &quot;wasptutload&quot;: &quot;Lade die WASP-Firmware mit Tutorial ...&quot;, &quot;waspfail&quot;: &quot;Konnte die Firmware nicht laden. Lade sie bei GitHub herunter (Releases) und wähle die Datei unten.&quot;, &quot;intro&quot;: &quot;FM-1 per USB anschließen, dann Install drücken. Geht in Chrome oder Edge; der Browser fragt einmal nach MIDI: erlauben.&quot;, &quot;newtab&quot;: &quot; (öffnet in einem neuen Tab)&quot;, &quot;progress&quot;: &quot;Fortschritt&quot;, &quot;pct&quot;: &quot;, {n} Prozent&quot;, &quot;warn&quot;: &quot;Während des Schreibens das USB-Kabel nicht ziehen.&quot;, &quot;install&quot;: &quot;Install&quot;, &quot;other&quot;: &quot;English&quot;, &quot;manual&quot;: &quot;Zurück zu WASP CHOPPER&quot;, &quot;direct&quot;: &quot;Das USB-Kabel direkt an den Computer stecken, ohne Hub. Ein Programmieradapter ist nicht nötig.&quot;, &quot;brick&quot;: &quot;Startet das FM-1 nicht mehr, kann ein Mac die Original-Firmware zurückspielen:&quot;, &quot;bricklink&quot;: &quot;ein FM-1 retten, das nicht mehr startet&quot;, &quot;back&quot;: &quot;Zurück zur Original-Firmware geht unten mit „Zurück zur Original-Firmware“ oder mit M-VAVEs eigenem Updater M-UPGRADE (Downloads → PC Software → M-UPGRADE).&quot;, &quot;stockh&quot;: &quot;Zurück zur Original-Firmware&quot;, &quot;stockwhy&quot;: &quot;Das schreibt M-VAVEs eigene FM-1-Firmware zurück, über dasselbe USB-Kabel. Was WASP CHOPPER gespeichert hat, kann verloren gehen.&quot;, &quot;stock1&quot;: &quot;M-VAVEs FM-1-Firmware herunterladen:&quot;, &quot;stock2&quot;: &quot;Die heruntergeladene Datei wählen:&quot;, &quot;stock3&quot;: &quot;Das FM-1 per USB anschließen und unten drücken.&quot;, &quot;stockinstall&quot;: &quot;Original-Firmware installieren&quot;, &quot;stockok&quot;: &quot;Das ist M-VAVEs FM-1-Firmware, die Prüfsumme stimmt. Zum Installieren drücken.&quot;, &quot;stockbad&quot;: &quot;Das ist nicht M-VAVEs FM-1-Firmware. Die Datei über den Link oben nehmen.&quot;, &quot;stockdone&quot;: &quot;Fertig. Das FM-1 ist mit seiner Original-Firmware neu gestartet.&quot;, &quot;nomidi&quot;: &quot;Dieser Browser kann das nicht. Die Seite in Chrome oder Edge am Computer öffnen.&quot;, &quot;loadfail&quot;: &quot;Konnte nicht laden: &quot;, &quot;start&quot;: &quot;Start&quot;, &quot;verify&quot;: &quot;Prüfen&quot;, &quot;loader&quot;: &quot;Wechsel in den Update-Modus&quot;, &quot;write&quot;: &quot;Schreiben&quot;, &quot;reboot&quot;: &quot;Neustart&quot;, &quot;done&quot;: &quot;Fertig&quot;, &quot;stopped&quot;: &quot;Abgebrochen. USB-Kabel neu einstecken und noch einmal Install drücken.&quot;, &quot;error&quot;: &quot;Fehler: &quot;, &quot;denied&quot;: &quot;MIDI-Zugriff (SysEx) wurde nicht erlaubt. In den Website-Einstellungen (Adressleiste) MIDI erlauben und noch einmal Install drücken.&quot;, &quot;notfound&quot;: &quot;Kein FM-1 gefunden. USB-Kabel prüfen (ein Datenkabel), andere Apps und Tabs mit MIDI schließen und noch einmal Install drücken.&quot;, &quot;model&quot;: &quot;Das angeschlossene Gerät ist kein FM-1.&quot;, &quot;lost&quot;: &quot;Die USB-Verbindung ist abgebrochen. Neu einstecken und noch einmal Install drücken.&quot;, &quot;noloader&quot;: &quot;Das FM-1 im Update-Modus wurde nicht gefunden. USB-Kabel neu einstecken und noch einmal Install drücken (es bleibt im Update-Modus, bis es fertig ist).&quot;, &quot;noreturn&quot;: &quot;Das FM-1 hat sich nicht zurückgemeldet. Aus- und wieder einschalten.&quot;, &quot;mismatch&quot;: &quot;Geschrieben, aber das FM-1 meldet eine andere Version: &quot;, &quot;badpkg&quot;: &quot;Die Datei ist beschädigt. Die Seite neu laden.&quot;, &quot;leave&quot;: &quot;Schreibt. Die Seite nicht schließen.&quot;, &quot;license&quot;: &quot;MPL-2.0, ohne Gewähr. Quellcode:&quot;, &quot;reporth&quot;: &quot;Ein Problem melden&quot;, &quot;reportwhy&quot;: &quot;Ist das FM-1 abgestürzt, nicht ausschalten: per USB anschließen und unten drücken. Der Absturzbericht übersteht einen Neustart, aber kein Ausschalten. Kopieren und mit einer kurzen Beschreibung schicken.&quot;, &quot;reportread&quot;: &quot;Absturzbericht lesen&quot;, &quot;reportcopy&quot;: &quot;Kopieren&quot;, &quot;reportlabel&quot;: &quot;Absturzbericht&quot;, &quot;reportwait&quot;: &quot;Liest…&quot;, &quot;reportnone&quot;: &quot;Keine Antwort. Läuft auf dem FM-1 WASP CHOPPER?&quot;, &quot;reportok&quot;: &quot;Gelesen. Kopieren und schicken.&quot;, &quot;reportcopied&quot;: &quot;Kopiert.&quot;, &quot;mboot&quot;: &quot;Auch m-bootloader installieren: PLAY beim Einschalten halten öffnet ein Rettungsmenü, REC den Update-Modus, auch wenn eine Firmware nicht startet.&quot;, &quot;mbootwhy&quot;: &quot;Ein offener Bootloader von Julius Vitkauskas (MIT). Er ersetzt M-VAVEs Bootloader und bleibt bei Firmware-Updates; „Zurück zur Original-Firmware“ stellt M-VAVEs wieder her. WIPE USER DATA in seinem Menü löscht alles, was Firmwares gespeichert haben.&quot;, &quot;confirmh&quot;: &quot;Vor dem Installieren&quot;, &quot;confirm1&quot;: &quot;Beim Schreiben zeigt das FM-1 UPDATING und einen Balken oder bleibt dunkel. USB-Kabel nicht ziehen und nicht ausschalten, bis hier Fertig steht. Das kann ein paar Minuten dauern.&quot;, &quot;confirmboot&quot;: &quot;m-bootloader wird nach der Firmware geschrieben: das FM-1 startet dafür noch einmal neu.&quot;, &quot;bakh&quot;: &quot;Erst sichern.&quot;, &quot;confirmbak&quot;: &quot;Beim Installieren kann verloren gehen, was WASP CHOPPER gespeichert hat.&quot;, &quot;bakok&quot;: &quot;Ich habe gesichert oder nichts zu behalten.&quot;, &quot;backuplink&quot;: &quot;WASP CHOPPER sichern&quot;, &quot;confirmgo&quot;: &quot;Install&quot;, &quot;confirmcancel&quot;: &quot;Abbrechen&quot;, &quot;bootstart&quot;: &quot;m-bootloader wird installiert&quot;, &quot;bootwrite&quot;: &quot;m-bootloader wird installiert: das FM-1 startet von selbst neu&quot;, &quot;bootdone&quot;: &quot;Fertig, mit m-bootloader&quot;, &quot;stockdamaged&quot;: &quot;Die Datei ist beschädigt. Noch einmal herunterladen.&quot;, &quot;pickh&quot;: &quot;Hat das FM-1 einen anderen Namen?&quot;, &quot;pickwhy&quot;: &quot;Ein Computer kann den Anschluss eines FM-1 unter einem anderen Namen zeigen. Steht dein FM-1 in dieser Liste, dort auf Versuchen drücken.&quot;, &quot;tryport&quot;: &quot;Versuchen&quot;, &quot;pickwait&quot;: &quot;Fragt…&quot;, &quot;pickempty&quot;: &quot;Keine anderen MIDI-Anschlüsse.&quot;, &quot;picknone&quot;: &quot;Auf {port} hat kein FM-1 geantwortet.&quot;, &quot;pickok&quot;: &quot;{id} auf {port} gefunden. Der Browser merkt es sich. Noch einmal drücken.&quot;, &quot;res&quot;: &quot;Daten von WASP CHOPPER werden geschrieben&quot;, &quot;resdone&quot;: &quot;Fertig, auch die Daten sind geschrieben.&quot;, &quot;resother&quot;: &quot;Fehlercode &quot;},
+  de: {&quot;wasp&quot;: &quot;WASP-Firmware laden (neueste)&quot;, &quot;picklabel&quot;: &quot;Oder eine Firmware-Datei (.fwsc) wählen:&quot;, &quot;choose&quot;: &quot;Firmware-Datei (.fwsc) wählen, dann Install.&quot;, &quot;waspload&quot;: &quot;Lade die neueste WASP-Firmware ...&quot;, &quot;waspfail&quot;: &quot;Konnte die Firmware nicht laden. Lade sie bei GitHub herunter (Releases) und wähle die Datei unten.&quot;, &quot;intro&quot;: &quot;FM-1 per USB anschließen, dann Install drücken. Geht in Chrome oder Edge; der Browser fragt einmal nach MIDI: erlauben.&quot;, &quot;newtab&quot;: &quot; (öffnet in einem neuen Tab)&quot;, &quot;progress&quot;: &quot;Fortschritt&quot;, &quot;pct&quot;: &quot;, {n} Prozent&quot;, &quot;warn&quot;: &quot;Während des Schreibens das USB-Kabel nicht ziehen.&quot;, &quot;install&quot;: &quot;Install&quot;, &quot;other&quot;: &quot;English&quot;, &quot;manual&quot;: &quot;Zurück zu WASP CHOPPER&quot;, &quot;direct&quot;: &quot;Das USB-Kabel direkt an den Computer stecken, ohne Hub. Ein Programmieradapter ist nicht nötig.&quot;, &quot;brick&quot;: &quot;Startet das FM-1 nicht mehr, kann ein Mac die Original-Firmware zurückspielen:&quot;, &quot;bricklink&quot;: &quot;ein FM-1 retten, das nicht mehr startet&quot;, &quot;back&quot;: &quot;Zurück zur Original-Firmware geht unten mit „Zurück zur Original-Firmware“ oder mit M-VAVEs eigenem Updater M-UPGRADE (Downloads → PC Software → M-UPGRADE).&quot;, &quot;stockh&quot;: &quot;Zurück zur Original-Firmware&quot;, &quot;stockwhy&quot;: &quot;Das schreibt M-VAVEs eigene FM-1-Firmware zurück, über dasselbe USB-Kabel. Was WASP CHOPPER gespeichert hat, kann verloren gehen.&quot;, &quot;stock1&quot;: &quot;M-VAVEs FM-1-Firmware herunterladen:&quot;, &quot;stock2&quot;: &quot;Die heruntergeladene Datei wählen:&quot;, &quot;stock3&quot;: &quot;Das FM-1 per USB anschließen und unten drücken.&quot;, &quot;stockinstall&quot;: &quot;Original-Firmware installieren&quot;, &quot;stockok&quot;: &quot;Das ist M-VAVEs FM-1-Firmware, die Prüfsumme stimmt. Zum Installieren drücken.&quot;, &quot;stockbad&quot;: &quot;Das ist nicht M-VAVEs FM-1-Firmware. Die Datei über den Link oben nehmen.&quot;, &quot;stockdone&quot;: &quot;Fertig. Das FM-1 ist mit seiner Original-Firmware neu gestartet.&quot;, &quot;nomidi&quot;: &quot;Dieser Browser kann das nicht. Die Seite in Chrome oder Edge am Computer öffnen.&quot;, &quot;loadfail&quot;: &quot;Konnte nicht laden: &quot;, &quot;start&quot;: &quot;Start&quot;, &quot;verify&quot;: &quot;Prüfen&quot;, &quot;loader&quot;: &quot;Wechsel in den Update-Modus&quot;, &quot;write&quot;: &quot;Schreiben&quot;, &quot;reboot&quot;: &quot;Neustart&quot;, &quot;done&quot;: &quot;Fertig&quot;, &quot;stopped&quot;: &quot;Abgebrochen. USB-Kabel neu einstecken und noch einmal Install drücken.&quot;, &quot;error&quot;: &quot;Fehler: &quot;, &quot;denied&quot;: &quot;MIDI-Zugriff (SysEx) wurde nicht erlaubt. In den Website-Einstellungen (Adressleiste) MIDI erlauben und noch einmal Install drücken.&quot;, &quot;notfound&quot;: &quot;Kein FM-1 gefunden. USB-Kabel prüfen (ein Datenkabel), andere Apps und Tabs mit MIDI schließen und noch einmal Install drücken.&quot;, &quot;model&quot;: &quot;Das angeschlossene Gerät ist kein FM-1.&quot;, &quot;lost&quot;: &quot;Die USB-Verbindung ist abgebrochen. Neu einstecken und noch einmal Install drücken.&quot;, &quot;noloader&quot;: &quot;Das FM-1 im Update-Modus wurde nicht gefunden. USB-Kabel neu einstecken und noch einmal Install drücken (es bleibt im Update-Modus, bis es fertig ist).&quot;, &quot;noreturn&quot;: &quot;Das FM-1 hat sich nicht zurückgemeldet. Aus- und wieder einschalten.&quot;, &quot;mismatch&quot;: &quot;Geschrieben, aber das FM-1 meldet eine andere Version: &quot;, &quot;badpkg&quot;: &quot;Die Datei ist beschädigt. Die Seite neu laden.&quot;, &quot;leave&quot;: &quot;Schreibt. Die Seite nicht schließen.&quot;, &quot;license&quot;: &quot;MPL-2.0, ohne Gewähr. Quellcode:&quot;, &quot;reporth&quot;: &quot;Ein Problem melden&quot;, &quot;reportwhy&quot;: &quot;Ist das FM-1 abgestürzt, nicht ausschalten: per USB anschließen und unten drücken. Der Absturzbericht übersteht einen Neustart, aber kein Ausschalten. Kopieren und mit einer kurzen Beschreibung schicken.&quot;, &quot;reportread&quot;: &quot;Absturzbericht lesen&quot;, &quot;reportcopy&quot;: &quot;Kopieren&quot;, &quot;reportlabel&quot;: &quot;Absturzbericht&quot;, &quot;reportwait&quot;: &quot;Liest…&quot;, &quot;reportnone&quot;: &quot;Keine Antwort. Läuft auf dem FM-1 WASP CHOPPER?&quot;, &quot;reportok&quot;: &quot;Gelesen. Kopieren und schicken.&quot;, &quot;reportcopied&quot;: &quot;Kopiert.&quot;, &quot;mboot&quot;: &quot;Auch m-bootloader installieren: PLAY beim Einschalten halten öffnet ein Rettungsmenü, REC den Update-Modus, auch wenn eine Firmware nicht startet.&quot;, &quot;mbootwhy&quot;: &quot;Ein offener Bootloader von Julius Vitkauskas (MIT). Er ersetzt M-VAVEs Bootloader und bleibt bei Firmware-Updates; „Zurück zur Original-Firmware“ stellt M-VAVEs wieder her. WIPE USER DATA in seinem Menü löscht alles, was Firmwares gespeichert haben.&quot;, &quot;confirmh&quot;: &quot;Vor dem Installieren&quot;, &quot;confirm1&quot;: &quot;Beim Schreiben zeigt das FM-1 UPDATING und einen Balken oder bleibt dunkel. USB-Kabel nicht ziehen und nicht ausschalten, bis hier Fertig steht. Das kann ein paar Minuten dauern.&quot;, &quot;confirmboot&quot;: &quot;m-bootloader wird nach der Firmware geschrieben: das FM-1 startet dafür noch einmal neu.&quot;, &quot;bakh&quot;: &quot;Erst sichern.&quot;, &quot;confirmbak&quot;: &quot;Beim Installieren kann verloren gehen, was WASP CHOPPER gespeichert hat.&quot;, &quot;bakok&quot;: &quot;Ich habe gesichert oder nichts zu behalten.&quot;, &quot;backuplink&quot;: &quot;WASP CHOPPER sichern&quot;, &quot;confirmgo&quot;: &quot;Install&quot;, &quot;confirmcancel&quot;: &quot;Abbrechen&quot;, &quot;bootstart&quot;: &quot;m-bootloader wird installiert&quot;, &quot;bootwrite&quot;: &quot;m-bootloader wird installiert: das FM-1 startet von selbst neu&quot;, &quot;bootdone&quot;: &quot;Fertig, mit m-bootloader&quot;, &quot;stockdamaged&quot;: &quot;Die Datei ist beschädigt. Noch einmal herunterladen.&quot;, &quot;pickh&quot;: &quot;Hat das FM-1 einen anderen Namen?&quot;, &quot;pickwhy&quot;: &quot;Ein Computer kann den Anschluss eines FM-1 unter einem anderen Namen zeigen. Steht dein FM-1 in dieser Liste, dort auf Versuchen drücken.&quot;, &quot;tryport&quot;: &quot;Versuchen&quot;, &quot;pickwait&quot;: &quot;Fragt…&quot;, &quot;pickempty&quot;: &quot;Keine anderen MIDI-Anschlüsse.&quot;, &quot;picknone&quot;: &quot;Auf {port} hat kein FM-1 geantwortet.&quot;, &quot;pickok&quot;: &quot;{id} auf {port} gefunden. Der Browser merkt es sich. Noch einmal drücken.&quot;, &quot;res&quot;: &quot;Daten von WASP CHOPPER werden geschrieben&quot;, &quot;resdone&quot;: &quot;Fertig, auch die Daten sind geschrieben.&quot;, &quot;resother&quot;: &quot;Fehlercode &quot;},
   en: {
-    &quot;wasp&quot;: &quot;Load WASP firmware (latest)&quot;, &quot;wasptut&quot;: &quot;Load version with tutorial&quot;, &quot;picklabel&quot;: &quot;Or choose a firmware file (.fwsc):&quot;, &quot;choose&quot;: &quot;Choose a firmware file (.fwsc), then Install.&quot;, &quot;waspload&quot;: &quot;Loading the latest WASP firmware ...&quot;, &quot;wasptutload&quot;: &quot;Loading the WASP firmware with tutorial ...&quot;, &quot;waspfail&quot;: &quot;Could not load the firmware. Download it from GitHub (Releases) and choose the file below.&quot;,
+    &quot;wasp&quot;: &quot;Load WASP firmware (latest)&quot;, &quot;picklabel&quot;: &quot;Or choose a firmware file (.fwsc):&quot;, &quot;choose&quot;: &quot;Choose a firmware file (.fwsc), then Install.&quot;, &quot;waspload&quot;: &quot;Loading the latest WASP firmware ...&quot;, &quot;waspfail&quot;: &quot;Could not load the firmware. Download it from GitHub (Releases) and choose the file below.&quot;,
     intro: &quot;Connect the FM-1 by USB, then press Install. It works in Chrome or Edge; the browser asks once to allow MIDI: allow it.&quot;,
     newtab: &quot; (opens in a new tab)&quot;, progress: &quot;Progress&quot;, pct: &quot;, {n} percent&quot;,
     warn: &quot;Do not unplug the USB cable while writing.&quot;,
@@ -2138,13 +2124,11 @@ $(&quot;pkgfile&quot;).addEventListener(&quot;change&quot;, async (e) =&gt; {
 /* WASP: the newest firmware, built by GitHub at every push (the branch wasp-firmware; raw.githubusercontent.com
  * answers any page), else the copy next to this page */
 const RAW = &quot;https://raw.githubusercontent.com/polo317-wav/wasp-soundsystem-choppah-1/&quot;;
-/* (22 Dec 2026: two versions: the one worked on, without the TUTORIAL, and the one with it; each its branch) */
-const WASP_FW = {wasp: [RAW + &quot;wasp-firmware/wasp-chopper.fwsc&quot;, &quot;fw/wasp-chopper.fwsc&quot;],
-                 wasptut: [RAW + &quot;wasp-firmware-tutorial/wasp-chopper-tutorial.fwsc&quot;]};
-const WASP_NAME = {wasp: &quot;WASP CHOPPER&quot;, get wasptut() { return lang === &quot;en&quot; ? &quot;WASP CHOPPER with tutorial&quot; : &quot;WASP CHOPPER mit Tutorial&quot;; }};
-for (const id of [&quot;wasp&quot;, &quot;wasptut&quot;]) $(id).addEventListener(&quot;click&quot;, async () =&gt; {
+const WASP_FW = {wasp: [RAW + &quot;wasp-firmware/wasp-chopper.fwsc&quot;, &quot;fw/wasp-chopper.fwsc&quot;]};
+const WASP_NAME = {wasp: &quot;WASP CHOPPER&quot;};
+for (const id of [&quot;wasp&quot;]) $(id).addEventListener(&quot;click&quot;, async () =&gt; {
   $(id).disabled = true;
-  sayK(id === &quot;wasp&quot; ? &quot;waspload&quot; : &quot;wasptutload&quot;);
+  sayK(&quot;waspload&quot;);
   for (const u of WASP_FW[id]) {
     try {
       const r = await fetch(u + &quot;?t=&quot; + Date.now(), {cache: &quot;no-store&quot;});
@@ -4605,12 +4589,21 @@ keys.forEach((k, i) => {
     }
   });
 });
-function pointerUp(e) {
-  const id = "p" + e.pointerId;
+const TAP_MS = 60, tapAt = new Map(), tapEnd = new Map();
+function tapRelease(id) {
+  clearTimeout(tapEnd.get(id)); tapEnd.delete(id);
   if (btnHeldBy.delete(id)) syncButtons();
   if (keyHeldBy.delete(id)) syncKeys();
 }
+function pointerUp(e) {
+  const id = "p" + e.pointerId;
+  if (tapEnd.has(id) || !(btnHeldBy.has(id) || keyHeldBy.has(id))) return;
+  const left = TAP_MS - (performance.now() - (tapAt.get(id) || 0));
+  if (left > 0) tapEnd.set(id, setTimeout(tapRelease, left, id));
+  else tapRelease(id);
+}
 const device = $("device");
+device.addEventListener("pointerdown", (e) => { const id = "p" + e.pointerId; if (tapEnd.has(id)) tapRelease(id); tapAt.set(id, performance.now()); }, true);
 device.addEventListener("pointerup", pointerUp);
 device.addEventListener("pointercancel", pointerUp);
 device.addEventListener("lostpointercapture", pointerUp);
@@ -5026,6 +5019,8 @@ const EN = {
 "FX, dann PRESETS": "FX, then PRESETS", "Hinter CLIP kommen die beiden neuen Verzerrer HOT DRIVE und LOUD DIST.": "After CLIP come the two new distortions, HOT DRIVE and LOUD DIST.",
 "Jetzt du": "Your turn", "Direkt hier drunter läuft die echte Firmware im Browser.": "Right below, the real firmware runs in your browser.",
 /* news */
+"Nur noch eine Version:": "One version only:", "Die Version mit Tutorial gibt es nicht mehr. Wer sie hat, spielt einfach die aktuelle auf.": "The version with the tutorial is gone. If you have it, just install the current one.",
+"Emulator:": "Emulator:", "Auch ganz kurze Tipps auf Knöpfe und Tasten kommen jetzt sicher an.": "Even very short taps on buttons and keys now always register.",
 "Komplett eigenständig:": "Fully its own thing:", "Namen, Dateien und Bilder sind jetzt überall die von WASP CHOPPER. Dass er auf LOAF BREAKER basiert, steht weiter auf dem Startbildschirm.": "Names, files and pictures are now WASP CHOPPER's throughout. The start screen still says that it is based on LOAF BREAKER.",
 "Es regnet Wespen:": "It rains wasps:", "Der Bildschirm-Effekt WASPS (SYSTEM › SCREEN FX) lässt Wespenköpfe über das Display fallen. Eine Wespe dreht sich auch auf der Platte von VINYL BREAK.": "The screen effect WASPS (SYSTEM \u203a SCREEN FX) drops wasp heads across the display. A wasp also spins on VINYL BREAK's record.",
 "Neuer Update-Bildschirm:": "New update screen:", "Beim Aufspielen zeigt das FM-1 jetzt das WASP CHOPPER Graffiti.": "While installing, the FM-1 now shows the WASP CHOPPER graffiti.",
@@ -5037,8 +5032,7 @@ const EN = {
 "Farbige Wellenform": "Coloured waveform", "auf VOICE wie bei einem XDJ: leise Stellen orange, das meiste gelb, die lautesten fast weiß.": "on VOICE, like on an XDJ: quiet parts orange, most of it yellow, the loudest almost white.",
 "Neuer Name:": "New name:", "Aus WASP SOUNDSYSTEM CHOPPAH wird WASP CHOPPER. Die Firmware-Datei heißt jetzt wasp-chopper.fwsc.": "WASP SOUNDSYSTEM CHOPPAH becomes WASP CHOPPER. The firmware file is now called wasp-chopper.fwsc.",
 "Neues Bootlogo:": "New boot logo:", "das WASP CHOPPER Graffiti, selbst gezeichnet von DJ Poloch 23, beim Einschalten groß mit Glitch und auf dem Startbildschirm.": "the WASP CHOPPER graffiti, drawn by DJ Poloch 23 himself, large with a glitch at power-on and on the start screen.",
-"Zwei Versionen:": "Two versions:", "Die normale Version kommt ohne Tutorial aus und bekommt jedes Update. Die Version mit Tutorial gibt es im Flasher über „Version mit Tutorial laden“, siehe": "The normal version has no tutorial and gets every update. The version with the tutorial is in the flasher under “Load version with tutorial”, see",
-"Tutorial-Version": "tutorial version", "Jede Stimme höchstens 2 Takte.": "Every voice 2 bars at most.",
+"Jede Stimme höchstens 2 Takte.": "Every voice 2 bars at most.",
 "Der Voice Chop auf dieser Seite schneidet längere Samples ab, das FM-1 auch bei älteren Stimmen. AUTOTUNE ist dadurch kurz und klingt besser (22 kHz statt 11 kHz).": "The Voice Chop on this page cuts longer samples, and the FM-1 does so with older voices too. That makes AUTOTUNE short and better sounding (22 kHz instead of 11 kHz).",
 "Webseite": "Website", "Komplett neu gestaltet:": "Completely redesigned:", "Oben dreht sich ein FM-1 in 3D und zeigt beim Scrollen die vier ersten Schritte. Direkt darunter kommt der Emulator.": "At the top an FM-1 turns in 3D and shows the first four steps as you scroll. The emulator follows right below.",
 "FX-Rack neu gebaut:": "FX rack rebuilt:", "Drehregler statt Schieber, und jedes Modul zeigt auf einem kleinen Bildschirm, was seine Einstellungen machen. Was an ist, leuchtet gelb.": "Knobs instead of sliders, and every module shows on a small screen what its settings do. Whatever is on turns yellow.",
@@ -5058,7 +5052,7 @@ const EN = {
 "Tempo der Stimme": "Voice tempo", "Tempo-Erkennung, live auf das Track-Tempo gestreckt, Tonhöhe bleibt": "Tempo detection, stretched live to the track's tempo, pitch stays", "Effekte auf der Stimme": "Effects on the voice", "die schwarzen Tasten auf der VOICE-Seite": "the black keys on the VOICE page",
 "Mitgelieferte Vocals": "Included vocals", "REGGAE (188 BPM), AUTOTUNE und DANCING (160 BPM)": "REGGAE (188 BPM), AUTOTUNE and DANCING (160 BPM)", "Verzerrer": "Distortion", "dazu HOT DRIVE und LOUD DIST": "plus HOT DRIVE and LOUD DIST",
 "Standard-Skin": "Default skin", "WASP, Gelb auf Schwarz": "WASP, yellow on black", "Startbild": "Start picture", "WASP CHOPPER Graffiti mit Glitch": "WASP CHOPPER graffiti with glitch", "18 Schritte": "18 steps",
-"21 Schritte mit einer Lektion zur VOICE-Seite, in der Version mit Tutorial": "21 steps with a lesson on the VOICE page, in the version with the tutorial", "Fernsteuerung „Studio“": "“Studio” remote control", "ja": "yes", "auf dem Gerät entfernt, um Platz zu sparen": "removed on the device to save space",
+"entfernt, um Platz für neue Funktionen zu schaffen": "removed to make room for new features", "Fernsteuerung „Studio“": "“Studio” remote control", "ja": "yes", "auf dem Gerät entfernt, um Platz zu sparen": "removed on the device to save space",
 /* voice chop */
 "eigene Samples, gechoppt wie die Amen-Breaks": "your own samples, chopped like the Amen breaks",
 "Ein Sample (Stimme, Shout, Vocal) wird an seinen Silben in 16 Stücke geschnitten und landet auf der VOICE-Seite des FM-1 (HOME, Tab VOICE gleich nach PERFORM). Dort läuft es wie der Break auf PERFORM: mit PLAY spielt es seine 16 Slices im Takt durch, eine weiße Taste gedrückt springt auf der nächsten 16tel auf ihren Slice und wiederholt ihn, losgelassen geht es an der richtigen Stelle weiter. Dafür wird vorher die BPM der Stimme bestimmt: das FM-1 streckt sie dann live auf das Tempo des Tracks (die Tonhöhe bleibt), jeder Slice kommt auf seiner eigenen 16tel.": "A sample (voice, shout, vocal) is cut at its syllables into 16 pieces and lands on the FM-1's VOICE page (HOME, tab VOICE right after PERFORM). There it runs like the break on PERFORM: with PLAY it plays its 16 slices on the beat, a white key held jumps to its slice on the next 16th and repeats it, and when you let go it carries on in the right place. For that, the voice's BPM is worked out first: the FM-1 then stretches it live to the track's tempo (the pitch stays), and every slice comes on its own 16th.",
@@ -5101,9 +5095,8 @@ const EN = {
 "Gedrückt halten: startet die Hüllkurven von Hand": "Hold down: starts the envelopes by hand", "Erkannte Schläge: low, mid, high": "Hits detected: low, mid, high", "So lange hält die Hüllkurve nach einem erkannten Schlag den Gate-Zustand": "How long the envelope holds its gate after a hit detected",
 "Asymmetrie: mehr gerade Obertöne": "Asymmetry: more even harmonics", "Filter vor der Verzerrung: hält die Tiefen straff": "Filter before the distortion: keeps the lows tight", "Rechter Kanal etwas später (Breite). Im Ping-Pong-Modus ohne Wirkung": "Right channel a little later (width). No effect in ping-pong mode",
 "Tape-Gleichlaufschwankung (Wow und Flutter)": "Tape speed variation (wow and flutter)", "Delay-Return wird vom Kick weggedrückt": "The kick pushes the delay return away", "Gedrückt halten: schickt den Mix voll ins Delay": "Hold down: sends the whole mix into the delay", "Hall kommt erst nach dem Kick": "The reverb only comes after the kick",
-/* tutorial, flash */
-"Lieber mit Tutorial?": "Prefer a tutorial?", "Diese Version führt dich beim ersten Start in 21 Schritten durch das FM-1. Design-Updates bekommt sie immer, neue Funktionen nur ab und zu. Im": "This version takes you through the FM-1 in 21 steps at the first start. It always gets design updates, new features only now and then. In the",
-"Flasher": "flasher", "heißt sie „Version mit Tutorial laden“, wechseln geht jederzeit.": "it is called “Load version with tutorial”, and you can switch any time.", "Als Datei:": "As a file:", "mit Tutorial": "with tutorial", "ohne Tutorial": "without tutorial",
+/* flash */
+"Flasher": "Flasher",
 "Einen": "Use a", "Computer": "computer", "mit": "with", "Chrome oder Edge": "Chrome or Edge", "nehmen. iPad, Handy, Safari und Firefox können das FM-1 nicht ansprechen.": "for this. iPad, phone, Safari and Firefox cannot talk to the FM-1.",
 "Das FM-1 mit einem": "Connect the FM-1 straight by USB with a", "Datenkabel": "data cable", "direkt per USB anschließen und einschalten.": "and switch it on.", "„WASP-Firmware laden (neueste)“": "“Load WASP firmware (latest)”", "drücken, dann": "first, then", ". Den MIDI-Zugriff erlauben.": ". Allow MIDI access.",
 "Warten, bis das FM-1 neu startet (etwa eine Minute). Dabei das Kabel nicht ziehen.": "Wait until the FM-1 restarts (about a minute). Do not unplug the cable meanwhile.",

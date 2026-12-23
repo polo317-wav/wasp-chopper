@@ -1,14 +1,12 @@
 # WASP CHOPPER's firmware, built and released (DJ Poloch 23).
-#   main      the version worked on, without the tutorial: the release wasp-latest and the branch wasp-firmware, which
-#             the website's flasher reads
-#   tutorial  the same with the tutorial (WASP_TUT 1): the release wasp-tutorial and the branch wasp-firmware-tutorial
-#   dev       a TEST: a draft release only the owner sees, replaced by the next one
+#   main  the release wasp-latest and the branch wasp-firmware, which the website's flasher reads
+#   dev   a TEST: a draft release only the owner sees, replaced by the next one
 # Each build runs the engine's tests and every scenario in the simulator first; one failing means no release.
 name: WASP Firmware
 
 on:
   push:
-    branches: [main, tutorial]
+    branches: [main]
     paths: ["firmware/**", ".github/workflows/firmware.yml"]   # (the website alone builds nothing)
   workflow_dispatch:
 
@@ -24,7 +22,7 @@ concurrency:
 
 jobs:
   build:
-    if: contains(fromJSON('["main", "tutorial", "dev"]'), github.ref_name)
+    if: contains(fromJSON('["main", "dev"]'), github.ref_name)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -43,10 +41,7 @@ jobs:
           # installer only puts a higher one over a lower one, and 1.0.11 is out
           R=${{ github.run_number }}
           V="0.0.$R"; SHOW="$V"
-          case "$GITHUB_REF_NAME" in
-            tutorial) SHOW="$V TUT" ;;
-            dev) V="$V-test"; SHOW="0.0.$R TEST" ;;
-          esac
+          if [ "$GITHUB_REF_NAME" = dev ]; then V="$V-test"; SHOW="0.0.$R TEST"; fi
           { echo "VERSION=$V"; echo "PKG=1.$((R / 100)).$((R % 100))"; } >> "$GITHUB_ENV"
           printf '#define WASP_VERSION "%s"\n' "$SHOW" > app/wasp_version.h
           echo "WASP CHOPPER $SHOW" >> "$GITHUB_STEP_SUMMARY"
@@ -121,10 +116,9 @@ jobs:
           ./build.sh --host --release "$PKG"
           mkdir -p screens
           H="$(ls app/build/host/*_host | head -1)"
-          bad=""; FB=firstboot_notut; TUT=0
-          grep -q '^#define WASP_TUT 1' app/lb_custom.h && { FB=firstboot; TUT=1; }
-          for sc in beginnertour xbreed btmkey hometabs offback sculptkeys polybar bkheld alien clocknostart clockx2 longplay seqbsq kickpost poly patfull octkeys wreck ui kick64 lanes seq pads subdrive skins arp clap terror cross track fxmem kfx knob halflatch cdj maxout reorg drops reset synth kickmenu kroll hits trkgap trkfrom glitch audition kreset drumbig kpreset autosave effects trkempty lfomix wavezoom sfxset sellock trkflt kill kicktools kickknob kickknobs cleanmorph novice seqtools kickcopy dropkick knobstyle pat64 overlay domains knobpre klab kview kfocus tutorial ezoom fxround magic fxeasy drumview brkview beginner drumfx blackkeys tutaway breaktime selfoot wipe editround kick20 hset trknovice kickend tailmode seldst wkbreak pitchboot chaos dropnext split strip dstkick homekick kfxkick clip selcombo trkdel dropstut gapkeep padlatch bkalgo ovlsync frzlatch keylen arpthru rollrate drum64 seqfollow drvkey brkorder kicklab2 arpkeys kickx2 selkeys midinotes duckpick drumflt vinylkick buildroll dropsame kickx4 lights sdrkey selpad keqflat kiltri droppat killbreak flexlay flexstyle chskey backup splkey taptempo drumkeys ctl prexsub encfast kilmutes breakmix plview hdrbp skpre motion arpassign bkflicker xsbkey homek4 mset wasprain seqfill prereset peqkey reclayer skpreq risereturn chaosplus drumkill filters drum909 hatopen speaker drumlab grppark snarelab dropbreak copyhold hatlab seqview dropkpick dropppat rollview stepbrk brkcore stepnote notekeys brkglide chain splitdispo brkpick wavetable midistart kickcpu x2solo chaindrop brkchaindrop dropstyle resetall badslx pbpdrop chainrestart bchrestart drumrec chainclock bchclock subdkhome kickloud levelslice levelall kickkeys homepages kickbank kickscroll; do case "$sc" in tutorial|tutaway) [ "$TUT" = 1 ] || continue ;; esac; "$H" tests/scenarios/$sc.txt screens || bad="$bad $sc"; done
-          WASP_ASK=1 "$H" tests/scenarios/$FB.txt screens || bad="$bad firstboot"      # (the first start's question)
+          bad=""
+          for sc in beginnertour xbreed btmkey hometabs offback sculptkeys polybar bkheld alien clocknostart clockx2 longplay seqbsq kickpost poly patfull octkeys wreck ui kick64 lanes seq pads subdrive skins arp clap terror cross track fxmem kfx knob halflatch cdj maxout reorg drops reset synth kickmenu kroll hits trkgap trkfrom glitch audition kreset drumbig kpreset autosave effects trkempty lfomix wavezoom sfxset sellock trkflt kill kicktools kickknob kickknobs cleanmorph novice seqtools kickcopy dropkick knobstyle pat64 overlay domains knobpre klab kview kfocus ezoom fxround magic fxeasy drumview brkview beginner drumfx blackkeys breaktime selfoot wipe editround kick20 hset trknovice kickend tailmode seldst wkbreak pitchboot chaos dropnext split strip dstkick homekick kfxkick clip selcombo trkdel dropstut gapkeep padlatch bkalgo ovlsync frzlatch keylen arpthru rollrate drum64 seqfollow drvkey brkorder kicklab2 arpkeys kickx2 selkeys midinotes duckpick drumflt vinylkick buildroll dropsame kickx4 lights sdrkey selpad keqflat kiltri droppat killbreak flexlay flexstyle chskey backup splkey taptempo drumkeys ctl prexsub encfast kilmutes breakmix plview hdrbp skpre motion arpassign bkflicker xsbkey homek4 mset wasprain seqfill prereset peqkey reclayer skpreq risereturn chaosplus drumkill filters drum909 hatopen speaker drumlab grppark snarelab dropbreak copyhold hatlab seqview dropkpick dropppat rollview stepbrk brkcore stepnote notekeys brkglide chain splitdispo brkpick wavetable midistart kickcpu x2solo chaindrop brkchaindrop dropstyle resetall badslx pbpdrop chainrestart bchrestart drumrec chainclock bchclock subdkhome kickloud levelslice levelall kickkeys homepages kickbank kickscroll; do "$H" tests/scenarios/$sc.txt screens || bad="$bad $sc"; done
+          WASP_ASK=1 "$H" tests/scenarios/firstboot.txt screens || bad="$bad firstboot"      # (the first start's question)
           WASP_ASK=1 "$H" tests/scenarios/resetask.txt screens || bad="$bad resetask"   # (RESET ALL: as a first start)
           tools/layout_check.sh app/build/layout || bad="$bad layout"      # (every text in its box)
           for t in glide_holes custom_break break_order editor_link drum_kit; do sh tests/$t.sh || bad="$bad $t"; done
@@ -160,10 +154,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PYTHON: /usr/bin/python3
         run: |
-          F=wasp-chopper.fwsc; TAG=wasp-latest; BR=wasp-firmware; TT="WASP CHOPPER"; LT=--latest
-          if [ "$GITHUB_REF_NAME" = tutorial ]; then
-            F=wasp-chopper-tutorial.fwsc; TAG=wasp-tutorial; BR=wasp-firmware-tutorial; TT="WASP CHOPPER mit Tutorial"; LT=--latest=false
-          fi
+          F=wasp-chopper.fwsc; TAG=wasp-latest; BR=wasp-firmware; TT="WASP CHOPPER"
           D="$(mktemp -d)"
           cp "app/build/wasp-chopper-$PKG.fwsc" "$D/$F"
           ./build.sh --web --release "$PKG"
@@ -173,7 +164,7 @@ jobs:
           SHA="$(git rev-parse --short HEAD)"
           printf '{"version":"%s","file":"%s","commit":"%s","date":"%s"}\n' "$VERSION" "$F" "$SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$D/firmware.json"
           gh release delete "$TAG" --cleanup-tag -y || true
-          gh release create "$TAG" "$LT" --target "$GITHUB_SHA" --title "$TT ($VERSION, $SHA)" \
+          gh release create "$TAG" --latest --target "$GITHUB_SHA" --title "$TT ($VERSION, $SHA)" \
             --notes "Firmware for the M-VAVE FM-1 by DJ Poloch 23. Install: open the website's flasher (Chrome or Edge, the FM-1 on USB) and press the WASP button, or download $F and pick it there. Built from $SHA on $(date -u +%Y-%m-%d). Based on LOAF BREAKER by FLEXOR (MPL-2.0)." \
             "$D/$F" "$D/wasp-chopper.wasm" "$D/wasp-chopper.rfm1"
           cd "$D"

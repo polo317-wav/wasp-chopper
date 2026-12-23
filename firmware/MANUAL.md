@@ -8,8 +8,8 @@ The break is a drum kit: the firmware hears each slice as a kick, a snare or a h
 
 ## Start in five minutes
 
-You don't need this whole manual to start. A new FM-1 asks first how you want to begin: **TUTORIAL** (the FM-1 shows
-you, step by step), **BEGINNER** (the essential pages only) or **EXPERT** (everything). Turn a knob to choose, press
+You don't need this whole manual to start. A new FM-1 asks first how you want to begin: **BEGINNER** (the
+essential pages only) or **EXPERT** (everything). Turn a knob to choose, press
 PLAY. You can change it later in SYSTEM › SETUP.
 
 **1. Press PLAY.** The break plays with its kick. **ALGORITHM** picks another break (it comes in at the end of the loop playing, with no gap),
@@ -120,7 +120,7 @@ Top to bottom:
   A card with a frame belongs to something held (a black key: white; SEL: the skin's second colour; REC: its bright
   one); a plain card is the page's own.
 
-### BEGINNER, EXPERT and the TUTORIAL
+### BEGINNER and EXPERT
 
 **SYSTEM › SETUP K3 MODE** (GLO, then SELECT once) switches between them. Nothing is lost either way: BEGINNER only
 hides pages.
@@ -138,16 +138,6 @@ A knob BEGINNER leaves out says so where its card would be: its name and **IN EX
 
 **EXPERT** shows every page: HOME's SPLIT, SPLIT+, CHAOS, CHAOS+, SHRED and the BRK SEQ sequencer, the kick's full menu, the
 drums' labs, ARP's tabs, the step settings.
-
-**The TUTORIAL** (SETUP K3, turned left past BEGINNER) teaches the FM-1 on the FM-1 itself, the break playing all
-along. The header says one thing to do and the button or keys to press blink; once it's done, "OK!" and the next step
-(five seconds later where there is something to hear). Eighteen steps: the break, a black key, BRK SEQ, the pattern,
-the kick, the drums, an effect, the drop, SAVE. **SEL + GLO** skips a step; **GLO** asks QUIT THE TUTORIAL?, and **GLO**
-again within three seconds quits to the plain BEGINNER on PERFORM (SETUP K3 starts it again where you left it). The
-page buttons a step doesn't ask for wait meanwhile ("FOLLOW THE STEP"; from the second, "OR GLO: QUIT TUTORIAL"); leave
-its page anyway and the header says how to get back. Lost (three buttons held back, eight seconds off the step's page,
-or a minute and a half on one step), the header says LOST? GLO: QUIT THE TUTORIAL every other two seconds and GLO
-blinks. AUTO SAVE stays off while it runs.
 
 ---
 
@@ -222,7 +212,6 @@ SEL + SEQ), SEL + SAVE (undo) and SEL + REC (clear). Locked, they say HOLD SEL a
 | SAVE | Undo (again: redo) |
 | REC | On SEQ: clear the lane shown |
 | A black key | Its SEL function (ARP › SEL BLACK, §5) |
-| GLO | In the TUTORIAL: skip a step |
 
 **REC as a second SEL.** In REC MODE BLACK KEYS (ARP › SEL BLACK K4), REC works like SEL: held or locked (twice), the
 black keys play their REC functions and K1–K4 their REC functions. **REC + ALGORITHM** picks the BRK SEQ pattern and
@@ -1377,7 +1366,7 @@ there, from its first item (§8): slaved to a master, the song starts with it.
 | --- | --- |
 | K1 SKIN | The colours: 24 skins (CHROME, FIRE&ICE, AMBER, CORAL, TESS, OUTRUN, THUNDER, CYBERPUNK, MC SALO, ACID, RED, GARRY, PIP-BOY, NEON, BLACKLIGHT, PATINA, SYNTHWAVE, MIAMI, ELECTRIC, ARCTIC, HONEY, IRIS, GLUCKSMAN, MAXENCE); RED to start |
 | K2 KICK EQ | OFF leaves every kick's KICK EQ out, to compare (ON again at every start; EXPERT) |
-| K3 MODE | TUTORIAL, BEGINNER, EXPERT (§2) |
+| K3 MODE | BEGINNER, EXPERT (§2) |
 | K4 AUTO SAVE | Saves for you once PLAY has been stopped 20 seconds; never while playing |
 | PRESETS | 2ND CORE: the drums made on the FM-1's second processor core (ON: more room before the effects overload). Left OFF at once; right ON from the next power-on. The page says 2 CORES or 1 CORE and why |
 
@@ -1475,7 +1464,6 @@ takes MIDI (SYSTEM › MIDI, §13).
 | SEL + REC | On SEQ: clear the lane |
 | SEL + FX | On EFFECTS: bypass the slot |
 | SEL + PLAY | On TRACKS: start the track from this item |
-| SEL + GLO | In the TUTORIAL: skip a step |
 | SEL + a white key held | Its loop back to one slice |
 | REC + K1–K4 | Their REC functions (REC MODE BLACK KEYS) |
 | REC + a black key | Its REC function |

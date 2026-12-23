@@ -1,7 +1,5 @@
-# UPSTREAM (UPSTREAM, 11 Nov 2026, 0.229): a new FM-1 asks for its mode after the start screen: TUTORIAL, BEGINNER
-# (chosen to start) or EXPERT; a knob moves the choice, PLAY takes it. Run with WASP_ASK=1 (the simulator otherwise
-# starts EXPERT): the question, TUTORIAL chosen (its first step running, BEGINNER).
-#   WASP_ASK=1 app/build/host/wasp-chopper_host tests/scenarios/firstboot.txt app/build/scenarios
+# WASP (22 Dec 2026): the first start's question: BEGINNER and EXPERT, a knob left stays on
+# BEGINNER, PLAY takes it 
 wait 3000
 tap HOME
 wait 600
@@ -10,11 +8,10 @@ shot fb_ask.png
 turn K1 -1 80
 wait 300
 expect tut 253
-shot fb_tutorial.png
 tap PLAY
 wait 400
-expect tut 1
+expect tut 254
 expect playing 0
-expect auto_save 0
+expect auto_save 1
 wait 600
-shot fb_step1.png
+shot fb_beginner.png

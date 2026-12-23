@@ -28,7 +28,6 @@ Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> 
 - [Update News](#update-news)
 - [Was ist das?](#was-ist-das)
 - [Zum ersten Mal Firmware wechseln?](#zum-ersten-mal-firmware-wechseln)
-- [Zwei Versionen: normal und mit Tutorial](#zwei-versionen-normal-und-mit-tutorial)
 - [Erster Start: so geht's](#erster-start-so-gehts)
 - [Zurück zur Original-Firmware](#zurück-zur-original-firmware)
 - [Hilfe bei Problemen](#hilfe-bei-problemen)
@@ -49,6 +48,8 @@ Version.
 - **Es regnet Wespen:** Der Bildschirm-Effekt WASPS (SYSTEM › SCREEN FX) lässt Wespenköpfe über das Display fallen. Eine Wespe dreht sich auch auf der Platte von VINYL BREAK.
 - **Neuer Update-Bildschirm:** Beim Aufspielen zeigt das FM-1 jetzt das WASP CHOPPER Graffiti.
 - **Neue Namen:** Das Tasten-Layout heißt WASP LAYOUT, das ursprüngliche CLASSIC, und die Skins AMBER, CORAL und HONEY haben ihren Namen bekommen.
+- **Nur noch eine Version:** Die Version mit Tutorial gibt es nicht mehr. Wer sie hat, spielt einfach die aktuelle auf.
+- **Emulator:** Auch ganz kurze Tipps auf Knöpfe und Tasten kommen jetzt sicher an.
 
 **Webseite** (23. Dezember 2026)
 - Komplett neu gestaltet: Ein FM-1 in 3D zeigt beim Scrollen die vier ersten Schritte, direkt darunter kommt der Emulator.
@@ -61,8 +62,6 @@ Version.
 - Jede Stimme ist höchstens 2 Takte lang. AUTOTUNE klingt dadurch besser (22 kHz statt 11 kHz).
 - **Neuer Name:** Aus WASP SOUNDSYSTEM CHOPPAH wird WASP CHOPPER, die Firmware-Datei heißt `wasp-chopper.fwsc`.
 - **Neues Bootlogo:** das WASP CHOPPER Graffiti, selbst gezeichnet von DJ Poloch 23.
-- **Zwei Versionen:** Die normale Version kommt ohne Tutorial aus und bekommt jedes Update. Die Version mit Tutorial
-  gibt es im Flasher über „Version mit Tutorial laden“; sie bekommt Design-Updates immer, neue Funktionen ab und zu.
 
 **0.0.7** (22. Dezember 2026)
 - REV streckt die Stimme rückwärts genauso aufs Tempo des Tracks wie vorwärts.
@@ -117,19 +116,6 @@ zurückspielen ([siehe unten](#zurück-zur-original-firmware)).
 > herunter und wähle sie im Flasher unter „Oder eine Firmware-Datei wählen“ aus. Der Rest bleibt gleich.
 
 > **Tipp:** Was du in der vorherigen Firmware gespeichert hast, kann beim Wechsel verloren gehen.
-
-## Zwei Versionen: normal und mit Tutorial
-
-| | Normale Version | Version mit Tutorial |
-|---|---|---|
-| Tutorial (21 geführte Schritte, die Tasten blinken) | – | ja |
-| Neue Funktionen | mit jedem Update | ab und zu |
-| Design-Updates | ja | ja |
-| Im Flasher | „WASP-Firmware laden (neueste)“ | „Version mit Tutorial laden“ |
-| Als Datei | [wasp-chopper.fwsc](https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/latest/download/wasp-chopper.fwsc) | [wasp-chopper-tutorial.fwsc](https://github.com/polo317-wav/wasp-soundsystem-choppah-1/releases/download/wasp-tutorial/wasp-chopper-tutorial.fwsc) |
-
-In der normalen Version ist das Tutorial entfernt, damit Platz für neue Funktionen bleibt. Du kannst jederzeit
-zwischen beiden wechseln: einfach die andere im Flasher aufspielen.
 
 ## Erster Start: so geht's
 
@@ -229,7 +215,7 @@ Sample hineinziehen. Die Seite erkennt das Tempo und schneidet an den Silben. Da
 | HOT DRIVE / LOUD DIST | – | |
 | Look | Rot | Gelb auf Schwarz (WASP) |
 | Startbild | LOAF LORD | WASP CHOPPER Graffiti |
-| Tutorial | | 21 Schritte mit VOICE, in der Version mit Tutorial |
+| Tutorial | 18 Schritte | entfernt, um Platz für neue Funktionen zu schaffen |
 | Kicks, Breaks, Drums, Sequencer, Songs | | alles übernommen |
 | Fernsteuerung „Studio“ | | – (aus Platzgründen auf dem Gerät entfernt) |
 
