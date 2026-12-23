@@ -29,7 +29,7 @@ font_trim = true               # LOAF BREAKER: each glyph stored as its lit box 
                                # the unused faces (S, M, L: base's sys_text, APP_SYS_TEXT here) are left out by the
                                # compiler, being static and never read
 include = ["dsp"]
-emu = ["midi", "data"]         # (FREETEKNO VOX: the emulator takes the site's SysEx, its user breaks and voices kept)
+emu = ["midi", "data"]         # (WASP: the emulator takes the site's SysEx, its user breaks and voices kept)
 o2 = ["dsp/*.c"]               # the engine, at -O2
 unity_opt = "z"                # the platform and the UI at -Oz (the engine stays -O2): smaller
 ir_pass = "../tools/size_pass.py"   # LOAF BREAKER (5 Dec 2026): the UI's functions with local arrays kept out of

@@ -18,7 +18,7 @@ static const brk_break_t *swap_keep(float *po);
 static volatile int p_mute;              /* the break silent (brk_mute), still running */
 static float mute_amp = 1.0f;
 static volatile float p_tempo = 136.9f, p_pitch, p_swing = 0.5f;
-/* (FREETEKNO VOX) how much faster than recorded the tempo plays a break: a vocal (voice) never, its pitch its own */
+/* (WASP) how much faster than recorded the tempo plays a break: a vocal (voice) never, its pitch its own */
 static float brk_tempo_k(const brk_break_t *b) { return b->voice ? 1.0f : p_tempo * 100.0f / (float)b->bpm_x100; }
 static volatile int p_playing;
 static volatile uint32_t p_pads;         /* bit PAD_*: held */

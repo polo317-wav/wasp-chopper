@@ -39,7 +39,7 @@ html = once(html, '''  try {
     try { checkUfw(image); } catch (_) { image = null; sayK("badpkg"); return; }
     say(`''' + NAME + ''' ${meta.version}`);
     $("go").disabled = false;
-  } catch (e) { sayK("loadfail", e.message); }''', '''  say("Firmware-Datei (.fwsc) wählen, dann Install.");''')
+  } catch (e) { sayK("loadfail", e.message); }''', '''  sayK("choose");''')
 html = once(html, '''$("go").addEventListener("click", () => run(image, meta.product, false));''',
             '''/* WASP: the firmware chosen as a file: an fm1-base firmware's package (not M-VAVE's own: below) */
 let pkgProduct = "";
@@ -54,7 +54,7 @@ function takeRaw(raw, label) {
   image = img;
   pkgProduct = product;
   $("go").disabled = writing;
-  say(`${label}: ${product}, ${(raw.length / 1024).toFixed(0)} KB. Bereit: jetzt Install drücken.`);
+  say(`${label}: ${product}, ${(raw.length / 1024).toFixed(0)} KB. ${lang === "en" ? "Ready: now press Install." : "Bereit: jetzt Install drücken."}`);
   return true;
 }
 $("pkgfile").addEventListener("change", async (e) => {
@@ -68,10 +68,10 @@ const RAW = "https://raw.githubusercontent.com/polo317-wav/wasp-soundsystem-chop
 /* (22 Dec 2026: two versions: the one worked on, without the TUTORIAL, and the one with it; each its branch) */
 const WASP_FW = {wasp: [RAW + "wasp-firmware/wasp-chopper.fwsc", "fw/wasp-chopper.fwsc"],
                  wasptut: [RAW + "wasp-firmware-tutorial/wasp-chopper-tutorial.fwsc"]};
-const WASP_NAME = {wasp: "WASP CHOPPER", wasptut: "WASP CHOPPER mit Tutorial"};
+const WASP_NAME = {wasp: "WASP CHOPPER", get wasptut() { return lang === "en" ? "WASP CHOPPER with tutorial" : "WASP CHOPPER mit Tutorial"; }};
 for (const id of ["wasp", "wasptut"]) $(id).addEventListener("click", async () => {
   $(id).disabled = true;
-  say(id === "wasp" ? "Lade die neueste WASP-Firmware ..." : "Lade die WASP-Firmware mit Tutorial ...");
+  sayK(id === "wasp" ? "waspload" : "wasptutload");
   for (const u of WASP_FW[id]) {
     try {
       const r = await fetch(u + "?t=" + Date.now(), {cache: "no-store"});
@@ -81,14 +81,14 @@ for (const id of ["wasp", "wasptut"]) $(id).addEventListener("click", async () =
       if (takeRaw(new Uint8Array(await r.arrayBuffer()), WASP_NAME[id] + ver)) { $(id).disabled = false; return; }
     } catch (_) {}
   }
-  say("Konnte die Firmware nicht laden. Lade sie bei GitHub herunter (Releases) und wähle die Datei unten.");
+  sayK("waspfail");
   $(id).disabled = false;
 });
 $("go").addEventListener("click", () => image && run(image, pkgProduct, false));''')
 html = once(html, '''  <p><button type="button" id="go" disabled data-t="install">Install</button></p>''',
-            '''  <p><button type="button" id="wasp" class="wasp">WASP-Firmware laden (neueste)</button>
-  <button type="button" id="wasptut" class="wasp2">Version mit Tutorial laden</button></p>
-  <p class="pick"><label for="pkgfile">Oder eine Firmware-Datei (.fwsc) wählen:</label><br><input type="file" id="pkgfile" accept=".fwsc"></p>
+            '''  <p><button type="button" id="wasp" class="wasp" data-t="wasp">WASP-Firmware laden (neueste)</button>
+  <button type="button" id="wasptut" class="wasp2" data-t="wasptut">Version mit Tutorial laden</button></p>
+  <p class="pick"><label for="pkgfile" data-t="picklabel">Oder eine Firmware-Datei (.fwsc) wählen:</label><br><input type="file" id="pkgfile" accept=".fwsc"></p>
   <p><button type="button" id="go" disabled data-t="install">Install</button></p>''')
 html = once(html, '''  <h1>Install ''' + NAME + '''</h1>''', '''  <h1>FLASHER</h1>''')
 html = once(html, '''  <p><a href="../" data-t="manual">Back to ''' + NAME + '''</a></p>\n''', "")
@@ -116,6 +116,9 @@ print(len(html))
 # ---- German first (the page is German); English and Japanese stay a click away; missing keys fall back to English
 N = "WASP CHOPPER"
 DE = {
+ "wasp": "WASP-Firmware laden (neueste)", "wasptut": "Version mit Tutorial laden", "picklabel": "Oder eine Firmware-Datei (.fwsc) wählen:", "choose": "Firmware-Datei (.fwsc) wählen, dann Install.",
+ "waspload": "Lade die neueste WASP-Firmware ...", "wasptutload": "Lade die WASP-Firmware mit Tutorial ...",
+ "waspfail": "Konnte die Firmware nicht laden. Lade sie bei GitHub herunter (Releases) und wähle die Datei unten.",
  "intro": "FM-1 per USB anschließen, dann Install drücken. Geht in Chrome oder Edge; der Browser fragt einmal nach MIDI: erlauben.",
  "newtab": " (öffnet in einem neuen Tab)", "progress": "Fortschritt", "pct": ", {n} Prozent",
  "warn": "Während des Schreibens das USB-Kabel nicht ziehen.", "install": "Install", "other": "English",
@@ -170,7 +173,11 @@ DE = {
 }
 import json as _j
 html = Path("/home/claude/vox/flasher.html").read_text(encoding="utf-8")
-html = once(html, "  en: {\n", "  de: " + _j.dumps(DE, ensure_ascii=False) + ",\n  en: {\n")
+EN2 = {"wasp": "Load WASP firmware (latest)", "wasptut": "Load version with tutorial", "picklabel": "Or choose a firmware file (.fwsc):", "choose": "Choose a firmware file (.fwsc), then Install.",
+ "waspload": "Loading the latest WASP firmware ...", "wasptutload": "Loading the WASP firmware with tutorial ...", "waspfail": "Could not load the firmware. Download it from GitHub (Releases) and choose the file below."}
+html = once(html, "  en: {\n", "  de: " + _j.dumps(DE, ensure_ascii=False) + ",\n  en: {\n    " + _j.dumps(EN2, ensure_ascii=False)[1:-1] + ",\n")
+html = once(html, "\napplyLang();\n", "\napplyLang();\nwindow.waspLang = (l) => { if (TEXT[l]) { lang = l; applyLang(); } };      /* (the page's switch, top right) */\n")
+html = html.replace("</style>\n", "  .lang { display: none !important; }\n</style>\n", 1)
 html = once(html, 'other: "English",', 'other: "Deutsch",')        # the Japanese dict's button now leads to German
 html = once(html, 'let lang = "en";', 'let lang = "de";')
 html = once(html, 'const t = (k) => TEXT[lang][k];', 'const t = (k) => TEXT[lang][k] ?? TEXT.en[k];')
@@ -178,5 +185,7 @@ html = once(html, '$("lang").lang = lang === "ja" ? "en" : "ja";', '$("lang").la
 html = once(html, 'lang = lang === "ja" ? "en" : "ja"; applyLang();', 'lang = ({ de: "en", en: "ja", ja: "de" })[lang]; applyLang();')
 html = once(html, '<h1>FLASHER</h1>', '<h1>Flasher</h1>')
 html = once(html, '<button type="button" class="lang" id="lang" lang="ja">日本語</button>', '<button type="button" class="lang" id="lang" lang="en">English</button>')
+Path("/home/claude/vox/flasher.html").write_text(html, encoding="utf-8")
+html = html.replace("Fonts: Barlow Semi Condensed (SIL OFL 1.1). ", "")
 Path("/home/claude/vox/flasher.html").write_text(html, encoding="utf-8")
 print("de", len(html))

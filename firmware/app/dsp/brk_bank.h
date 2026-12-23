@@ -16,10 +16,10 @@
  * built into the image alone: tools/prep_breaks.py --header, bank_data.h CH_BANK_HUF; adpcm.h adpcm_read), data_len
  * the coded bytes and one more. Any other bank's slots are read plain, whatever this bit says */
 #define BANK_HUF 2u
-/* (FREETEKNO VOX) a slot's rsv bit 2: a VOICE, a vocal chopped at its syllables, not a drum loop: it plays at its own
+/* (WASP) a slot's rsv bit 2: a VOICE, a vocal chopped at its syllables, not a drum loop: it plays at its own
  * pitch whatever the tempo (brk_break_t.voice), its slices still started on the 16ths as a break's */
 #define BANK_VOICE 4u
-#define BANK_VTEMPO 8u                   /* (FREETEKNO VOX: a voice's BPM measured, each slice's 16th in slice[17 + k]) */
+#define BANK_VTEMPO 8u                   /* (WASP: a voice's BPM measured, each slice's 16th in slice[17 + k]) */
 
 typedef struct {
     uint32_t magic;

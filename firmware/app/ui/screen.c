@@ -176,7 +176,7 @@ static void splash_glitch(uint32_t age)  /* LOAF BREAKER TEST: the start-up pict
     gl_amt = age < 700u ? (int32_t)((700u - age) * 24u / 700u) + 1 : 0;
     gl_seed = age / 40u;
     sfx_splash_d = (uint8_t)(2 + gl_amt / 4);   /* (its red off, the more as it jumps: LOAF BREAKER's glitch, kept for
-                                          * WASP SOUNDSYSTEM, FREETEKNO VOX) */
+                                          * WASP CHOPPER) */
     gl_band = age < 700u ? (int32_t)(age * (uint32_t)BOOT_H / 560u) - 8 : -1;   /* (rolling down the picture) */
     grey_draw(SPLASH_PAL, BOOT_W, BOOT_H, (240 - BOOT_W) / 2, BOOT_Y, 0);
     gl_amt = 0;
@@ -515,7 +515,7 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
 /* the whole break: its waveform, the slice markers, the slice sounding lit, the playhead (44 rows, under the tab
  * bar) */
 static void chain_bands(void);
-/* FREETEKNO VOX: HOME › VOICE in design C, the scope: black, a dark green grid, the voice's trace in acid green, its
+/* WASP: HOME › VOICE in design C, the scope: black, a dark green grid, the voice's trace in acid green, its
  * 16 slices between dashed lines with their numbers, the one sounding lit, the playhead white. The strip above: its
  * name, length, rate, mode */
 #define VX_ACID RGB(255, 214, 0)
@@ -668,7 +668,7 @@ static void draw_wave(const brk_status_t *st, const brk_break_t *b)
     if (ui.page == PG_HOME && ui.hvox) {
         (void)st;
         (void)b;
-        draw_voice_head();               /* (FREETEKNO VOX: HOME › VOICE's strip) */
+        draw_voice_head();               /* (WASP: HOME › VOICE's strip) */
         return;
     }
     uint32_t i;

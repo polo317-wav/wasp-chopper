@@ -166,7 +166,7 @@ BRK_INL float brk_mod_wave(uint32_t shape, float ph)
     }
 }
 void brk_fxx_defaults(brk_fxx_t *x, int type);
-/* (FREETEKNO VOX / WASP: a DRIVE slot's rsv[0] its flavour: 0 DRIVE, BRK_DRV_FLAV_HOT HOT DRIVE, BRK_DRV_FLAV_LOUD LOUD
+/* (WASP: a DRIVE slot's rsv[0] its flavour: 0 DRIVE, BRK_DRV_FLAV_HOT HOT DRIVE, BRK_DRV_FLAV_LOUD LOUD
  * DIST: their own curve (below), HOT a mid-forward push into it, LOUD more gain and its presence lifted after) */
 #define BRK_DRV_FLAV_HOT 1u
 #define BRK_DRV_FLAV_LOUD 2u

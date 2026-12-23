@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-static void vox_knob(int k, int32_t d);   /* (FREETEKNO VOX, below) */
+static void vox_knob(int k, int32_t d);   /* (WASP, below) */
 static void vfx_knob(int k, int32_t d);   /* (WASP: VOICE FX, below) */
 /* CHOPPAH: the controls (knobs, keys, buttons), the lights, the foot and the frame. (Part of app.c's unity:
  * included there in order.) */
@@ -393,7 +393,7 @@ static void knob_turn(int k, int32_t d)
     } else if (ui.page == PG_HOME) {
         if (ui.hvox == 2u)               /* (WASP: HOME › VOICE FX's four) */
             vfx_knob(k, d);
-        else if (ui.hvox)                /* (FREETEKNO VOX: HOME › VOICE's four) */
+        else if (ui.hvox)                /* (WASP: HOME › VOICE's four) */
             vox_knob(k, d);
         else if (k == EN_K1 && ui.hkick) {    /* (18 Dec 2026, FLEXOR: KICKS's K1 LATCH, the white keys' rhythms kept) */
             kk_lat = (uint8_t)(d > 0);
@@ -899,7 +899,7 @@ static int kick_keys_page(void)
 #else
 static int kick_keys_page(void) { return ui.page == PG_HOME && ui.hkick && kk_mode; }
 #endif
-/* FREETEKNO VOX: HOME › VOICE (home_pos 10, after PERFORM): a voice chopped in 16 slices (VOICE CHOP on the page) on
+/* WASP: HOME › VOICE (home_pos 10, after PERFORM): a voice chopped in 16 slices (VOICE CHOP on the page) on
  * the white keys, over the break; ALGORITHM the voice, K1 LEVEL, K2 PITCH, K3 MODE, K4 POLY (app.c vox_*, set2.vox_*) */
 static int vox_page(void) { return ui.page == PG_HOME && ui.hvox; }
 static const char *const VOX_KN[4] = {"GATE", "PITCH", "MODE", "LEVEL"};
@@ -1402,7 +1402,7 @@ static void home_go(uint32_t p)
 }
 enum { PB_NONE, PB_HOME, PB_SEQ, PB_ENV, PB_LFO, PB_GLO, PB_ARP, PB_N };
 static int ed_out(uint32_t dm, uint32_t t);
-static const uint8_t HOME_ORD_P[HOME_N + 2u] = {0u, 10u, 11u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u};   /* (FREETEKNO VOX: VOICE
+static const uint8_t HOME_ORD_P[HOME_N + 2u] = {0u, 10u, 11u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u};   /* (WASP: VOICE
                                           * after PERFORM, HOME's one round) */
 static const uint8_t HOME_ORD_F[HOME_N] = {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u};   /* (the host simulator's flat round:
                                           * no VOICE, its scenarios' counts as before; the FM-1's way, home_pages 1, has it) */
@@ -1932,7 +1932,7 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
             break_turn(d);           /* (4 Dec 2026, FLEXOR: SEL + ALGORITHM the break on every page; BREAK TIME, there
                                       * where ALGORITHM alone was the break since 0.9.26, REC + ALGORITHM's now) */
         else if (vox_page())
-            vox_pick_turn(d);        /* (FREETEKNO VOX: HOME › VOICE, the voice) */
+            vox_pick_turn(d);        /* (WASP: HOME › VOICE, the voice) */
         else if (ui.page == PG_CHAOS && ui.chpg == 3u && !NOVICE)
             poly_row_turn(d);        /* (30 Nov 2026: POLY, ALGORITHM the row, KICK SNARE HAT MIX) */
         else if (ui.page == PG_OVL && !ui.opage)
@@ -2308,7 +2308,7 @@ static void input(void)
     for (i = 0; i < 16u; i++) {          /* white keys: slices, or a page's own */
         if (ui.page == PG_OVL)
             continue;
-        if (vox_page()) {                /* (FREETEKNO VOX: the voice's slices) */
+        if (vox_page()) {                /* (WASP: the voice's slices) */
             if (kdn >> WK[i] & 1u) {
                 vox_key((int32_t)i, 1);
                 tut_vk++;
@@ -3487,7 +3487,7 @@ static void leds(void)
             k &= ~(1u << WK[lit_head]);
             mk |= 1u << WK[lit_head];
         }
-    } else if (vox_page()) {             /* (FREETEKNO VOX: the voice's slice playing, as PERFORM's the break's) */
+    } else if (vox_page()) {             /* (WASP: the voice's slice playing, as PERFORM's the break's) */
         if (vox_slice() >= 0 && vox_slice() < 16)
             k |= 1u << WK[vox_slice()];
     } else if (st.slice >= 0 && st.slice < 16)
@@ -3647,7 +3647,7 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
         mix_value(ui.mpage, i, t);
         return;
     }
-    if (ui.page == PG_HOME && ui.hvox) {   /* (FREETEKNO VOX) */
+    if (ui.page == PG_HOME && ui.hvox) {   /* (WASP) */
         if (ui.hvox == 2u)
             vfx_value(i, t);
         else
@@ -4240,7 +4240,7 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
             return -1.0f;                /* (KICKS's K1 LATCH, K2: choices) */
         if (ui.hvox == 2u)               /* (WASP: VOICE FX: FILTER from the middle, SLICER a choice) */
             return i == 0 ? -1.0f : i == 2 ? (foot_bip = 1u, (float)(vfx_flt() + 100) / 200.0f) : (float)set2.vfx[i] * 0.01f;
-        if (ui.hvox)                     /* (FREETEKNO VOX: LEVEL, PITCH from the middle) */
+        if (ui.hvox)                     /* (WASP: LEVEL, PITCH from the middle) */
             return i == 0 ? (float)vox_gate() * 0.01f : i == 3 ? (float)vox_lvl() * 0.01f :
                    i == 1 ? (foot_bip = 1u, (float)(vox_pit() + 12) / 24.0f) : -1.0f;
         if (i == 0)
@@ -4358,7 +4358,7 @@ static const char *knob_name(int i)
     if (ui.page == PG_HOME && i <= 1 && ui.hkick)
         name = i ? "KICK KEYS" : "LATCH";
     if (ui.page == PG_HOME && ui.hvox)
-        name = ui.hvox == 2u ? VFX_KN[i & 3] : VOX_KN[i & 3];            /* (FREETEKNO VOX) */   /* (18 Dec 2026, a TEST: HOME › KICKS) */
+        name = ui.hvox == 2u ? VFX_KN[i & 3] : VOX_KN[i & 3];            /* (WASP) */   /* (18 Dec 2026, a TEST: HOME › KICKS) */
     if (ui.page == PG_OVL && ui.opage == 1u && i == 3 && bk_fn(ui.bk_sel) == BKF_ARP)
         name = "ARP FX";                 /* (0.9.45: BLACK KEYS, an ARP key's own effect) */
     if (!LB_CUSTOM && ui.page == PG_TRACK && !ui.tpage && !RST_ON && i >= 2 && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP)
@@ -5074,7 +5074,7 @@ void app_frame(void)
             ui.redraw |= RG_BLOCKS;
             app_say("HOME", ui.blocks ? "SLICES" : "WAVEFORM");
         }
-        {                                /* (FREETEKNO VOX: VOICE shown or left: its strip, picture and foot again) */
+        {                                /* (WASP: VOICE shown or left: its strip, picture and foot again) */
             static uint8_t vox_seen;
             if ((uint8_t)(vox_page() ? ui.hvox : 0u) != vox_seen) {   /* (VOICE FX too) */
                 vox_seen = (uint8_t)(vox_page() ? ui.hvox : 0u);
@@ -5082,7 +5082,7 @@ void app_frame(void)
             }
         }
         ui.cdj = (uint8_t)(home && ui.page != PG_HSET && !vox_page() && (ui.page == PG_HOME && ui.hkick ? kkv_view() != 0u : !ui.blocks));
-        if (vox_page() && now - ui.panel_drawn >= 33u && (vox_slice() >= 0 || ui.vox_was >= 0)) {   /* (FREETEKNO VOX: the
+        if (vox_page() && now - ui.panel_drawn >= 33u && (vox_slice() >= 0 || ui.vox_was >= 0)) {   /* (WASP: the
                                           * playhead, 30 times a second while it sounds, once after) */
             ui.vox_was = (int8_t)vox_slice();
             ui.redraw |= RG_BLOCKS;
@@ -5399,7 +5399,7 @@ void app_frame(void)
         else if (ui.page == PG_CHAOS)
             draw_chaos();                /* (0.9.75: HOME's CHAOS) */
         else if (vox_page())
-            draw_voice(&st, ui.keys);    /* (FREETEKNO VOX: HOME › VOICE, design C) */
+            draw_voice(&st, ui.keys);    /* (WASP: HOME › VOICE, design C) */
         else if (ui.page == PG_HOME && ui.hkick && kkv_view())
             draw_kkscroll(&st, ui.keys);   /* (19 Dec 2026: KICKS's TOP and SCROLL views, the scrolling wave) */
         else if (ui.page == PG_HOME && ui.hkick)
@@ -7007,7 +7007,7 @@ int app_sysex(const uint8_t *p, uint32_t n)
         else if (!n_uz[z] || set.brk >= n_breaks)
             break_ask(n_synth);          /* (or the bank's first) */
         if (!code && n_uz[z] && n_uz[z] > nb_uz[z])
-            app_say("VOICE LOADED", "HOME: VOICE TAB");   /* (FREETEKNO VOX: voices stay HOME › VOICE's, the break as
+            app_say("VOICE LOADED", "HOME: VOICE TAB");   /* (WASP: voices stay HOME › VOICE's, the break as
                                           * it was) */
     } else
         return 0;

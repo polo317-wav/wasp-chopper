@@ -1,4 +1,4 @@
-/* FREETEKNO VOX: the page's voice manager. A sample in, cut into 16 slices at its syllables (the markers can be moved),
+/* WASP CHOPPER: the page's voice manager. A sample in, cut into 16 slices at its syllables (the markers can be moved),
  * heard as the FM-1 will play it (the ADPCM decoded again), then written to the emulator's or a real FM-1's own
  * breaks over SysEx, beside what is there. */
 const VOXUI = (() => {
@@ -137,7 +137,7 @@ const VOXUI = (() => {
     for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo(0, H * i / 8 + 0.5); g.lineTo(W, H * i / 8 + 0.5); g.stroke(); }
     if (!cur) {
       g.fillStyle = "#8c7322"; g.font = `${13 * dpr}px "JetBrains Mono", ui-monospace, monospace`;
-      g.fillText("KEIN SAMPLE  /  DATEI HIERHER ZIEHEN", 14 * dpr, H / 2 + 4 * dpr);
+      g.fillText(window.WASP_LANG === "en" ? "NO SAMPLE  /  DRAG A FILE HERE" : "KEIN SAMPLE  /  DATEI HIERHER ZIEHEN", 14 * dpr, H / 2 + 4 * dpr);
       return;
     }
     const x = heard, n = x.length, top = 22 * dpr, mid = top + (H - top) / 2, amp = (H - top) / 2 - 4 * dpr;
@@ -426,7 +426,7 @@ const VOXUI = (() => {
     }
     const outs = [...midi.outputs.values()].filter((o) => o.state !== "disconnected");
     midiOut = outs.find((o) => /FM-1|LOAF/i.test(o.name)) || null;
-    if (!midiOut) { say("Kein FM-1 gefunden: per USB anschließen und LOAF BREAKER starten.", true); return null; }
+    if (!midiOut) { say("Kein FM-1 gefunden: per USB anschließen und WASP CHOPPER starten.", true); return null; }
     const L = VOX.link((b) => midiOut.send(b));
     midi.inputs.forEach((i) => { if (/FM-1|LOAF/i.test(i.name)) i.onmidimessage = (e) => L.reply(e.data); });
     links.usb = L;
@@ -448,10 +448,10 @@ const VOXUI = (() => {
     $("vxAll").addEventListener("click", () => hear(-1));
     $("vxEmu").addEventListener("click", () => put("emu"));
     $("vxUsb").addEventListener("click", async () => { if (links.usb || await usb()) put("usb"); });
-    if ($("vxPreEmu")) $("vxPreEmu").addEventListener("click", () => (emuOk ? put("emu", PRE, false, OLD_PRE) : say("Erst den Emulator einschalten (mit LOAF BREAKER VOX).", true)));
+    if ($("vxPreEmu")) $("vxPreEmu").addEventListener("click", () => (emuOk ? put("emu", PRE, false, OLD_PRE) : say("Erst den Emulator einschalten.", true)));
     if ($("vxPreUsb")) $("vxPreUsb").addEventListener("click", async () => { if (links.usb || await usb()) put("usb", PRE, false, OLD_PRE); });
     preChips();
-    $("vxListEmu").addEventListener("click", () => (emuOk ? list("emu") : say("Erst den Emulator einschalten (mit LOAF BREAKER VOX).", true)));
+    $("vxListEmu").addEventListener("click", () => (emuOk ? list("emu") : say("Erst den Emulator einschalten.", true)));
     $("vxListUsb").addEventListener("click", async () => { if (links.usb || await usb()) list("usb"); });
     scopeInput();
     draw();

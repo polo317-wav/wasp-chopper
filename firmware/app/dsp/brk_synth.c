@@ -154,7 +154,7 @@ void brk_synth_style(int16_t *pcm, uint32_t rate, uint32_t style, brk_break_t *b
     b->len = len;
     b->rate = rate;
     b->bpm_x100 = (uint32_t)(y->bpm * 100.0f + 0.5f);
-    b->voice = 0u;                       /* (FREETEKNO VOX) */
+    b->voice = 0u;                       /* (WASP) */
     b->bars = 1u;
     b->nslices = 16u;
     for (i = 0; i <= b->nslices; i++)

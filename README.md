@@ -3,6 +3,7 @@
 <h1 align="center">WASP CHOPPER</h1>
 <p align="center"><b>Firmware für das M-VAVE FM-1 von DJ Poloch 23</b><br>
 Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals im Takt.<br>
+<b>Bang Corrupt Music. Make Firmware Not War.</b><br>
 Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> von FLEXOR.</p>
 
 <p align="center">
@@ -45,8 +46,10 @@ Version.
 
 **Webseite** (23. Dezember 2026)
 - Komplett neu gestaltet: Ein FM-1 in 3D zeigt beim Scrollen die vier ersten Schritte, direkt darunter kommt der Emulator.
+- FX-Rack neu gebaut: Drehregler statt Schieber, und jedes Modul zeigt auf einem kleinen Bildschirm, was seine Einstellungen machen.
+- Schalter oben rechts: die ganze Seite auf Deutsch oder Englisch.
 
-**0.0.13** (23. Dezember 2026)
+**0.0.15** (23. Dezember 2026)
 - Neuer Tab **VOICE FX** gleich neben VOICE: K1 SLICER, K2 DELAY, K3 FILTER, K4 CRUSH für die Stimme.
 - Die Wellenform auf VOICE färbt sich nach der Lautstärke, wie bei einem XDJ.
 - Jede Stimme ist höchstens 2 Takte lang. AUTOTUNE klingt dadurch besser (22 kHz statt 11 kHz).

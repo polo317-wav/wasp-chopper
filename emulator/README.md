@@ -2,7 +2,7 @@
 
 Die Webseite von WASP CHOPPER: <https://polo317-wav.github.io/wasp-soundsystem-choppah-1/emulator/>
 
-- **Emulator:** die Firmware im Browser (`fw/wasp.wasm`), dazu FREETEKNO zum Vergleich (`fw/freetekno.wasm`)
+- **Emulator:** die Firmware im Browser (`fw/wasp.wasm`), die Seite auf Deutsch und Englisch
 - **Voice Chop:** eigene Vocals in 16 Slices schneiden, das Tempo erkennen und sie in den Emulator oder aufs FM-1 schicken
 - **FX-Rack:** Effekte im Browser ausprobieren
 - **Flasher:** die Firmware per USB aufs FM-1 spielen (Chrome oder Edge); „WASP-Firmware laden (neueste)“ holt den

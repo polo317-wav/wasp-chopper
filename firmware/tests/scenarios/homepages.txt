@@ -22,7 +22,7 @@ expect pbs 11
 # HOME's page 1, a tab a press: PERFORM VOICE KICKS SPLIT GEN BRK SEQ DISPLAY, round
 tap HOME
 wait 500
-expect hpos 11  # (VOICE, FREETEKNO VOX)
+expect hpos 11  # (VOICE, WASP)
 tap HOME
 wait 500
 expect hpos 12  # (VOICE FX, WASP)

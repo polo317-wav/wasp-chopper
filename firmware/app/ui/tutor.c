@@ -8,7 +8,7 @@
  * quits it, SEL + GLO skips a step. set.tut: 0 off, 1..TUT_N the step running (kept with SAVE), TUT_DONE finished.
  * (Part of app.c's unity: included there in order, before screen.c, which draws the header.) */
 
-enum { TC_HGEN = 100, TC_HSET, TC_HVIEW, TC_HBACK, TC_HHOLD, TC_BSQPG, TC_BSQ, TC_VOXPG, TC_VOXK, TC_VOXP };   /* (FREETEKNO VOX:
+enum { TC_HGEN = 100, TC_HSET, TC_HVIEW, TC_HBACK, TC_HHOLD, TC_BSQPG, TC_BSQ, TC_VOXPG, TC_VOXK, TC_VOXP };   /* (WASP:
                                           * HOME › VOICE, its keys, its PITCH) */   /* (0.9.2, FLEXOR: HOME's tabs; 5 Dec
                                           * 2026 BRK SEQ's presets) */
 enum { TC_HOME, TC_PLAY, TC_SLICES, TC_BRK, TC_PAD, TC_OVLPG, TC_OVLKEY, TC_EDIT, TC_STOP, TC_KEYS4, TC_KPRE, TC_DISTO, TC_SHAPE, TC_TAIL, TC_PRESETS,
@@ -21,7 +21,7 @@ enum { TC_HOME, TC_PLAY, TC_SLICES, TC_BRK, TC_PAD, TC_OVLPG, TC_OVLKEY, TC_EDIT
 #define TUT_LESSONS 12u
 static const char *const TUT_LESSON[TUT_LESSONS] = {"THE BREAK", "EFFECTS", "THE KICK", "THE DRUMS", "THE PATTERN", "THE FX",
                                                     "THE DROP", "SAVE", "DONE", "HOME", "BRK SEQ", "THE VOICE"};
-static uint32_t tut_vk;                  /* (FREETEKNO VOX: the white keys played on HOME › VOICE, main.c) */
+static uint32_t tut_vk;                  /* (WASP: the white keys played on HOME › VOICE, main.c) */
 static const struct {
     uint8_t lesson, cond, keys, wait;    /* (wait: 1, its result to hear: 5 s before the next; 0: at once) */
     uint16_t btn;                        /* (the buttons it blinks: bit B_*) */
@@ -35,7 +35,7 @@ static const struct {
     {0u, TC_SLICES, TK_WHITE, 1u, 0u, "PLAY THE WHITE KEYS: ITS SLICES"},
     {0u, TC_BRK, 0u, 1u, 0u, "TURN ALGORITHM: ANOTHER BREAK"},
     {1u, TC_PAD, TK_BLACK, 1u, 0u, "HOLD A BLACK KEY: AN EFFECT"},
-    {11u, TC_VOXPG, 0u, 0u, 1u << B_HOME, "PRESS HOME: THE VOICE TAB"},   /* (FREETEKNO VOX, its three) */
+    {11u, TC_VOXPG, 0u, 0u, 1u << B_HOME, "PRESS HOME: THE VOICE TAB"},   /* (WASP, its three) */
     {11u, TC_VOXK, TK_WHITE, 1u, 0u, "WHITE KEYS: THE VOICE'S SLICES"},
     {11u, TC_VOXP, 0u, 1u, 0u, "TURN KNOB 2: THE VOICE'S PITCH"},
     {10u, TC_BSQPG, 0u, 0u, 1u << B_HOME, "PRESS HOME TWICE: BRK SEQ"},
@@ -220,7 +220,7 @@ static int tut_done(uint32_t c, const brk_status_t *st)
         return ui.page == PG_HOME;
     case TC_HHOLD:
         return ui.page == PG_HOME && !ui.blocks;
-    case TC_VOXPG:                       /* (FREETEKNO VOX: HOME › VOICE) */
+    case TC_VOXPG:                       /* (WASP: HOME › VOICE) */
         return ui.page == PG_HOME && ui.hvox;
     case TC_VOXK:                        /* (three of its keys played; none loaded: its page says how) */
         return ui.page == PG_HOME && ui.hvox && tut_vk - tut_at.vk >= 3u;

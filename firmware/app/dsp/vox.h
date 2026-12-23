@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* FREETEKNO VOX: a vocal chopped in 16 slices (its BPM measured by the page: on its own 16ths, stretched to the tempo) (a player's break slot with BANK_VOICE), played on HOME › VOICE as the
+/* WASP: a vocal chopped in 16 slices (its BPM measured by the page: on its own 16ths, stretched to the tempo) (a player's break slot with BANK_VOICE), played on HOME › VOICE as the
  * break is on PERFORM, over it, as its own voice: playing, CHOP runs its slices on the tempo's 16ths (its slices over
  * its bars, as a break's); a white key held takes over from the next 16th, its slice again each slice's length, the
  * sequence back as it is let go; stopped, a key plays its slice at once. GATE how much of each slice sounds. KEYS: the
