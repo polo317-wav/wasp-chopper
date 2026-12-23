@@ -179,7 +179,7 @@ static void test_hold_loops(void)
     brk_key(3, 0);
 }
 
-/* LOAF BREAKER (0.9.50, FLEXOR): a white key's DECAY (brk_keyset_t.start bits 4-7, START gone): each repeat of the held
+/* UPSTREAM (0.9.50, UPSTREAM): a white key's DECAY (brk_keyset_t.start bits 4-7, START gone): each repeat of the held
  * key fades from full; without it the slice keeps its level to the end of the repeat */
 static void test_key_decay(void)
 {
@@ -245,8 +245,7 @@ static void test_generator(void)
     wav("generator.wav", buf, 0, bars4);
 }
 
-static float half_run(int on, uint32_t *jumps)   /* (7 Dec 2026, FLEXOR: "le half speed sur la touche noire ne
-                                          * fonctionne pas correctement") HALF SPEED held 8 steps: how far the break went (in
+static float half_run(int on, uint32_t *jumps)   /* (7 Dec 2026) HALF SPEED held 8 steps: how far the break went (in
                                           * its own slices) and how often its place jumped back */
 {
     uint32_t i, sl;
@@ -297,7 +296,7 @@ static void test_pads(void)
     brk_pad(PAD_ROLL16, 0);
     render(buf, brk_step_len_samples() * 2u, &seen, sl, 16);
     CHECK(seen >= 2 && sl[1] == (int32_t)((3u + 6u + 1u) % 16u), "and rejoins in phase (got %d)", sl[1]);
-    {                                    /* (3 Dec 2026, FLEXOR: "toujours pas fixé") pressed early in a step: quantised
+    {                                    /* (3 Dec 2026) pressed early in a step: quantised
                                           * as ever, the next step's; tapped (let go before its step): that step rolled,
                                           * then the sequencer back in phase; asked on a step that plays no hit of its
                                           * own (the pattern's step off): it begins there all the same, not a step later */
@@ -347,7 +346,7 @@ static void test_pads(void)
         ps.on = 1u;
         brk_step_set(4u, &ps);
     }
-    {                                    /* (6 Dec 2026, FLEXOR: "régler quand le roll s'active") START: NOW at once, the
+    {                                    /* (6 Dec 2026) START: NOW at once, the
                                           * step playing's slice; NEXT 1/8 and NEXT BEAT wait for the break's 8th / beat */
         brk_status_t st;
         brk_padset_t pz;
@@ -479,7 +478,7 @@ static void test_fx(void)
         if (fabsf(bl[i] - ref[i]) > 1e-4f)
             same = 0;
     CHECK(same, "FX 0: the chain on but all dry");
-    {                                    /* (0.9.92, FLEXOR: "plus doux ... adapté au live") HOME's filter turned all the
+    {                                    /* (0.9.92) HOME's filter turned all the
                                           * way at once: it glides there (a few % after a block, there after 0.4 s) */
         float d1, d2;
         brk_fx_defaults(&p);
@@ -493,7 +492,7 @@ static void test_fx(void)
         d2 = brk_fx_dj_now();
         CHECK(d1 > -0.12f && d2 < -0.99f, "HOME's filter glides: %.3f after a block, %.3f after 0.4 s", d1, d2);
     }
-    {                                    /* (0.9.97, FLEXOR: MIX › FILTERS) the break filter's kinds and RESO: a tone at
+    {                                    /* (0.9.97, UPSTREAM: MIX › FILTERS) the break filter's kinds and RESO: a tone at
                                           * the low-pass's cutoff (HOME's filter half way left: 18 kHz / 2^3.9) */
         static float tone[BLOCK];
         float g[5], hz = 18000.0f * powf(2.0f, -3.9f);
@@ -550,7 +549,7 @@ static void enc(const int16_t *in, uint8_t *out, uint32_t n)
     }
 }
 
-/* LOAF BREAKER (0.9.45): a drum's imported sample (perc_set_sample): it plays instead of the synthesis while the voice's
+/* UPSTREAM (0.9.45): a drum's imported sample (perc_set_sample): it plays instead of the synthesis while the voice's
  * PX_RSV is PX_SAMPLE, from flash as ADPCM, as long as it is at TUNE 0.5, half as long an octave up, then quiet; its
  * fade (DECAY) shortens it; without PX_SAMPLE the synthesis again */
 static void test_perc_sample(void)
@@ -878,7 +877,7 @@ static void test_styles(void)
 /* the soundboard through the dub delay: echoes after the sound has stopped */
 
 /* the white keys' own loops (brk_keyset): length, ping-pong, one shot, pitch, and the loop back after */
-/* LOAF BREAKER (0.9.71, from CHOPPAH 1.5): the split (PRD S-030 to S-032): a 2-bar break of 16 slices, the first 8 bar 1 (break A), the rest bar 2 (break B) */
+/* UPSTREAM (0.9.71, from CHOPPAH 1.5): the split (PRD S-030 to S-032): a 2-bar break of 16 slices, the first 8 bar 1 (break A), the rest bar 2 (break B) */
 static void split_fresh(void)
 {
     fresh(1);
@@ -894,7 +893,7 @@ static float rms_of(const float *x, uint32_t n)
         a += (double)x[i] * (double)x[i];
     return (float)sqrt(a / (double)n);
 }
-/* LOAF BREAKER (0.9.75): CHAOS. The Slice Map heard on the test break (kicks, snares, hats); CHAOS swaps a hit for one
+/* UPSTREAM (0.9.75): CHAOS. The Slice Map heard on the test break (kicks, snares, hats); CHAOS swaps a hit for one
  * of its role only, the same seed the same every loop, another seed another; MATH 5 rounds each bar's first five 16ths;
  * off: the loop as ever */
 static void chaos_run(uint32_t packed, int32_t *sls, int32_t *seen)
@@ -909,7 +908,7 @@ static void chaos_run(uint32_t packed, int32_t *sls, int32_t *seen)
     brk_play(1);
     render(buf, sl * 64u + sl / 2u, seen, sls, 64);
 }
-/* LOAF BREAKER (5 Dec 2026, FLEXOR: "mixer le break ... le kick, le snare, le hi-hat plus fort ou moins fort"): BREAK
+/* UPSTREAM (5 Dec 2026): BREAK
  * MIX, brk_role_gain: 1, 1, 1 the break bit for bit; the snares off: the loop quieter, and a snare slice alone silent
  * once it has glided down, a kick slice untouched */
 static uint32_t mk_on, mk_lo, mk_hi;     /* (ON KICK: the steps given after the reset) */
@@ -991,8 +990,7 @@ static void test_break_mix(void)
         CHECK(e > c * 0.99f && e < c * 1.01f && f > c * 1.9f && a > e * 1.2f && a < f * 0.9f, "BREAK MIX ON KICK: no kick "
               "step, the snares as they are (%.5f, %.5f); a kick on each, +6 dB (%.5f); on every other, between (%.5f)",
               e, c, f, a);
-        {                                /* (6 Dec 2026, FLEXOR: "les active snare ... juste effectifs sur le step 5 et
-                                          * 13"): ON 5+13, the snares up there alone, a kick up everywhere */
+        {                                /* (6 Dec 2026): ON 5+13, the snares up there alone, a kick up everywhere */
             float s1, s0, n1, n0, k1, k0;
             bb_run(1.0f, 1.0f, sn, &n1, &n0);
             mk_on = 2u;
@@ -1151,7 +1149,7 @@ static void test_chaos(void)
     brk_chaos(0u);
 }
 
-/* (8 Dec 2026, FLEXOR) the split's DISPO: each 16th of the loop A or B, a slice of the other half at the same place */
+/* (8 Dec 2026, UPSTREAM) the split's DISPO: each 16th of the loop A or B, a slice of the other half at the same place */
 static void test_split_disp(void)
 {
     uint32_t sl = brk_step_len_samples(), i;
@@ -1542,7 +1540,7 @@ static void test_keep_length(void)
           "pitch KEEP LENGTH: +12 runs at its own speed (%.2f) but sounds at 2 kHz (%u crossings)", adv[1], zc[1]);
 }
 
-/* GLOUPI BREAKS: HALF SPEED's master tempo: a 1 kHz tone held under HALF SPEED runs at half its speed but still
+/* UPSTREAM: HALF SPEED's master tempo: a 1 kHz tone held under HALF SPEED runs at half its speed but still
  * sounds at 1 kHz, in SPEED and in KEEP LENGTH */
 static void test_half_master(void)
 {
@@ -1986,7 +1984,7 @@ static void test_eq_tape(void)
 }
 
 /* the DJ filter is the break's: a low-passed break goes dark while the kick joining through the chain and the
- * drums around it stay bright; GLOUPI BREAKS: the kick's own (brk_fx_kick_dj) darkens the kick; FILTER THROW the
+ * drums around it stay bright; UPSTREAM: the kick's own (brk_fx_kick_dj) darkens the kick; FILTER THROW the
  * break */
 static void test_dj_break(void)
 {
@@ -2030,7 +2028,7 @@ static void test_dj_break(void)
     CHECK(pk[4] < 0.01f, "FILTER THROW held: the break low-passed (%.3f)", pk[4]);
 }
 
-/* LOAF BREAKER: the drums' filter: off at 0, a 40 Hz sub well down at 20 % (its high-pass), a 4 kHz tone well down at
+/* UPSTREAM: the drums' filter: off at 0, a 40 Hz sub well down at 20 % (its high-pass), a 4 kHz tone well down at
  * -50 % (its low-pass) */
 static void test_kick_hp(void)
 {
@@ -2052,7 +2050,7 @@ static void test_kick_hp(void)
     }
     CHECK(pk[0] > 0.24f && pk[1] < 0.1f && pk[2] < 0.1f,
           "DRUM FILTER: 40 Hz off %.3f, high-passed at 20 %% %.3f; 4 kHz low-passed at -50 %% %.3f", pk[0], pk[1], pk[2]);
-    for (b = 0, pk[0] = 0.0f; b < 200u; b++) {   /* LOAF BREAKER: the same filter on the other drums */
+    for (b = 0, pk[0] = 0.0f; b < 200u; b++) {   /* UPSTREAM: the same filter on the other drums */
         for (i = 0; i < BLOCK; i++)
             k[i] = 0.25f * sinf(6.2831853f * 40.0f * (float)(b * BLOCK + i) / (float)BRK_SR);
         brk_fx_drums_dj(0, k, BLOCK, 0.2f);
@@ -2406,7 +2404,7 @@ static void test_fx_extras(void)
 }
 
 /* the overload guard (PRD E-7): a render over 90 % bypasses the chain's last slot on; 2 s clear, it comes back
- * (LOAF BREAKER, 0.219: a lone block over sheds nothing, a second within 32 blocks does) */
+ * (UPSTREAM, 0.219: a lone block over sheds nothing, a second within 32 blocks does) */
 static void test_overload(void)
 {
     brk_fx_t p;
@@ -2445,7 +2443,7 @@ static void test_overload(void)
           lone, before, during, i, after, brk_fx_shed());
 }
 
-/* (9 Dec 2026, FLEXOR: "je mets quand même beaucoup d'effets sur le kick"): the overload sheds the chain's slots first,
+/* (9 Dec 2026): the overload sheds the chain's slots first,
  * the kick's own last (they went first until then) */
 static void test_overload_kick(void)
 {
@@ -2506,7 +2504,7 @@ static void test_perc(void)
     perc_t p;
     uint32_t v, k, i, n = BRK_SR / 2, bounded = 1;
     perc_defaults(&p);
-    for (v = 0; v < PV_STAB; v++)        /* (LOAF BREAKER: the snare, the hat, the clap; the MELODY's place empty) */
+    for (v = 0; v < PV_STAB; v++)        /* (UPSTREAM: the snare, the hat, the clap; the MELODY's place empty) */
         for (k = 0; k < PERC_PRESETS; k++) {
             uint16_t at = 100u;
             uint8_t who = (uint8_t)(1u << v);
@@ -2536,7 +2534,7 @@ static void test_perc(void)
             }
         }
     CHECK(bounded, "snare and hat: every preset silent before its hit, in range, and gone in half a second");
-    {                                    /* (0.9.97, FLEXOR: HH and OH) the hat open (bit PV_STAB with the hat's: perc_t's
+    {                                    /* (0.9.97, UPSTREAM: HH and OH) the hat open (bit PV_STAB with the hat's: perc_t's
                                           * fourth voice, the hat with a longer decay) rings past 150 ms; a closed hat
                                           * after it chokes it (one voice) */
         float e[3] = {0.0f, 0.0f, 0.0f};
@@ -2642,7 +2640,7 @@ static float span_peak(uint32_t a, uint32_t b)
     return p;
 }
 
-/* LOAF BREAKER: the KICK LAB: all 0 sounds as before; END cuts it; the TAIL FILTER darkens it; CLEAN keeps the tail
+/* UPSTREAM: the KICK LAB: all 0 sounds as before; END cuts it; the TAIL FILTER darkens it; CLEAN keeps the tail
  * as loud; STACK plays another kick's attack, then this one */
 static void test_kick_lab(void)
 {
@@ -2690,7 +2688,7 @@ static void test_kick_lab(void)
     for (i = BRK_SR / 10; i < BRK_SR / 5; i++)
         t1 = fabsf(ref[i]) > t1 ? fabsf(ref[i]) : t1;
     CHECK(t0 > t1 * 0.7f && t0 < t1 * 1.4f, "CLEAN keeps the tail about as loud (%.2f, %.2f)", t0, t1);
-    {                                    /* (0.9.71, FLEXOR) SPLIT: as CLASSIC up to its time, then a clean sine: as loud
+    {                                    /* (0.9.71, UPSTREAM) SPLIT: as CLASSIC up to its time, then a clean sine: as loud
                                           * there, far fewer crossings (the harmonics gone) */
         uint32_t sp, same = 1u, zr = 0u, zs = 0u;
         float bp, ap, rp;
@@ -2738,7 +2736,7 @@ static void test_kick_lab(void)
         CHECK(e0 > e1 * 1.1f && r0 < r1, "DIRTY: the tail dirtier and louder (%.3f, %.3f), the hit less driven (%.2f, %.2f)",
               e0, e1, r0, r1);
     }
-    {                                    /* (0.9.80, FLEXOR) CHOP: as CLASSIC up to CHOP AT, then down fast (a quarter
+    {                                    /* (0.9.80, UPSTREAM) CHOP: as CLASSIC up to CHOP AT, then down fast (a quarter
                                           * in ~17 ms), silent after KICK_CHOP_MS, no step at the chop (not END's cut) */
         uint32_t ch, same = 1u, ms = BRK_SR / 1000u;
         float bp, ap, rp, tp;
@@ -2758,7 +2756,7 @@ static void test_kick_lab(void)
         CHECK(ap > bp * 0.6f && tp < bp * 0.3f && rp == 0.0f,
               "CHOP: no jump at the chop (%.3f, %.3f), down fast (%.3f), then silent (%.4f)", bp, ap, tp, rp);
     }
-    {                                    /* (0.9.82, FLEXOR) the PRE EQ and the SUB SPLIT: all 0 the kick bit for bit;
+    {                                    /* (0.9.82, UPSTREAM) the PRE EQ and the SUB SPLIT: all 0 the kick bit for bit;
                                           * HIGH up before the drive a brighter, dirtier kick; the split's lows at 0 % the
                                           * lows gone, its short DECAY the tail quiet (the 909: its tail the SUB) */
         kick_px_t px;
@@ -2780,7 +2778,7 @@ static void test_kick_lab(void)
             h1 += (kick_buf[i] - ref[i]) * (kick_buf[i] - ref[i]);
         }
         CHECK(h1 > h0 * 0.05f, "PRE EQ: MID +12 dB into the drive, another kick (%.1f changed of %.1f)", h1, h0);
-        {                                /* (0.9.91, FLEXOR: "la fréquence qui bouge ... le son reste pareil": 0.9.87-0.9.90
+        {                                /* (0.9.91: 0.9.87-0.9.90
                                           * wrote the Q over the frequency) MID's FREQ moved two octaves, with a Q set: another
                                           * kick again; its Q moved: another kick too */
             static float pf[BRK_SR / 5];
@@ -2830,7 +2828,7 @@ static void test_kick_lab(void)
         kick_run(&a, BRK_SR / 2, 0u);
         d1 = span_peak(BRK_SR / 4, BRK_SR / 2);
         CHECK(d1 < d0 * 0.5f, "SUB SPLIT: its DECAY 30 ms, the tail gone (%.3f, %.3f open)", d1, d0);
-        {                                /* (0.9.92, FLEXOR: "du sub split à 40 % jusqu'à off, que ce soit pas brutal") X FREQ
+        {                                /* (0.9.92) X FREQ
                                           * turned OFF in the middle of a kick, its lows at 200 %: they go back over a
                                           * fade, no step (the biggest sample-to-sample move after it as before it) */
             uint32_t at0 = 0u, i0 = (BRK_SR / 25u / BLOCK + 1u) * BLOCK, j0;   /* (the switch: a block's start, ~46 ms) */
@@ -2858,7 +2856,7 @@ static void test_kick_lab(void)
         memset(&px, 0, sizeof px);
         kick_set_px(&px);
     }
-    {                                    /* (2 Dec 2026, FLEXOR) WRECK: MIX 0 (or no type) the kick bit for bit; each type at
+    {                                    /* (2 Dec 2026, UPSTREAM) WRECK: MIX 0 (or no type) the kick bit for bit; each type at
                                           * AMOUNT 60, TONE 50, MIX 100 another kick, bounded */
         kick_wr_t w;
         uint32_t same = 1u, t;
@@ -2888,7 +2886,7 @@ static void test_kick_lab(void)
         memset(&w, 0, sizeof w);
         kick_set_wr(&w);
     }
-    {                                    /* (9 Dec 2026, FLEXOR) DISTO's shaper the wavetable: untagged (an older save)
+    {                                    /* (9 Dec 2026, UPSTREAM) DISTO's shaper the wavetable: untagged (an older save)
                                           * D+ TYPE's curve, CLASSIC at the same place the kick bit for bit; each of the
                                           * 36 curves another kick but CLASSIC FOLD itself, bounded; SCAN another again */
         kick_wv_t w;
@@ -2930,7 +2928,7 @@ static void test_kick_lab(void)
         memset(&w, 0, sizeof w);
         kick_set_wv(&w);
     }
-    {                                    /* (2 Dec 2026, FLEXOR) HARMONICS, DRIVE ENV: at 0 (MODE, TIME set; MB DRIVE's
+    {                                    /* (2 Dec 2026, UPSTREAM) HARMONICS, DRIVE ENV: at 0 (MODE, TIME set; MB DRIVE's
                                           * old bytes, out on 9 Dec 2026, unread) the kick bit for bit; each another kick,
                                           * bounded; DRIVE ENV's ATTACK and TAIL two kicks */
         kick_ps_t x;
@@ -2977,7 +2975,7 @@ static void test_kick_lab(void)
         memset(&x, 0, sizeof x);
         kick_set_ps(&x);
     }
-    {                                    /* (2 Dec 2026, FLEXOR: "tous les réglages d'une fréquence ensemble") the KICK EQ's
+    {                                    /* (2 Dec 2026) the KICK EQ's
                                           * shelves a Q each: at 0 as ever (0.707), up a resonance; flat, nothing at all */
         static float b0[BRK_SR / 4], b1[BRK_SR / 4];
         float eq[8] = {1.0f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f}, d = 0.0f, e = 0.0f;
@@ -3186,7 +3184,7 @@ static void test_kick(void)
 }
 
 /* the overlay effects (ARP): nothing on passes the sound through as it is; each one changes it and stays bounded;
- * REESE (LOAF BREAKER, was CUT) adds its bass, DIVE darkens over its sweep, RISE thins; let go, it fades back to the dry sound */
+ * REESE (UPSTREAM, was CUT) adds its bass, DIVE darkens over its sweep, RISE thins; let go, it fades back to the dry sound */
 static int16_t ovl_buf[2u * OVL_LINE];
 static uint32_t ovl_sw;                  /* (the sweep byte: 0.9.95, RISE's RETURN in bits 4-6) */
 static float ovl_tone(uint32_t i, float hz) { return 0.4f * sinf(6.2831853f * hz * (float)i / (float)BRK_SR); }
@@ -3241,7 +3239,7 @@ static void test_ovl(void)
     CHECK(pk < 0.1f, "OVERLAY RISE: the low end gone past the sweep (peak %.3f)", pk);
     ovl_run(0u, 88200u, 22050u, 2000.0f, &pk, &df);   /* let go: back to dry (the filter's tail aside) */
     CHECK(df < 0.002f && ovl_sounding() == 0u, "OVERLAY: let go, back to the dry sound (%.4f off)", df);
-    ovl_init(ovl_buf);                   /* (0.9.95, FLEXOR: RISE's RETURN, 1/4 bar: let go, it comes back down) */
+    ovl_init(ovl_buf);                   /* (0.9.95, UPSTREAM: RISE's RETURN, 1/4 bar: let go, it comes back down) */
     ovl_sw = 1u << 4;
     ovl_run(1u << OV_RISE, 0u, 88200u, 97.0f, &pk, &df);
     ovl_run(0u, 88200u, 4096u, 97.0f, &pk, &df);
@@ -3251,7 +3249,7 @@ static void test_ovl(void)
     ovl_sw = 0u;
 }
 
-/* LOAF BREAKER: the VINYL BREAK. A gated slice gone quiet comes back and slows (the stop no longer cuts off), and the
+/* UPSTREAM: the VINYL BREAK. A gated slice gone quiet comes back and slows (the stop no longer cuts off), and the
  * kick at half speed has half its cycles */
 static void test_vinyl(void)
 {
@@ -3326,7 +3324,7 @@ static void test_vinyl(void)
           zc[0], zc[1]);
 }
 
-/* LOAF BREAKER: brk_rewind: at the next step (on time), the pattern's first: step 0, the drums' first bar */
+/* UPSTREAM: brk_rewind: at the next step (on time), the pattern's first: step 0, the drums' first bar */
 static void test_rewind(void)
 {
     brk_status_t st;
@@ -3343,7 +3341,7 @@ static void test_rewind(void)
           (int)st.step, (int)st.bar16, (int)st.bar64);
 }
 
-/* LOAF BREAKER (crossbreed): a kick hit at a note an octave up (kick_pitches 2) has about twice the cycles */
+/* UPSTREAM (crossbreed): a kick hit at a note an octave up (kick_pitches 2) has about twice the cycles */
 static void test_kick_notes(void)
 {
     kick_t k;
@@ -3369,7 +3367,7 @@ static void test_kick_notes(void)
           zc[0], zc[1]);
 }
 
-/* LOAF BREAKER: TERROR 2 changes the kick and stays in range */
+/* UPSTREAM: TERROR 2 changes the kick and stays in range */
 static void test_terror2(void)
 {
     kick_t k;
@@ -3395,7 +3393,7 @@ static void test_terror2(void)
     CHECK(pk[1] <= 1.0f && pk[1] > 0.3f && df > 0.05f, "TERROR 2: bounded (%.3f) and far from the dry kick (%.3f)", pk[1], df);
 }
 
-/* LOAF BREAKER: the kick's SYNTH: HOLD keeps it up longer, RUMBLE leaves a tail after it, TUNE moves it, all bounded */
+/* UPSTREAM: the kick's SYNTH: HOLD keeps it up longer, RUMBLE leaves a tail after it, TUNE moves it, all bounded */
 static int16_t rumble_line[4096];
 static float kick_energy(const int8_t *syn, uint32_t from, uint32_t to, float *pk)
 {
@@ -3439,7 +3437,7 @@ static void test_kick_synth(void)
     kick_set_synth(s);
 }
 
-/* LOAF BREAKER TEST: the REVERSE BASS swells between two kicks (the beat's end louder than without it, bounded), and
+/* a TEST: the REVERSE BASS swells between two kicks (the beat's end louder than without it, bounded), and
  * GLIDE slides the second kick's pitch from the first's (more crossings just after it than a jump down) */
 static uint32_t kick_crossings(float glide, uint32_t from, uint32_t to)
 {
@@ -3489,7 +3487,7 @@ static void test_kick_bass(void)
     CHECK(cg > cj, "GLIDE: %u crossings after the second kick sliding, %u jumping", cg, cj);
 }
 
-/* LOAF BREAKER (TEST): TERROR's more: CLIP and CRUSH sound apart from FOLD, SCREECH and DRIVE move it, all bounded */
+/* UPSTREAM (TEST): TERROR's more: CLIP and CRUSH sound apart from FOLD, SCREECH and DRIVE move it, all bounded */
 static void test_terror_more(void)
 {
     kick_t k;
@@ -3526,7 +3524,7 @@ static void test_terror_more(void)
           df[2], df[3], pk);
 }
 
-/* LOAF BREAKER: KICK FX: the kick's own slots on its buffer (in place), the chain's apart. A RING there moves the
+/* UPSTREAM: KICK FX: the kick's own slots on its buffer (in place), the chain's apart. A RING there moves the
  * kick; a REVERB there (not allowed) passes it on untouched; bypassed, untouched */
 static void test_kick_fx(void)
 {
@@ -3560,7 +3558,7 @@ static void test_kick_fx(void)
     brk_fx_set_kick_slot(0u, &s);
 }
 
-/* LOAF BREAKER (0.256): BREAK TIME HALF: at twice the break's tempo, its steps every other 16th; the drums' steps
+/* UPSTREAM (0.256): BREAK TIME HALF: at twice the break's tempo, its steps every other 16th; the drums' steps
  * (brk_step_events) and the clock out at the tempo, 16 and 96 a bar */
 static void test_half_time(void)
 {
@@ -3595,7 +3593,7 @@ static void test_half_time(void)
     brk_half_time(0);
 }
 
-/* LOAF BREAKER (13 Dec 2026, FLEXOR): BREAK TIME DOUBLE: the break at twice the tempo, two of its steps a 16th (the
+/* UPSTREAM (13 Dec 2026, UPSTREAM): BREAK TIME DOUBLE: the break at twice the tempo, two of its steps a 16th (the
  * second at its middle); the drums' steps and the clock out at the tempo, 16 and 96 a bar */
 static void test_double_time(void)
 {
@@ -3633,7 +3631,7 @@ static void test_double_time(void)
     brk_half_time(0);
 }
 
-/* LOAF BREAKER (0.9.67): the drums' filter's kinds: SMOOTH and SOFT gentler than CLASSIC at the same knob, RESO a peak */
+/* UPSTREAM (0.9.67): the drums' filter's kinds: SMOOTH and SOFT gentler than CLASSIC at the same knob, RESO a peak */
 static float dft_gain(uint32_t t, float pos, float hz)
 {
     static float x[256], y[256];
@@ -3856,8 +3854,7 @@ static void test_guard(void)
     CHECK(e0 < 1e-9 && e1 > 1.0, "guard: silent outside it (%.3g), the break again once off (%.3g)", e0, e1);
 }
 
-/* (8 Dec 2026, FLEXOR: "que le break soit effectif à la fin du break en cours ... qu'il n'y ait pas cette
- * micro-coupure"): a break asked for the loop (brk_swap_at_loop) comes in on the loop's first step, not before; the
+/* (8 Dec 2026): a break asked for the loop (brk_swap_at_loop) comes in on the loop's first step, not before; the
  * one playing sounds up to it and the new one from it, never muted between (A and B side by side in one buffer, B
  * faster: another length) */
 static void test_swap_loop(void)
@@ -3951,7 +3948,7 @@ static void test_swap_freeze(void)
     CHECK(seen > 0u && out == 0u, "swap with FREEZE held: the voice in the new break (%u of %u blocks outside)", out, seen);
 }
 
-/* (29 Nov 2026, FLEXOR: "un roll 3/16 assigné à un step"): a step's ROLL plays its slice again every 3/16 through the
+/* (29 Nov 2026): a step's ROLL plays its slice again every 3/16 through the
  * RESTs after it: the playhead back at the slice's start on steps 3 and 6; none without it */
 static uint32_t roll_jumps(uint32_t code)
 {
@@ -4093,7 +4090,7 @@ static uint32_t pl_kslices(uint32_t pick)   /* (2 Dec 2026: PICK) the kick lane 
     brk_poly_mix(0u);
     return c;
 }
-static uint32_t pl_holes(uint32_t vary, uint32_t gaps)   /* (5 Dec 2026, FLEXOR: "des micro-coupures ... quand ça varie") the
+static uint32_t pl_holes(uint32_t vary, uint32_t gaps)   /* (5 Dec 2026) the
                                           * silent stretches (2 ms or more) over four bars of POLY, VARY at vary % */
 {
     uint32_t i, j, n, holes = 0u, run = 0u, len = (uint32_t)(BRK_SR * 60.0f / BPM * 16.0f) - 64u;
@@ -4124,7 +4121,7 @@ static uint32_t pl_holes(uint32_t vary, uint32_t gaps)   /* (5 Dec 2026, FLEXOR:
     brk_poly_mix(0u);
     return holes;
 }
-static uint32_t pl_rev_holes(uint32_t rev)   /* (6 Dec 2026, FLEXOR: "des micro coupures ... chaos, break seq, vary"): a
+static uint32_t pl_rev_holes(uint32_t rev)   /* (6 Dec 2026): a
                                           * snare on BRK SEQ's first step, the bar's other steps held (GAPS HOLD), the
                                           * FX row's REVERSE on it or not: the silent stretches over two bars */
 {
@@ -4213,7 +4210,7 @@ static void test_poly(void)
         }
         CHECK(jl == 0u && jf >= 4u, "POLY: the LOOP lane the loop as it is (%u jumps), the FX row's rolls on it (%u)", jl, jf);
     }
-    {                                    /* (2 Dec 2026, FLEXOR: BREAK TIME HALF, the lanes in the break's own 16ths: a kick
+    {                                    /* (2 Dec 2026, UPSTREAM: BREAK TIME HALF, the lanes in the break's own 16ths: a kick
                                           * on every odd step heard; counted in the tempo's 16ths, the break's steps fall on
                                           * the even ones only, and none of them would be) */
         uint32_t i, n, j = 0u, len = (uint32_t)(BRK_SR * 60.0f / BPM * 8.0f) - 64u;
@@ -4239,7 +4236,7 @@ static void test_poly(void)
         brk_half_time(0);
         CHECK(j >= 4u, "POLY at BREAK TIME HALF: its steps the break's 16ths, the odd ones heard (%u jumps)", j);
     }
-    {                                    /* (2 Dec 2026, FLEXOR: HALF FAST, as before 0.9.110: the lanes in the tempo's 16ths,
+    {                                    /* (2 Dec 2026, UPSTREAM: HALF FAST, as before 0.9.110: the lanes in the tempo's 16ths,
                                           * the break's steps on the even ones only: a kick on every odd step never heard) */
         uint32_t i, n, j = 0u, len = (uint32_t)(BRK_SR * 60.0f / BPM * 8.0f) - 64u;
         float prev = -1.0f;

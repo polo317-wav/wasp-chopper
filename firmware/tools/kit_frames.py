@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""The player's drum samples (LOAF BREAKER 0.9.45, FLEXOR: the site's IMPORT page) as the page makes them: a snare,
+"""The player's drum samples (UPSTREAM 0.9.45, UPSTREAM: the site's IMPORT page) as the page makes them: a snare,
 a hat and a clap from any WAVs, each trimmed (the silence before it, the tail once quiet), at most a second, its peak
 at -0.3 dBFS, faded out, at the highest rate that lets the three fit (22050, then 16000, then 11025 Hz: the kit is
 8 KB of flash, app.c KIT_AT), IMA ADPCM as the breaks; then the SysEx frames that write it (zone 2, ui/main.c

@@ -1,9 +1,9 @@
-# LOAF BREAKER (18 Dec 2026, a TEST, issue #10): HOME's last tab KICKS (HOME + SELECT left from PERFORM). K2 KICK KEYS:
+# UPSTREAM (18 Dec 2026, a TEST, issue #10): HOME's last tab KICKS (HOME + SELECT left from PERFORM). K2 KICK KEYS:
 # OFF (the keys the slices), REPLACE (a key held: its rhythm instead of the pattern's kicks), KEYS ONLY (the pattern's
 # kicks out on this tab), ADD (on top of them). Keys 1-15 held, playing: 1 4/4, 2 1/8, 3 1/16, 4 1/8T, 5 HALF, 6 1 7 ...
 # 15 4/4 + FILL; key 16 one kick at once (stopped, every key one kick). The pattern here: the kick on 1, 5, 9, 13 of
 # its lane's four bars (as kickx2).
-#   app/build/host/loaf-breaker_host tests/scenarios/kickkeys.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/kickkeys.txt app/build/scenarios
 wait 4200
 tap SEQ
 wait 200
@@ -70,7 +70,7 @@ wait 300
 release HOME
 wait 300
 expect page 0
-expect kkmode 1   # (FLEXOR: REPLACE to start, or the one saved)
+expect kkmode 1   # (UPSTREAM: REPLACE to start, or the one saved)
 turn K2 -1 10
 wait 200
 expect kkmode 0
@@ -97,7 +97,7 @@ key w2 up
 expect khits 15
 wait 1300
 expect khits 3   # (the pattern's again: 1300 ms, a bar's 1.4 s at 170 less a hit)
-# (K2: OFF, REPLACE, ADD, KEYS ONLY, FLEXOR's order)
+# (K2: OFF, REPLACE, ADD, KEYS ONLY, UPSTREAM's order)
 turn K2 2 1
 wait 200
 expect_msg KEYS ONLY
@@ -123,7 +123,7 @@ expect_msg OFF
 wait 1300
 expect khits 4
 tap PLAY
-# (18 Dec 2026, FLEXOR: "une fonction pour latcher sur les touches blanches"): K1 LATCH ON, a key pressed keeps its
+# (18 Dec 2026): K1 LATCH ON, a key pressed keeps its
 # rhythm once let go, on every page; the same key again unlatches; STOP ends it.
 turn K2 1 10
 wait 200
@@ -165,8 +165,7 @@ tap PLAY
 wait 1300
 expect khits 4   # (STOP ended it: the pattern's)
 tap PLAY
-# (18 Dec 2026, FLEXOR: "la touche 16 ... toujours une touche pour jouer le kick ... quand je reste appuyé dessus ...
-# un menu contextuel ... le fameux on grid"): key 16 held, K1 TIMING, K2 REPEAT, K4 PITCH; K3 the page's.
+# (18 Dec 2026): key 16 held, K1 TIMING, K2 REPEAT, K4 PITCH; K3 the page's.
 tap HOME
 wait 300
 press HOME
@@ -220,7 +219,7 @@ key w15 up
 expect_msg ONE SHOT
 wait 100
 expect khits 1   # (stopped: at once)
-# (18 Dec 2026, FLEXOR: "même si le kick est tué ... cette page bypass ce truc-là"): KIL held quiets the pattern's
+# (18 Dec 2026): KIL held quiets the pattern's
 # kicks, never those the white keys play (a rhythm, its 1/8T, key 16)
 key b10 down
 wait 100
@@ -253,7 +252,7 @@ key w2 up
 expect khits 15   # (ADD under KIL: the key's 1/16 whole, the pattern's steps among them)
 key b10 up
 tap PLAY
-# (18 Dec 2026, FLEXOR: "chain les patterns ... si j'appuie sur 1, 3, 5, 7 ... à la suite ... que 4 en même temps"):
+# (18 Dec 2026):
 # K2 CHAIN, keys 1-15 pressed join the chain (a key again leaves it, 4 at most), playing a bar each in turn, round
 turn K2 1 10
 wait 100

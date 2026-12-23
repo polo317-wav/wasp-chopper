@@ -7,15 +7,15 @@ static void selk_value(uint32_t f, int i, char *t);
 static void mix_value(uint32_t h, int i, char *t)
 {
     t[0] = 0;
-    if (h == 6u) {                       /* (5 Dec 2026, FLEXOR: crossbreed) CROSS: AMOUNT, LENGTH, RETURN, ON */
+    if (h == 6u) {                       /* (5 Dec 2026, UPSTREAM: crossbreed) CROSS: AMOUNT, LENGTH, RETURN, ON */
         xb_value(0u, i, t);
         return;
     }
-    if (h == 5u) {                       /* (5 Dec 2026, FLEXOR) BRK MIX: KICK, SNARE, HAT, ACTIVE */
+    if (h == 5u) {                       /* (5 Dec 2026, UPSTREAM) BRK MIX: KICK, SNARE, HAT, ACTIVE */
         bmx_value(i, t);
         return;
     }
-    if (h == 4u) {                       /* LOAF BREAKER (0.9.97, FLEXOR): FILTERS: BREAK FLT, DRUM FLT, RESO, KICK SWITCH */
+    if (h == 4u) {                       /* UPSTREAM (0.9.97, UPSTREAM): FILTERS: BREAK FLT, DRUM FLT, RESO, KICK SWITCH */
         if (i == 0 || i == 1)
             text_cat(t, DFT_NAME[i ? dft_kind() : set2.bft % BRK_DFTS]);
         else if (i == 2) {
@@ -25,7 +25,7 @@ static void mix_value(uint32_t h, int i, char *t)
             text_cat(t, KSW_NAME[ksw_mode()]);
         return;
     }
-    if (h == 3u) {                       /* LOAF BREAKER: DYNAMICS: COMP's attack, release; DUCK's release, D SPARE */
+    if (h == 3u) {                       /* UPSTREAM: DYNAMICS: COMP's attack, release; DUCK's release, D SPARE */
         if (i == 3) {
             text_cat(t, DSP_NAME[dspare()]);
             return;
@@ -33,7 +33,7 @@ static void mix_value(uint32_t h, int i, char *t)
         selk_value(i < 2 ? 2u : 0u, i == 0 ? 2 : i == 1 ? 3 : 2, t);
         return;
     }
-    if (h == 2u) {                       /* LOAF BREAKER: MASTER: COMP, its RATIO, DUCK, MAX OUT */
+    if (h == 2u) {                       /* UPSTREAM: MASTER: COMP, its RATIO, DUCK, MAX OUT */
         if (i < 3)
             selk_value(i == 2 ? 0u : 2u, i == 2 ? 0 : i, t);
         else {
@@ -45,13 +45,13 @@ static void mix_value(uint32_t h, int i, char *t)
         }
         return;
     }
-    if (h) {                             /* LOAF BREAKER: SENDS: FX, the drums' route (SWING: PATTERN's GROOVE) */
+    if (h) {                             /* UPSTREAM: SENDS: FX, the drums' route (SWING: PATTERN's GROOVE) */
         if (i == 0)
             pct_text(set.fx.wet, t);
         else if (i == 1)
             text_cat(t, set.drums_chain ? "THRU FX" : "AROUND FX");
         else if (i == 2)
-            selk_value(0u, 3, t);        /* (0.9.64, FLEXOR: DUCKS, BREAK / PERC / BOTH; nothing in 0.9.51-0.9.63) */
+            selk_value(0u, 3, t);        /* (0.9.64, UPSTREAM: DUCKS, BREAK / PERC / BOTH; nothing in 0.9.51-0.9.63) */
         else
             text_cat(t, ROLL_THRU_NAME[set.pads.rsv[0] % 3u]);   /* (0.9.40: the rolls' THRU) */
         return;
@@ -60,7 +60,7 @@ static void mix_value(uint32_t h, int i, char *t)
         int_text(set.brk_level, t);
         text_cat(t, "%");
     } else if (i < 3)                    /* (K4: the MELODY's, 0.200-0.208; the ARP's route in 0.9.29-0.9.30, SENDS'
-                                          * alone since, FLEXOR) */
+                                          * alone since, UPSTREAM) */
         pct_text(i == 1 ? set.kick.volume : set.perc.volume, t);
 #if !LB_BIG
     else
@@ -100,7 +100,7 @@ static void mix_picture(int32_t top)
 #else
 #define MX_K4 "SPEAKER"                  /* (0.9.98) */
 #endif
-#if LB_NOKICK                             /* (LOAF BREAKER BREAK v2: no kick, nothing to duck with: main.c nk_cut's) */
+#if LB_NOKICK                             /* (BREAK v2: no kick, nothing to duck with: main.c nk_cut's) */
     static const char *const NAME[7][4] = {{"BREAK", "", "PERC", MX_K4}, {"FX", "DRUMS", "", ""},
                                            {"COMP", "RATIO", "", "MAX OUT"},
                                            {"C ATTACK", "C RELEASE", "", ""},
@@ -161,7 +161,7 @@ static void mix_picture(int32_t top)
                 cv_text(x + (20 - text_w(&FONT_XS, "OFF")) / 2, FY + FH - 11, &FONT_XS, "OFF", C_GRAY);
         }
         for (j = 0; j < 6u; j++) {       /* (ON KICK the fifth, 5 Dec 2026; ON 5+13 the sixth, 6 Dec 2026; each its box,
-                                          * 6 Dec 2026, FLEXOR: "que tout soit parfaitement cadré": 52 x 16, the name
+                                          * 6 Dec 2026: 52 x 16, the name
                                           * centred in it, the six down to the cards) */
             int sel = bmx_act() == j;
             int32_t by = 15 + (int32_t)j * 17;
@@ -205,9 +205,9 @@ static void mix_picture(int32_t top)
         mix_fader(190, (float)(12u - max_out_db()) * (1.0f / 12.0f), 1);
         return;
     }
-    if (ui.mpage) {                      /* LOAF BREAKER: SENDS: FX, the chain's slots beside it; the drums' route */
+    if (ui.mpage) {                      /* UPSTREAM: SENDS: FX, the chain's slots beside it; the drums' route */
         mix_fader(10, set.fx.wet, set.fx.wet > 0.005f);
-        for (c = 0; c < fx_nslots(); c++) {   /* (LOAF BREAKER: BEGINNER's two) */
+        for (c = 0; c < fx_nslots(); c++) {   /* (UPSTREAM: BEGINNER's two) */
             const brk_fxslot_t *sl = &set.fx.slot[c];
             int on = sl->on && sl->type != FXT_EMPTY;
             cv_rect(30, MX_Y + (int32_t)c * 21, 6, 17, on ? C_BLOCK_HI : sl->type == FXT_EMPTY ? C_BLACK : C_BLOCK);
@@ -221,7 +221,7 @@ static void mix_picture(int32_t top)
             cv_rect(66, 62, 48, 26, thru ? C_BLOCK : C_BLOCK_HI);
             text_in(66, 62, 48, 26, "AROUND", thru ? C_GRAY : C_BLACK, 1, 0);
         }
-        {                                /* (0.9.64, FLEXOR: what DUCK ducks, the one taken lit; DUCK itself off: dim) */
+        {                                /* (0.9.64, UPSTREAM: what DUCK ducks, the one taken lit; DUCK itself off: dim) */
             static const char *const DN[3] = {"BREAK", "PERC", "BOTH"};
             static const uint8_t DC[3] = {0u, 2u, 1u};
             uint32_t j;
@@ -231,7 +231,7 @@ static void mix_picture(int32_t top)
                 text_in(126, 22 + (int32_t)j * 26, 48, 22, DN[j], on ? C_BLACK : C_GRAY, 1, 0);
             }
         }
-        {                                /* (0.9.40, FLEXOR: the three rolls' THRU, the one taken lit) */
+        {                                /* (0.9.40, UPSTREAM: the three rolls' THRU, the one taken lit) */
             uint32_t j;
             for (j = 0; j < (LB_NOKICK ? 0u : 3u); j++) {
                 int on = set.pads.rsv[0] % 3u == j;

@@ -1,9 +1,8 @@
-# LOAF BREAKER (9 Dec 2026, FLEXOR: "fais un firmware de test et montre moi a quoi ressemble la wavetable de
-# distortion"; then "dans la Wavetable ... tous les types de disto qu'il y a déjà dans Disto Plus ... remplacer
+# UPSTREAM (9 Dec 2026; then "dans la Wavetable ... tous les types de disto qu'il y a déjà dans Disto Plus ... remplacer
 # complètement cet endroit"; "plusieurs [tables] sélectionnables"; "mets l'onglet wavetable après disto et avant disto
 # +"): KICK › DIST's WT, after DISTO: DISTO's shaper, D+ TYPE its place. K1 POSITION, K2 DRIVE (D+ DRIVE), K3 SCAN, K4
 # TABLE; D+'s K2 TYPE a curve a detent; each kick its own; SAVE, a restart: kept.
-#   app/build/host/loaf-breaker_host tests/scenarios/wavetable.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/wavetable.txt app/build/scenarios
 wait 4200
 tap EDIT
 wait 300

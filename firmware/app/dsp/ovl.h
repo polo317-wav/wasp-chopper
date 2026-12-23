@@ -10,7 +10,7 @@
 enum {
     OV_DIVE, OV_RISE, OV_RADIO, OV_CRUSH, OV_LOFI, OV_DIST, OV_RING, OV_CHOP,
     OV_GATE, OV_DUCK, OV_PAN, OV_BOOM, OV_JET, OV_KX2, OV_KX4, OV_KTRI, OVL_N
-    /* (LOAF BREAKER 0.9.55, FLEXOR: WAH, WOBBLE and REESE gone; the last three are the kicks' (KICK X2, X4, TRI: the app's
+    /* (UPSTREAM 0.9.55, UPSTREAM: WAH, WOBBLE and REESE gone; the last three are the kicks' (KICK X2, X4, TRI: the app's
      * render, as the black keys; nothing here)) */
 };
 extern const char *const OVL_NAME[OVL_N];
@@ -27,7 +27,7 @@ void ovl_set(uint32_t on, const uint8_t *amount, uint32_t rate, uint32_t sweep);
 /* the render: l and r in place. beat: where the block starts, in beats (playing: the engine's; stopped: a clock of
  * its own); spb: samples a beat */
 void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t mask);
-/* (LOAF BREAKER 0.9.50: mask, the effects (bit OV_*) this pass runs: each effect in one pass a block (the break's, the
+/* (UPSTREAM 0.9.50: mask, the effects (bit OV_*) this pass runs: each effect in one pass a block (the break's, the
  * kick's, the whole mix's: each its own THRU); all 16 bits, one pass on the whole mix as before) */
 uint32_t ovl_sounding(void);             /* bit OV_*: sounding now (fading out too) */
 

@@ -1,10 +1,10 @@
-# LOAF BREAKER (0.9.49, FLEXOR): ARP's third tab, SEL KEYS (EXPERT): each black key a second function, pressed with SEL
-# held or locked (K2 or a press the key, K3 its function: ITS OWN, none, then any). Here key 11 (SUB on FLEXOR LAYOUT)
+# UPSTREAM (0.9.49, UPSTREAM): ARP's third tab, SEL KEYS (EXPERT): each black key a second function, pressed with SEL
+# held or locked (K2 or a press the key, K3 its function: ITS OWN, none, then any). Here key 11 (SUB on UPSTREAM LAYOUT)
 # made X2 with SEL: alone it switches the SUB FX as ever; SEL + it doubles the kicks (X2 latched), the SUB FX untouched;
 # SEL held, the strip and the lights show the SEL functions. The kick on steps 1, 5, 9, 13 (as kill.txt).
-#   app/build/host/loaf-breaker_host tests/scenarios/selkeys.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/selkeys.txt app/build/scenarios
 wait 4200
-layout_0961   # (0.9.78: FLEXOR LAYOUT changed; this scenario was written on the one before, as CUSTOM)
+layout_0961   # (0.9.78: UPSTREAM LAYOUT changed; this scenario was written on the one before, as CUSTOM)
 tap SEQ
 wait 200
 key w0 down

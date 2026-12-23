@@ -1,4 +1,4 @@
-# LOAF BREAKER break picks 2/2: the breaks kept in the break tests (Break Picks) not on the machine, 173-178 BPM, ~177 KB.
+# UPSTREAM break picks 2/2: the breaks kept in the break tests (Break Picks) not on the machine, 173-178 BPM, ~177 KB.
 # Copied over breaks/breaks.txt by .github/workflows/tests.yml (paths relative to breaks/). Same columns:
 # in  file                                        bpm     bars  of  name
 *   cw/cw_amen13_173.wav                        173     2     4   AMEN13 173

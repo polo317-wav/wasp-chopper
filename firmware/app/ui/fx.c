@@ -2,17 +2,16 @@
 /* CHOPPAH: the FX page: the master chain's slots, their settings and the chain drawn. (Part of app.c's unity:
  * included there in order.) */
 
-/* LOAF BREAKER: a slot k: the chain's 0..3, KICK FX's 4, 5 (HOME's fourth part: the FX page on fx_focus 4 or 5) */
+/* UPSTREAM: a slot k: the chain's 0..3, KICK FX's 4, 5 (HOME's fourth part: the FX page on fx_focus 4 or 5) */
 #define FX_KICK() (ui.fx_focus >= BRK_FX_SLOTS)
-/* LOAF BREAKER (FLEXOR, 11 Nov 2026, 0.229): BEGINNER's chain: two slots (the third and fourth muted and hidden, as
+/* UPSTREAM (UPSTREAM, 11 Nov 2026, 0.229): BEGINNER's chain: two slots (the third and fourth muted and hidden, as
  * they were in EXPERT), PRESETS a short list (FX_EASY: EMPTY, FILTER, CRUNCH, DRIVE, FLANGER, REVERB, DELAY, TAPE,
  * CLIP), MAGIC EQ and MAGIC MBC after it; the 0.223-0.228 scenes gone */
 #define FX_EASY ((1u << FXT_EMPTY) | (1u << FXT_FILTER) | (1u << FXT_CRUNCH) | (1u << FXT_DRIVE) | (1u << FXT_FLANGER) | \
                  (1u << FXT_REVERB) | (1u << FXT_DELAY) | (1u << FXT_TAPE) | (1u << FXT_CLIP))
 #define FX_EASY_SLOTS 2u
 #define fxt_nm(t) BRK_FXT_NAME[(t) % BRK_NFXT]
-/* (5 Dec 2026, FLEXOR: "break mix tu peux mettre dans LFO (un onglet brk mix avec exactement le même truc) ... une
- * touche noire pour régler le FX break mix"): MIX › BRK MIX and the BMX key held, K1 KICK, K2 SNARE, K3 HAT, K4 ACTIVE
+/* (5 Dec 2026): MIX › BRK MIX and the BMX key held, K1 KICK, K2 SNARE, K3 HAT, K4 ACTIVE
  * (app.c bmx_*, set2.ptest, bmx_b) */
 static const char *const BMX_KNOB[4] = {"KICK", "SNARE", "HAT", "ACTIVE"};
 static const char *const BMX_ACT_NAME[6] = {"OFF", "KICK PLAYS", "KICK KILLED", "ALWAYS", "ON KICK", "ON 5+13"};
@@ -41,8 +40,7 @@ static void bmx_value(int i, char *t)
 #define bmx_last set2.ptest[11]          /* (the BMX key: ACTIVE before it went OFF; 0: KICK PLAYS) */
 #define BMX_LT ((uint16_t)(set2.ptest[8] | set2.ptest[9] << 8))   /* (the hold below: RAM only in effect, in ptest's
                                           * unread bytes for the room: [8..9] when, [10] which fader + 1 and its way) */
-#define BMX_LK set2.ptest[10]            /* (5 Dec 2026, FLEXOR: "le même principe que les filtres ... par rapport au cran
-                                          * de sûreté": back at 0 dB a fader holds there while turned on the same way, until
+#define BMX_LK set2.ptest[10]            /* (5 Dec 2026: back at 0 dB a fader holds there while turned on the same way, until
                                           * the knob rests half a second; the other way at once) */
 static void bmx_turn(int i, int32_t d)
 {
@@ -51,7 +49,7 @@ static void bmx_turn(int i, int32_t d)
         bmx_b[3] = (uint8_t)clamp((int32_t)bmx_act() + (d > 0 ? 1 : -1), 0, 5);
         if (bmx_b[3])
             bmx_last = (uint8_t)bmx_b[3];
-    } else if (i >= 0 && i < 3) {        /* (FLEXOR: "1,5x plus vite": 3 of 100 a detent, 2 before) */
+    } else if (i >= 0 && i < 3) {        /* (: 3 of 100 a detent, 2 before) */
         int32_t v = (int32_t)bmx_lv((uint32_t)i), n = v + (d > 0 ? 3 : -3);
         uint16_t now = (uint16_t)plat_ms();
         if (v == 50 && BMX_LK == (uint8_t)((i + 1) | (d > 0 ? 0x80 : 0)) && (uint16_t)(now - BMX_LT) < 500u) {
@@ -76,7 +74,7 @@ static void bmx_turn(int i, int32_t d)
     ui.redraw |= RG_BLOCKS | RG_FOOT;
     changed_fx();
 }
-/* (5 Dec 2026, FLEXOR: crossbreed) MIX › CROSS: the kick's attack under a snare of the break (app.c xb_*): K1 AMOUNT
+/* (5 Dec 2026, UPSTREAM: crossbreed) MIX › CROSS: the kick's attack under a snare of the break (app.c xb_*): K1 AMOUNT
  * OFF / 5-100 %, K2 LENGTH and K3 RETURN 2 ms .. 200 ms (XB_MS), K4 ON SNARE / SNARE + GHOST / ANY HIT / BRK MIX */
 static const char *const XB_KNOB[4] = {"AMOUNT", "LENGTH", "RETURN", "ON"};
 static const char *const XB_ON_NAME[XB_ONS] = {"SNARE", "SN+GHOST", "ANY HIT", "BRK MIX"};
@@ -421,13 +419,13 @@ static void x_knob_turn(int i, int32_t d)
     changed_fx();
 }
 
-/* FX again on the FX page: the focused slot's next part, past its last its first again (LOAF BREAKER, 0.218, FLEXOR:
+/* FX again on the FX page: the focused slot's next part, past its last its first again (UPSTREAM, 0.218, UPSTREAM:
  * never the next slot: ALGORITHM does that) */
 static void fx_algo(int32_t d, uint32_t sel);
 static void fx_next_part(void)
 {
     uint32_t n = fx_npages(fx_sl(fx_foc())->type);
-    if (NOVICE && !FX_KICK()) {      /* (LOAF BREAKER, BEGINNER: the slot's MAIN only; MORE, MOD: EXPERT) */
+    if (NOVICE && !FX_KICK()) {      /* (UPSTREAM, BEGINNER: the slot's MAIN only; MORE, MOD: EXPERT) */
         ui.fx_page = 0u;
         app_say("FX", "MORE, MOD: EXPERT");
         ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -438,7 +436,7 @@ static void fx_next_part(void)
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 
-static void fx_part_turn(int32_t d)      /* (LOAF BREAKER, 0.9.2, FLEXOR: ALGORITHM, the slot's parts, MAIN MORE MOD,
+static void fx_part_turn(int32_t d)      /* (UPSTREAM, 0.9.2, UPSTREAM: ALGORITHM, the slot's parts, MAIN MORE MOD,
                                           * both ways; SELECT the slots) */
 {
     uint32_t n = fx_npages(fx_sl(fx_foc())->type);
@@ -517,7 +515,7 @@ static void fx_value(uint32_t slot, int i, char *t)
         return;
     case FXT_MBCOMP * 4 + 0:
     case FXT_MBCOMP * 4 + 1:
-    case FXT_MBCOMP * 4 + 2: {           /* its amount as the band's ratio (LOAF BREAKER: the detail's, as the engine) */
+    case FXT_MBCOMP * 4 + 2: {           /* its amount as the band's ratio (UPSTREAM: the detail's, as the engine) */
         int32_t r10 = (int32_t)((1.0f + (brk_mb_ratio(mbc_at(slot)->ratio[i % MB_BANDS]) - 1.0f) * v) * 10.0f + 0.5f);
         if (r10 >= 10000)
             text_cat(t, "LIMIT");
@@ -605,7 +603,7 @@ static void fx_knob_turn(uint32_t slot, int i, int32_t d)
 
 /* PRESETS on the FX page: the focused slot's effect, through the library (EMPTY first), with its own starting
  * settings, on at once */
-/* LOAF BREAKER: each effect's settings remembered (pats.mem): put as a slot leaves it, got back as one turns to it */
+/* UPSTREAM: each effect's settings remembered (pats.mem): put as a slot leaves it, got back as one turns to it */
 static uint16_t fxm_q(float v) { return (uint16_t)(brk_clampf(v, 0.0f, 1.0f) * 65535.0f + 0.5f); }
 static float fxm_f(uint16_t q) { return (float)q * (1.0f / 65535.0f); }
 static void fx_mem_put(const brk_fxslot_t *sl, const brk_fxx_t *x)
@@ -645,10 +643,10 @@ static int fx_mem_get(brk_fxslot_t *sl, brk_fxx_t *x)   /* 1: sl and x as the ef
         x->x[i] = fxm_f(m[4u + i]);
     return 1;
 }
-/* LOAF BREAKER: FLEXOR's presets past the effects' list (0.229: MB KICK and MB OTT, FLEXOR: "removed for good"; a
+/* UPSTREAM: UPSTREAM's presets past the effects' list (0.229: MB KICK and MB OTT; a
  * slot saved as one is a plain MB COMP) */
-#define FXT_MAGMB BRK_NFXT                 /* LOAF BREAKER: MAGIC MBC, last (FLEXOR's own MB COMP) */
-#define FXT_MAGEQ (BRK_NFXT + 1)         /* LOAF BREAKER: MAGIC EQ, after CLIP (FLEXOR's own EQ) */
+#define FXT_MAGMB BRK_NFXT                 /* UPSTREAM: MAGIC MBC, last (UPSTREAM's own MB COMP) */
+#define FXT_MAGEQ (BRK_NFXT + 1)         /* UPSTREAM: MAGIC EQ, after CLIP (UPSTREAM's own EQ) */
 #define FXT_HOTDRV (BRK_NFXT + 3)        /* WASP: HOT DRIVE and LOUD DIST, DRIVE slots with a flavour (rsv[0]; BRK_NFXT + 2 is
                                           * BREAK MIX's) */
 #define FXT_LOUD (BRK_NFXT + 4)
@@ -672,7 +670,7 @@ static const char *fx_name(uint32_t k)
     return r == 3u ? "MAGIC MBC" : eq_magic_is(k) ? "MAGIC EQ" : drv_flav(k) == BRK_DRV_FLAV_HOT ? "HOT DRIVE"
          : drv_flav(k) == BRK_DRV_FLAV_LOUD ? "LOUD DIST" : fxt_nm(fx_sl(k)->type);
 }
-/* LOAF BREAKER: MAGIC MBC, FLEXOR's MB COMP (10 Nov 2026, set by ear on the FM-1): the low untouched at its threshold
+/* UPSTREAM: MAGIC MBC, UPSTREAM's MB COMP (10 Nov 2026, set by ear on the FM-1): the low untouched at its threshold
  * (0 dB, 8:1, 10 / 150 ms) and 6 dB down, the mid -34 dB 3:1 5 / 100 ms, the high -48 dB 2:1 2 / 60 ms and 2 dB up;
  * split at 200 Hz and 2.5 kHz, a hard knee, 0 dB out; the amounts LOW 4.5:1, MID 1.7:1, HIGH 1.5:1, 60 % wet */
 static void mb_magic_preset(brk_fxslot_t *sl, brk_mbc_t *m)
@@ -690,7 +688,7 @@ static void mb_magic_preset(brk_fxslot_t *sl, brk_mbc_t *m)
     m->rsv[0] = 3u;
     sl->mix = 0.6f;
 }
-/* LOAF BREAKER: MAGIC EQ, FLEXOR's EQ (10 Nov 2026): LOW -5.8 dB at 182 Hz, MID -2.9 dB at 999 Hz (Q 1.59), HIGH
+/* UPSTREAM: MAGIC EQ, UPSTREAM's EQ (10 Nov 2026): LOW -5.8 dB at 182 Hz, MID -2.9 dB at 999 Hz (Q 1.59), HIGH
  * +1.9 dB at 8 kHz, 0 dB out, no MOD; marked in its extras' rsv[0] (1) */
 static void eq_magic_preset(brk_fxslot_t *sl, brk_fxx_t *x)
 {
@@ -724,9 +722,9 @@ static void fx_type_turn(int32_t d)
             continue;
         list[n++] = q;
     }
-    list[n++] = FXT_HOTDRV;              /* (WASP: the two drives of its own, past CLIP; FLEXOR's two presets stay last) */
+    list[n++] = FXT_HOTDRV;              /* (WASP: the two drives of its own, past CLIP; UPSTREAM's two presets stay last) */
     list[n++] = FXT_LOUD;
-    list[n++] = FXT_MAGEQ;               /* (LOAF BREAKER: FLEXOR's own, at the list's end, past CLIP) */
+    list[n++] = FXT_MAGEQ;               /* (UPSTREAM: UPSTREAM's own, at the list's end, past CLIP) */
     list[n++] = FXT_MAGMB;
     cur = pre == 3u ? FXT_MAGMB : meq ? FXT_MAGEQ : flav == BRK_DRV_FLAV_HOT ? FXT_HOTDRV : flav == BRK_DRV_FLAV_LOUD ? FXT_LOUD
         : (int32_t)sl->type;
@@ -737,12 +735,12 @@ static void fx_type_turn(int32_t d)
     if (t == cur)
         return;
     if (!pre && !meq && !flav)
-        fx_mem_put(sl, fxx_at(fx_foc()));   /* (LOAF BREAKER: the effect left, as it was; a preset not kept) */
+        fx_mem_put(sl, fxx_at(fx_foc()));   /* (UPSTREAM: the effect left, as it was; a preset not kept) */
     nm[0] = 0;
     text_cat(nm, FX_KICK() ? "KICK FX " : "SLOT ");
     int_text((int32_t)(fx_foc() % BRK_FX_SLOTS) + 1, nm + (FX_KICK() ? 8 : 5));
     ui.fx_page = 0u;
-    if (t == FXT_MAGEQ) {                /* (LOAF BREAKER: an EQ preset) */
+    if (t == FXT_MAGEQ) {                /* (UPSTREAM: an EQ preset) */
         mc->rsv[0] = 0u;
         eq_magic_preset(sl, fxx_at(fx_foc()));
         sl->on = 1u;
@@ -751,7 +749,7 @@ static void fx_type_turn(int32_t d)
         changed();
         return;
     }
-    if (t == FXT_MAGMB) {                /* (LOAF BREAKER: an MB COMP preset) */
+    if (t == FXT_MAGMB) {                /* (UPSTREAM: an MB COMP preset) */
         brk_fx_slot_defaults(sl, FXT_MBCOMP);
         sl->on = 1u;
         brk_fxx_defaults(fxx_at(fx_foc()), FXT_MBCOMP);
@@ -788,7 +786,7 @@ static void fx_type_turn(int32_t d)
     changed();
 }
 
-/* LOAF BREAKER: SEL clicked twice on FX: the focused slot's effect back to its starting settings (its MORE, its MOD,
+/* UPSTREAM: SEL clicked twice on FX: the focused slot's effect back to its starting settings (its MORE, its MOD,
  * MB COMP's detail), forgotten as it was; twice again within 4 s: as it was (the reset taken back) */
 static struct {
     brk_fxslot_t sl;
@@ -914,8 +912,7 @@ static void cv_frame(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
     cv_rect(x + w - 1, y, 1, h, c);
 }
 
-/* the FX page with an MB COMP focused (PRD A-49a; the simpler view since 9 Dec 2026, FLEXOR: "ok pour la vue plus simple
- * du mb comp", for room: the spectrum's curve and each band's in / out curve gone). Above: its parts as tabs, then the
+/* the FX page with an MB COMP focused (PRD A-49a; the simpler view since 9 Dec 2026, for room: the spectrum's curve and each band's in / out curve gone). Above: its parts as tabs, then the
  * three bands across 20 Hz .. 20 kHz at their splits, each as high as it comes out (a dip as it is pressed), the splits'
  * frequencies. Below: each band's level in, its reduction (a peak held a second), its ratio, threshold and gain */
 #define MB_X(f) ((int32_t)(brk_log2f((f) * 0.05f) * (239.0f / 9.9658f) + 0.5f))   /* 20 Hz .. 20 kHz on 0..239 */

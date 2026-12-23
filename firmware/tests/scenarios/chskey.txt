@@ -1,10 +1,10 @@
-# LOAF BREAKER (0.9.76, FLEXOR: "une nouvelle assignation de touche noire avec un on / off pour le chaos"): CHS, a black
+# UPSTREAM (0.9.76): CHS, a black
 # key's function (ARP › BLACK K3, the last one): a press, HOME › CHAOS heard or not, its settings kept; on with nothing
 # set, CHAOS 40; a CHAOS knob turned on its page turns it on again. Its light: the keys lit, 4 on, 3 off (CHS's
 # one, the layout's others as they are).
-#   app/build/host/loaf-breaker_host tests/scenarios/chskey.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/chskey.txt app/build/scenarios
 wait 4200
-layout_0961   # (0.9.78: FLEXOR LAYOUT changed; this scenario was written on the one before, as CUSTOM)
+layout_0961   # (0.9.78: UPSTREAM LAYOUT changed; this scenario was written on the one before, as CUSTOM)
 expect chaos 0
 expect chsw 1
 tap ARP

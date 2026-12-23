@@ -1,9 +1,7 @@
 # WASP CHOPPER
 
-von DJ Poloch 23, basiert auf LOAF BREAKER (bisheriger Arbeitsname: LOAF BREAKER VOX).
-
-LOAF BREAKER 0.9.137 von FLEXOR (MPL-2.0, https://github.com/FLEXOR-R/loaf-breaker) mit allen Funktionen, plus eine
-eigene Menüseite **VOICE** für eigene Voice-Samples, gechoppt in 16 Slices wie die Amen-Breaks.
+von DJ Poloch 23. Hier steht, was es mit den Vocals und den neuen Effekten auf sich hat; alle übrigen Seiten erklärt das
+[Handbuch](MANUAL.md) (auf Englisch). Basiert auf LOAF BREAKER von FLEXOR (siehe [NOTICE.md](NOTICE.md)).
 
 ## Neue Effekte: HOT DRIVE und LOUD DIST
 
@@ -19,16 +17,11 @@ eigene Menüseite **VOICE** für eigene Voice-Samples, gechoppt in 16 Slices wie
 ## Design: WASP (Gelb auf Schwarz)
 
 - **Firmware:** Die ganze Firmware läuft im Skin **WASP**: Gelb auf Schwarz, wie die VOICE-Seite. WASP ist der
-  Standard und sitzt an der Stelle des früheren Skins RED (SYSTEM › SETUP, K1 SKIN; die anderen Skins bleiben wählbar).
+  Standard (SYSTEM › SETUP, K1 SKIN; die anderen Skins bleiben wählbar).
   Die farbigen Wellenformen (RGB, SERATO, …) bleiben als Information; unter SYSTEM › DISPLAY gibt es GREY, das jetzt gelb ist.
 - **VOICE-Seite:** Das Oszilloskop ist gelb statt grün.
-- **Bootlogo:** das WASP CHOPPER Graffiti von DJ Poloch 23 (`art/wasp_chopper.jpg`). Es glitcht 0,8 s ins Bild (der Glitch
-  von LOAF BREAKER) und steht dann; zusammen 2,5 s. Danach steht es randlos oben auf dem Startbildschirm, darunter Wellenform und Text.
+- **Bootlogo:** das WASP CHOPPER Graffiti von DJ Poloch 23 (`art/wasp_chopper.jpg`). Es glitcht 0,8 s ins Bild und steht dann; zusammen 2,5 s. Danach steht es randlos oben auf dem Startbildschirm, darunter Wellenform und Text.
   Daten: `app/splash_data.h` und `app/start_data.h`, erzeugt mit `tools/make_wasp_logo.py`.
-- **Emulator-Seite:** WASP CHOPPER von DJ Poloch 23, basiert auf LOAF BREAKER. Oben ein animiertes
-  Graffiti (der Sprayer sprüht WASP SOUNDSYSTEM), dann der Emulator, „So geht's“ in vier Bildern, „Was ist anders“
-  mit Karten und Vergleichstabelle, Voice Chop, FX-Rack und der Flasher. Alles im Stil des Voice-Teils: schwarz,
-  Monospace-Schrift, Gelb; die Lichter des FM-1 leuchten gelb.
 
 ## Flasher
 
@@ -79,29 +72,25 @@ Auf der Emulator-Seite unter dem Gerät, im Abschnitt „VOICE CHOP / 16 SLICES�
 3. Die Felder spielen die Stücke vorab so, wie das FM-1 sie spielt; unter jedem steht, wo er liegt (Takt.Schlag.16tel).
 4. „In den Emulator laden“ oder „Aufs FM-1 senden (USB)“ (Chrome oder Edge; am Gerät vorher STOP drücken).
 
-Platz: bis zu 8 eigene Samples in zwei Speicherbereichen (140 und 92 KB), geteilt mit eigenen Breaks. Ein Sample darf
-bis 18 s lang sein (dann mit 11 kHz) und bis zu 16 Takte haben.
+Platz: bis zu 8 eigene Samples in zwei Speicherbereichen (140 und 92 KB), geteilt mit eigenen Breaks. Jede Stimme ist
+höchstens 2 Takte lang; was darüber hinausgeht, wird abgeschnitten.
 
 ## Mitgelieferte Voices
 
-Die Seite bringt drei Voices mit, jede mit ihrem angegebenen Tempo:
+| Name | Länge | BPM | Takte |
+|---|---|---|---|
+| REGGAE | 2,55 s | 188 | 2 |
+| AUTOTUNE | 3,00 s | 160 | 2 |
+| DANCING | 2,39 s | 160 | 2 |
 
-| Name | Länge | BPM | Takte | Größe |
-|---|---|---|---|---|
-| REGGAE | 2,75 s | 188 | 2 | 29,8 KB |
-| AUTOTUNE | 13,0 s (11 kHz) | 160 | 9 | 70,4 KB |
-| DANCING | 2,4 s (Stille am Ende weggeschnitten) | 160 | 2 | 25,9 KB |
-
-Zusammen 126 von 232 KB. Sie werden beim Start des Emulators automatisch geladen (einmal pro Browser; nach „Factory
-reset“ wieder). Dabei werden die früher mitgelieferten Voices (GAME OVER, EXTA SI NO, EYH EYHA, BREAK DOWN) aus dem
-Speicher genommen; eigene Voices bleiben. Über „In den Emulator“ und „Aufs FM-1 (USB)“ geht das jederzeit. Ein Klick
-auf einen Namen holt die Voice ins Fenster zum Anhören und Nachschneiden.
+Sie werden beim ersten Start des Emulators geladen. Über „In den Emulator“ und „Aufs FM-1 (USB)“ geht das jederzeit
+wieder. Ein Klick auf einen Namen holt die Voice ins Fenster zum Anhören und Nachschneiden.
 
 ## Tutorial
 
 Das Tutorial gibt es nur in der Version mit Tutorial (Branch `tutorial`, Schalter `WASP_TUT 1` in `app/lb_custom.h`).
 Auf `main` ist es entfernt (`WASP_TUT 0`), die Modusfrage bietet dort nur BEGINNER und EXPERT. Das Tutorial hat
-21 statt 18 Schritte. Nach dem Break-Teil kommt die Lektion THE VOICE mit drei Schritten:
+21 Schritte. Nach dem Break-Teil kommt die Lektion THE VOICE mit drei Schritten:
 
 - HOME: der Tab VOICE
 - weiße Tasten: die Slices der Stimme
@@ -109,49 +98,13 @@ Auf `main` ist es entfernt (`WASP_TUT 0`), die Modusfrage bietet dort nur BEGINN
 
 Ist noch keine Stimme geladen, sagt die Seite, wo man eine lädt.
 
-## Dateien
-
-- `WASP-SOUNDSYSTEM-CHOPPAH-Emulator.html`: Emulator mit der geänderten Firmware, Voice-Manager, FX-Rack und Flasher.
-- `wasp_soundsystem_graffiti.gif`: das Graffiti-GIF (ein Sprayer mit Mütze, Brille und großer Nase sprüht WASP SOUNDSYSTEM in Straight Letters; gelbe Outlines, Glitch).
-- `loaf-breaker-vox.patch`: alle Änderungen gegen den Tag `loaf-v0.9.137`:
-  - neue Stimm-Engine `app/dsp/vox.c` / `vox.h` (mit Granular-Stretch)
-  - VOICE-Seite in `ui/main.c` und `ui/screen.c`
-  - Tutorial in `ui/tutor.c`
-  - Voice-Slots in `app.c`
-  - angepasste Test-Szenarien
-  - HOT DRIVE / LOUD DIST (`dsp/brk_fx.c`, `dsp/brk_fx.h`, `ui/fx.c`), Test `magic.txt` angepasst
-  - Skin WASP (`ui/common.c`), Bootlogo (`app/splash_data.h`, `app/start_data.h`, `tools/make_wasp_logo.py`)
-- `vox_core.js`: Silben-Schnitt, ADPCM, Bank-Format und SysEx-Upload.
-- `voices/*.bank`: die vier mitgelieferten Voices als fertige Bänke.
-- `loaf-breaker-vox-emu.wasm`: der Browser-Build der Firmware.
-
 ## Geprüft
 
-- **Engine-Tests:** Die Engine-Tests von LOAF BREAKER laufen durch (374 Checks).
 - **Takt:** Im Emulator gemessen, auf das Sample genau: jeder Slice auf seiner eigenen 16tel ab PLAY, eine gehaltene Taste
-  auf der nächsten 16tel mit Wiederholung, nach dem Loslassen die richtige Stelle, KEYS still ohne Taste, gestoppt sofort.
-- **Stretch:** Ein künstliches Vocal (330-Hz-Pulse auf einem Rhythmus bei 150 BPM) wird als 150 BPM erkannt. In einem
-  170er-Track kommen seine Pulse genau auf die 170er-16tel, die Tonhöhe bleibt bei 329 Hz.
+  auf der nächsten 16tel mit Wiederholung, nach dem Loslassen die richtige Stelle.
+- **Stretch:** Ein künstliches Vocal (330-Hz-Pulse bei 150 BPM) kommt in einem 170er-Track genau auf die 170er-16tel, die
+  Tonhöhe bleibt bei 329 Hz.
 - **BPM-Erkennung:** Künstliche Rhythmen von 140 bis 225 BPM werden auf 0,1 BPM genau erkannt. Echte Vocals sind
   schwieriger; deshalb gibt es Klick, ÷2/×2, Eingabe und Tap.
-- **Szenarien:** Von den 216 Test-Szenarien laufen 215. `backup` scheitert auch im unveränderten LOAF BREAKER.
-  Fünf Szenarien zur HOME-Navigation und zum Tutorial sind an den neuen Tab und die neuen Schritte angepasst.
-- **Simulator:** In der flachen Tab-Runde des Simulators fehlt VOICE absichtlich, damit die alten Tests ihre Tabs weiter abzählen können.
-- **Nicht getestet:** Auf echter FM-1-Hardware ist nichts getestet. Die Stimme wird während des Abspielens direkt aus
-  dem Flash dekodiert, so wie LOAF BREAKER es schon mit importierten Drum-Samples macht. Der Stretch braucht dafür
-  etwa dreimal so viele Dekodier-Schritte wie normales Abspielen; ob das FM-1 dabei Luft hat, zeigt erst das Gerät.
-- **Ältere Voices:** Voices ohne BPM (aus der vorigen Version) laufen wie vorher, ohne Stretch, gleichmäßig über ihre Takte.
-
-## Firmware fürs FM-1 bauen (.fwsc)
-
-```sh
-git clone https://github.com/FLEXOR-R/loaf-breaker && cd loaf-breaker
-git checkout loaf-v0.9.137
-git apply ../loaf-breaker-vox.patch
-scripts/bootstrap.sh          # einmal: fm1-base, JieLi-Toolchain, SDK-Dateien (Linux; macOS mit Docker)
-./build.sh                    # -> app/build/loaf-breaker.fwsc
-./build.sh flash              # installieren über USB
-```
-
-Alternativ in einem eigenen Fork auf GitHub: Patch auf einen Branch `perso/vox` legen und pushen; der Workflow
-`loaf.yml` baut daraus einen Entwurf „LOAF BREAKER PERSO vox“ mit der .fwsc-Datei.
+- **Bei jedem Build:** die Engine-Tests, über 200 Szenarien im Simulator und die Kontrolle, dass jeder Text in seinem Feld sitzt.
+- **Nicht getestet:** Auf echter FM-1-Hardware sind diese Punkte nicht gemessen.

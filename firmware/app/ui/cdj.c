@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* LOAF BREAKER: HOME held on PERFORM or GENERATOR: in the slice blocks' place, what leaves the mix (the break, the
+/* UPSTREAM: HOME held on PERFORM or GENERATOR: in the slice blocks' place, what leaves the mix (the break, the
  * kick, the drums, the effects: before MASTER) scrolling in from the right, as a track on a CDJ, the playhead at the
  * right edge: each column its lows, mids and highs in rekordbox's RGB (the lows red, the mids green, the highs blue,
  * mixed), as tall as its peak; the beats ticked, the bar's first lit. The columns are the render's (app.c's scope), a
@@ -38,7 +38,7 @@ static void cdj_picture(const brk_status_t *st, uint32_t w, int32_t top, int32_t
         cv_rect(xb, ht - 5 - top, 1, 5, c);
     }
     cv_rect(237, 0 - top, 3, ht, C_WHITE);   /* the playhead, at the edge */
-    if (!top) {                          /* LOAF BREAKER TEST: a track playing: how far along it (a line at the top), and
+    if (!top) {                          /* a TEST: a track playing: how far along it (a line at the top), and
                                           * the bars left to its next DROP */
         uint32_t done, total;
         int32_t din;
@@ -72,9 +72,7 @@ static void draw_cdj(const brk_status_t *st)
     }
 }
 
-/* (19 Dec 2026, FLEXOR: "sur l'onglet Kicks ... avoir une waveform défilante ... la mettre en haut, de l'agrandir, d'avoir
- * plusieurs modes ... un mode où ... en haut, la waveform statique devient la waveform défilante. Et ... un mode où j'ai
- * juste la waveform défilante"; "quand j'appuie sur une touche ... le petit carré avec la séquence qu'il y a dedans")
+/* (19 Dec 2026; "quand j'appuie sur une touche ... le petit carré avec la séquence qu'il y a dedans")
  * HOME › KICKS, SYSTEM › DISPLAY's ALGORITHM (app.c kkv_view): TOP the scrolling wave in the strip's place (y 44..87),
  * the tiles under it as ever; SCROLL the wave alone from 44 to 191, the key playing (held, latched, the chain's) its
  * tile at the bottom left, its rhythm's name beside it. The chain's bands over its top, as on the strip */

@@ -1,6 +1,6 @@
-# LOAF BREAKER: the KICK menu's TAIL section (0.205), its part CLEAN MORPH (ALGORITHM three times from TAIL, after BASS): K1
+# UPSTREAM: the KICK menu's TAIL section (0.205), its part CLEAN MORPH (ALGORITHM three times from TAIL, after BASS): K1
 # CLEAN SUB, K2 MORPH, K3 TO KICK, the kick's own with no knob given them
-#   app/build/host/loaf-breaker_host tests/scenarios/cleanmorph.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/cleanmorph.txt app/build/scenarios
 wait 4200
 tap EDIT
 wait 300

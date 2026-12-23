@@ -8,7 +8,7 @@ enum { PKC_LEVEL, PKC_TUNE, PKC_DECAY, PKC_TONE, PKC_SNAP, PKC_DRIVE, PKC_PRESET
 static const char *const PKC_NAME[PKC_N] = {"LEVEL", "TUNE", "DECAY", "TONE", "SNAP", "DRIVE", "PRESET", "DIRT",
                                             "DROP", "TIME", "LIFT", "ROOM", "FX", "METAL/NZ", "CUT", "OH DECAY",
                                             "OH LEVEL", "SPREAD", ""};
-/* (LOAF BREAKER: the clap's; SHAPE's K3 PRESET, the memory back to a built-in sound; the fourth, the MELODY's, gone in
+/* (UPSTREAM: the clap's; SHAPE's K3 PRESET, the memory back to a built-in sound; the fourth, the MELODY's, gone in
  * 0.209; 0.225: SHAPE's K4 DIRT, MORE (DROP, TIME, LIFT, ROOM), and BEGINNER's one page: PRESET, FX, LEVEL, TUNE; 0.229
  * DECAY for TUNE) */
 static const uint8_t PERC_KNOB[PERC_VOICES][4][4] = {
@@ -20,8 +20,7 @@ static const uint8_t PERC_KNOB[PERC_VOICES][4][4] = {
      {PKC_EMPTY, PKC_EMPTY, PKC_LIFT, PKC_ROOM}, {PKC_PRESET, PKC_FX, PKC_LEVEL, PKC_DECAY}},
     {{PKC_EMPTY, PKC_EMPTY, PKC_EMPTY, PKC_EMPTY}, {PKC_EMPTY, PKC_EMPTY, PKC_EMPTY, PKC_EMPTY},
      {PKC_EMPTY, PKC_EMPTY, PKC_EMPTY, PKC_EMPTY}, {PKC_EMPTY, PKC_EMPTY, PKC_EMPTY, PKC_EMPTY}}};
-/* the SNARE LAB (28 Nov 2026, FLEXOR: "crée un SNARE LAB avec la possibilité de layer le snare avec un clap ... le but
- * va être d'essayer de créer un système de fabrication de snares"): the snare's parts after SPACE, EXPERT's (ui.ppage
+/* the SNARE LAB (28 Nov 2026): the snare's parts after SPACE, EXPERT's (ui.ppage
  * 3.. : perc_pg 4 + n): CRACK, BODY, NOISE, CLAP, CLAP +, GATE, each a few of the engine's blocks (dsp/perc.h SNL_*,
  * the memory playing's, set2.slab), and MAKE: a STYLE's snare made, mutated, the clap brought in */
 #define SNL_PAGES 7u
@@ -42,8 +41,7 @@ static const int8_t SNL_HI[SNL_N] = {100, 100, 100, 100, SNW_N - 1, 19, 50, 50, 
 static int snl_signed(uint32_t j) { return SNL_LO[j % SNL_N] < 0; }
 static int32_t snl_get(const uint8_t *l, uint32_t j) { return snl_signed(j) ? (int32_t)(int8_t)l[j] : (int32_t)l[j]; }
 static void snl_put(uint8_t *l, uint32_t j, int32_t n) { l[j] = (uint8_t)(int8_t)clamp(n, SNL_LO[j], SNL_HI[j]); }
-/* the HAT LAB and the CLAP LAB (29 Nov 2026, FLEXOR: "on va faire un hi-hat et un clap lab ... de la même façon que le
- * snare ... avec plein de façons de les modifier, de les transformer"): their parts after SPACE, EXPERT's, each four of
+/* the HAT LAB and the CLAP LAB (29 Nov 2026): their parts after SPACE, EXPERT's, each four of
  * the engine's bytes in order (dsp/perc.h HHL_* / CPL_*: page n's K1-K4 the bytes 4n .. 4n + 3), the memory playing's
  * (set2.hlab / clab), all 0 the drum as it always sounded; MAKE a STYLE's drum made, mutated, the lab reset */
 #define XL_PAGES 6u
@@ -89,13 +87,10 @@ static const char *ppage_name(uint32_t v, uint32_t pg)   /* (a page's name: the 
         return PPAGE_NAME[pg];
     return v % PERC_VOICES == PV_SNARE ? PPAGE_NAME[4u + (pg - 4u) % SNL_PAGES] : XL_PAGE[xl_of(v)][(pg - 4u) % XL_PAGES];
 }
-/* EXPERT's drum page as the KICK menu (29 Nov 2026, FLEXOR: "quand je clique sur Edit, ça m'envoie sur une page avec
- * seulement les snares ... avec en haut des onglets et en bas des sous-onglets ... à chaque fois que j'appuie sur Edit,
- * je passe d'un drum à l'autre ... j'ai plus besoin d'avoir un menu où en haut il y a marqué Snare, hi-hat et clap"):
+/* EXPERT's drum page as the KICK menu (29 Nov 2026):
  * the drum's sections the tabs at the top (SELECT), the section's parts the tabs at the picture's foot (ALGORITHM, every
  * part in turn), EDIT the next drum; the SN HH CP tabs and the four drums' row gone (BEGINNER's kept) */
-#define PSECTS 8u                        /* (29 Nov 2026, FLEXOR: "le même principe du préset qui prend le premier carré du
-                                          * premier onglet ... un onglet uniquement préset": PRESET first, BEGINNER's
+#define PSECTS 8u                        /* (29 Nov 2026: PRESET first, BEGINNER's
                                           * page: K1 PRESET, K2 FX, K3 LEVEL, K4 DECAY) */
 static const char *const PSECT_NAMES[3][PSECTS] = {
     {"P", "SOUND", "SHAPE", "SPACE", "TONE", "CLAP", "GATE", "MAKE"},
@@ -138,7 +133,7 @@ static const char *perc_kname(uint32_t v, uint32_t pg, int i)
     return PKC_NAME[PERC_KNOB[v % PERC_VOICES][pg & 3u][i & 3]];
 }
 
-/* LOAF BREAKER (11 Nov 2026): the drums' presets: the four built-in sounds of each, then FLEXOR's picks (the industrial
+/* UPSTREAM (11 Nov 2026): the drums' presets: the four built-in sounds of each, then UPSTREAM's picks (the industrial
  * snares, chosen by ear on the listening pages, docs/sounds/PERC_PRESETS.md), each with the FX it was chosen with.
  * BEGINNER's FX (PX_FX) on top of the preset: DRY (no room), ROOM, CRUSH (5 bits), SMASH (twice the drive, the tail
  * lifted, a longer room), SMASH+BITS */
@@ -161,8 +156,8 @@ static const ppre_t PP_SN[] = {
     {"GRIND CRUSH", {85, 38, 50, 45, 65, 58}, {30, 55, DIRT_HARD, 40, 0}, PFX_SMASHB},
     {"CONCR SMASH", {85, 19, 56, 10, 30, 45}, {30, 60, DIRT_SOFT, 60, 0}, PFX_SMASH},
     {"GABBER BITS", {85, 55, 45, 60, 75, 85}, {0, 0, DIRT_BITS, 0, 0}, PFX_DRY},
-    /* (0.9.99, FLEXOR: "rajoute tous les presets" of his Drums Lab DnB & crossbreed,
-     * https://claude.ai/artifact/39HJdwyqZhs5C739TwZNz3, store labdnb/choix; each LEVEL set to the 909's loudness) */
+    /* (0.9.99 of his Drums Lab DnB & crossbreed,
+     *, store labdnb/choix; each LEVEL set to the 909's loudness) */
     {"DNB TIGHT", {100, 46, 30, 75, 80, 30}, {40, 15, DIRT_SOFT, 30, 0}, PFX_DRY},
     {"ROLLER", {82, 50, 34, 85, 90, 45}, {55, 10, DIRT_HARD, 45, 20}, PFX_DRY},
     {"DNB FAT", {82, 38, 50, 62, 68, 25}, {30, 25, DIRT_SOFT, 40, 35}, PFX_DRY},
@@ -183,7 +178,7 @@ static const ppre_t PP_HH[] = {          /* (0.9.99: the Drums Lab's hats, the h
 #define N_CP (sizeof PP_CP / sizeof PP_CP[0])
 #define N_HH (sizeof PP_HH / sizeof PP_HH[0])
 static uint32_t pp_nb(uint32_t v) { return PERC_PRESETS + (v == PV_SNARE ? N_SN : v == PV_CLAP ? N_CP : N_HH); }
-/* LOAF BREAKER (0.9.45, FLEXOR: the site's IMPORT page): a drum with its own sample has one PRESET more, the last, its
+/* UPSTREAM (0.9.45, UPSTREAM: the site's IMPORT page): a drum with its own sample has one PRESET more, the last, its
  * name: the sample (PX_RSV PX_SAMPLE) in place of the synthesis */
 static uint32_t pp_n(uint32_t v) { return pp_nb(v) + (kit_has >> (v % 3u) & 1u); }
 static int perc_smp(uint32_t v) { return perc_x(v)[PX_RSV] == PX_SAMPLE && kit_has >> (v % 3u) & 1u; }
@@ -966,7 +961,7 @@ static void xl_turn(uint32_t v, uint32_t pg, int i, int32_t d)
     changed();
 }
 
-/* LOAF BREAKER: the snare's, the hat's and the clap's memories, as the kick's (kick_mem_turn): SNARE 1..10, the one
+/* UPSTREAM: the snare's, the hat's and the clap's memories, as the kick's (kick_mem_turn): SNARE 1..10, the one
  * playing kept as it is, the next as it was left (PRESETS on EDIT, SELECT on the drum's SEQ lane) */
 static void page_say(void);
 static void perc_sect_turn(int32_t d)    /* SELECT on EXPERT's drum page: the next section, at its first part */
@@ -994,11 +989,11 @@ static float *perc_param(int i)
     perc_voice_t *v = perc_voice(ui.pvoice);
     float *P[6] = {&v->level, &v->tune, &v->decay, &v->tone, &v->snap, &v->drive};
     uint32_t pg = perc_pg();
-    if (pg == 3u)                        /* (BEGINNER: K3 LEVEL, K4 DECAY; 0.229, FLEXOR: TUNE out) */
+    if (pg == 3u)                        /* (BEGINNER: K3 LEVEL, K4 DECAY; 0.229, UPSTREAM: TUNE out) */
         return i == 2 ? P[0] : i == 3 ? P[2] : 0;
     return pg == 0u ? P[i & 3] : pg == 1u && i < 2 ? P[4 + i] : 0;
 }
-static uint8_t *perc_xknob(int i)        /* (LOAF BREAKER: MORE's K1-K4: the drum's extras; the snare alone drops) */
+static uint8_t *perc_xknob(int i)        /* (UPSTREAM: MORE's K1-K4: the drum's extras; the snare alone drops) */
 {
     if (perc_pg() != 2u || (i < 2 && ui.pvoice != PV_SNARE))
         return 0;
@@ -1170,13 +1165,13 @@ static void perc_turn(int i, int32_t d)
     changed();
 }
 
-/* LOAF BREAKER: the drums' big view (SELECT turned on the KICK menu's big view: the kick, then the snare, the hat, the
+/* UPSTREAM: the drums' big view (SELECT turned on the KICK menu's big view: the kick, then the snare, the hat, the
  * clap, the hoover, each in it; SEL + EDIT: the classic view, as ever): as the
  * KICK menu, the drum's hit drawn large over its level (its window ~1.4 times its decay, the decay marked in amber), its
  * name, memory and tune; the five drums along the bottom, the one edited lit (stopped: their keys 1-5 play them); under
  * it the part's knobs as cards */
 #define PW_W 232u
-#define PW_MID 66                        /* (0.9.82, FLEXOR: the picture larger, as the kick's: KV_PH rows, its middle, */
+#define PW_MID 66                        /* (0.9.82, UPSTREAM: the picture larger, as the kick's: KV_PH rows, its middle, */
 #define PW_AMP 48                        /* the wave's height each way; 50 and 34 before) */
 static uint8_t pw_px[PW_W];
 static int8_t pw_wave[PW_W];
@@ -1207,7 +1202,7 @@ static void perc_picture(const brk_status_t *st, int32_t top)
     char t[24], u[8];
     cv_oy = -top;
     cv_rect(4, PW_MID, PW_W, 1, C_LINE);   /* (the middle) */
-    if (ui.kview == 0u) {                /* LOAF BREAKER (0.231): the RGB view, as the KICK menu's (kv_rgb, the kick's
+    if (ui.kview == 0u) {                /* UPSTREAM (0.231): the RGB view, as the KICK menu's (kv_rgb, the kick's
                                           * buffer: the two never on the screen together) */
         uint32_t pk = 1u;
         for (i = 0; i < PW_W; i++)
@@ -1293,7 +1288,7 @@ static void perc_cards(void)             /* the part's knobs: its name, its valu
     }
     cv_blit(0, 44u + KV_PH);
 }
-/* (0.9.83, FLEXOR: "optimiser tout ça à tout prix": the drums' picture a slice at a time, dsp/perc.c perc_pic_*, into
+/* (0.9.83: the drums' picture a slice at a time, dsp/perc.c perc_pic_*, into
  * the kick's spare buffers (one of the two pages at a time), then over the one shown; one pass, the view's own: the
  * RGB view no longer worked out the wave too) */
 static uint32_t pw_job_sig, pw_job_ms;
@@ -1355,7 +1350,7 @@ static void draw_perc_big(const brk_status_t *st)
     }
 }
 
-/* the SNARE / HAT page (EDIT): the voice's six settings as bars (the part's lit); then the three drums (LOAF BREAKER:
+/* the SNARE / HAT page (EDIT): the voice's six settings as bars (the part's lit); then the three drums (UPSTREAM:
  * the classic view; the big one: draw_perc_big) */
 static void draw_perc(const brk_status_t *st)
 {
@@ -1370,7 +1365,7 @@ static void draw_perc(const brk_status_t *st)
     cv_begin(240, 52, C_BLACK);
     t[0] = 0;
     text_cat(t, PERC_VOICE_NAME[ui.pvoice % PERC_VOICES]);
-    {                                    /* (LOAF BREAKER: its memory, "CLAP 3") */
+    {                                    /* (UPSTREAM: its memory, "CLAP 3") */
         char u[4];
         int_text((int32_t)*perc_slot(ui.pvoice) + 1, u);
         text_cat(t, " ");

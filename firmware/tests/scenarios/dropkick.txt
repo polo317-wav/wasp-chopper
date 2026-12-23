@@ -1,7 +1,7 @@
-# LOAF BREAKER: a drop's own kick for its build (its kick roll), the one before back at the drop. ENV DROP: BUILD 1 bar
+# UPSTREAM: a drop's own kick for its build (its kick roll), the one before back at the drop. ENV DROP: BUILD 1 bar
 # (K1), PRESETS BUILD KICK 7; playing, SEL + ENV: KICK 7 through the build, KICK 4 again after. Then a track's DROP
 # item its kick (TRACKS, track 2: P1, a DROP with K1 KICK 5, P2): KICK 5 through its build, KICK 4 at the drop.
-#   app/build/host/loaf-breaker_host tests/scenarios/dropkick.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/dropkick.txt app/build/scenarios
 wait 4200
 tap ENV
 wait 150
@@ -10,7 +10,7 @@ wait 150
 turn SELECT 1 10
 wait 300
 turn K1 -2 10
-# (29 Nov 2026, FLEXOR: BUILD KICK on BUILD's PRESETS, DROP's the CRASH)
+# (29 Nov 2026, UPSTREAM: BUILD KICK on BUILD's PRESETS, DROP's the CRASH)
 turn SELECT 1 10
 wait 200
 turn PRESET 7 10

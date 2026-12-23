@@ -1,131 +1,55 @@
-# LOAF BREAKER (was GLOUPI BREAKS): CHOPPAH modified by FLEXOR, its own name, screens and eight breaks.
-# Every push to the loaf branch (was gloupi) (or Actions → LOAF BREAKER → Run workflow) is a release of its own, kept: the last
-# gloupi-vX.YY tag + 0.01 (the first 0.02: 0.01 was the "gloupi" pre-release; after 0.99 come 0.100, 0.101 ...: never
-# 1.00), the number on the splash, the release
-# loaf-vX.YY with loaf-breaker-X.YY.fwsc and the host simulator's screens (loaf-breaker-screens-X.YY.zip). A re-run of a
-# commit already released builds the same number again.
-# A push to dev (FLEXOR, 12 Nov 2026: not twenty public versions a day) is a TEST: the same build and scenarios, no
-# site, no soak, no loaf-v tag, and one draft release only, LOAF BREAKER TEST, replaced at each push, with
-# loaf-breaker-A.B.C-testN.fwsc (a draft: the Firmware Hub, which looks at the newest release, pre-releases too, never sees it)
-# (A.B.C the next release's number, N the commits on dev since loaf; its splash "A.B.C TEST N"). A release is dev merged
-# into loaf, when FLEXOR says so.
+# WASP CHOPPER's firmware, built and released (DJ Poloch 23).
+#   main      the version worked on, without the tutorial: the release wasp-latest and the branch wasp-firmware, which
+#             the website's flasher reads
+#   tutorial  the same with the tutorial (WASP_TUT 1): the release wasp-tutorial and the branch wasp-firmware-tutorial
+#   dev       a TEST: a draft release only the owner sees, replaced by the next one
+# Each build runs the engine's tests and every scenario in the simulator first; one failing means no release.
 name: WASP Firmware
 
 on:
   push:
-    branches: [main, tutorial]           # (WASP: main the version worked on, tutorial the one with the TUTORIAL)
-    paths: ["firmware/**", ".github/workflows/firmware.yml"]   # (WASP: the firmware rebuilt when it changes; the website alone not)
+    branches: [main, tutorial]
+    paths: ["firmware/**", ".github/workflows/firmware.yml"]   # (the website alone builds nothing)
   workflow_dispatch:
 
 permissions:
   contents: write
-  pages: write                          # (the site, when GitHub Pages is on for the repository)
-  id-token: write
 
 env:
-  EMSDK_VERSION: 3.1.74                 # the browser emulator's Emscripten (as CHOPPAH's pages.yml)
+  EMSDK_VERSION: 3.1.74                 # the browser emulator's Emscripten
 
-concurrency:                            # one release at a time, in order: no two runs take the same number
-  group: loaf-release-${{ github.ref_name }}
+concurrency:
+  group: wasp-release-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   build:
+    if: contains(fromJSON('["main", "tutorial", "dev"]'), github.ref_name)
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: firmware     # (WASP: the firmware's own folder)
+        working-directory: firmware
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-          fetch-depth: 0                # (dev: its commits since loaf counted)
 
       - name: Make scripts executable
-        run: |
-          find . -path ./.git -prune -o \( -name '*.sh' -o -name '*.py' -o -name '*.mjs' \) -type f -print0 | xargs -0 chmod +x
-          chmod +x build.sh scripts/* 2>/dev/null || true
+        run: find . -path ./.git -prune -o \( -name '*.sh' -o -name '*.py' \) -type f -print0 | xargs -0 chmod +x
 
       - name: Version
         run: |
-          # (LOAF BREAKER's numbers: A.B.C since 0.9.1 (FLEXOR, 12 Nov 2026), the last tag's patch + 1, ./LOAF_FROM the
-          # lowest the next may be (1.0.0 there for 1.0.0); before, X.YY up to 0.267. The package's own number, always
-          # higher than the last: scripts/loaf_version.sh)
-          scripts/loaf_version.sh check
-          TAGS="$(git ls-remote --tags origin 'refs/tags/loaf-v*' 'refs/tags/gloupi-v*' | sed 's|\^{}$||')"
-          V="$(printf '%s\n' "$TAGS" | grep "^$GITHUB_SHA" | sed 's|.*refs/tags/[a-z]*-v||' | head -1)"
-          [ -n "$V" ] && [ "$GITHUB_REF_NAME" = loaf ] || V="$(scripts/loaf_version.sh next $(printf '%s\n' "$TAGS" | sed -n 's|.*refs/tags/[a-z]*-v||p'))"
-          # (27 Nov 2026, FLEXOR: "pousser juste le site internet, juste le firmware ou juste le VST quand ça a du sens ...
-          # il faut pas publier pour rien"): files that are not the firmware (the site, the hub's card, the docs, this
-          # workflow). On loaf, nothing else changed since the last release: SITE=1, the site goes up under the last
-          # release's number, no new release, no tag. On dev, nothing else changed in this push: the TEST draft stays.
-          SITE_ONLY='^(app/site/|app/docs/|docs/|art/|tools/(site_style|break_lib|readme_shots|make_site_logo)\.py$|tools/site_shots\.sh$|tests/[a-z_]*_page\.(sh|mjs)$|fmhub\.json$|README\.md$|CLAUDE\.md$|\.github/workflows/loaf\.yml$|breaks/([^/]*/)*README\.md$)'
-          LAST="$(printf '%s\n' "$TAGS" | sed -n 's|.*refs/tags/loaf-v||p' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)"   # (A.B.C only: 0.267 sorts above 0.9.x)
-          # (17 Dec 2026, FLEXOR's BUCK 240 noted BUCK 120): the site's library alone is no firmware either: breaks.txt and
-          # the breaks' WAVs when the lines built in (`*`) are the same at both ends (the firmware's bank is made of those
-          # alone), and breaks/CUSTOM*.txt (the CUSTOMs' lists, read by the site and tools/custom_commit.py)
-          lib_only() {
-            st() { git show "$1:breaks/breaks.txt" 2> /dev/null | grep -E '^\*' || true; }
-            local same=0 built f; [ "$(st "$1")" = "$(st HEAD)" ] && same=1
-            built="$(st HEAD | awk '{print "breaks/" $2}')"
-            while IFS= read -r f; do
-              [ -n "$f" ] || continue
-              case "$f" in
-                breaks/CUSTOM*.txt) continue ;;
-                breaks/breaks.txt) [ "$same" = 1 ] && continue ;;
-                breaks/*.wav) [ "$same" = 1 ] && ! printf '%s\n' "$built" | grep -qxF "$f" && continue ;;
-              esac
-              printf '%s\n' "$f"
-            done
-          }
-          if [ "$GITHUB_REF_NAME" = loaf ] && [ "$V" != "$LAST" ] && [ -n "$LAST" ] && git rev-parse -q --verify "refs/tags/loaf-v$LAST" > /dev/null; then
-            FW="$(git diff --name-only "loaf-v$LAST" HEAD | grep -Ev "$SITE_ONLY" | lib_only "loaf-v$LAST" || true)"
-            if [ -z "$FW" ]; then
-              V="$LAST"; echo "SITE=1" >> "$GITHUB_ENV"
-              echo "Site only: nothing of the firmware changed since loaf-v$LAST (no release)" >> "$GITHUB_STEP_SUMMARY"
-            fi
-          elif [ "$GITHUB_REF_NAME" = dev ] && git cat-file -e "${{ github.event.before }}^{commit}" 2> /dev/null; then
-            FW="$(git diff --name-only "${{ github.event.before }}" HEAD | grep -Ev "$SITE_ONLY" | lib_only "${{ github.event.before }}" || true)"
-            [ -n "$FW" ] || { echo "SITE=1" >> "$GITHUB_ENV"; echo "Site only: the TEST draft kept" >> "$GITHUB_STEP_SUMMARY"; }
-          fi
-          PKG="$(scripts/loaf_version.sh pkg "$V")"
-          SHOW="$V"
-          if [ "$GITHUB_REF_NAME" = dev ]; then   # (a TEST: the next release's number, its commits since loaf)
-            N="$(git rev-list --count origin/main..HEAD 2>/dev/null || echo 0)"   # (WASP: a branch counted from main)
-            SHOW="$V TEST $N"; V="$V-test$N"
-            echo "TEST=1" >> "$GITHUB_ENV"
-          elif [ "$GITHUB_REF_NAME" != loaf ]; then   # (0.9.75, FLEXOR: any other branch, pushed as perso/NAME or run by
-            # hand: a PERSO draft of its own, never a release (Run workflow on a branch made a loaf-v release before))
-            B="$(printf '%s' "${GITHUB_REF_NAME#perso/}" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9-' '-' | cut -c1-24)"
-            SHOW="$V PERSO"; V="$V-$B"
-            case "$B" in   # (16 Dec 2026, FLEXOR: two FM-1s, CUSTOM BLACK and CUSTOM ORANGE: the splash says which)
-              custom-black) SHOW="${SHOW% PERSO} BLACK" ;;
-              custom-orange) SHOW="${SHOW% PERSO} ORANGE" ;;
-              kicker) SHOW="${SHOW% PERSO} KICKER" ;;   # (18 Dec 2026, FLEXOR's two live editions: LOAF KICKER)
-              break) SHOW="${SHOW% PERSO} BREAK" ;;     # (and LOAF BREAKER BREAK)
-              main) SHOW="${SHOW% PERSO} WASP" ;;      # (WASP CHOPPER)
-              tutorial) SHOW="${SHOW% PERSO} TUTORIAL" ;;
-            esac
-            echo "TEST=1" >> "$GITHUB_ENV"
-            echo "PERSO=$B" >> "$GITHUB_ENV"
-          fi
-          if [ "$GITHUB_REF_NAME" = main ]; then   # (WASP: its own numbers, one a build, always higher)
-            # (22 Dec 2026, DJ Poloch 23: "alle Versionen in 0.0.* ... noch in der Alpha"): what people see 0.0.R (the
-            # release, the splash, firmware.json, the files); the package's own number stays 1.R/100.R%100 (the FM-1's
-            # identity), since the installer only puts a higher one over a lower one and 1.0.11 is out
-            R=${{ github.run_number }}
-            V="0.0.$R"; PKG="1.$((R / 100)).$((R % 100))"; SHOW="$V"
-          elif [ "$GITHUB_REF_NAME" = tutorial ]; then   # (WASP, 22 Dec 2026: the version with the TUTORIAL, its own
-            R=${{ github.run_number }}                 # release; the same numbers, its splash says TUTORIAL)
-            V="0.0.$R"; PKG="1.$((R / 100)).$((R % 100))"; SHOW="$V TUT"
-          elif [ "$GITHUB_REF_NAME" = dev ]; then   # (WASP, 23 Dec 2026: a TEST, numbered as the releases: it installs over them)
-            R=${{ github.run_number }}
-            V="0.0.$R-test"; PKG="1.$((R / 100)).$((R % 100))"; SHOW="0.0.$R TEST"
-          fi
-          echo "VERSION=$V" >> "$GITHUB_ENV"
-          echo "PKG=$PKG" >> "$GITHUB_ENV"
-          printf '#define LOAF_VERSION "%s"\n' "$SHOW" > app/loaf_version.h
-          echo "LOAF BREAKER $SHOW" >> "$GITHUB_STEP_SUMMARY"
+          # what people see is 0.0.R, R this run's number (still in alpha); the package's own number is 1.R/100.R%100: the
+          # installer only puts a higher one over a lower one, and 1.0.11 is out
+          R=${{ github.run_number }}
+          V="0.0.$R"; SHOW="$V"
+          case "$GITHUB_REF_NAME" in
+            tutorial) SHOW="$V TUT" ;;
+            dev) V="$V-test"; SHOW="0.0.$R TEST" ;;
+          esac
+          { echo "VERSION=$V"; echo "PKG=1.$((R / 100)).$((R % 100))"; } >> "$GITHUB_ENV"
+          printf '#define WASP_VERSION "%s"\n' "$SHOW" > app/wasp_version.h
+          echo "WASP CHOPPER $SHOW" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Pillow with raqm (the build's fonts)
         run: |
@@ -149,16 +73,13 @@ jobs:
       - name: Engine tests
         run: ./build.sh test
 
-      # Emscripten for the site's browser emulator, installed by hand and cached (as CHOPPAH's pages.yml)
       - uses: actions/cache@v4
-        if: env.TEST != '1' || env.PERSO == 'main' || env.PERSO == 'tutorial'
         id: emsdk
         with:
           path: ~/emsdk
           key: emsdk-${{ env.EMSDK_VERSION }}-${{ runner.os }}
 
       - name: Emscripten ${{ env.EMSDK_VERSION }}
-        if: env.TEST != '1' || env.PERSO == 'main' || env.PERSO == 'tutorial'
         run: |
           if [ "${{ steps.emsdk.outputs.cache-hit }}" != true ]; then
             git clone -q --depth 1 https://github.com/emscripten-core/emsdk.git "$HOME/emsdk"
@@ -178,10 +99,9 @@ jobs:
           PYTHON: /usr/bin/python3
         run: |
           ./build.sh --release "$PKG" | tee build.log
-          [ "$PKG" = "$VERSION" ] || mv "app/build/loaf-breaker-$PKG.fwsc" "app/build/loaf-breaker-$VERSION.fwsc"
           { echo '```'; grep -i -E 'image|flash|bank|slot' build.log | tail -15; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Size report   # (LOAF BREAKER: what takes the room, tools/size_report.py; its failing stops nothing)
+      - name: Size report
         continue-on-error: true
         run: |
           ELF="$(find app/build -maxdepth 3 -name '*.elf' ! -path '*host*' | grep -v loader | head -1)"
@@ -191,97 +111,29 @@ jobs:
           "$OD" -t "$ELF" > app/build/symbols.txt
           IMG="$(grep -o 'ok    image [0-9]* B' build.log | grep -o '[0-9][0-9]*' | head -1)"
           /usr/bin/python3 tools/size_report.py app/build/sections.txt app/build/symbols.txt $IMG \
-            | tee "app/build/loaf-breaker-size-$VERSION.txt"
-          { echo '```'; head -60 "app/build/loaf-breaker-size-$VERSION.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            | tee app/build/size.txt
+          { echo '```'; head -60 app/build/size.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Screens from the host simulator   # (a scenario failing fails the run: no release of a build that crashes)
+      - name: Every scenario in the simulator   # (one failing fails the run: no release of a build that crashes)
         env:
           PYTHON: /usr/bin/python3
         run: |
-          ./build.sh --host --release "$PKG"   # (the number on its screens too: LOAF_VERSION's)
+          ./build.sh --host --release "$PKG"
           mkdir -p screens
           H="$(ls app/build/host/*_host | head -1)"
-          bad=""
-          if grep -q '^#define LB_KICKER 1' app/lb_custom.h; then   # (18 Dec 2026: LOAF KICKER, its own scenario and framing)
-            "$H" tests/scenarios/kicker.txt screens || bad="$bad kicker"
-            LC_SC=kicker tools/layout_check.sh app/build/layout || bad="$bad layout"
-          elif grep -q '^#define LB_BREAK 1' app/lb_custom.h; then   # (LOAF BREAKER BREAK)
-            "$H" tests/scenarios/break.txt screens || bad="$bad break"
-            LC_SC=break tools/layout_check.sh app/build/layout || bad="$bad layout"
-          elif grep -q '^#define LB_CUSTOM 1' app/lb_custom.h; then   # (14 Dec 2026: FLEXOR's CUSTOM, no drums, no TRACKS,
-            "$H" tests/scenarios/custom.txt screens || bad="$bad custom"   # no BEGINNER ...: its own scenario)
-          else
-            for sc in beginnertour xbreed btmkey hometabs offback sculptkeys polybar bkheld alien clocknostart clockx2 longplay seqbsq kickpost poly patfull octkeys wreck ui kick64 lanes seq pads subdrive skins arp clap terror cross track fxmem kfx knob halflatch cdj maxout reorg drops reset synth kickmenu kroll hits trkgap trkfrom loaftest audition kreset drumbig kpreset autosave effects trkempty lfomix wavezoom sfxset sellock trkflt kill kicktools kickknob kickknobs cleanmorph novice seqtools kickcopy dropkick knobstyle pat64 overlay domains knobpre klab kview kfocus tutorial ezoom fxround magic fxeasy drumview brkview beginner drumfx blackkeys tutaway breaktime selfoot wipe editround kick20 hset trknovice kickend tailmode seldst wkbreak pitchboot chaos dropnext split strip dstkick homekick kfxkick clip selcombo trkdel dropstut gapkeep padlatch bkalgo ovlsync frzlatch keylen arpthru rollrate drum64 seqfollow drvkey brkorder kicklab2 arpkeys kickx2 selkeys midinotes duckpick drumflt vinylkick buildroll dropsame kickx4 lights sdrkey selpad keqflat kiltri droppat killbreak flexlay flexstyle chskey backup splkey taptempo drumkeys ctl prexsub encfast kilmutes breakmix plview hdrbp skpre motion arpassign bkflicker xsbkey homek4 mset loafrain seqfill prereset peqkey reclayer skpreq risereturn chaosplus drumkill filters drum909 hatopen speaker drumlab grppark snarelab dropbreak copyhold hatlab seqview dropkpick dropppat rollview stepbrk brkcore stepnote notekeys brkglide chain splitdispo brkpick wavetable midistart kickcpu x2solo chaindrop brkchaindrop dropstyle resetall badslx pbpdrop chainrestart bchrestart drumrec chainclock bchclock subdkhome kickloud levelslice levelall kickkeys homepages kickbank kickscroll; do case "$sc" in tutorial|tutaway) grep -q '^#define WASP_TUT 1' app/lb_custom.h || continue ;; esac; "$H" tests/scenarios/$sc.txt screens || bad="$bad $sc"; done   # (WASP: the TUTORIAL's scenarios on the tutorial branch alone)
-            FB=firstboot_notut; grep -q '^#define WASP_TUT 1' app/lb_custom.h && FB=firstboot   # (WASP: main has no TUTORIAL)
-            LOAF_ASK=1 "$H" tests/scenarios/$FB.txt screens || bad="$bad firstboot"   # (the first start's question)
-            LOAF_ASK=1 "$H" tests/scenarios/resetask.txt screens || bad="$bad resetask"   # (RESET ALL: as a first start)
-            # (15 Dec 2026, FLEXOR: "que tout soit bien cadré": every scenario's texts in their boxes, centred, none
-            # touching; what's left once tests/layout_ok.txt is taken out fails the run)
-            tools/layout_check.sh app/build/layout || bad="$bad layout"
-            # (16 Dec 2026: a gapless break change never plays a silence, FILL, CHAOS, BRK SEQ PICK RANDOM on)
-            sh tests/glide_holes.sh || bad="$bad glide_holes"
-          fi
-          # (LOAF BREAKER: the update loader's screen, its drawing on a stand-in panel)
+          bad=""; FB=firstboot_notut; TUT=0
+          grep -q '^#define WASP_TUT 1' app/lb_custom.h && { FB=firstboot; TUT=1; }
+          for sc in beginnertour xbreed btmkey hometabs offback sculptkeys polybar bkheld alien clocknostart clockx2 longplay seqbsq kickpost poly patfull octkeys wreck ui kick64 lanes seq pads subdrive skins arp clap terror cross track fxmem kfx knob halflatch cdj maxout reorg drops reset synth kickmenu kroll hits trkgap trkfrom glitch audition kreset drumbig kpreset autosave effects trkempty lfomix wavezoom sfxset sellock trkflt kill kicktools kickknob kickknobs cleanmorph novice seqtools kickcopy dropkick knobstyle pat64 overlay domains knobpre klab kview kfocus tutorial ezoom fxround magic fxeasy drumview brkview beginner drumfx blackkeys tutaway breaktime selfoot wipe editround kick20 hset trknovice kickend tailmode seldst wkbreak pitchboot chaos dropnext split strip dstkick homekick kfxkick clip selcombo trkdel dropstut gapkeep padlatch bkalgo ovlsync frzlatch keylen arpthru rollrate drum64 seqfollow drvkey brkorder kicklab2 arpkeys kickx2 selkeys midinotes duckpick drumflt vinylkick buildroll dropsame kickx4 lights sdrkey selpad keqflat kiltri droppat killbreak flexlay flexstyle chskey backup splkey taptempo drumkeys ctl prexsub encfast kilmutes breakmix plview hdrbp skpre motion arpassign bkflicker xsbkey homek4 mset wasprain seqfill prereset peqkey reclayer skpreq risereturn chaosplus drumkill filters drum909 hatopen speaker drumlab grppark snarelab dropbreak copyhold hatlab seqview dropkpick dropppat rollview stepbrk brkcore stepnote notekeys brkglide chain splitdispo brkpick wavetable midistart kickcpu x2solo chaindrop brkchaindrop dropstyle resetall badslx pbpdrop chainrestart bchrestart drumrec chainclock bchclock subdkhome kickloud levelslice levelall kickkeys homepages kickbank kickscroll; do case "$sc" in tutorial|tutaway) [ "$TUT" = 1 ] || continue ;; esac; "$H" tests/scenarios/$sc.txt screens || bad="$bad $sc"; done
+          WASP_ASK=1 "$H" tests/scenarios/$FB.txt screens || bad="$bad firstboot"      # (the first start's question)
+          WASP_ASK=1 "$H" tests/scenarios/resetask.txt screens || bad="$bad resetask"   # (RESET ALL: as a first start)
+          tools/layout_check.sh app/build/layout || bad="$bad layout"      # (every text in its box)
+          for t in glide_holes custom_break break_order editor_link drum_kit; do sh tests/$t.sh || bad="$bad $t"; done
+          # the update loader's screen, its drawing on a stand-in panel
           cc -std=c99 -Wall -I tests/loader/src tests/loader/src/preview.c -o app/build/ldr_preview \
             && (cd screens && ../app/build/ldr_preview) \
             && /usr/bin/python3 -c 'import sys; from PIL import Image; [Image.open(f"screens/{n}.ppm").save(f"screens/{n}.png") for n in ("ldr_wait", "ldr_0", "ldr_50", "ldr_lost", "ldr_100", "ldr_done")]' \
             && rm -f screens/*.ppm || bad="$bad loader"
-          ls screens
-          (cd screens && zip -q -r "../app/build/loaf-breaker-screens-$VERSION.zip" .)
-          [ -z "$bad" ] || { echo "::error::scenarios failed:$bad"; exit 1; }
-
-      - name: Your break (the custom break over SysEx; the site's page makes it as prep_breaks.py)   # (0.9.32, CHOPPAH 1.4's)
-        run: |
-          if ! grep -q '^#define LB_KICKER 1' app/lb_custom.h; then   # (LOAF KICKER: no bank, the synthesised clock counts as a break)
-            sh tests/custom_break.sh
-            sh tests/break_order.sh    # (1 Dec 2026: the breaks' order, SysEx 0E / 0F, ALGORITHM following it)
-          fi
-          sh tests/page_parity.sh
-          if grep -q '^#define LB_KICKER 1' app/lb_custom.h; then   # (LOAF KICKER: no break built in, none heard)
-            exit 0
-          fi
-          sh tests/lib_same.sh
-          if ! grep -q '^#define LB_CUSTOM 1' app/lb_custom.h; then   # (the CUSTOM: no drum kit; its Studio, STUDIO, hides what it leaves out: these public checks don't hold)
-            sh tests/editor_link.sh
-            sh tests/drum_kit.sh     # (0.9.45: your drum samples, the IMPORT page)
-            sh tests/import_page.sh
-            sh tests/studio_page.sh  # (0.9.87: the Studio, the VST's look, against the simulator; skipped without Playwright)
-          fi
-          sh tests/live_page.sh      # (0.9.71: the app's LIVE page against the simulator; skipped without Playwright)
-          sh tests/order_page.sh     # (1 Dec 2026: the BREAKS page's order, drag and drop; skipped without Playwright)
-          sh tests/atelier_page.sh   # (0.9.75: the secret installer atelier/ and the app's tile; skipped without Playwright)
-
-      # LOAF BREAKER's site, as CHOPPAH's: the front page, the web installer, the emulator in the browser and the
-      # manual, its screenshots taken from this build (tools/site_shots.sh), in CHOPPAH's look (tools/site_style.py)
-      - name: Site (front page, installer, emulator, manual)
-        if: env.TEST != '1'
-        env:
-          PYTHON: /usr/bin/python3
-        run: |
-          sh tools/site_shots.sh || echo "::warning::site_shots: a screenshot missing, the committed one kept"
-          ./build.sh --web --release "$PKG"
-          cp "app/build/loaf-breaker-$VERSION.fwsc" "app/build/loaf-breaker-$PKG.fwsc"   # (make_site's name for it)
-          /usr/bin/python3 base/tools/make_site.py app "app/build/loaf-breaker-$PKG.fwsc" "$VERSION" site
-          /usr/bin/python3 tools/site_style.py site
-          # (public since 0.261, FLEXOR: the firmware on the site open, no install code)
-          (cd site && zip -q -r "../app/build/loaf-breaker-site-$VERSION.zip" .)
-
-      - uses: actions/upload-pages-artifact@v3
-        if: env.TEST != '1'
-        with:
-          path: firmware/site
-
-      - name: Soak (30 minutes of random play in the simulator)   # (a crash, a hang or silence at the end fails the run)
-        if: false                        # (16 Nov 2026, FLEXOR: "pas besoin des soak test, juste publie": off; was env.TEST != '1')
-        run: |
-          S=$(( ${{ github.run_number }} % 1000 ))
-          echo "soak seed $S (again: python3 tools/soak.py --minutes 30 --seed $S)"
-          python3 tools/soak.py --minutes 30 --seed $S > app/build/soak.txt
-          mkdir -p app/build/soak
-          H="$(ls app/build/host/*_host | head -1)"
-          rc=0; "$H" app/build/soak.txt app/build/soak > app/build/soak.log 2>&1 || rc=$?
-          tail -3 app/build/soak.log; grep FAIL app/build/soak.log || true
-          exit $rc
+          [ -z "$bad" ] || { echo "::error::failed:$bad"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -290,100 +142,42 @@ jobs:
           path: firmware/screens/
           if-no-files-found: ignore
 
-      - name: TEST draft release (dev, the one before it replaced)
-        if: env.TEST == '1' && env.SITE != '1' && env.PERSO != 'main' && env.PERSO != 'tutorial'
+      - name: TEST (dev, a draft)
+        if: github.ref_name == 'dev'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # (a draft: only the repository's owner sees it; the Firmware Hub, which looks at the newest release, pre-releases
-          # too, never does. 0.9.1's TEST pre-release, zipped, made the hub's check miss the .fwsc: FLEXOR, 12 Nov 2026)
-          if [ -n "$PERSO" ]; then   # (a branch's own: LOAF BREAKER PERSO NAME, replaced at its next build)
-            TAG="loaf-perso-$PERSO"; TITLE="LOAF BREAKER PERSO $PERSO"
-            NOTES="A personal build of the branch $GITHUB_REF_NAME ($(git rev-parse --short HEAD)), not a release (a draft: only the owner sees it): install loaf-breaker-$VERSION.fwsc with the site's atelier/ page; the splash shows PERSO."
-          else
-            TAG="loaf-test"; TITLE="LOAF BREAKER TEST"
-            NOTES="A test build of the work in progress on dev ($(git rev-parse --short HEAD)), not a release (a draft: only the owner sees it): install loaf-breaker-$VERSION.fwsc with the web installer or the site's atelier/ page; the splash shows TEST. Replaced at the next push to dev."
-          fi
-          gh release delete "$TAG" --cleanup-tag -y || true
-          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" -q ".[] | select(.draft and (.name | startswith(\"$TITLE (\"))) | .id" \
+          mv "app/build/wasp-chopper-$PKG.fwsc" "app/build/wasp-chopper-$VERSION.fwsc"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" -q '.[] | select(.draft and (.name | startswith("WASP CHOPPER TEST ("))) | .id' \
             | while read -r id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"; done
-          gh release create "$TAG" --draft --target "$GITHUB_SHA" \
-            --title "$TITLE ($VERSION)" \
-            --notes "$NOTES" \
-            "app/build/loaf-breaker-$VERSION.fwsc"
+          gh release create wasp-test --draft --target "$GITHUB_SHA" --title "WASP CHOPPER TEST ($VERSION)" \
+            --notes "A test build ($(git rev-parse --short HEAD)), a draft only the owner sees. Pick wasp-chopper-$VERSION.fwsc in the website's flasher." \
+            "app/build/wasp-chopper-$VERSION.fwsc"
 
-      - name: WASP CHOPPER, the public firmware (a release for everyone, the branch wasp-firmware for the site's flasher)
-        if: env.PERSO == 'main' || env.PERSO == 'tutorial'
+      - name: Release (for everyone, and the branch the flasher reads)
+        if: github.ref_name != 'dev'
         env:
           GH_TOKEN: ${{ github.token }}
+          PYTHON: /usr/bin/python3
         run: |
-          # (main: the release wasp-latest and the branch wasp-firmware; tutorial (22 Dec 2026): the release wasp-tutorial,
-          # never marked latest, and the branch wasp-firmware-tutorial, its file named so)
           F=wasp-chopper.fwsc; TAG=wasp-latest; BR=wasp-firmware; TT="WASP CHOPPER"; LT=--latest
-          if [ "$PERSO" = tutorial ]; then
+          if [ "$GITHUB_REF_NAME" = tutorial ]; then
             F=wasp-chopper-tutorial.fwsc; TAG=wasp-tutorial; BR=wasp-firmware-tutorial; TT="WASP CHOPPER mit Tutorial"; LT=--latest=false
           fi
           D="$(mktemp -d)"
-          cp "app/build/loaf-breaker-$VERSION.fwsc" "$D/$F"
-          PYTHON=/usr/bin/python3 ./build.sh --web --release "$PKG"
-          cp app/build/emu/app.wasm "$D/wasp-chopper.wasm"   # (the web emulator, for the Firmware Hub)
-          /usr/bin/python3 base/tools/build.py app --rfm1 --release "$PKG"   # (the same firmware for host apps and hubs: RemoteFM1, The Firmware Hub)
-          cp "app/build/loaf-breaker-$PKG.rfm1" "$D/wasp-chopper.rfm1"
-          printf '{"version":"%s","file":"%s","commit":"%s","date":"%s"}\n' \
-            "${VERSION%-main}" "$F" "$(git rev-parse --short HEAD)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$D/firmware.json"
+          cp "app/build/wasp-chopper-$PKG.fwsc" "$D/$F"
+          ./build.sh --web --release "$PKG"
+          cp app/build/emu/app.wasm "$D/wasp-chopper.wasm"               # (the browser emulator, for the Firmware Hub)
+          /usr/bin/python3 base/tools/build.py app --rfm1 --release "$PKG"   # (the same for host apps and hubs)
+          cp "app/build/wasp-chopper-$PKG.rfm1" "$D/wasp-chopper.rfm1"
+          SHA="$(git rev-parse --short HEAD)"
+          printf '{"version":"%s","file":"%s","commit":"%s","date":"%s"}\n' "$VERSION" "$F" "$SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$D/firmware.json"
           gh release delete "$TAG" --cleanup-tag -y || true
-          gh release delete "loaf-perso-$PERSO" --cleanup-tag -y || true   # (the old PERSO draft, before WASP had its own release)
-          gh release create "$TAG" "$LT" --target "$GITHUB_SHA" \
-            --title "$TT (${VERSION%-main}, $(git rev-parse --short HEAD))" \
-            --notes "Firmware for the M-VAVE FM-1, by DJ Poloch 23, based on LOAF BREAKER. Install: open the site's FLASHER (Chrome or Edge, the FM-1 on USB) and press the WASP button, or download $F and pick it there. Built from $(git rev-parse --short HEAD) on $(date -u +%Y-%m-%d)." \
+          gh release create "$TAG" "$LT" --target "$GITHUB_SHA" --title "$TT ($VERSION, $SHA)" \
+            --notes "Firmware for the M-VAVE FM-1 by DJ Poloch 23. Install: open the website's flasher (Chrome or Edge, the FM-1 on USB) and press the WASP button, or download $F and pick it there. Built from $SHA on $(date -u +%Y-%m-%d). Based on LOAF BREAKER by FLEXOR (MPL-2.0)." \
             "$D/$F" "$D/wasp-chopper.wasm" "$D/wasp-chopper.rfm1"
           cd "$D"
           git init -q -b "$BR"
           git add .
-          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "WASP firmware ${VERSION%-main} ($BR)"
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "WASP CHOPPER $VERSION ($BR)"
           git push -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "$BR"
-
-      - name: The CUSTOM's latest build for the site's atelier (the branch custom-build[-black|-orange], one commit, force-pushed)
-        if: env.PERSO == 'custom' || env.PERSO == 'custom-black' || env.PERSO == 'custom-orange' || env.PERSO == 'kicker' || env.PERSO == 'break'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # (14 Dec 2026, FLEXOR: "pouvoir télécharger le dernier build custom depuis la page atelier": a draft can't be
-          # read by the site; the branch is, through raw.githubusercontent.com. No release: the hub never sees it)
-          # (16 Dec 2026, FLEXOR: two FM-1s: perso/custom-black -> custom-build-black, perso/custom-orange ->
-          # custom-build-orange; perso/custom's custom-build as before)
-          CB="custom-build${PERSO#custom}"
-          case "$PERSO" in kicker|break) CB="custom-build-$PERSO" ;; esac   # (18 Dec 2026: the two editions)
-          D="$(mktemp -d)"
-          cp "app/build/loaf-breaker-$VERSION.fwsc" "$D/loaf-breaker-custom.fwsc"
-          printf '{"version":"%s","file":"loaf-breaker-%s.fwsc","commit":"%s","date":"%s"}\n' \
-            "$VERSION" "$VERSION" "$(git rev-parse --short HEAD)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$D/custom.json"
-          cd "$D"
-          git init -q -b "$CB"
-          git add .
-          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "CUSTOM $VERSION"
-          git push -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "$CB"
-
-      - name: Release notes (docs/NEXT.md, what changed since the last release, then the install words)
-        if: env.TEST != '1' && env.SITE != '1'
-        run: |
-          NEW="$(sed '/^<!--/,/-->$/d' docs/NEXT.md 2>/dev/null || true)"
-          { if [ -n "$(printf '%s' "$NEW" | tr -d '[:space:]')" ]; then echo "**What's new in $VERSION**"; echo; printf '%s\n\n' "$NEW"; fi
-            echo "Install loaf-breaker-$VERSION.fwsc with fm1-base's web installer (Chrome or Edge, the FM-1 on"
-            echo "USB); the splash shows $VERSION. loaf-breaker-site-$VERSION.zip: the site (front page,"
-            echo "installer, emulator, manual), open its index.html; loaf-breaker-screens-$VERSION.zip: the"
-            echo "simulator's screens."; } > release-notes.md
-      - uses: softprops/action-gh-release@v2
-        if: env.TEST != '1' && env.SITE != '1'
-        with:
-          tag_name: loaf-v${{ env.VERSION }}
-          target_commitish: ${{ github.sha }}
-          name: LOAF BREAKER ${{ env.VERSION }}
-          body_path: firmware/release-notes.md
-          generate_release_notes: true
-          make_latest: true
-          files: |
-            firmware/app/build/loaf-breaker-${{ env.VERSION }}.fwsc
-            firmware/app/build/loaf-breaker-screens-${{ env.VERSION }}.zip
-            firmware/app/build/loaf-breaker-site-${{ env.VERSION }}.zip
-            firmware/app/build/loaf-breaker-size-${{ env.VERSION }}.txt

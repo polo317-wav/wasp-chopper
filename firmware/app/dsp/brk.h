@@ -31,7 +31,7 @@ typedef struct {
     uint32_t split;                      /* a split break (PRD S-030): slices below it are its first half (bar 1,
                                           * break A), the rest its second (bar 2, break B); 0 none */
     char name[13];
-    uint8_t roles[BRK_MAX_SLICES];       /* (LOAF BREAKER 0.9.75, from CHOPPAH's MATHCORE Slice Map) each slice's role
+    uint8_t roles[BRK_MAX_SLICES];       /* (UPSTREAM 0.9.75, from CHOPPAH's MATHCORE Slice Map) each slice's role
                                           * bits, 1 << BRK_ROLE_*, heard from its audio (brk_auto_roles); 0 none */
     uint8_t voice;                       /* (WASP) 1: a vocal (BANK_VOICE): its own pitch, not the tempo's (in
                                           * the padding before wr: the size as before) */
@@ -55,12 +55,12 @@ typedef struct {
     uint8_t prob;                        /* 0..100 */
     uint8_t rsv[2];
 } brk_step_t;                            /* (rsv[0], 29 Nov 2026: the step's ROLL, BRK_SROLL_*: 0 none) */
-/* (29 Nov 2026, FLEXOR: "un roll 3/16 assigné à un step"): a break step's ROLL, its slice again every so many of the
+/* (29 Nov 2026): a break step's ROLL, its slice again every so many of the
  * tempo's 16ths, from the step on, through the RESTs after it (steps off), until the next step that hits */
 enum { BRK_SROLL_OFF, BRK_SROLL_4, BRK_SROLL_3_16, BRK_SROLL_8, BRK_SROLL_3_32, BRK_SROLL_8T, BRK_SROLL_16,
        BRK_SROLL_16T, BRK_SROLL_32, BRK_SROLL_64, BRK_SROLL_N };
 #define STEP_REVERSE 1u
-#define STEP_CUT 2u                      /* (LOAF BREAKER 0.9.95: the slice cut short, a stab: brk_chaos_peek says it; the app's patterns don't keep it) */
+#define STEP_CUT 2u                      /* (UPSTREAM 0.9.95: the slice cut short, a stab: brk_chaos_peek says it; the app's patterns don't keep it) */
 
 typedef struct {
     float complexity, anchor, roll, fill;    /* 0..1 (PRD A-10) */
@@ -68,7 +68,7 @@ typedef struct {
 } brk_gen_t;
 
 /* the pads' own settings, tuned with K1-K4 while a pad is held (PRD 5.1) */
-#define BRK_ROLL_DIVS 11u                /* 1/4 1/8 1/16 1/32 1/64 1/8T 1/16T 1/32T, then 3/8 3/16 3/32 (0.9.30, FLEXOR: the
+#define BRK_ROLL_DIVS 11u                /* 1/4 1/8 1/16 1/32 1/64 1/8T 1/16T 1/32T, then 3/8 3/16 3/32 (0.9.30, UPSTREAM: the
                                           * keys' dotted lengths; at the end so saved rates keep theirs; RATE turns through
                                           * them in BRK_ROLL_ORDER) */
 #define BRK_GATE_DIVS 3u                 /* 1/8 1/16 1/32 */
@@ -86,14 +86,13 @@ typedef struct {
     float rev_speed;                     /* 0.5..2 */
     float frz_pitch;                     /* -12..+12 semitones */
     float half_speed;                    /* 0.25..0.75 */
-    float stop_beats;                    /* tape stop: 0.25..16 beats down (LOAF BREAKER: 4 bars) */
+    float stop_beats;                    /* tape stop: 0.25..16 beats down (UPSTREAM: 4 bars) */
     float spin_steps;                    /* and 0.25..8 16ths back up */
     float gate_len;                      /* 0.1..0.9 of each gate */
     float rnd_amount;                    /* 0..1: the chance a step plays a random slice */
     float rnd_pitch;                     /* 0..12 semitones of random pitch */
 } brk_padset_t;
-#define BRK_RS_TAG 0x80u                 /* (6 Dec 2026, FLEXOR: "un paramètre K2 sur les touches noires roll pour régler
-                                          * quand le roll s'active": START, rsv[1] bits 7-6 10, pad n's at bits 2n) */
+#define BRK_RS_TAG 0x80u                 /* (6 Dec 2026: START, rsv[1] bits 7-6 10, pad n's at bits 2n) */
 enum { BRK_RS_GRID, BRK_RS_NOW, BRK_RS_8TH, BRK_RS_BEAT, BRK_RS_N };   /* (NEXT GRID: the next 16th, as ever; NOW: at
                                           * once, from where the break is; NEXT 1/8, NEXT BEAT: the next 8th / beat of the
                                           * break's own grid) */
@@ -111,7 +110,7 @@ enum { KEY_LOOP, KEY_PINGPONG, KEY_REVERSE, KEY_ONESHOT, BRK_KEY_MODES };
 typedef struct {
     uint8_t len;                         /* 0..BRK_KEY_LENS-1: 3 = one slice */
     int8_t pitch;                        /* -12..+12 semitones */
-    uint8_t start;                       /* 0.9.50, FLEXOR: bits 4-7 DECAY (0 none, 1..15: each repeat fades, BRK_KEY_DECAY_MS;
+    uint8_t start;                       /* 0.9.50, UPSTREAM: bits 4-7 DECAY (0 none, 1..15: each repeat fades, BRK_KEY_DECAY_MS;
                                           * START gone: bits 0-3, an older save's sixteenths in, read as 0) */
     uint8_t mode;                        /* KEY_* */
 } brk_keyset_t;                          /* 4 bytes: written to the render as one word */
@@ -188,20 +187,19 @@ const brk_break_t *brk_get_break(void);
 
 void brk_play(int on);
 void brk_reset(void);                    /* to the pattern's first step (the next step played is step 0) */
-/* LOAF BREAKER: the next step (at its time: no jump) is the pattern's first, step 0, and the drums' first bar: a new
+/* UPSTREAM: the next step (at its time: no jump) is the pattern's first, step 0, and the drums' first bar: a new
  * pattern starts at its step 1, not where the old one was */
 void brk_rewind(void);
 void brk_tempo(float bpm);               /* 40..300 */
-void brk_role_onkick(uint32_t on, uint32_t lo, uint32_t hi);   /* (5 Dec 2026, FLEXOR: BREAK MIX's ACTIVE ON KICK:
+void brk_role_onkick(uint32_t on, uint32_t lo, uint32_t hi);   /* (5 Dec 2026, UPSTREAM: BREAK MIX's ACTIVE ON KICK:
                                           * the gains on the slices begun on a step with a kick only; lo / hi the
                                           * pattern's 64 steps, a bit a step; 6 Dec 2026, on 2: ON 5+13, the snares'
                                           * gain on the break's steps 5 and 13 of each bar alone) */
-void brk_role_gain(float kick, float snare, float hat);   /* LOAF BREAKER (5 Dec 2026, FLEXOR: "mixer le break ... le
-                                          * kick, le snare, le hi-hat plus fort ou moins fort"): each slice's level by its
+void brk_role_gain(float kick, float snare, float hat);   /* UPSTREAM (5 Dec 2026): each slice's level by its
                                           * role (the Slice Map: a snare's first, then a kick's, then a hat's; the others
                                           * as they are), gliding ~80 ms; 1, 1, 1 bit for bit as before (the FX chain's
                                           * BREAK MIX) */
-void brk_half_time(int on);             /* LOAF BREAKER: 1, the break at half the tempo (its steps every other 16th,
+void brk_half_time(int on);             /* UPSTREAM: 1, the break at half the tempo (its steps every other 16th,
                                           * its own speed); the drums, the clock at the tempo; 3 HALF FAST: the same but
                                           * BRK SEQ (and the steps' rolls) counted in the tempo's 16ths, as before 0.9.110;
                                           * 2 DOUBLE (13 Dec 2026): the break at twice the tempo, two of its steps a 16th */
@@ -212,14 +210,14 @@ void brk_pitch(float semitones);         /* -24..+24, on top of the tempo's repi
  * its length. Applies to every pitch in semitones (OCT, steps, a key's, the roll's and the freeze's); the tempo's
  * repitch, HALF, REVERSE's speed and the tape stop stay speed */
 void brk_pitch_mode(int keep_length, float grain_ms);
-void brk_half_master(int on);            /* GLOUPI BREAKS: HALF SPEED keeps the pitch (1, the start) or drops it */
-/* LOAF BREAKER: the VINYL BREAK pad (PAD_TAPESTOP) slows the break (1, the start), or not (0: the drums alone, the
+void brk_half_master(int on);            /* UPSTREAM: HALF SPEED keeps the pitch (1, the start) or drops it */
+/* UPSTREAM: the VINYL BREAK pad (PAD_TAPESTOP) slows the break (1, the start), or not (0: the drums alone, the
  * app's kick_speed / perc_speed; the status's tape still runs) */
 void brk_vinyl(int on);
 /* a split break (brk_break_t.split, PRD S-030 to S-032): a white key held in the half the key looping isn't in layers
  * on voices of its own (one key a half; within a half the last pressed wins). (brk_half, one half alone: out since
  * 0.9.73, never set) */
-/* LOAF BREAKER (8 Dec 2026, FLEXOR): the split's DISPO, a bit a 16th of the loop (1 B, 0 A; on 0: the loop as it
+/* UPSTREAM (8 Dec 2026, UPSTREAM): the split's DISPO, a bit a 16th of the loop (1 B, 0 A; on 0: the loop as it
  * lies), and B's level (1 as it is) */
 void brk_split_disp(int on, uint32_t mask, float lv);
 void brk_swing(float s);                 /* 0.5 straight .. 0.75 */
@@ -241,13 +239,13 @@ void brk_slicefx_defaults(brk_slicefx_t *f);   /* off, level 100 */
 void brk_slicefx(uint32_t slice, const brk_slicefx_t *f);   /* main loop; the slice's next hit follows it */
 /* the render, before brk_render: where it writes the slices' throws (ECHO, VERB) for the effects; 0: none */
 void brk_sends(float *echo, float *verb);
-void brk_duck_part(float *p, uint32_t mode);   /* (5 Dec 2026, FLEXOR: what the DUCK spares, MIX › DYNAMICS K4)
+void brk_duck_part(float *p, uint32_t mode);   /* (5 Dec 2026, UPSTREAM: what the DUCK spares, MIX › DYNAMICS K4)
                                           * the render's block: the slices' share kept out of the DUCK summed as out is,
                                           * or 0 / mode 0: none. mode 1 SNARE, 2 HAT, 3 SN + HAT (those slices whole), 4
                                           * RAISED (a role BREAK MIX raises: its dB / 12, 0 .. 1) */
 void brk_pad(int pad, int down);
 void brk_gen(const brk_gen_t *g);
-/* LOAF BREAKER (0.9.75, FLEXOR: "une fonction un peu mathcore lite ... scramble ... pour rajouter du chaos", the break):
+/* UPSTREAM (0.9.75, the break):
  * HOME › CHAOS. b's roles heard (main loop, when a break is loaded: CHOPPAH's MATHCORE Slice Map, MPL-2.0); then each
  * step the break plays (the loop, the generator, the pattern's slices) goes through CHAOS: packed as amount 0..100
  * (bits 0-7: a hit swapped for another of the same role, kick for kick, snare for snare; reversed above 50), MATH
@@ -256,13 +254,13 @@ void brk_gen(const brk_gen_t *g);
  * same chaos every loop, so it grooves). 0: the break as it is */
 void brk_auto_roles(brk_break_t *b);
 void brk_chaos(uint32_t packed);
-/* (0.9.95, FLEXOR: CHAOS+) packed: EVOLVE bits 0-2 (0 off; 1..4: a new seed every 1, 2, 4, 8 loops), TARGET 3-4 (0 all,
+/* (0.9.95, UPSTREAM: CHAOS+) packed: EVOLVE bits 0-2 (0 off; 1..4: a new seed every 1, 2, 4, 8 loops), TARGET 3-4 (0 all,
  * 1 no kick, 2 snares, 3 hats), WHERE 5-6 (0 all, 1 each bar's last beat, 2 the loop's second bar, 3 every other
  * loop), COLOR 7-8 (0 off, 1 PITCH: a hit up or down -12 -7 +7 +12, 2 CUT: a hit cut short, 3 both), bit 9 MATH SHIFT
  * (the N 16ths round on across the bars, not again from each bar's first); ROLLS past 50 bring rolls in 4 and 6 with
  * their pitch climbing or falling */
 void brk_chaos2(uint32_t packed);
-/* LOAF BREAKER (29 Nov 2026, FLEXOR: "des effets ou des schémas de breaks tout droits venus du breakcore"): HOME ›
+/* UPSTREAM (29 Nov 2026): HOME ›
  * BRKCORE. A SCHEME (1..BRK_BC_SCHEMES, 0 none) plays in the pattern's break steps' place, its hits by role (the break's
  * Slice Map); a MOVE (1..BRK_BC_MOVES) takes a bar's last 16ths when fired (brk_bcore_fire) or every 1, 2, 4, 8, 16
  * bars (EVERY 1..5; 6 a bar in four by chance). Packed: scheme | move << 8 | every << 16 | LENGTH << 24 (0 the move's
@@ -274,15 +272,14 @@ void brk_bcore_fire(void);
 uint32_t brk_bcore_moving(void);         /* (a move playing now) */
 int brk_bcore_peek(uint32_t pos, brk_step_t *s);   /* (main loop, PRINT: the scheme's step at pattern step pos, as
                                           * brk_step_set wants it, rsv[0] its roll; 0: no scheme) */
-/* LOAF BREAKER (30 Nov 2026, FLEXOR: "rajoute le contenu de mathcore"; 1 Dec 2026: "dans l'onglet poly tu va mettre
+/* UPSTREAM (30 Nov 2026; 1 Dec 2026: "dans l'onglet poly tu va mettre
  * un séquenceur comme dans SEQ ... chaque drum de break sur 16 pas ... des longueurs réglables de 16, 32 et 64"):
  * HOME › POLY, three lanes of steps of the break's own slices by role (0 KICK, 1 SNARE, 2 HAT: the Slice Map's), each
  * its LENGTH (16, 32, 64) and RATE (BRK_PL_RATES: 1/16 1/8 1/4, 1/16 x2 x3 x4, 1/8 x2 x3: each hit rolled), on the
  * pattern's one clock. Where two hit together the snare, then the kick, then the hat. brk_poly: lane's steps (1-64, 0:
- * 16; 2 Dec 2026, FLEXOR: 1-15 too) | RATE << 8; brk_poly_steps: lane's steps 1-32 (w 0) or 33-64 (w 1), a bit a step; mix: ON | GAPS << 1 (0 HOLD: the
+ * 16; 2 Dec 2026, UPSTREAM: 1-15 too) | RATE << 8; brk_poly_steps: lane's steps 1-32 (w 0) or 33-64 (w 1), a bit a step; mix: ON | GAPS << 1 (0 HOLD: the
  * slice before rings on; 1 BREAK: the pattern's own 16th) | VARY << 8 (0..100: hat rolls, snare ghosts on the
- * off-16ths, a kick before the bar: the same every time from the pattern's start) | PICK << 2 (2 Dec 2026, FLEXOR: "un
- * break scheme a tendance a jouer seulement les premières mesures du break ... plus de versatilité": which slice of a
+ * off-16ths, a kick before the bar: the same every time from the pattern's start) | PICK << 2 (2 Dec 2026: which slice of a
  * role a K, S, H hit takes: 0 FIRST, the break's first of it, as ever; 1 FOLLOW, its last at or before where the break
  * itself is at that 16th, so the second bar plays the second bar's hits; 2 CYCLE, each hit the next of its role, from
  * the pattern's start; 3 RANDOM, any of them, the same every time from the pattern's start) */
@@ -290,7 +287,7 @@ int brk_bcore_peek(uint32_t pos, brk_step_t *s);   /* (main loop, PRINT: the sch
 #define BRK_PL_RATES 8u
 void brk_poly(uint32_t lane, uint32_t packed);
 void brk_poly_steps(uint32_t lane, uint32_t w, uint32_t bits);
-/* (1 Dec 2026, FLEXOR: "que la fonction schemes soit retirée et adaptée au séquenceur plutôt qu'il y ait deux schemes"):
+/* (1 Dec 2026):
  * lane 3 LOOP (the loop's own slice at that step), brk_poly(4, steps): the FX row's length; brk_poly_fx(w, 4
  * steps' bytes, step 4w first): each step's effect as BRKCORE's tokens (bits 3-6 a code: 1-9 BRK_SROLL_* rolls, 10
  * rise, 11 rush, 12 dive, 13 octave down, 14 up, 15 cut; bit 7 reversed; bits 0-2 6 REST, 7 STOP), on what plays there

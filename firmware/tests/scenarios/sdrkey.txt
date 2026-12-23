@@ -1,9 +1,9 @@
-# LOAF BREAKER (0.9.57, FLEXOR: "refaire venir le sub drive on / off comme effet de touche noire"): SDR, a black key's
+# UPSTREAM (0.9.57): SDR, a black key's
 # function: a press, the kick's SUB layer through its DRIVE (its mix up from nothing, the SUB FX switch on again so it
 # is heard), the next press its effect OFF. Lit while on. Here on the last key of a CUSTOM layout (ARP › BLACK).
-#   app/build/host/loaf-breaker_host tests/scenarios/sdrkey.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/sdrkey.txt app/build/scenarios
 wait 4200
-layout_0961   # (0.9.78: FLEXOR LAYOUT changed; this scenario was written on the one before, as CUSTOM)
+layout_0961   # (0.9.78: UPSTREAM LAYOUT changed; this scenario was written on the one before, as CUSTOM)
 tap ARP
 wait 300
 turn SELECT 1 10

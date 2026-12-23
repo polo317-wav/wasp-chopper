@@ -1,15 +1,15 @@
 #!/bin/sh
 # SPDX-License-Identifier: MPL-2.0
 # Build CHOPPAH with fm1-base (base/: run scripts/bootstrap.sh once first).
-#   ./build.sh                    app/build/loaf-breaker.fwsc (the firmware package)
-#   ./build.sh --release X.Y      app/build/loaf-breaker-X.Y.fwsc
-#   ./build.sh --host             the host simulator: app/build/host/loaf-breaker_host
+#   ./build.sh                    app/build/wasp-chopper.fwsc (the firmware package)
+#   ./build.sh --release X.Y      app/build/wasp-chopper-X.Y.fwsc
+#   ./build.sh --host             the host simulator: app/build/host/wasp-chopper_host
 #   ./build.sh --web              the browser emulator: app/build/emu/
 #   ./build.sh test               the engine's tests (plain cc, no toolchain needed)
 #   ./build.sh bank               the break bank again: app/bank_data.h from breaks/breaks.txt (every build makes it
 #                                 when the list, a WAV or tools/prep_breaks.py is newer)
 #   ./build.sh info               what the connected FM-1 is running
-#   ./build.sh flash [FILE]       install over USB-MIDI (default app/build/loaf-breaker.fwsc)
+#   ./build.sh flash [FILE]       install over USB-MIDI (default app/build/wasp-chopper.fwsc)
 # JIELI_TOOLCHAIN, AC79_SDK and PYTHON override the defaults (~/.jieli/toolchain, ~/fw-AC79_AIoT_SDK, python3).
 set -e
 cd "$(dirname "$0")"
@@ -19,7 +19,7 @@ PY="${PYTHON:-python3}"
 
 bank() {   # the breaks marked * in breaks/breaks.txt -> app/bank_data.h (built into the firmware and the emulator)
     [ -f breaks/breaks.txt ] || return 0
-    if ! grep -q '^\*' breaks/breaks.txt; then   # (18 Dec 2026: LOAF KICKER, no break built in: the synthesised one, its clock)
+    if ! grep -q '^\*' breaks/breaks.txt; then   # (18 Dec 2026: KICKER, no break built in: the synthesised one, its clock)
         rm -f app/bank_data.h
         echo "build.sh: no break built in"
         return 0
@@ -40,7 +40,7 @@ case "$1" in
     info)
         exec "$PY" base/tools/fm1_install.py --info ;;
     flash)
-        PKG="${2:-app/build/loaf-breaker.fwsc}"
+        PKG="${2:-app/build/wasp-chopper.fwsc}"
         [ -f "$PKG" ] || { echo "build.sh: no $PKG (./build.sh first)"; exit 1; }
         echo "Installing $PKG. Keep the FM-1 plugged in and charged until it restarts."
         exec "$PY" base/tools/fm1_install.py "$PKG" ;;
@@ -58,11 +58,11 @@ case "$1" in
         if [ -f app/loader/ldr_screen.c ] && [ -f "$LS" ]; then
             mkdir -p app/build
             cp "$LS" app/build/ldr_screen.felucca.c
-            # (LOAF BREAKER: its picture beside it, ldr_loaf.h, taken away again after)
-            trap 'cp app/build/ldr_screen.felucca.c "$LS"; rm -f base/bsp/loader/ldr_loaf.h' EXIT
+            # (UPSTREAM: its picture beside it, ldr_wasp.h, taken away again after)
+            trap 'cp app/build/ldr_screen.felucca.c "$LS"; rm -f base/bsp/loader/ldr_wasp.h' EXIT
             trap 'exit 1' INT TERM
             cp app/loader/ldr_screen.c "$LS"
-            [ -f app/loader/ldr_loaf.h ] && cp app/loader/ldr_loaf.h base/bsp/loader/ldr_loaf.h
+            [ -f app/loader/ldr_wasp.h ] && cp app/loader/ldr_wasp.h base/bsp/loader/ldr_wasp.h
         fi ;;
 esac
 "$PY" base/tools/build.py app "$@"

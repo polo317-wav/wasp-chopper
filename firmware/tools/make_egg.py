@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""GLOUPI BREAKS' grey pictures (LOAF LORD's egg, LOAF BREAKER's splash and title): a picture -> a C header.
+"""UPSTREAM' grey pictures (WASP's egg, UPSTREAM's splash and title): a picture -> a C header.
 
-  tools/make_egg.py art/loaf_lord.webp app/egg_data.h                       # the egg: 240 x 240, centred
-  tools/make_egg.py art/loaf_breaker.webp app/splash_data.h --name SPLASH --trim --fit 240x228 --smooth --ac
+  tools/make_egg.py art/wasp_lord.webp app/egg_data.h                       # the egg: 240 x 240, centred
+  tools/make_egg.py art/wasp_chopper.webp app/splash_data.h --name SPLASH --trim --fit 240x228 --smooth --ac
   (the start screen's TITLE, title_data.h, gone 29 Nov 2026: it draws the splash's last rows, its lettering)
 
 --rows A:B keeps the source's rows A..B-1 (before anything else); --trim cuts the transparent margins (alpha over 40);
@@ -12,7 +12,7 @@ Transparent parts are --bg's grey (black at first). Greys reduced to LEVELS (2..
 run: bits 0-3 the grey, bits 4-7 the run's length less one (1..16 pixels), rows one after another, no run crossing a
 row. The header defines NAME_W, NAME_H, NAME_PAL[], NAME_RLE[]. Needs Pillow.
 
---huff (5 Dec 2026, FLEXOR: "on optimise le firmware en terme de place"): the runs Huffman coded instead, the same pixels
+--huff (5 Dec 2026): the runs Huffman coded instead, the same pixels
 in ~70 % of the room: each run its grey as a step from the run before's (mod 16) then its length less one, two canonical
 codes of 16 symbols (at most 15 bits), the bits MSB first. The header defines NAME_N (the runs), NAME_HC[2][16] (each
 code's count of codes of each length, [0] the greys', [1] the lengths'), NAME_HS[2][16] (their symbols in code order) and
@@ -105,7 +105,7 @@ def huff_header(N, src, w, h, n, pal565, data):
     arr = lambda t: "{" + ", ".join("{" + ", ".join(str(v) for v in r) + "}" for r in t) + "}"
     body = ",".join(("\n    " if i % 24 == 0 else " ") + f"0x{b:02X}" for i, b in enumerate(buf))
     return ("/* SPDX-License-Identifier: MPL-2.0 */\n"
-            f"/* GLOUPI BREAKS: {N}, made by tools/make_egg.py from {src}: {w} x {h}, {n} greys, {runs} runs Huffman "
+            f"/* UPSTREAM: {N}, made by tools/make_egg.py from {src}: {w} x {h}, {n} greys, {runs} runs Huffman "
             f"coded in {len(buf)} bytes ({len(data)} as RLE). Regenerate it, don't edit it. */\n"
             "#pragma once\n#include <stdint.h>\n"
             f"#define {N}_W {w}\n#define {N}_H {h}\n#define {N}_N {runs}u\n"
@@ -205,7 +205,7 @@ def ac_header(N, src, w, h, n, pal565, data):
     assert ac_unpack(buf, w, h) == px, "the range coder does not give the pixels back"
     body = ",".join(("\n    " if i % 24 == 0 else " ") + f"0x{b:02X}" for i, b in enumerate(buf))
     return ("/* SPDX-License-Identifier: MPL-2.0 */\n"
-            f"/* GLOUPI BREAKS: {N}, made by tools/make_egg.py from {src}: {w} x {h}, {n} greys, each pixel range coded "
+            f"/* UPSTREAM: {N}, made by tools/make_egg.py from {src}: {w} x {h}, {n} greys, each pixel range coded "
             f"from its neighbours (--ac) in {len(buf)} bytes ({len(data)} as RLE). Regenerate it, don't edit it. */\n"
             "#pragma once\n#include <stdint.h>\n"
             f"#define {N}_W {w}\n#define {N}_H {h}\n"
@@ -305,7 +305,7 @@ def main():
     else:
       a.header.write_text(
         "/* SPDX-License-Identifier: MPL-2.0 */\n"
-        f"/* GLOUPI BREAKS: {N}, made by tools/make_egg.py from {a.src.name}: {w} x {h}, {n} greys, "
+        f"/* UPSTREAM: {N}, made by tools/make_egg.py from {a.src.name}: {w} x {h}, {n} greys, "
         f"{len(data)} bytes. Regenerate it, don't edit it. */\n"
         "#pragma once\n#include <stdint.h>\n"
         f"#define {N}_W {w}\n#define {N}_H {h}\n"

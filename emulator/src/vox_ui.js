@@ -425,10 +425,10 @@ const VOXUI = (() => {
       say("Kein MIDI mit SysEx hier: Chrome oder Edge nehmen und erlauben.", true); return null;
     }
     const outs = [...midi.outputs.values()].filter((o) => o.state !== "disconnected");
-    midiOut = outs.find((o) => /FM-1|LOAF/i.test(o.name)) || null;
+    midiOut = outs.find((o) => /FM-1|WASP/i.test(o.name)) || null;
     if (!midiOut) { say("Kein FM-1 gefunden: per USB anschließen und WASP CHOPPER starten.", true); return null; }
     const L = VOX.link((b) => midiOut.send(b));
-    midi.inputs.forEach((i) => { if (/FM-1|LOAF/i.test(i.name)) i.onmidimessage = (e) => L.reply(e.data); });
+    midi.inputs.forEach((i) => { if (/FM-1|WASP/i.test(i.name)) i.onmidimessage = (e) => L.reply(e.data); });
     links.usb = L;
     return L;
   }
@@ -465,7 +465,7 @@ const VOXUI = (() => {
       $("vxEmu").disabled = !emuOk || !bank;
       if ($("vxPreEmu")) $("vxPreEmu").disabled = !emuOk;
       if (ok) autoLoad(0);
-      $("vxEmuNote").textContent = ok ? "" : "Der Emulator läuft mit einer Firmware ohne Sample-Speicher: oben LOAF BREAKER VOX wählen.";
+      $("vxEmuNote").textContent = ok ? "" : "Der Emulator läuft mit einer Firmware ohne Sample-Speicher.";
     },
     fromEmu(bytes) { if (links.emu) links.emu.reply(bytes); },
   };

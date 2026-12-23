@@ -1,7 +1,7 @@
-# LOAF BREAKER (0.9.50, FLEXOR): SONG's fifth tab, BREAK: the break in the build, STILL (it plays on) or ROLL (it rolls
+# UPSTREAM (0.9.50, UPSTREAM): SONG's fifth tab, BREAK: the break in the build, STILL (it plays on) or ROLL (it rolls
 # on shorter and shorter, R8, R16, R32, to the drop), over any BUILD STYLE; ROLL FROM: the build's start, half way, or
 # its last quarter. Here ROLL from HALF WAY, a 4-bar build (SEL + ENV): still, then rolled, let go at the drop.
-#   app/build/host/loaf-breaker_host tests/scenarios/buildroll.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/buildroll.txt app/build/scenarios
 wait 4200
 tap ENV
 wait 300

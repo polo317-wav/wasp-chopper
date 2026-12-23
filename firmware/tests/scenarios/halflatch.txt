@@ -1,8 +1,8 @@
-# LOAF BREAKER: HALF SPEED's LATCH (K4 while its key is held). Held: on, let go: off; LATCH on while held: it stays
+# UPSTREAM: HALF SPEED's LATCH (K4 while its key is held). Held: on, let go: off; LATCH on while held: it stays
 # on when let go; a press: off; a press: on; LATCH off (held): off at its release.
-#   app/build/host/loaf-breaker_host tests/scenarios/halflatch.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/halflatch.txt app/build/scenarios
 wait 4200
-# (0.9.53: HALF SPEED in no FLEXOR LAYOUT any more: CHOPPAH's, its 6th key)
+# (0.9.53: HALF SPEED in no UPSTREAM LAYOUT any more: CHOPPAH's, its 6th key)
 tap ARP
 wait 200
 turn SELECT 1 10

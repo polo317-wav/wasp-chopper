@@ -4,7 +4,7 @@
 # 16ths back. That is no restart: the drop must still come with place 1 (app.c took any count gone back for HOME +
 # PLAY and moved the drop's step half a chain away: the build rolled on, no drop). The engine counts its restarts
 # (brk_status_t resets).
-#   app/build/host/loaf-breaker_host tests/scenarios/chainclock.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/chainclock.txt app/build/scenarios
 wait 4200
 tap GLO
 wait 300

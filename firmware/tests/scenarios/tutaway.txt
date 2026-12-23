@@ -1,9 +1,9 @@
-# LOAF BREAKER: the TUTORIAL keeps to its steps (0.249, FLEXOR: "the tutorial must flow"): a page button the step
+# UPSTREAM: the TUTORIAL keeps to its steps (0.249): a page button the step
 # doesn't ask for does nothing ("FOLLOW THE STEP"); off the step's page all the same (0.248), the header says the way
 # back and only that button blinks and works. Step 1 (PLAY) from SETUP: "PRESS HOME", EDIT held back; step 2 (the
 # slices): EDIT held back. SEL + GLO to step 11 (two kicks into the pattern; 21 steps with the VOICE's three), still on HOME:
 # "PRESS SEQ: BACK TO THE PATTERN"; EDIT held back, SEQ: the pattern, the step again.
-#   app/build/host/loaf-breaker_host tests/scenarios/tutaway.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/tutaway.txt app/build/scenarios
 wait 4200
 tap GLO
 wait 150
@@ -59,7 +59,7 @@ wait 400
 expect page 6
 wait 2600
 shot tu_back.png
-# (18 Dec 2026, FLEXOR: "un moyen d'annuler le tutoriel ... un petit prompt qui apparaît au bon moment"): the second
+# (18 Dec 2026): the second
 # button held back says the way out; the third, the header says LOST? GLO: QUIT THE TUTORIAL every other 2 s, GLO
 # blinking; GLO asks first (QUIT THE TUTORIAL?), its time gone or another button: nothing; GLO again: the plain
 # BEGINNER, on PERFORM

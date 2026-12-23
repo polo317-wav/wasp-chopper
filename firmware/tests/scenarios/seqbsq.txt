@@ -1,9 +1,8 @@
-# LOAF BREAKER (3 Dec 2026, FLEXOR: "avec un systeme de break patterns assignables a chaque pattern classique. Le haut
-# de l'écran affiche désormais P0 + BP0"; "tu supprime full et tu le remplace par drum que tu nommera full ... et tu met
+# UPSTREAM (3 Dec 2026; "tu supprime full et tu le remplace par drum que tu nommera full ... et tu met
 # groove tout a la fin des onglets"; 4 Dec 2026: KICK+BRK gone, then "remets le séquenceur de break ... dans le menu
 # home ... tout à la fin"): PATTERN's tabs P1+BP1 BAR LANE FULL STEP GROOVE; BRK SEQ HOME's last tab (PERFORM GEN SPLIT
 # CHAOS CHAOS+ SHRED BRK SEQ, EXPERT); each pattern its own BRK SEQ pattern, back as the pattern comes in.
-#   app/build/host/loaf-breaker_host tests/scenarios/seqbsq.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/seqbsq.txt app/build/scenarios
 wait 4200
 expect page 0
 # HOME six times: BRK SEQ, the last tab
@@ -125,7 +124,7 @@ shot home_tabs.png
 tap HOME
 wait 300
 expect page 0
-# BEGINNER (FLEXOR: "le séquenceur de break ... n'a pas à y être"): no BRK SEQ; SETUP's K3 MODE lit
+# BEGINNER: no BRK SEQ; SETUP's K3 MODE lit
 tap GLO
 wait 300
 turn SELECT 1 10
@@ -134,8 +133,7 @@ expect gpage 2
 turn K3 -1 10
 wait 300
 shot setup_mode.png
-# HOME: PERFORM GENERATOR BRK SEQ (its presets: 5 Dec 2026, FLEXOR: "enlève chaos+ et shred et rajoute break seq en
-# mode presets", then "enlève chaos en mode débutant"), then PERFORM again; SEQ's tabs: no BRK SEQ there
+# HOME: PERFORM GENERATOR BRK SEQ (its presets: 5 Dec 2026, then "enlève chaos en mode débutant"), then PERFORM again; SEQ's tabs: no BRK SEQ there
 tap HOME
 wait 300
 expect page 0

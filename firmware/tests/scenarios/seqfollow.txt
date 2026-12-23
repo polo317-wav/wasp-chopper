@@ -1,6 +1,6 @@
-# LOAF BREAKER (0.9.31, FLEXOR): SEQ › GROOVE K2 FOLLOW (K3 until 3 Dec 2026). OFF: the grid stays on the kick's first bar while it plays;
+# UPSTREAM (0.9.31, UPSTREAM): SEQ › GROOVE K2 FOLLOW (K3 until 3 Dec 2026). OFF: the grid stays on the kick's first bar while it plays;
 # ON (as to start): it goes with the bar playing (the kick 64 steps: K2, K3, K4).
-#   app/build/host/loaf-breaker_host tests/scenarios/seqfollow.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/seqfollow.txt app/build/scenarios
 wait 4200
 tap SEQ
 wait 300

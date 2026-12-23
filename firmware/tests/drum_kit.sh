@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: MPL-2.0
-# The player's drum samples (LOAF BREAKER 0.9.45, FLEXOR: the site's IMPORT page) end to end in the host simulator: a
+# The player's drum samples (UPSTREAM 0.9.45, UPSTREAM: the site's IMPORT page) end to end in the host simulator: a
 # snare, a hat and a clap made into a kit as the page makes it (tools/kit_frames.py), uploaded over SysEx (zone 2);
 # refused while playing; INFO; the snare's PRESET past its last built-in is its sample, heard on key 2; kept through a
 # reboot; deleted: the synthesis again. Needs ./build.sh --host first.

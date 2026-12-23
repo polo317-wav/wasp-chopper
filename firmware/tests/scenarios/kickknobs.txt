@@ -1,6 +1,6 @@
-# LOAF BREAKER: the KICK menu's fifth section, KNOBS (EDIT four times from SOUND): K1-K4 what SEL + K1..K4 turns,
+# UPSTREAM: the KICK menu's fifth section, KNOBS (EDIT four times from SOUND): K1-K4 what SEL + K1..K4 turns,
 # under the kick's picture; ALGORITHM then K1 SET .. K4 SET, each knob's function's settings (as ENV KNOB)
-#   app/build/host/loaf-breaker_host tests/scenarios/kickknobs.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/kickknobs.txt app/build/scenarios
 wait 4200
 tap EDIT
 wait 300

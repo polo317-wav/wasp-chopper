@@ -3,8 +3,8 @@
 
 /* ---- the pattern sequencer (SEQ) and the drum lanes: the white keys on the SEQ, KICK and SNARE / HAT pages, REC */
 enum { SL_BREAK1, SL_BREAK2, SL_KICK, SL_KICK2, SL_KICK3, SL_KICK4, SL_SNARE, SL_SNARE2, SL_SNARE3, SL_SNARE4, SL_HAT,
-       SL_HAT2, SL_HAT3, SL_HAT4, SL_CLAP, SL_CLAP2, SL_CLAP3, SL_CLAP4, NSEQL };   /* (0.9.30, FLEXOR: every drum four bars) */   /* (LOAF BREAKER, 0.209: the MELODY's two gone) */                /* GLOUPI BREAKS: the kick's four bars and the snare's two, a lane each;
-                                          * LOAF BREAKER: the hat's two, the clap's two */
+       SL_HAT2, SL_HAT3, SL_HAT4, SL_CLAP, SL_CLAP2, SL_CLAP3, SL_CLAP4, NSEQL };   /* (0.9.30, UPSTREAM: every drum four bars) */   /* (UPSTREAM, 0.209: the MELODY's two gone) */                /* UPSTREAM: the kick's four bars and the snare's two, a lane each;
+                                          * UPSTREAM: the hat's two, the clap's two */
 static const char *const SEQ_LANE_NAME[NSEQL] = {"STEPS 1-16", "STEPS 17-32", "KICK 1-16", "KICK 17-32", "KICK 33-48",
                                                  "KICK 49-64",
 #if !LB_CUT_DRUMS                        /* (the CUSTOM: the kick's lanes alone, the drums' names never shown) */
@@ -13,16 +13,14 @@ static const char *const SEQ_LANE_NAME[NSEQL] = {"STEPS 1-16", "STEPS 17-32", "K
                                                  "CLAP 17-32", "CLAP 33-48", "CLAP 49-64"
 #endif
 };
-#define SQ_BRK_MIN 18                    /* LOAF BREAKER (0.242, FLEXOR): a break row's pitch, the rows' average (the grid's
+#define SQ_BRK_MIN 18                    /* UPSTREAM (0.242, UPSTREAM): a break row's pitch, the rows' average (the grid's
                                           * height over its rows), between this (its number inside its box) and 24 */
 #define SQ_BRK_MAX 24
-#define SQ_H 162                         /* the picture's rows (screen 44..205; 0.9.86, FLEXOR: "enlève la ligne des
-                                          * touches noires au dessus des carrés de knob pour gagner de la place pour le
-                                          * séquenceur": 148 before, 44..191, the black keys' row under it) */
+#define SQ_H 162                         /* the picture's rows (screen 44..205; 0.9.86: 148 before, 44..191, the black keys' row under it) */
 #define SQ_X 30                          /* the steps begin (the names before) */
 static uint32_t text_n(const char *t) { uint32_t n = 0u; while (t[n]) n++; return n; }   /* (no libc's strlen on the FM-1) */
 #define NDR_UI (LB_CUT_DRUMS ? 1u : NDRUMS)   /* (the drums the pages show: the CUSTOM, the kick alone) */
-#define DR_UI0 (LB_NOKICK ? 1u : 0u)     /* (the first: LOAF BREAKER BREAK v2, no kick, the SNARE) */
+#define DR_UI0 (LB_NOKICK ? 1u : 0u)     /* (the first: BREAK v2, no kick, the SNARE) */
 #define SL_FIRST (LB_NOKICK ? SL_SNARE : SL_KICK)   /* (SEQ's first drum lane) */
 static const char *const DRUM_NAME[NDRUMS] = {"KICK", "SNARE", "HAT", "CLAP"};
 static const char *const DRUM_TAG[NDRUMS] = {"KICK", "SN", "HH", "CP"};   /* (EDIT's tabs) */
@@ -30,7 +28,7 @@ static const uint8_t SL_DR[NSEQL] = {0u, 0u, DR_KICK, DR_KICK, DR_KICK, DR_KICK,
                                      DR_HAT, DR_HAT, DR_HAT, DR_HAT, DR_CLAP, DR_CLAP, DR_CLAP, DR_CLAP};   /* a drum
                                           * lane's drum, and its bar */
 static const uint8_t SL_BAR[NSEQL] = {0u, 1u, 0u, 1u, 2u, 3u, 0u, 1u, 2u, 3u, 0u, 1u, 2u, 3u, 0u, 1u, 2u, 3u};
-static int sl_notes(uint32_t sl)         /* LOAF BREAKER: a drum lane: its keys act as they come up, a step held its
+static int sl_notes(uint32_t sl)         /* UPSTREAM: a drum lane: its keys act as they come up, a step held its
                                           * own knobs (K1 its note: the kick's, K2 HITS, K3 CHANCE, K4 NUDGE) */
 {
     return sl >= SL_KICK && sl < NSEQL;
@@ -54,7 +52,7 @@ static int sl_active(const pat_t *p, uint32_t sl)   /* a lane of SEQ the pattern
 {
     if (LB_CUT_DRUMS && sl >= SL_SNARE)     /* (the CUSTOM: the kick's lanes alone) */
         return 0;
-    if (LB_NOKICK && sl_kick(sl))        /* (LOAF BREAKER BREAK v2: no kick lane) */
+    if (LB_NOKICK && sl_kick(sl))        /* (BREAK v2: no kick lane) */
         return 0;
     return sl < SL_KICK || SL_BAR[sl % NSEQL] < sl_bars(p, sl);
 }
@@ -70,7 +68,7 @@ static void seq_lane_fix(void)           /* a lane the pattern hasn't (a length 
     const pat_t *p = &pats.p[set.pattern % NPAT];
     if (!sl_active(p, ui.seq_lane))
         ui.seq_lane = (uint8_t)(ui.seq_lane - SL_BAR[ui.seq_lane % NSEQL]);
-    if (LB_NOKICK && sl_kick(ui.seq_lane))   /* (LOAF BREAKER BREAK v2: no kick lane: the SNARE's) */
+    if (LB_NOKICK && sl_kick(ui.seq_lane))   /* (BREAK v2: no kick lane: the SNARE's) */
         ui.seq_lane = SL_SNARE;
 }
 static uint32_t seq_last_lane(void)      /* the pattern's last lane (its clap's, or the one before) */
@@ -81,20 +79,19 @@ static uint32_t seq_last_lane(void)      /* the pattern's last lane (its clap's,
     return sl;
 }
 static int brk_shown(uint32_t sl)         /* (a break row on the grid: SELECT's FULL view, BREAK ROWS 16 or 32; 0.9.31,
-                                          * FLEXOR: BEGINNER too) */
+                                          * UPSTREAM: BEGINNER too) */
 {
-    (void)sl;                            /* (3 Dec 2026, FLEXOR: "tu supprime full et tu le remplace par drum que tu nommera
-                                          * full (il s'appellera full mais sans le break)": the grid never shows the break's
+    (void)sl;                            /* (3 Dec 2026: the grid never shows the break's
                                           * rows now; its steps are BAR's and STEP's. set.brkv kept for an older firmware) */
     return 0;
 }
-/* (29 Nov 2026, a TEST, FLEXOR: "Montre moi ... ce que donnerai le séquenceur comme tu l'imagine"): SEQ's views BAR
+/* (29 Nov 2026, a TEST): SEQ's views BAR
  * (one bar of every drum, large, the four bars' map over it, the keys' numbers under it) and LANE (one drum's four bars,
  * its steps' HITS, COND, NUDGE and NOTE / OH under them); ui.seqv, 0 the grid as before */
 enum { SV_GRID, SV_BAR, SV_LANE };
 static int lane_ok(uint32_t sl)          /* (a lane ALGORITHM stops on: the pattern's drums, the break's rows shown) */
 {
-    if (ui.seqv == SV_BAR && sl < SL_KICK)   /* (BAR: the break's two halves, bars 1 and 2; LOAF KICKER none) */
+    if (ui.seqv == SV_BAR && sl < SL_KICK)   /* (BAR: the break's two halves, bars 1 and 2; KICKER none) */
         return !LB_NOBRK;
     if (ui.seqv == SV_LANE && sl < SL_KICK)   /* (LANE: the drums alone) */
         return 0;
@@ -113,7 +110,7 @@ static uint32_t sv_bar_order(uint8_t *o) /* BAR's ALGORITHM: bar by bar, its bre
     return n;
 }
 static void seq_lane_step(int32_t d)     /* ALGORITHM (and SEQ again): the next lane the pattern has, top to bottom, round
-                                          * (0.9.31, FLEXOR: the whole sequencer, the break's rows shown and every bar
+                                          * (0.9.31, UPSTREAM: the whole sequencer, the break's rows shown and every bar
                                           * of every drum) */
 {
     int32_t sl = SEQ_BRK ? (d > 0 ? -1 : (int32_t)NSEQL) : (int32_t)ui.seq_lane, n;
@@ -135,7 +132,7 @@ static void seq_lane_step(int32_t d)     /* ALGORITHM (and SEQ again): the next 
         }
     }
 }
-static void seq_view_set(uint32_t v)     /* SEQ's view (0.9.31, FLEXOR, SELECT): 0 FULL, the break's rows (SETTINGS' BREAK
+static void seq_view_set(uint32_t v)     /* SEQ's view (0.9.31, UPSTREAM, SELECT): 0 FULL, the break's rows (SETTINGS' BREAK
                                           * ROWS: 16 or 32) and the drums; 1 DRUMS, the drums alone */
 {
     ui.seqv = SV_GRID;
@@ -152,12 +149,11 @@ static void sv_set(uint32_t v)           /* (BAR or LANE: the lane kept if it ha
     if (!lane_ok(ui.seq_lane))
         ui.seq_lane = SL_FIRST;
 }
-static uint8_t rec_step;                 /* LOAF BREAKER: REC stopped, step by step (and STEP): the step the next key writes */
+static uint8_t rec_step;                 /* UPSTREAM: REC stopped, step by step (and STEP): the step the next key writes */
 static void step_say(const char *what);
-/* PATTERN's tabs (3 Dec 2026, FLEXOR: "SEQ + BRK SEQ seulement mais tu supprime full et tu le remplace par drum que tu
- * nommera full ... et tu met groove tout a la fin des onglets"): 0 BAR, 1 LANE, 2 FULL (the drums alone: the grid with
+/* PATTERN's tabs (3 Dec 2026): 0 BAR, 1 LANE, 2 FULL (the drums alone: the grid with
  * the break's rows gone from the tabs), 3 STEP, 4 GROOVE (GP_FILL); SELECT round them from any. (KICK+BRK, the
- * pattern's kick lane over BRK SEQ, a tab in 0.9.117-0.9.118, and BRK SEQ itself, back on HOME's last tab: FLEXOR,
+ * pattern's kick lane over BRK SEQ, a tab in 0.9.117-0.9.118, and BRK SEQ itself, back on HOME's last tab: UPSTREAM,
  * 4 Dec 2026) */
 #define PAT_TABS 5u
 static uint32_t pat_tab_pos(void)
@@ -180,7 +176,7 @@ static void pat_tab_go(uint32_t v)
         ui.seq_brk = 0u;
         return;
     }
-    if (v == 3u) {                       /* (29 Nov 2026, FLEXOR: STEP) */
+    if (v == 3u) {                       /* (29 Nov 2026, UPSTREAM: STEP) */
         sv_set(SV_STEP);
         step_say("STEP");
     } else if (v < 2u)
@@ -205,7 +201,7 @@ static pat_t *pat_now(void) { return &pats.p[set.pattern % NPAT]; }
 /* undo: a copy of the pattern taken before a change that wipes (SEL + ARP, SEL + REC, the drum lanes' FILL, CLEAR /
  * 4X4, COPY); a burst of the same change within 1.5 s is one. SEL + SAVE swaps it back in, and again swaps it out (redo) */
 static pat_t undo_pat;
-static uint8_t undo_kn[13];              /* (LOAF BREAKER: its kick notes kept apart, pats.kn; its drums' HITS) */
+static uint8_t undo_kn[13];              /* (UPSTREAM: its kick notes kept apart, pats.kn; its drums' HITS) */
 static uint8_t undo_steps[STEPB_N];
 static uint16_t undo_dx[6];              /* (0.9.30: its drums' bars 3 and 4) */
 static uint8_t undo_idx = 0xFFu, undo_what;
@@ -263,7 +259,7 @@ static void undo_swap(void)
     app_say("UNDO", n);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-/* LOAF BREAKER: SEL + SEQ copies the pattern playing; SEL + SEQ on another pattern pastes it there (all of it: the
+/* UPSTREAM: SEL + SEQ copies the pattern playing; SEL + SEQ on another pattern pastes it there (all of it: the
  * break's steps, every drum and its length), once (SEL + SAVE takes it back) */
 static pat_t clip_pat;
 static uint8_t clip_kn[13], clip_steps[STEPB_N];
@@ -324,7 +320,7 @@ static void lane_toggle(uint32_t sl, uint32_t i)   /* sl: SL_KICK.. */
 {
     uint32_t m = sl_get(pat_now(), sl) ^ 1u << i;
     sl_set(pat_now(), sl, m);
-    tut_lane++;                          /* (LOAF BREAKER: the TUTORIAL's count) */
+    tut_lane++;                          /* (UPSTREAM: the TUTORIAL's count) */
     pat_lanes_out();
     say_int(m >> i & 1u ? DRUM_NAME[sl_drum(sl)] : "OFF", (int32_t)i + 1 + 16 * (int32_t)SL_BAR[sl % NSEQL], "");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -365,7 +361,7 @@ static void rec_slice(uint32_t s)
         ui.redraw |= RG_BLOCKS;
     }
 }
-/* LOAF BREAKER: REC stopped, step by step: OCT+ a REST (the step left as it is, on to the next), OCT- a step back */
+/* UPSTREAM: REC stopped, step by step: OCT+ a REST (the step left as it is, on to the next), OCT- a step back */
 static void rec_move(int32_t d)
 {
     char t[12], u[4];
@@ -378,11 +374,9 @@ static void rec_move(int32_t d)
     app_say(d > 0 ? "REST" : "BACK", t);
     ui.redraw |= RG_BLOCKS;
 }
-/* STEP (29 Nov 2026, FLEXOR: "à la fin du séquenceur une fonction pour jouer, quand le break est sur pause, une séquence
- * de break avec les touches blanches en mode step by step avec la dernière touche noire qui devient une fonction REST
- * uniquement dans ce mode"): SEQ's last view, after GROOVE. Stopped, a white key plays its slice and writes it on the
+/* STEP (29 Nov 2026): SEQ's last view, after GROOVE. Stopped, a white key plays its slice and writes it on the
  * step rec_step, then on to the next; the last black key (11) a REST: the step off (no slice starts there), on to the
- * next. ALGORITHM and K1 the step, K2 its slice, K3 its ROLL (29 Nov 2026, FLEXOR: "un roll 3/16 assigné à un step":
+ * next. ALGORITHM and K1 the step, K2 its slice, K3 its ROLL (29 Nov 2026:
  * the slice again every 1/4 .. 1/64, through the RESTs after it, app.c sroll_*, brk.c sr_*), K4 CLEAR (five detents
  * right: every step back to the loop, no roll). A white key still held: K2 and K3 that key's step, the one it wrote.
  * Playing, the keys play as on HOME (REC writes them live, as ever); key 11 its own function */
@@ -419,8 +413,7 @@ static uint32_t step_tgt(void)           /* (the step K2 / K3 edit: a held key's
 static void step_write(uint32_t v, int key)   /* (v: st[k][0], 0 a REST, 2 + a slice; key the white key, -1 none) */
 {
     uint32_t n = pat_len(), k = rec_step % n;
-    char t[16];                          /* (3 Dec 2026, FLEXOR: "la touche 10 fait planter la machine dans l'onglet
-                                          * STEP": t[8] took "SLICE 9" and its end, "SLICE 10" ran past it on the stack) */
+    char t[16];                          /* (3 Dec 2026: t[8] took "SLICE 9" and its end, "SLICE 10" ran past it on the stack) */
     undo_mark(UNDO_STEP);
     step_hk = (int8_t)key;
     step_hs = (uint8_t)k;
@@ -552,13 +545,13 @@ static void midi_ohat(void)             /* (0.9.97: MIDI 46, the hat open: the h
         set_dirty = 1u;
     }
 }
-/* K1-K4 on a drum lane (SEQ): FILL n hits spread evenly (Euclidean, from the downbeat), KICK FLT (LOAF BREAKER, in
+/* K1-K4 on a drum lane (SEQ): FILL n hits spread evenly (Euclidean, from the downbeat), KICK FLT (UPSTREAM, in
  * place of ROTATE: the kick's DJ filter, HOME's K3's),
- * CLEAR (left) or four on the floor (right), LENGTH (GLOUPI BREAKS, in place of COPY: the kick 16, 32 or 64 steps, the
+ * CLEAR (left) or four on the floor (right), LENGTH (UPSTREAM, in place of COPY: the kick 16, 32 or 64 steps, the
  * snare 16 or 32) */
 static void kick_mem_turn(int32_t d);    /* (kick.c, perc.c: further on) */
 static void perc_mem_turn(uint32_t v, int32_t d);
-static void lane_sound_turn(int32_t d)   /* LOAF BREAKER: SEQ K2 on a drum lane: what it plays */
+static void lane_sound_turn(int32_t d)   /* UPSTREAM: SEQ K2 on a drum lane: what it plays */
 {
     uint32_t dr = sl_drum(ui.seq_lane);
     if (dr == DR_KICK)
@@ -575,11 +568,10 @@ static void lane_sound_text(char *t)
         text_cat(t, " ");
     int_text((int32_t)(dr == DR_KICK ? set.kslot % KICK_MEMS : *perc_slot(dr - 1u)) + 1, t + text_n(t));
 }
-/* LOAF BREAKER (FLEXOR, 11 Nov 2026): BEGINNER's drum lanes as EXPERT's (0.229: K1 FILL again, the BEAT presets of
- * 0.224-0.228 gone, FLEXOR: "a sequencer without them"), but no step menu (a step held: nothing) and K4 LENGTH the
+/* UPSTREAM (UPSTREAM, 11 Nov 2026): BEGINNER's drum lanes as EXPERT's (0.229: K1 FILL again, the BEAT presets of
+ * 0.224-0.228 gone), but no step menu (a step held: nothing) and K4 LENGTH the
  * kick's alone (0.227: 16, 32, 64; a drum lane says EXPERT) */
-/* (8 Dec 2026, FLEXOR: "quand je change de note sur une step et qu'il n'y a pas de tuile posée dessus ... poser une note,
- * ça compte comme si j'avais posé une step ... sinon on a l'impression qu'on change rien") a held step's setting turned
+/* (8 Dec 2026) a held step's setting turned
  * (its NOTE, HH / OH, HITS, COND, NUDGE): an empty step comes on with it, as if its key had put it */
 static void held_step_on(void)
 {
@@ -601,12 +593,12 @@ static void lane_knob(int i, int32_t d)
         return;
     }                                    /* (5 Dec 2026: BEGINNER's drum lanes their LENGTH too, 16 / 32 / 64: 0.227's
                                           * "16 STEPS" was out of date since every drum starts 32) */
-    if (ui.note_key && sl_notes(ui.seq_lane) && (i || !sl_tuned(ui.seq_lane))) {   /* LOAF BREAKER: a step held, K2
+    if (ui.note_key && sl_notes(ui.seq_lane) && (i || !sl_tuned(ui.seq_lane))) {   /* UPSTREAM: a step held, K2
                                           * its HITS (1..4 in its step), K3 its CHANCE, K4 its NUDGE (later) */
         uint32_t s = ui.note_key - 1u, dr = sl_drum(ui.seq_lane), ks = SL_BAR[ui.seq_lane % NSEQL] * 16u + s;
         uint8_t *b = stepb(set.pattern, dr, ks);
         static const char *const W[4] = {"", "HITS", "COND", "NUDGE"};
-        if (!i && dr == DR_HAT) {        /* (0.9.97, FLEXOR: K1 on a hat step, HH (closed) or OH (open): right open) */
+        if (!i && dr == DR_HAT) {        /* (0.9.97, UPSTREAM: K1 on a hat step, HH (closed) or OH (open): right open) */
             hat_open_set(set.pattern, ks, d > 0);
             held_step_on();
             ui.note_turned = 1u;
@@ -620,7 +612,7 @@ static void lane_knob(int i, int32_t d)
             return;                      /* (K1: the snare and the clap have no note) */
         if (i == 1)
             *b = (uint8_t)((*b & ~3u) | (uint32_t)clamp((int32_t)(*b & 3u) + (d > 0 ? 1 : -1), 0, 3));
-        else if (i == 2)                 /* (LOAF BREAKER TEST: ALWAYS, 75 %, 50 %, 25 %, 1:2, 2:2, FILL, NOT FILL) */
+        else if (i == 2)                 /* (a TEST: ALWAYS, 75 %, 50 %, 25 %, 1:2, 2:2, FILL, NOT FILL) */
             *b = (uint8_t)((*b & ~0x1Cu) | (uint32_t)clamp((int32_t)(*b >> 2 & 7u) + (d > 0 ? 1 : -1), 0, 5) << 2);   /* (0.244: FILL, NOT
                                           * FILL gone with the FILL) */
         else
@@ -634,7 +626,7 @@ static void lane_knob(int i, int32_t d)
         ui.redraw |= RG_BLOCKS | RG_FOOT;
         return;
     }
-    if (i == 0 && ui.note_key && sl_tuned(ui.seq_lane)) {   /* LOAF BREAKER: a kick step held, K1: its note, -8 .. +7
+    if (i == 0 && ui.note_key && sl_tuned(ui.seq_lane)) {   /* UPSTREAM: a kick step held, K1: its note, -8 .. +7
                                           * semitones (that step of the lane's bar: K1..K4) */
         uint32_t s = ui.note_key - 1u, ks = SL_BAR[ui.seq_lane % NSEQL] * 16u + s;
         int32_t v = kick_note(pat_now(), ks) + (d > 0 ? 1 : -1);
@@ -650,17 +642,17 @@ static void lane_knob(int i, int32_t d)
         text_cat(t, " ST");
         say_int("KICK NOTE", (int32_t)ks + 1, "");
         app_say(ui.msg[0], t);
-        ui.redraw |= RG_BLOCKS | RG_FOOT;   /* (8 Dec 2026, FLEXOR: the foot's NOTE card at each detent, as the header) */
+        ui.redraw |= RG_BLOCKS | RG_FOOT;   /* (8 Dec 2026, UPSTREAM: the foot's NOTE card at each detent, as the header) */
         return;
     }
-    if (i == 1) {                        /* LOAF BREAKER: K2 what this lane plays (the drums' filter: HOME's K3 alone):
+    if (i == 1) {                        /* UPSTREAM: K2 what this lane plays (the drums' filter: HOME's K3 alone):
                                           * the kick's lanes KICK 1-10, the snare's, the hat's, the clap's their
                                           * memories, the MELODY's the pattern's instrument (a step held: its HITS) */
         lane_sound_turn(d);
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
         return;
     }
-    if (i == 3) {                        /* GLOUPI BREAKS: LENGTH, the kick 16, 32 or 64 steps, the snare 16 or 32 */
+    if (i == 3) {                        /* UPSTREAM: LENGTH, the kick 16, 32 or 64 steps, the snare 16 or 32 */
         uint8_t *len = &PAT_LEN(pat_now());
         if (sl_kick(ui.seq_lane)) {      /* the kick: 16, 32 or 64 steps, right longer */
             uint32_t at = kick_bars(pat_now()) == 1u ? 0u : kick_bars(pat_now()) == 2u ? 1u : 2u;
@@ -687,8 +679,8 @@ static void lane_knob(int i, int32_t d)
         for (m = 0u, k = 0u; k < 16u; k++)
             if (k * n % 16u < n)
                 m |= 1u << k;
-    } else                               /* CLR / 4X4: left the lane's bar cleared, right four on the floor (LOAF
-                                          * BREAKER: no more 8X8, 16X16, 2-STEP, HALF-TIME after it) */
+    } else                               /* CLR / 4X4: left the lane's bar cleared, right four on the floor (UPSTREAM
+                                          * : no more 8X8, 16X16, 2-STEP, HALF-TIME after it) */
         m = d > 0 ? 0x1111u : 0u;
     sl_set(pat_now(), ui.seq_lane, m);
     pat_lanes_out();
@@ -697,7 +689,7 @@ static void lane_knob(int i, int32_t d)
     app_say(NAME[i], i == 2 ? (m ? "4X4" : "CLEARED") : t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-/* LOAF BREAKER: SEQ held, the lane shown: + a white key 1..4, its bar copied onto that one (its steps' HITS, COND,
+/* UPSTREAM: SEQ held, the lane shown: + a white key 1..4, its bar copied onto that one (its steps' HITS, COND,
  * NUDGE and notes with it); + K1, the whole lane (every bar of its drum, or the break's 32 steps) a step later or
  * earlier, round; + REC, every drum lane of the pattern cleared, the break kept. SEL + SAVE undoes each */
 static uint32_t lane_len(const pat_t *p, uint32_t sl)   /* the lane's steps: the break 32, a drum its bars' */
@@ -813,7 +805,7 @@ static void seq_key(uint32_t i)          /* a white key on SEQ: the step to edit
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 /* 0 the whole pattern (SEQ x2's clear; SEL + REC elsewhere until 0.9.94), 1 SEL + REC on SEQ the lane shown;
- * LOAF BREAKER: 2 REC held on SEQ, the break's steps, both halves (1-16, 17-32), the drums kept */
+ * UPSTREAM: 2 REC held on SEQ, the break's steps, both halves (1-16, 17-32), the drums kept */
 static void seq_clear(int mode)
 {
     pat_t *p = pat_now();
@@ -829,7 +821,7 @@ static void seq_clear(int mode)
     if (!mode) {
         for (k = SL_KICK; k < NSEQL; k++)
             sl_set(p, k, 0u);
-        for (k = 0; k < PAT_STEPS; k++)  /* (LOAF BREAKER: the old MELODY's bits too, and the kick's notes) */
+        for (k = 0; k < PAT_STEPS; k++)  /* (UPSTREAM: the old MELODY's bits too, and the kick's notes) */
             p->st[k][2] &= 0x07u;
         for (k = 0; k < 64u; k++)
             kick_note_set(p, k, 0);
@@ -866,12 +858,12 @@ static void seq_value(int i, char *t)    /* the step edited: SLICE, PITCH, HITS,
         kk_value(i, t);
         return;
     }
-    if (SEQ_BRK) {                       /* (LOAF BREAKER, 0.234: BREAK, K4 its rows shown) */
+    if (SEQ_BRK) {                       /* (UPSTREAM, 0.234: BREAK, K4 its rows shown) */
         if (i == 3)
             text_cat(t, brk_view() == 0u ? "HIDDEN" : brk_view() == 1u ? "16 STEPS" : "32 STEPS");
         return;
     }
-    if (ui.seq_lane >= SL_KICK && ui.note_key) {   /* LOAF BREAKER: a step held: its NOTE, HITS, CHANCE, NUDGE */
+    if (ui.seq_lane >= SL_KICK && ui.note_key) {   /* UPSTREAM: a step held: its NOTE, HITS, CHANCE, NUDGE */
         uint32_t ks = SL_BAR[ui.seq_lane % NSEQL] * 16u + ui.note_key - 1u, dr = sl_drum(ui.seq_lane);
         uint32_t sb = *stepb(set.pattern, dr, ks);
         if (i == 0) {
@@ -889,7 +881,7 @@ static void seq_value(int i, char *t)    /* the step edited: SLICE, PITCH, HITS,
         } else if (i == 1) {
             int_text((int32_t)(sb & 3u) + 1, t);
             text_cat(t, (sb & 3u) ? " HITS" : " HIT");
-        } else if (i == 2) {             /* LOAF BREAKER TEST: CHANCE and the trig conditions */
+        } else if (i == 2) {             /* a TEST: CHANCE and the trig conditions */
             static const char *const C[8] = {"ALWAYS", "75%", "50%", "25%", "1:2", "2:2", "FILL", "NOT FILL"};
             text_cat(t, C[(sb >> 2 & 7u) >= 6u ? 0u : sb >> 2 & 7u]);   /* (0.244: FILL's two, ALWAYS now) */
         } else if (!(sb >> 5))
@@ -911,7 +903,7 @@ static void seq_value(int i, char *t)    /* the step edited: SLICE, PITCH, HITS,
             int_text((int32_t)n, t);
             text_cat(t, " HITS");
         } else if (i == 1)
-            lane_sound_text(t);          /* (LOAF BREAKER: what the lane plays) */
+            lane_sound_text(t);          /* (UPSTREAM: what the lane plays) */
         else if (i == 2)
             text_cat(t, "L CLR R 4X4");
         else {
@@ -947,7 +939,7 @@ static void seq_turn(int i, int32_t d)
         return;
     }
     seq_lane_fix();
-    if (SEQ_BRK) {                       /* (LOAF BREAKER, 0.234: BREAK: K4 the break's rows shown, HIDDEN, 16, 32) */
+    if (SEQ_BRK) {                       /* (UPSTREAM, 0.234: BREAK: K4 the break's rows shown, HIDDEN, 16, 32) */
         if (i == 3) {
             set.brkv = (uint8_t)(BRKV_TAG | (uint32_t)clamp((int32_t)brk_view() + (d > 0 ? 1 : -1), 0, 2));
             set_dirty = 1u;
@@ -977,12 +969,12 @@ static void seq_turn(int i, int32_t d)
     app_say(ui.msg[0], t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;    /* (the knobs' values too: they show the step) */
 }
-static const char *grp_name(uint32_t g)  /* LOAF BREAKER: a group of 16 as the screen says it */
+static const char *grp_name(uint32_t g)  /* UPSTREAM: a group of 16 as the screen says it */
 {
     static const char *const N[NGRP] = {"P1-16", "P17-32", "P33-48", "P49-64"};
     return N[g % NGRP];
 }
-static int grp_blocked(uint32_t g)       /* LOAF BREAKER: pattern g (0..63) can't come in now: another group, this
+static int grp_blocked(uint32_t g)       /* UPSTREAM: pattern g (0..63) can't come in now: another group, this
                                           * one's changes not saved, playing (said); 0.9.99: only when another changed
                                           * group is parked already (park in app.c) */
 {
@@ -992,7 +984,7 @@ static int grp_blocked(uint32_t g)       /* LOAF BREAKER: pattern g (0..63) can'
     app_say("SAVE OR STOP", grp_name(park.g));
     return 1;
 }
-static int pat_go(uint32_t g)            /* LOAF BREAKER: pattern g (0..63) the one playing (its group in first: this
+static int pat_go(uint32_t g)            /* UPSTREAM: pattern g (0..63) the one playing (its group in first: this
                                           * one's changes saved before, stopped); 0 refused */
 {
     uint32_t grp = g / NPAT % NGRP;
@@ -1045,11 +1037,10 @@ static uint32_t pat_full16(void)        /* (2 Dec 2026) the pattern playing's wh
     }
     return l;
 }
-/* (8 Dec 2026, FLEXOR: "de 1 jusqu'à 64 ... et après, il y aura les C1, C2 jusqu'à C8. Et après, ça recommencera à 1"):
+/* (8 Dec 2026):
  * chain c picked on the wheel: its first pattern in at the end of the one playing (stopped: at once), the chain from it;
  * one with nothing in it said EMPTY, kept as the wheel's place */
-/* (15 Dec 2026, FLEXOR: "il faut un nombre pair de patterns qui soit 4 ou 8 pour faire une chaîne. Voilà. Nouvelle
- * règle"): a chain of patterns plays with 4 or 8 of its places filled, never another count */
+/* (15 Dec 2026): a chain of patterns plays with 4 or 8 of its places filled, never another count */
 static uint32_t chain_count(uint32_t c)
 {
     uint32_t r, n = 0u;
@@ -1125,10 +1116,10 @@ static int8_t lit_head = -1;             /* (0.9.57: the step playing on a lane'
 static uint32_t keys_lit(const brk_status_t *st)   /* the white keys' lights on a lane's page (ENV: its own) */
 {
     lit_head = -1;
-    if (ui.page == PG_OVL)               /* (0.9.27, FLEXOR: the OVERLAY page, its effects on lit: held, latched, the
+    if (ui.page == PG_OVL)               /* (0.9.27, UPSTREAM: the OVERLAY page, its effects on lit: held, latched, the
                                           * ARP key's) */
         return ui.opage ? 0u : ovl_held | ovl_latched | ovl_pad_bits();
-    if (ui.page == PG_GLOBAL)            /* (LOAF BREAKER: GLO EFFECTS: the effects on) */
+    if (ui.page == PG_GLOBAL)            /* (UPSTREAM: GLO EFFECTS: the effects on) */
         return ui.gpage == 3u ? (LB_CUT_SFX ? 0u : set.sfx_on) : !ui.gpage && !LB_CUT_METRO && ((tap_last && plat_ms() - tap_last < 90u) ||
                (st->playing && st->step >= 0 && !(st->step & 3))) ? 0xFFFFu : 0u;   /* (0.9.81: MIDI, the beat) */
     uint32_t m = 0u, i;
@@ -1152,7 +1143,7 @@ static uint32_t keys_lit(const brk_status_t *st)   /* the white keys' lights on 
         lit_head = (int8_t)(st->step % 16);
     return m;
 }
-/* LOAF BREAKER: the SEQ page, everything at once. Under the tabs (y 44..191, drawn in three bands), a row of 16 steps
+/* UPSTREAM: the SEQ page, everything at once. Under the tabs (y 44..191, drawn in three bands), a row of 16 steps
  * each: the break's half the keys edit, when they edit it (each step its slice, LOOP a dot, off a dash; the one edited
  * outlined; gone while a drum lane is picked), then every drum
  * over the length it has (the kick's 1, 2 or 4 bars, the snare's, hat's and clap's 1 or 2), named by its letters
@@ -1161,7 +1152,7 @@ static uint32_t keys_lit(const brk_status_t *st)   /* the white keys' lights on 
 static uint32_t seq_rows(uint8_t *row)   /* the rows, top to bottom (SL_*); their count */
 {
     uint32_t sl, n = 0u;
-    for (sl = 0; sl < NSEQL; sl++)       /* (the break's half: only while the keys edit it; LOAF BREAKER, 0.232, FLEXOR:
+    for (sl = 0; sl < NSEQL; sl++)       /* (the break's half: only while the keys edit it; UPSTREAM, 0.232, UPSTREAM:
                                           * BEGINNER, its two halves always on top, the function in sight) */
         if (sl >= SL_KICK ? sl_active(pat_now(), sl) : brk_shown(sl) || (sl == ui.seq_lane && !SEQ_BRK))
             row[n++] = (uint8_t)sl;
@@ -1185,7 +1176,7 @@ static void seq_picture(const brk_status_t *st, int32_t top)
     for (r = 0; r < n; r++) {
         uint32_t sl = row[r], brk = sl < SL_KICK, m = brk ? 0u : sl_get(p, sl);
         int32_t y = brk ? bh * (int32_t)r : y0 + (int32_t)(r - nb) * (SQ_H - y0) / nd, at = brk ? -1 : sl_now(st, sl);
-        /* (27 Nov 2026, FLEXOR: "les 64 steps ne prennent pas toute la place il y a un écart en bas": the height's
+        /* (27 Nov 2026: the height's
          * remainder spread over the rows, a row a pixel taller here and there, down to the grid's last row) */
         int32_t pitch = brk ? bh : y0 + (int32_t)(r - nb + 1u) * (SQ_H - y0) / nd - y;
         int32_t ch = brk ? bh - 2 : pitch > 4 ? pitch - 2 : pitch;   /* (the break's half: tall enough for its
@@ -1198,10 +1189,10 @@ static void seq_picture(const brk_status_t *st, int32_t top)
             t[0] = (char)('1' + SL_BAR[sl]);
             t[1] = 0;
         } else
-            text_cat(t, TAG[sl_drum(sl)]);   /* (LOAF BREAKER: the letters alone, the length the grid shows) */
+            text_cat(t, TAG[sl_drum(sl)]);   /* (UPSTREAM: the letters alone, the length the grid shows) */
         cv_text(SQ_X - 3 - text_w(&FONT_XS, t), y + (ch - 8) / 2, &FONT_XS, t, picked ? C_WHITE : brk ? C_GRAY :
                 !SL_BAR[sl] ? DR_COL[sl_drum(sl) % 4u] : (uint16_t)((DR_COL[sl_drum(sl) % 4u] >> 1) & 0x7BEFu));   /* (3 Dec
-                                          * 2026, FLEXOR: FULL in the drums' colours, as BAR and LANE) */
+                                          * 2026, UPSTREAM: FULL in the drums' colours, as BAR and LANE) */
         for (i = 0; i < 16u; i++) {
             int32_t x = SQ_X + (int32_t)(i * (240u - SQ_X) / 16u), w = SQ_X + (int32_t)((i + 1u) * (240u - SQ_X) / 16u) - x - 2;
             uint16_t c;
@@ -1227,7 +1218,7 @@ static void seq_picture(const brk_status_t *st, int32_t top)
             }
             c = at == (int32_t)i ? C_WHITE : m >> i & 1u ? DR_COL[sl_drum(sl) % 4u] : (i & 3u) ? C_BLOCK : C_LINE;
             cv_rect(x, y, w, ch, c);
-            if (m >> i & 1u && ch > 4) { /* (LOAF BREAKER: the step's own: its HITS split it, a CHANCE dims its
+            if (m >> i & 1u && ch > 4) { /* (UPSTREAM: the step's own: its HITS split it, a CHANCE dims its
                                           * lower half, a NUDGE marks how late) */
                 uint32_t sb = *stepb(set.pattern, sl_drum(sl), SL_BAR[sl % NSEQL] * 16u + i), hn = (sb & 3u) + 1u, j;
                 for (j = 1; j < hn; j++)
@@ -1247,10 +1238,8 @@ static void seq_picture(const brk_status_t *st, int32_t top)
                 cv_rect(x + 1, y, w - 2, 2, C_WHITE);
         }
         if (!brk && r + 1u < n && row[r + 1u] >= SL_KICK && sl_drum(row[r + 1u]) != sl_drum(sl) && pitch - ch >= 2) {
-            /* (3 Dec 2026, FLEXOR: "délimiter les drums entre elles (une barre horizontale de deux lignes de pixels, la
-             * ligne du haut avec la couleur du drum du haut, et la ligne du bas avec la couleur du drum du bas") */
-            cv_rect(SQ_X, y + ch, 240 - SQ_X - 2, 1, DR_COL[sl_drum(sl) % 4u]);   /* (FLEXOR: "être de la taille des 16
-                                          * steps du séquenceur suffit") */
+            /* (3 Dec 2026) */
+            cv_rect(SQ_X, y + ch, 240 - SQ_X - 2, 1, DR_COL[sl_drum(sl) % 4u]);   /* */
             cv_rect(SQ_X, y + ch + 1, 240 - SQ_X - 2, 1, DR_COL[sl_drum(row[r + 1u]) % 4u]);
         } else if (picked && !brk && pitch - ch >= 2)   /* the lane the keys edit: a line under it */
             cv_rect(SQ_X, y + ch, 240 - SQ_X - 2, 1, C_WHITE);
@@ -1279,9 +1268,7 @@ static void sv_numbers(int32_t y, const brk_status_t *st, int32_t at)   /* the k
             cv_rect(sv_x(i), y + 11, sv_w(i), 1, C_HI);
     }
 }
-/* (18 Dec 2026, FLEXOR: "un onglet pour créer les patterns des kick white keys, ça sera la deuxième page d'onglets de
- * SEQ ... modifier les patterns des 15 white keys + le play kick et choisir parmi 4 banques modifiables + celle de
- * base"; the keys' own rhythms EXPERT only): SEQ's page 2, KICK KEYS (ui.seqv SV_KK; SEQ again on SEQ, EXPERT).
+/* (18 Dec 2026; the keys' own rhythms EXPERT only): SEQ's page 2, KICK KEYS (ui.seqv SV_KK; SEQ again on SEQ, EXPERT).
  * ALGORITHM or SELECT the key edited (ui.kk_edit, 1-15 and 16 the kick once), the white keys its 16 steps (a bank's;
  * BASE is the built-in one, read only), K1 BANK (the one HOME › KICKS plays: BASE, BANK 1-4; kx2.kkb_sel), keys 1-15:
  * K2 GRID (1/16, or 1/8T: TRI's roll), K3 SHIFT (the steps round), K4 RESET (five detents right within 2 s: as BASE's;
@@ -1533,7 +1520,7 @@ static void sv_cell(uint32_t d, uint32_t pi, uint32_t ks, int32_t x, int32_t y, 
             }
         }
     }
-    if (!on && !dim) {                   /* (8 Dec 2026, FLEXOR: a step off shows what it holds, dimmed: its NOTE's
+    if (!on && !dim) {                   /* (8 Dec 2026, UPSTREAM: a step off shows what it holds, dimmed: its NOTE's
                                           * number, its HITS, COND, NUDGE, OH, where they differ from the start) */
         uint32_t sb = *stepb(pi, d, ks), hn = (sb & 3u) + 1u, cd = sb >> 2 & 7u, j;
         uint16_t dc = sv_dim(col);
@@ -1616,7 +1603,7 @@ static void sv_bar_picture(const brk_status_t *st, int32_t top)   /* BAR: one ba
         if (i == pb)                     /* (the bar playing: a white line under it) */
             cv_rect(bx + 3, 19, 50, 2, C_WHITE);
     }
-    if (!LB_NOBRK)                       /* (LOAF KICKER: no break row) */
+    if (!LB_NOBRK)                       /* (KICKER: no break row) */
         sv_brk_row(st, b & 1u, 23, 16, b < 2u);
     for (d = DR_UI0; d < NDR_UI; d++) {       /* the drums: this bar, large */
         int32_t y = 43 + (int32_t)(d - DR_UI0) * 26, ch = 23;
@@ -1666,8 +1653,7 @@ static void sv_lane_picture(const brk_status_t *st, int32_t top)   /* LANE: one 
         for (i = 0; i < 16u; i++) {
             uint32_t ks = pb * 16u + i, sb = *stepb(set.pattern, d, ks), on = mp >> i & 1u;
             int32_t x = sv_x(i), w = sv_w(i), h = 0;
-            uint16_t dc = on ? DR_COL[d] : sv_dim(DR_COL[d]), wc = on ? C_WHITE : C_GRAY;   /* (8 Dec 2026, FLEXOR:
-                                          * "qu'on voit les notes qu'on a posées même s'il n'y a pas de step dessus": a
+            uint16_t dc = on ? DR_COL[d] : sv_dim(DR_COL[d]), wc = on ? C_WHITE : C_GRAY;   /* (8 Dec 2026: a
                                           * step off shows what it holds, dimmed; only what differs from the start) */
             cv_rect(x, y, w, ch, (i & 3u) ? C_BLOCK : C_LINE);
             if (!on && (r == 0u ? !(sb & 3u) : r == 1u ? !(sb >> 2 & 7u) : r == 2u ? !(sb >> 5) :
@@ -1752,7 +1738,7 @@ static void sv_step_picture(const brk_status_t *st, int32_t top)   /* STEP: the 
             }
         }
         for (i = 0; i < 16u; i++) {      /* (a step with a ROLL: a dot at its foot; its rate: the outline on it, K3,
-                                          * FLEXOR: "un petit point visible ... pour vérifier, passer dessus") */
+                                          * ) */
             uint32_t k = h * 16u + i;
             int now = st->playing && st->step == (int32_t)k;
             if (k < n && p->st[k][0] >= 2u && sroll_of(set.pattern, k)) {

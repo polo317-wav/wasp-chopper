@@ -1,8 +1,8 @@
-# LOAF BREAKER (28 Nov 2026, 0.9.97, FLEXOR: "pouvoir choisir entre OH et HH"): each hat step closed (HH) or open (OH):
+# UPSTREAM (28 Nov 2026, 0.9.97): each hat step closed (HH) or open (OH):
 # a hat step held on SEQ, K1 HH / OH (right open, left closed); an open step drawn hollow; the hat open is the hat's
 # sound with its own decay and level (the hat's page, SPACE: K1 OH DECAY, K2 OH LEVEL); the next hat hit, open or
 # closed, chokes it (one voice, as a 909's). MIDI note 46 plays it.
-#   app/build/host/loaf-breaker_host tests/scenarios/hatopen.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/hatopen.txt app/build/scenarios
 wait 4200
 expect hopen 0
 expect ohd 68

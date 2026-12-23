@@ -14,14 +14,14 @@ wsrc = json.loads(m.group(1))
 for part in ('midi_worklet.js', 'data_worklet.js'):
     wsrc += '\n' + open('/home/claude/fm1base/web/emu/parts/' + part).read()
 lines[i[0]] = 'const WORKLET_SRC = ' + json.dumps(wsrc) + ';'
-# 2. the modified LOAF BREAKER
-j = [k for k, l in enumerate(lines) if l.startswith('const WASM_LOAF_B64 = "')]
+# 2. the firmware
+j = [k for k, l in enumerate(lines) if l.startswith('const WASM_FW_B64 = "')]
 assert len(j) == 1
-lines[j[0]] = 'const WASM_LOAF_B64 = "' + base64.b64encode(open('/home/claude/wasp-soundsystem-choppah-1/firmware/app/build/emu/app.wasm', 'rb').read()).decode() + '";'
-lines[j[0] - 1] = ('// LOAF BREAKER VOX: LOAF BREAKER 0.9.137 by FLEXOR (MPL-2.0, source: https://github.com/FLEXOR-R/loaf-breaker), built on CHOPPAH\n'
+lines[j[0]] = 'const WASM_FW_B64 = "' + base64.b64encode(open('/home/claude/wasp-soundsystem-choppah-1/firmware/app/build/emu/app.wasm', 'rb').read()).decode() + '";'
+lines[j[0] - 1] = ('// WASP CHOPPER, based on LOAF BREAKER 0.9.137 by FLEXOR (MPL-2.0, source: https://github.com/FLEXOR-R/loaf-breaker), built on CHOPPAH\n'
                    '// and fm1-base, modified: a slot\'s BANK_VOICE (rsv bit 2) plays at its own pitch (dsp brk.c brk_tempo_k); emulator parts midi, data')
 out = '\n'.join(lines)
-# 3. the firmware: LOAF BREAKER VOX by default
+# 3. its name
 out = once(out, 'loaf: { name: "LOAF BREAKER", store: "loafbreaker-emu-store",\n                            credit: "LOAF BREAKER 0.9.137 by FLEXOR, built on CHOPPAH. MPL-2.0, source on GitHub: FLEXOR-R/loaf-breaker." } };',
            'loaf: { name: "WASP CHOPPER", store: "loafbreaker-emu-store",\n                            credit: "von DJ Poloch 23 · basiert auf LOAF BREAKER 0.9.137 von FLEXOR, das auf CHOPPAH aufbaut (MPL-2.0, Quelle: github.com/FLEXOR-R/loaf-breaker)." } };')
 # (23 Dec 2026, DJ Poloch 23: WASP CHOPPER alone in the emulator, no list to pick from)
@@ -30,7 +30,7 @@ out = once(out, '{ basefw: { name: "BASEFW", store: "wasp-emu-store" },', '{')
 m = re.search(r'\{\n  const fw = document\.getElementById\("firmware"\);.*?\n\}\n', out, re.S); out = out.replace(m.group(0), '')
 m = re.search(r'// the buttons the drum firmware leaves unused.*?\n\}\n', out, re.S); out = out.replace(m.group(0), '')
 m = re.search(r'const WASM_B64 = "[^"]*";', out); out = out.replace(m.group(0), '')
-out = once(out, 'atob(FIRMWARE === "loaf" ? WASM_LOAF_B64 : WASM_B64)', 'atob(WASM_LOAF_B64)')
+out = once(out, 'atob(FIRMWARE === "loaf" ? WASM_FW_B64 : WASM_B64)', 'atob(WASM_FW_B64)')
 out = once(out, '# BASEFW emulator session', '# WASP CHOPPER emulator session')
 out = once(out, '  <h1>BASEFW</h1>', '  <h1>WASP CHOPPER</h1>')
 m = re.search(r'<meta name="description" content="[^"]*">', out); out = out.replace(m.group(0), '<meta name="description" content="WASP CHOPPER von DJ Poloch 23: Firmware für das M-VAVE FM-1. Im Browser ausprobieren, eigene Vocals choppen, aufs Gerät spielen.">')
@@ -99,7 +99,7 @@ def _data(f, mime):
 _sec = open(B + 'wasp_sections.html').read()
 for k, f, m in (('ART', 'assets/graffiti.webp', 'image/webp'), ('LOGO', 'assets/shot_logo.png', 'image/png'),
                 ('PERFORM', 'assets/shot_perform.png', 'image/png'), ('VOICE', 'assets/shot_voice.png', 'image/png'),
-                ('HOT', 'assets/shot_hot.png', 'image/png'), ('VFX', 'assets/shot_voicefx.png', 'image/png')):
+                ('HOT', 'assets/shot_hot.png', 'image/png'), ('VFX', 'assets/shot_voicefx.png', 'image/png'), ('WASPS', 'assets/shot_wasps.png', 'image/png')):
     _sec = _sec.replace('{{' + k + '}}', _data(f, m))
 _sec = _sec.replace('{{FLASHER}}', _h.escape(open(B + 'flasher.html').read(), quote=True))
 for k, f in FONTS: out = once(out, '{{' + k + '}}', _data(f, 'font/woff2'))
@@ -134,13 +134,13 @@ def _cut_const(src, name, file):
     m = re.search(r'const ' + name + r' = "([A-Za-z0-9+/=]*)";', src)
     open(SITE + 'fw/' + file, 'wb').write(base64.b64decode(m.group(1)))
     return src[:m.start()] + 'const ' + name + ' = "";' + src[m.end():]
-site = _cut_const(site, 'WASM_LOAF_B64', 'wasp.wasm')
-site = once(site, 'function wasmBytes() { const b = atob(WASM_LOAF_B64), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }',
+site = _cut_const(site, 'WASM_FW_B64', 'wasp.wasm')
+site = once(site, 'function wasmBytes() { const b = atob(WASM_FW_B64), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }',
             'async function wasmBytes() { const f = "fw/wasp.wasm", r = await fetch(f); if (!r.ok) throw new Error(f + ": HTTP " + r.status); return await r.arrayBuffer(); }')
 site = once(site, '    const wasm = wasmBytes();', '    const wasm = await wasmBytes();')
 for k, f, m in (('LOGO', 'assets/shot_logo.png', 'image/png'), ('PERFORM', 'assets/shot_perform.png', 'image/png'),
                 ('VOICE', 'assets/shot_voice.png', 'image/png'), ('HOT', 'assets/shot_hot.png', 'image/png'),
-                ('VFX', 'assets/shot_voicefx.png', 'image/png')):
+                ('VFX', 'assets/shot_voicefx.png', 'image/png'), ('WASPS', 'assets/shot_wasps.png', 'image/png')):
     name = os.path.basename(f)
     shutil.copy(B + f, SITE + 'media/' + name)
     site = site.replace(_data(f, m), 'media/' + name)

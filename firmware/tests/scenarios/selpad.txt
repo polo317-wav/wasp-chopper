@@ -1,6 +1,6 @@
-# LOAF BREAKER (0.9.57, FLEXOR): SEL held or locked and a black key held: the key's own knobs win, on the foot and on
+# UPSTREAM (0.9.57, UPSTREAM): SEL held or locked and a black key held: the key's own knobs win, on the foot and on
 # K1-K4 (here R8's RATE), not SEL + K1-K4's functions (K1 DRIVE); the key let go, SEL + K1 is DRIVE again.
-#   app/build/host/loaf-breaker_host tests/scenarios/selpad.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/selpad.txt app/build/scenarios
 wait 4200
 tap PLAY
 wait 500

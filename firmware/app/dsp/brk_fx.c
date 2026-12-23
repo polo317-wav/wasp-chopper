@@ -27,8 +27,8 @@ static volatile brk_fx_t p_fx;
 static brk_fx_t fx;                      /* the render's copy */
 static float lim_gain = 1.0f, dj_s;      /* the limiter; the DJ filter's smoothed position */
 static svf_t dj_b, dj_e, dj_v;           /* the DJ filter: on the break, its echo throw, its reverb throw */
-static svf_t dj_k;                       /* GLOUPI BREAKS: HOME's DJ filter, on the kick (brk_fx_kick_dj) */
-static svf_t dj_p;                       /* LOAF BREAKER: the same on the snare, the hat and the clap */
+static svf_t dj_k;                       /* UPSTREAM: HOME's DJ filter, on the kick (brk_fx_kick_dj) */
+static svf_t dj_p;                       /* UPSTREAM: the same on the snare, the hat and the clap */
 static svf_t dj_d;                       /* (0.9.26: the FILTER pad's throw on the drums, its THRU DRUMS or BOTH) */
 static float dj_b1, dj_e1, dj_v1, dj_d1;   /* (0.9.97: the break filter SOFT, one pole each) */
 static volatile uint8_t p_bft, p_reso;   /* (0.9.97: MIX › FILTERS: the break filter's kind, RESO 0..100) */
@@ -50,12 +50,12 @@ BRK_COLD float brk_fx_brk_hz(float pos, uint32_t t)
 static volatile uint32_t p_fthru;        /* (its THRU: 0 BREAK, 1 DRUMS, 2 BOTH) */
 void brk_fx_flt_thru(uint32_t m) { p_fthru = m <= 2u ? m : 0u; }
 static volatile uint32_t p_late;         /* (0.9.31: the limiter left to brk_fx_add_dry, after the ARP's overlays and the
-                                          * kick joining: the kick limited with the rest as ever, FLEXOR) */
+                                          * kick joining: the kick limited with the rest as ever, UPSTREAM) */
 void brk_fx_late_limit(uint32_t on) { p_late = on; }
-static volatile uint32_t p_tail;         /* LOAF BREAKER (0.9.58): KILL BREAK's tail ringing: the plate after the chain
+static volatile uint32_t p_tail;         /* UPSTREAM (0.9.58): KILL BREAK's tail ringing: the plate after the chain
                                           * when no REVERB in it has it, fed by the throws into the reverb */
 void brk_fx_tail(uint32_t on) { p_tail = on; }
-static volatile uint32_t p_kecho;        /* LOAF BREAKER (0.9.60): KILL BREAK's echo ringing: 1 + its time (DUB's 1/8 3/16
+static volatile uint32_t p_kecho;        /* UPSTREAM (0.9.60): KILL BREAK's echo ringing: 1 + its time (DUB's 1/8 3/16
                                           * 1/4 3/8), the delay after the chain set for it while the DUB pad isn't held */
 void brk_fx_kill_echo(uint32_t t) { p_kecho = t; }
 static float djk_s;                      /* its smoothed position */
@@ -87,7 +87,7 @@ typedef struct {
     svf_t eq[3][2];                      /* EQ: low, mid, high, left and right; TAPE: eq[0] its head bump;
                                           * MULTIBAND: eq[0] the high band's split (f: the low's) */
     float mb_env[3], mb_g[3], mb_gd[3];  /* MULTIBAND: each band's level followed, its gain, the gain's step */
-    uint32_t mb_n;                       /* (LOAF BREAKER, 0.219: its gains worked out every 16th sample, each a ramp to
+    uint32_t mb_n;                       /* (UPSTREAM, 0.219: its gains worked out every 16th sample, each a ramp to
                                           * the next: a quarter of the work, no step heard) */
     float hp[2];                         /* the extras' own: DRIVE's low cut (lp-subtracted), PUNCH's side-chain */
     uint32_t rng;                        /* CRUNCH's dither, TAPE's hiss */
@@ -179,7 +179,7 @@ BRK_COLD void brk_fx_meter(uint32_t slot, brk_fx_meter_t *m)
 /* ------------------------------------------------------------------- reverb --- */
 /* a plate after Jon Dattorro, "Effect Design, Part 1" (JAES 45/9, 1997): a pre-delay, four input diffusers, then a
  * tank of two cross-fed halves (a modulated allpass, a delay, damping, an allpass, a delay each) read at fourteen taps
- * for left and right. It runs at 11.025 kHz (0.9.99, FLEXOR: 22.05 kHz before, every other sample, 36 KB of RAM;
+ * for left and right. It runs at 11.025 kHz (0.9.99, UPSTREAM: 22.05 kHz before, every other sample, 36 KB of RAM;
  * now every fourth, the same plate in time and size, 18 KB of RAM back and half the CPU, a little darker over ~5 kHz)
  * on 16-bit lines, its lengths Dattorro's at 29.76 kHz scaled. One in the chain: the first REVERB slot has it */
 #define RV_SR 11025u
@@ -333,7 +333,7 @@ const char *const BRK_DUB_DIV_NAME[BRK_DUB_DIVS] = {"1/8", "3/16", "1/4", "3/8"}
 static const uint8_t DUB_DIV_DLY[BRK_DUB_DIVS] = {1u, 2u, 3u, 4u};   /* the DUB pad's times among the delay's */
 static int16_t *dub_buf;
 static uint32_t dub_n, dub_w;            /* (dub_n: frames of two) */
-static uint32_t dub_idle;                /* (LOAF BREAKER: samples with nothing in or out of it) */
+static uint32_t dub_idle;                /* (UPSTREAM: samples with nothing in or out of it) */
 static float dub_send;                   /* the DUB pad's throw, eased */
 static struct {
     float lp_l, lp_r, y_l, y_r, yo_l, yo_r, in_prev, time_s, lcz, duck;
@@ -515,13 +515,13 @@ BRK_COLD void brk_fx_delay_buffer(int16_t *buf, uint32_t n)
 void brk_fx_tempo(float bpm) { p_bpm = brk_clampf(bpm, 40.0f, 300.0f); }
 float brk_fx_dj_now(void) { return dj_s; }
 
-/* LOAF BREAKER: xl, xr added after everything (the chain, the limiter, the overlays), softly held under full scale
+/* UPSTREAM: xl, xr added after everything (the chain, the limiter, the overlays), softly held under full scale
  * as the limiter's knee holds the rest (the ARP key's THRU: the part kept out of the overlays, or the one alone in
  * them) */
 BRK_COLD void brk_fx_add_dry(float *l, float *r, const float *xl, const float *xr, uint32_t n)
 {
     uint32_t i;
-    for (i = 0; i < n; i++) {            /* (0.9.31, FLEXOR: then the chain's limiter on it all, as the kick always had:
+    for (i = 0; i < n; i++) {            /* (0.9.31, UPSTREAM: then the chain's limiter on it all, as the kick always had:
                                           * added after it, only the soft clip, it came out louder and fatter) */
         float a = l[i] + xl[i], b = r[i] + xr[i], fa = brk_fabsf(a), fb = brk_fabsf(b), pk = fa > fb ? fa : fb;
         float want = pk * lim_gain > 0.95f ? 0.95f / pk : 1.0f;
@@ -531,7 +531,7 @@ BRK_COLD void brk_fx_add_dry(float *l, float *r, const float *xl, const float *x
     }
 }
 
-/* GLOUPI BREAKS: a DJ filter of its own on the kick (HOME's KICK FLT, pos -1..1), in place (the render's kick, before
+/* UPSTREAM: a DJ filter of its own on the kick (HOME's KICK FLT, pos -1..1), in place (the render's kick, before
  * the snare and the hat join it): left low-pass, right high-pass, as the break's */
 static volatile uint8_t p_dft;           /* (0.9.67) the drums' filter's kind, BRK_DFT_* */
 static float dj_k1, dj_p1;               /* (SOFT: its one pole, the kick's, the other drums') */
@@ -548,12 +548,12 @@ BRK_COLD float brk_fx_drum_hz(float pos, uint32_t t)
 }
 BRK_COLD void brk_fx_drums_dj(float *x, float *y, uint32_t n, float pos)
 {
-    float d = brk_clampf(pos, -1.0f, 1.0f), w, lp, h, a, hz;   /* (LOAF BREAKER: above 0 its high-pass, below its
+    float d = brk_clampf(pos, -1.0f, 1.0f), w, lp, h, a, hz;   /* (UPSTREAM: above 0 its high-pass, below its
                                           * low-pass) */
     svf_c c;
     uint32_t i, t = p_dft;
     int hp;
-    djk_s += (d - djk_s) * 0.07f;      /* (0.9.92, FLEXOR: "plus doux ... adapté au live": ~80 ms, a detent a glide;
+    djk_s += (d - djk_s) * 0.07f;      /* (0.9.92: ~80 ms, a detent a glide;
                                           * 0.3 (~17 ms) before: each step heard) */
     a = brk_absf(djk_s);
     if (a < 0.01f) {
@@ -585,7 +585,7 @@ BRK_COLD void brk_fx_drums_dj(float *x, float *y, uint32_t n, float pos)
             h = svf_run(&dj_k, &c, x[i], &lp);
             x[i] += ((hp ? h : lp) - x[i]) * w;
         }
-        if (y) {                         /* (LOAF BREAKER: the rest of the drums, their own state) */
+        if (y) {                         /* (UPSTREAM: the rest of the drums, their own state) */
             h = svf_run(&dj_p, &c, y[i], &lp);
             y[i] += ((hp ? h : lp) - y[i]) * w;
         }
@@ -654,11 +654,11 @@ BRK_INL float eq_run(svf_t *s, const svf_c *c, const float *m, float x)
     return m[0] * x + m[1] * v1 + m[2] * v2;
 }
 
-/* LOAF BREAKER: HOME's KICK EQ, the FX chain's EQ on the kick alone: the same three bands and level, mapped the same
+/* UPSTREAM: HOME's KICK EQ, the FX chain's EQ on the kick alone: the same three bands and level, mapped the same
  * (p: LOW, MID, HIGH, the mid's FREQ; then the low's freq, the mid's Q, the high's freq, LEVEL; 0..1, 0.5 flat) */
 static volatile float p_keq[8] = {0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f};
 static svf_t keq_s[3];
-static volatile float p_kq[2] = {0.707f, 0.707f};   /* (2 Dec 2026, FLEXOR: the KICK EQ's bands each with its own Q:
+static volatile float p_kq[2] = {0.707f, 0.707f};   /* (2 Dec 2026, UPSTREAM: the KICK EQ's bands each with its own Q:
                                           * the LOW and HIGH shelves', 0.707 as they always were) */
 BRK_COLD void brk_fx_set_kick_eq_q(int32_t lo, int32_t hi)
 {
@@ -768,7 +768,7 @@ void brk_fx_set_mbc(uint32_t slot, const brk_mbc_t *m)
     if (slot < BRK_FX_ALL)
         *(brk_mbc_t *)&p_mbc[slot] = *m;   /* (whole, as brk_fx_set: the render copies it per block) */
 }
-/* LOAF BREAKER: KICK FX, its two slots as set and the render's copy; slot k's settings (k: the chain's 0..3, the
+/* UPSTREAM: KICK FX, its two slots as set and the render's copy; slot k's settings (k: the chain's 0..3, the
  * kick's 4, 5) */
 static volatile brk_fxslot_t p_kfx[BRK_KFX_SLOTS];
 static brk_fxslot_t kfx[BRK_KFX_SLOTS];
@@ -807,7 +807,7 @@ BRK_COLD static void mod_block(uint32_t k, uint32_t n, const float *x)
     md[k].in = md[k].pk_in > md[k].in * 0.94f ? md[k].pk_in : md[k].in * 0.94f;
     md[k].out = md[k].pk_out > md[k].out * 0.94f ? md[k].pk_out : md[k].out * 0.94f;
     md[k].pk_in = md[k].pk_out = 0.0f;
-    for (i = 0; i < 4u; i++)             /* (0.9.92, FLEXOR: "plus doux ... adapté au live") its knobs and MIX (p[3]:
+    for (i = 0; i < 4u; i++)             /* (0.9.92) its knobs and MIX (p[3]:
                                           * mix follows p[] in brk_fxslot_t) glide (~35 ms), before the MOD (as fast as
                                           * ever); a new effect takes them as set */
         pm[i] = ps_s[k][i] = ps_t[k] != f->type ? pm[i] : glide(ps_s[k][i], pm[i], 0.15f);
@@ -833,7 +833,7 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
     float x3 = brk_clampf(x[3], 0.0f, 1.0f);
     uint32_t t = f->type < BRK_NFXT ? f->type : FXT_EMPTY;
     if (k >= BRK_FX_SLOTS && (t == FXT_REVERB || t == FXT_DELAY))
-        t = FXT_EMPTY;                   /* (LOAF BREAKER: KICK FX has no reverb or delay of its own) */
+        t = FXT_EMPTY;                   /* (UPSTREAM: KICK FX has no reverb or delay of its own) */
     if (s->type != t) {                  /* a new effect here: its state from nothing */
         uint8_t *z = (uint8_t *)s;
         uint32_t i;
@@ -842,7 +842,7 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
         s->type = (uint8_t)t;
         s->hz_s = 30.0f * c_exp2(p0 * 9.06f);
         s->gr = 1.0f;
-        s->mb_g[0] = s->mb_g[1] = s->mb_g[2] = 1.0f;   /* (LOAF BREAKER: MULTIBAND's gains ramp from untouched) */
+        s->mb_g[0] = s->mb_g[1] = s->mb_g[2] = 1.0f;   /* (UPSTREAM: MULTIBAND's gains ramp from untouched) */
         if (t == FXT_REVERB)
             rv_clear();                  /* a reverb put in: its tail from silence */
     }
@@ -1009,7 +1009,7 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
     }
 }
 
-/* LOAF BREAKER (0.9.26): mono, the two sides still the same (the chain's input and the kick are mono, until an effect
+/* UPSTREAM (0.9.26): mono, the two sides still the same (the chain's input and the kick are mono, until an effect
  * that makes them differ): EQ, MB COMP, DRIVE and CLIP work out the left alone, the right's state its copy (the same
  * sums, the same sound, half the work) */
 #define FX_STEREO (1u << FXT_FILTER | 1u << FXT_FLANGER | 1u << FXT_RING | 1u << FXT_TREMOLO | 1u << FXT_REVERB | \
@@ -1363,7 +1363,7 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
             if (!q->kick) {
                 dub_send += ((q->dub_on ? 1.0f : 0.0f) - dub_send) * 0.002f;
                 if (!q->dub_on && dub_send < 1e-4f)
-                    dub_send = 0.0f;     /* (LOAF BREAKER: let go: nothing sent, the delay may rest) */
+                    dub_send = 0.0f;     /* (UPSTREAM: let go: nothing sent, the delay may rest) */
                 b[j].t = x * dub_send + ec;   /* this sample's throws into the delay and the reverb */
                 b[j].v = vb;
             } else {
@@ -1371,7 +1371,7 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
             }
         }
         mono = 1u;
-        for (k = q->k0; k < q->k1; k++)  /* the chain, slot by slot (LOAF BREAKER: or the kick's) */
+        for (k = q->k0; k < q->k1; k++)  /* the chain, slot by slot (UPSTREAM: or the kick's) */
             if (sc[k].on) {
                 uint32_t t = sc[k].type, trk = md[k].track;
                 if (trk)                 /* (its peaks: the screen's slot, every 4th sample: i0 a multiple of 4) */
@@ -1406,7 +1406,7 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
                 xr += dv;
             }
             if (dub_n && !dl_taken && (thr != 0.0f || dub_idle < 4u * dub_n)) {   /* the delay after the chain: the
-                                          * throws in, the echoes at the pad's mix (LOAF BREAKER, 0.226: at rest once
+                                          * throws in, the echoes at the pad's mix (UPSTREAM, 0.226: at rest once
                                           * nothing has gone in or come out for twice its line) */
                 float el, er;
                 dl_run(&q->dub_c, thr, &el, &er);
@@ -1478,7 +1478,7 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
         mod_block(k, n, xx.x);
         slot_block(k, xx.x);
     }
-    if (shed_hit && shed_age >= 32u) {   /* LOAF BREAKER (0.219): a block alone over 90 % (a cache miss, a kick's
+    if (shed_hit && shed_age >= 32u) {   /* UPSTREAM (0.219): a block alone over 90 % (a cache miss, a kick's
                                           * start) sheds nothing: remembered, the next within 32 blocks (0.19 s) does */
         shed_age = 0u;
         shed_hit = 0u;
@@ -1500,8 +1500,7 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
             sc[k].on = 0u;
             i--;
         }
-    shed_k = i;                          /* (9 Dec 2026, FLEXOR: "je mets quand même beaucoup d'effets sur le kick ... le
-                                          * cœur de ce que j'utilise": the kick's own slots only once the chain has
+    shed_k = i;                          /* (9 Dec 2026: the kick's own slots only once the chain has
                                           * none left on to give) */
     {
         fx_q_t q;
@@ -1530,8 +1529,8 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
     }
 }
 
-/* LOAF BREAKER: KICK FX on the kick (in place), its slots' settings once a block; while the chain sheds slots (the
- * render over), the kick's go last (9 Dec 2026, FLEXOR; first until then): FX2, then FX1, only once every slot of the
+/* UPSTREAM: KICK FX on the kick (in place), its slots' settings once a block; while the chain sheds slots (the
+ * render over), the kick's go last (9 Dec 2026, UPSTREAM; first until then): FX2, then FX1, only once every slot of the
  * chain is off */
 void brk_fx_kick(float *x, uint32_t n)
 {

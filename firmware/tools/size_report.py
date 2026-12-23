@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""LOAF BREAKER: what takes the room in the firmware, from the linked ELF's section headers and symbol table.
+"""WASP CHOPPER: what takes the room in the firmware, from the linked ELF's section headers and symbol table.
 
   tools/size_report.py SECTIONS.txt SYMBOLS.txt [IMAGE_BYTES]
-    SECTIONS.txt: objdump -h loaf-breaker.elf    SYMBOLS.txt: objdump -t loaf-breaker.elf
+    SECTIONS.txt: objdump -h wasp-chopper.elf    SYMBOLS.txt: objdump -t wasp-chopper.elf
 
 Prints the sections, the symbols by family (the break bank, pictures, fonts, the engine, the screens, the platform,
 Bluetooth...) and the biggest symbols. Symbol sizes are what the linker placed: code and constant data in flash; the
@@ -16,7 +16,7 @@ from collections import defaultdict
 
 FAMILIES = [   # (family, regex on the symbol's name), first match wins
     ("breaks (the bank)", r"^CH_BANK$|bank_data"),
-    ("pictures (splash, title, LOAF LORD)", r"^(SPLASH|TITLE|EGG|LOGO)_"),
+    ("pictures (splash, title, WASP)", r"^(SPLASH|TITLE|EGG|LOGO)_"),
     ("fonts", r"(?i)font|glyph|barlow"),
     ("words (the screens' text tables)", r"(?i)^words?_|_words$|^WORD"),
     ("Bluetooth (MIDI, audio)", r"(?i)ble|bt_|bta|a2dp|sbc|l2cap|att_|gatt|smp_|hci|rfcomm|avdtp|sdp"),

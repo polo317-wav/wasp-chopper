@@ -1,6 +1,6 @@
-# LOAF BREAKER (0.9.22, FLEXOR): BEGINNER's SONG whole, as EXPERT's: on TRACKS K2 puts a pattern in (0.9.80: no white keys on SONG),
+# UPSTREAM (0.9.22, UPSTREAM): BEGINNER's SONG whole, as EXPERT's: on TRACKS K2 puts a pattern in (0.9.80: no white keys on SONG),
 # ALGORITHM moves along the items (no EXPERT MODE), K1 the item's kick and K4 its break answer.
-#   app/build/host/loaf-breaker_host tests/scenarios/trknovice.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/trknovice.txt app/build/scenarios
 wait 4200
 tap GLO
 wait 150

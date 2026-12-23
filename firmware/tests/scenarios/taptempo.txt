@@ -1,7 +1,7 @@
-# LOAF BREAKER (0.9.81, FLEXOR, from a player's request: CHOPPAH's fine tempo and tap tempo): SYSTEM › MIDI K4 TEMPO,
+# UPSTREAM (0.9.81, UPSTREAM, from a player's request: CHOPPAH's fine tempo and tap tempo): SYSTEM › MIDI K4 TEMPO,
 # 0.1 BPM a detent (SELECT stays 1 BPM); on that page any white key is a tap: from the second, the mean of the last
 # four gaps; 2 s without one starts a new count. The keys don't play slices there.
-#   app/build/host/loaf-breaker_host tests/scenarios/taptempo.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/taptempo.txt app/build/scenarios
 wait 4200
 expect tempo10 1700
 tap GLO

@@ -18,7 +18,7 @@
 #else
 #define BRK_RAM __attribute__((noinline))
 #endif
-/* (LOAF BREAKER 0.9.71, for the RAM) a big line in the FM-1's pool (fm1-base's .pool: zeroed at start, SRAM as the
+/* (UPSTREAM 0.9.71, for the RAM) a big line in the FM-1's pool (fm1-base's .pool: zeroed at start, SRAM as the
  * RAM), not its 96 KB of RAM; elsewhere nothing */
 #if defined(__PI32V2__)
 #define BRK_POOL __attribute__((section(".pool")))

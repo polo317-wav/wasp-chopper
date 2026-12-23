@@ -1,8 +1,7 @@
-# LOAF BREAKER (29 Nov 2026, FLEXOR: "des effets ou des schémas de breaks tout droits venus du breakcore"): HOME › SHRED
+# UPSTREAM (29 Nov 2026): HOME › SHRED
 # (the code's BRKCORE), the CHAOS page's third part: K1 MOVE (eight, at a bar's end), K2 EVERY (BY KEY, 1-16 BARS,
-# RANDOM; the SHR black key fires it). Its schemes are POLY's presets since 1 Dec 2026 (FLEXOR: "que la fonction schemes
-# soit retirée et adaptée au séquenceur plutôt qu'il y ait deux schemes"). bcmove: K1; bcmv: a move playing.
-#   app/build/host/loaf-breaker_host tests/scenarios/brkcore.txt app/build/scenarios
+# RANDOM; the SHR black key fires it). Its schemes are POLY's presets since 1 Dec 2026. bcmove: K1; bcmv: a move playing.
+#   app/build/host/wasp-chopper_host tests/scenarios/brkcore.txt app/build/scenarios
 wait 4200
 tap HOME
 wait 150
@@ -34,7 +33,7 @@ expect bcmv 0
 wait 1600
 tap PLAY
 wait 300
-# PRESETS: the MOVE, as K1 (4 Dec 2026, FLEXOR; no PRINT any more: the schemes are BRK SEQ's)
+# PRESETS: the MOVE, as K1 (4 Dec 2026, UPSTREAM; no PRINT any more: the schemes are BRK SEQ's)
 turn PRESET 1 30
 wait 200
 expect bcmove 3
@@ -42,8 +41,7 @@ turn PRESET -1 30
 wait 200
 expect bcmove 2
 expect bcsch 0
-# EVERY OFF (5 Dec 2026, FLEXOR: "un paramètre OFF à every qui permette d'actionner la touche noire pour avoir accès aux
-# paramètres mais sans déclencher le move"): first in K2's list, before BY KEY; the SHR key then fires nothing
+# EVERY OFF (5 Dec 2026): first in K2's list, before BY KEY; the SHR key then fires nothing
 turn K2 -1 10
 wait 100
 expect bcev 0
@@ -57,7 +55,7 @@ shot brkcore_off.png
 turn K2 1 10
 wait 100
 expect bcev 0
-# LENGTH and WHERE (5 Dec 2026, FLEXOR: "ok pour lenght et where"): K3 the move AUTO / 1/4 / 1/2 / 1 BAR, K4 at the
+# LENGTH and WHERE (5 Dec 2026): K3 the move AUTO / 1/4 / 1/2 / 1 BAR, K4 at the
 # BAR END / BAR START / NEXT BEAT; EVERY 1 BAR, a whole bar from each bar's start: the move playing at once
 expect bclw 0
 turn K3 3 10

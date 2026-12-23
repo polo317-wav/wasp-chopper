@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0
- * WASP CHOPPER: a vocal sample made into a LOAF BREAKER break slot, cut into 16 slices at its syllables.
- * The bank functions (IMA ADPCM, the slot, the merge, the AT fix, 7-bit SysEx) are LOAF BREAKER's BREAKS page's
+ * WASP CHOPPER: a vocal sample made into a break slot, cut into 16 slices at its syllables.
+ * The bank functions (IMA ADPCM, the slot, the merge, the AT fix, 7-bit SysEx) are from LOAF BREAKER's BREAKS page by FLEXOR (MPL-2.0)
  * (app/site/breaks.html, FLEXOR, on CHOPPAH by Laurens Profittlich), as the FM-1 reads them (app/dsp/brk_bank.h).
  * A voice slot has rsv bit 2 (BANK_VOICE): the modified firmware plays it at its own pitch whatever the tempo. */
 const VOX = (() => {
@@ -279,7 +279,7 @@ const VOX = (() => {
     pts.push(len);
     return { pts, steps };
   }
-  /* ---------------------------------------------------------------- the bank (LOAF BREAKER's) */
+  /* ---------------------------------------------------------------- the bank */
   function adpcmEncode(x) {
     let pred = 0, idx = 0;
     const out = new Uint8Array((x.length + 1) >> 1);

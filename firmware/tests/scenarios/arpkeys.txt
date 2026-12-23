@@ -1,8 +1,8 @@
-# LOAF BREAKER (0.9.45, FLEXOR): every black key set to ARP is its own: its effect (ARP › BLACK KEYS K4, or K1 while
-# the key is held) and its LATCH (K4 held), several at once. Here key 1 made a second ARP beside FLEXOR LAYOUT's (key 7).
-#   app/build/host/loaf-breaker_host tests/scenarios/arpkeys.txt app/build/scenarios
+# UPSTREAM (0.9.45, UPSTREAM): every black key set to ARP is its own: its effect (ARP › BLACK KEYS K4, or K1 while
+# the key is held) and its LATCH (K4 held), several at once. Here key 1 made a second ARP beside UPSTREAM LAYOUT's (key 7).
+#   app/build/host/wasp-chopper_host tests/scenarios/arpkeys.txt app/build/scenarios
 wait 4200
-layout_0953   # (0.9.58: FLEXOR LAYOUT changed; this scenario was written on the one before, as CUSTOM)
+layout_0953   # (0.9.58: UPSTREAM LAYOUT changed; this scenario was written on the one before, as CUSTOM)
 expect bk_pre 2   # (0.9.58: the layout before, as CUSTOM)
 tap ARP
 wait 300
@@ -70,7 +70,7 @@ wait 100
 key b0 up
 wait 300
 expect arp_bits 0
-# back to FLEXOR LAYOUT
+# back to UPSTREAM LAYOUT
 tap ARP
 wait 200
 turn SELECT 1 10

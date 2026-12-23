@@ -1,8 +1,8 @@
-# LOAF BREAKER: the drums' big view. SEL + EDIT from the KICK menu: the DRUMS (the SNARE). EXPERT (29 Nov 2026, FLEXOR):
+# UPSTREAM: the drums' big view. SEL + EDIT from the KICK menu: the DRUMS (the SNARE). EXPERT (29 Nov 2026, UPSTREAM):
 # as the KICK menu, SELECT the drum's sections (the tabs at the top: the snare's PRESET SOUND SHAPE SPACE TONE CLAP GATE
 # MAKE, the hat's and the clap's PRESET SOUND SHAPE SPACE; the drums open on PRESET), not the drums nor the tempo; EDIT the next drum, the HAT, the CLAP, then
 # the KICK; SEL + EDIT from the CLAP: SOUNDS' BREAK, again: the KICK.
-#   app/build/host/loaf-breaker_host tests/scenarios/drumbig.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/drumbig.txt app/build/scenarios
 wait 4200
 tap EDIT
 wait 300

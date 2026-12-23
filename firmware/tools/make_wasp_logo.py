@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""WASP CHOPPER: DJ Poloch 23's own graffiti (art/wasp_chopper.jpg) as the start-up picture and, small: 16 colours of its own, both range coded as LOAF BREAKER's splash (make_egg.py --ac).
+"""WASP CHOPPER: DJ Poloch 23's own graffiti (art/wasp_chopper.jpg) as the start-up picture and, small: 16 colours of its own, both range coded as UPSTREAM's splash (make_egg.py --ac).
 
   python3 tools/make_wasp_logo.py art/wasp_chopper.jpg app/splash_data.h app/start_data.h [PREVIEW.png]"""
 import sys

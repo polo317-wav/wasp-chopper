@@ -1,6 +1,6 @@
-# LOAF BREAKER (0.9.55, FLEXOR): SONG › DROP K2 AFTER DROP: SAME (left of NEXT), the drop back into the pattern
+# UPSTREAM (0.9.55, UPSTREAM): SONG › DROP K2 AFTER DROP: SAME (left of NEXT), the drop back into the pattern
 # playing, from its start. Here BUILD NONE (the bar playing ends in the drop), P1 playing: P1 again after it.
-#   app/build/host/loaf-breaker_host tests/scenarios/dropsame.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/dropsame.txt app/build/scenarios
 wait 4200
 tap ENV
 wait 200

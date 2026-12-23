@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* LOAF BREAKER (15 Dec 2026, FLEXOR: "des micro coupures en utilisant les touches noires de rolls"): a roll key never cuts the break */
+/* UPSTREAM (15 Dec 2026): a roll key never cuts the break */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

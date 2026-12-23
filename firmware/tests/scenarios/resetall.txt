@@ -1,9 +1,9 @@
-# LOAF BREAKER (15 Dec 2026, the saves' sweep): RESET ALL clears what it had left behind, saved with the rest: every
+# UPSTREAM (15 Dec 2026, the saves' sweep): RESET ALL clears what it had left behind, saved with the rest: every
 # break's split DISPO, B LEVEL and CHANGE (kfxm.spd / spl / spc: a break change still went BY SPLIT with every split
 # off), each track item's break and kick (steps.tb / tk: track 1's P1 played the old break), the steps' own settings
 # (steps.b: a break step's ROLL, a drum step's HITS, COND, NUDGE, NOTE, HH / OH) and the drums' bars 3-4 of the groups
 # not in RAM (dx.b: P17's snare step 33 back when its lane went to 64 again).
-#   app/build/host/loaf-breaker_host tests/scenarios/resetall.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/resetall.txt app/build/scenarios
 wait 4200
 # HOME › SPLIT: ON, DISPO QUARTER; SPLIT+: B LEVEL 80 %, CHANGE BY SPLIT
 tap HOME

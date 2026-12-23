@@ -1,10 +1,9 @@
-# LOAF BREAKER (29 Nov 2026, FLEXOR: "on va faire un hi-hat et un clap lab ... de la même façon que le snare ... avec
-# plein de façons de les modifier, de les transformer"; "quand je vais tout à droite et que je passe du dernier un cran
+# UPSTREAM (29 Nov 2026; "quand je vais tout à droite et que je passe du dernier un cran
 # vers la droite, ça aille en fait sur le snare ... ensuite, ça va sur le hi-hat et le clap de la même façon"): the HAT
 # LAB (METAL, FILTER, CRACK, MOVE, GATE, MAKE) and the CLAP LAB (BURSTS, BAND, CRACK, BODY, GATE, MAKE), each the memory
 # playing's (set2.hlab / clab), all 0 the drum as it always sounded; SELECT past a sound's last tab the next sound's
 # first (KICK SNARE HAT CLAP round), before its first the one before's last.
-#   app/build/host/loaf-breaker_host tests/scenarios/hatlab.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/hatlab.txt app/build/scenarios
 wait 4200
 press SEL
 tap EDIT

@@ -1,9 +1,7 @@
-# LOAF BREAKER (10 Dec 2026, issue #9, a player slaving the FM-1 dawless: "Tracks do not auto start when slaved"; FLEXOR:
-# "si je lance un play en MIDI alors que je suis sur le menu Home, ça ne déclenche pas la track. Mais si je suis sur le
-# menu track et sur le menu play, oui"): a MIDI Start on HOME plays the pattern; on SONG › TRACKS or PLAY the track
+# UPSTREAM (10 Dec 2026, issue #9, a player slaving the FM-1 dawless: "Tracks do not auto start when slaved"; ): a MIDI Start on HOME plays the pattern; on SONG › TRACKS or PLAY the track
 # picked there, from its first item (a Start counts with SYSTEM › MIDI's CLOCK IN on, as ever). Then the notes' channel (SYSTEM › MIDI's ALGORITHM): ANY, or 1-16, a held slice
 # let go by its note-off on any channel.
-#   app/build/host/loaf-breaker_host tests/scenarios/midistart.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/midistart.txt app/build/scenarios
 wait 4200
 tap GLO
 wait 300

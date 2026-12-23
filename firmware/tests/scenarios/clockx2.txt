@@ -1,11 +1,10 @@
-# LOAF BREAKER (3 Dec 2026, issue #7: "an ext master running at 85 bpm, say, while loaf runs double time"; FLEXOR: "ok
-# go pour le X2 et /2"): SYSTEM › MIDI K1 CLOCK IN OFF, FOLLOW, FOLLOW X2, FOLLOW /2. X2: a clock at 85 BPM, the loop
+# UPSTREAM (3 Dec 2026, issue #7: "an ext master running at 85 bpm, say, while wasp runs double time"; ): SYSTEM › MIDI K1 CLOCK IN OFF, FOLLOW, FOLLOW X2, FOLLOW /2. X2: a clock at 85 BPM, the loop
 # held to it at 170 (three ticks a 16th); /2: the FM-1 at 86, a clock at 172 (twelve ticks a 16th). The simulator fits
 # no tempo (its ticks' stamps are real time, and ticks closer than its frames come in bursts): the tempo stays the
 # FM-1's, and the loop's place against the ticks is what is checked. Its frames give a steady offset that grows with
 # the ticks' rate (FOLLOW alone: about 0.45 of a 16th at a tick every 29 ms, 0.9 at 15 ms; X2 and /2 the same at the
 # same rate); a wrong ratio is never steady (X2's clock on FOLLOW: 3.2 16ths off, the loop thrown back each 8th).
-#   app/build/host/loaf-breaker_host tests/scenarios/clockx2.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/clockx2.txt app/build/scenarios
 wait 4200
 tap HOME
 wait 300

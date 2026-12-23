@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""LOAF BREAKER: a wider endurance scenario than tools/soak.py (which stays as it is: CI's, the same output for a seed).
+"""WASP CHOPPER: a wider endurance scenario than tools/soak.py (which stays as it is: CI's, the same output for a seed).
 MINUTES of random play for a SEED, the same for a SEED: every page and its tabs, the knobs (fast spins too), white keys
 alone, held and several at once, the black keys held with their knobs, SEL / REC / HOME / LFO held with the knobs and
 buttons (their layers, the copies, the drops), SEL / REC locked, the black keys' layouts (ARP › BLACK's K1, its grid on
-K3: FLEXOR LAYOUT, CUSTOM), BEGINNER and EXPERT (SYSTEM › SETUP K3), RESET's items (never WIPE MEMORY: K4 from the first
+K3: UPSTREAM LAYOUT, CUSTOM), BEGINNER and EXPERT (SYSTEM › SETUP K3), RESET's items (never WIPE MEMORY: K4 from the first
 item, or EVERYTHING), SAVE, SEL + SAVE, breaks changed fast, the pattern and BRK SEQ wheels past their patterns (the
 chains), chains of 4 / 8 made on SONG › CHAIN, MIDI notes, CCs and a clock in (with and without a Start, at any tempo),
 CONTROLLER's CC, the player's breaks over SysEx (frames made by tools/cu_frames.py: --upload FILE, stopped first),
@@ -22,7 +22,7 @@ prints FAIL for an expectation; a sanitizer build stops at the first error. A ho
 also checks every stage of the render a block at a time (SOAKCHK: a sample not finite or past 1000) and prints each
 stage's largest sample at the end (SOAKSTAT).
     python3 tools/soak_wide.py --minutes 30 --seed 7 [--upload cu0.txt] [--sysex-fuzz] [--no-level] > soak.txt
-    app/build/host/loaf-breaker_host soak.txt outdir"""
+    app/build/host/wasp-chopper_host soak.txt outdir"""
 import argparse
 import glob
 import os
@@ -113,7 +113,7 @@ def main():
     r = random.Random(a.seed)
     ups = [[l.rstrip("\n") for l in open(f) if l.strip() and not l.startswith("#")] for f in a.upload]
     sts = [] if a.no_splice else stretches(a.root, not a.no_reboot)
-    out = [f"# LOAF BREAKER: wide soak, {a.minutes:g} minutes, seed {a.seed} (tools/soak_wide.py)", "wait 4200", "tap PLAY"]
+    out = [f"# UPSTREAM: wide soak, {a.minutes:g} minutes, seed {a.seed} (tools/soak_wide.py)", "wait 4200", "tap PLAY"]
     t, end, next_check = 0, int(a.minutes * 60000), int(a.check_every * 60000)
     held_lock = None
 

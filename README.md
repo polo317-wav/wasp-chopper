@@ -44,6 +44,12 @@ Was mit jedem Update dazukommt, das neueste oben. Die Firmware ist noch in der A
 0.0.x. Der Knopf „WASP-Firmware laden (neueste)“ im Flasher holt immer die aktuelle
 Version.
 
+**0.0.16** (23. Dezember 2026)
+- **Komplett eigenständig:** Namen, Dateien und Bilder sind jetzt überall die von WASP CHOPPER. Dass er auf LOAF BREAKER basiert, steht weiter auf dem Startbildschirm.
+- **Es regnet Wespen:** Der Bildschirm-Effekt WASPS (SYSTEM › SCREEN FX) lässt Wespenköpfe über das Display fallen. Eine Wespe dreht sich auch auf der Platte von VINYL BREAK.
+- **Neuer Update-Bildschirm:** Beim Aufspielen zeigt das FM-1 jetzt das WASP CHOPPER Graffiti.
+- **Neue Namen:** Das Tasten-Layout heißt WASP LAYOUT, das ursprüngliche CLASSIC, und die Skins AMBER, CORAL und HONEY haben ihren Namen bekommen.
+
 **Webseite** (23. Dezember 2026)
 - Komplett neu gestaltet: Ein FM-1 in 3D zeigt beim Scrollen die vier ersten Schritte, direkt darunter kommt der Emulator.
 - FX-Rack neu gebaut: Drehregler statt Schieber, und jedes Modul zeigt auf einem kleinen Bildschirm, was seine Einstellungen machen.
@@ -205,8 +211,8 @@ K4 LEVEL. Mit PLAY läuft die Stimme im Takt mit. Eine gehaltene Taste wiederhol
 spielen hier ihre Effekte auf der Stimme statt auf dem Break: Rolls (R8, R16, R32), REV, FRZ, HLF, VNL (Bandstopp),
 GAT, RND, FLT und DUB. Der Break läuft dabei unverändert weiter.
 
-Alles Weitere steht in der ausführlichen [Anleitung](firmware/ANLEITUNG.md). Die Bedienung von LOAF BREAKER, auf der
-alles aufbaut, beschreibt [das Handbuch von LOAF BREAKER](https://flexor-r.github.io/loaf-breaker/manual/) (auf Englisch).
+Alles Weitere steht in der ausführlichen [Anleitung](firmware/ANLEITUNG.md). Alle übrigen
+Seiten, Regler und Tastenkürzel erklärt das [Handbuch](firmware/MANUAL.md) (auf Englisch).
 
 ### Eigene Vocals aufs FM-1
 
@@ -237,7 +243,7 @@ wasp-soundsystem-choppah-1/
 ├── emulator/          die Webseite: Emulator, Voice Chop, FX-Rack, Flasher
 │   ├── index.html
 │   ├── fw/            der Emulator (WebAssembly) und eine Kopie der Firmware
-│   ├── media/         Bilder und das Graffiti-Video
+│   ├── media/         Bilder und das Graffiti
 │   ├── voices/        die mitgelieferten Vocals
 │   └── src/           die Werkzeuge, mit denen die Seite gebaut wird
 ├── firmware/          alles zum Bauen der Firmware
@@ -245,7 +251,9 @@ wasp-soundsystem-choppah-1/
 │   ├── base/          fm1-base und felucca-bsp (die Plattform)
 │   ├── breaks/        die Breaks
 │   ├── tools/, tests/, scripts/
-│   └── ANLEITUNG.md   die ausführliche Anleitung
+│   ├── ANLEITUNG.md   die ausführliche Anleitung
+│   ├── MANUAL.md      das Handbuch (Englisch)
+│   └── NOTICE.md      die Herkunft des Codes
 └── .github/workflows/
     └── firmware.yml   baut bei jeder Änderung in firmware/ automatisch die Firmware
 ```
@@ -265,7 +273,7 @@ Linux oder macOS (mit Docker/OrbStack), im Ordner `firmware/`:
 
 ```sh
 scripts/bootstrap.sh     # einmal: fm1-base, JieLi-Toolchain, Python-Pakete
-./build.sh               # die Firmware: app/build/loaf-breaker.fwsc
+./build.sh               # die Firmware: app/build/wasp-chopper.fwsc
 ./build.sh --web         # der Emulator: app/build/emu/
 ./build.sh --host        # der Simulator für den Computer
 ./build.sh test          # die Engine-Tests

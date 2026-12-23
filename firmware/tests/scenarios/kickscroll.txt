@@ -1,9 +1,8 @@
-# LOAF BREAKER (19 Dec 2026, FLEXOR: "sur l'onglet Kicks, je puisse avoir la waveform défilante ... un mode où ... en
-# haut, la waveform statique devient la waveform défilante. Et ... un mode où j'ai juste la waveform défilante"):
+# UPSTREAM (19 Dec 2026):
 # SYSTEM › DISPLAY's ALGORITHM KICKS VIEW TILES / TOP / SCROLL (BRK SEQ's 16 / 32 SEL + ALGORITHM there). TOP: the
 # scrolling wave on top, larger, the keys' tiles smaller under it; SCROLL: the wave alone, the key playing's tile at its
 # bottom left with its rhythm's name. kkview 0 TILES, 1 TOP, 2 SCROLL.
-#   app/build/host/loaf-breaker_host tests/scenarios/kickscroll.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/kickscroll.txt app/build/scenarios
 wait 4200
 home_pages 1
 wait 200

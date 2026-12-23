@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""LOAF BREAKER's pass over the unity unit's LLVM IR (fm1.toml ir_pass; base/tools/build.py runs it before the code is
-made from the IR), 5 Dec 2026 (FLEXOR: "grapiller un peu de mémoire partout ... sans enlever les fonctionnalités"):
+"""WASP CHOPPER pass over the unity unit's LLVM IR (fm1.toml ir_pass; base/tools/build.py runs it before the code is
+made from the IR), 5 Dec 2026:
 a UI function with big local arrays is kept out of its callers (noinline). Inlined into app_frame (48 KB, nearly the
 whole UI), its arrays made app_frame's stack frame larger, and every access to app_frame's other locals a longer
 instruction: out of it, the same code is smaller.

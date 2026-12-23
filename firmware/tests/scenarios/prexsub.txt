@@ -1,8 +1,7 @@
-# LOAF BREAKER (0.9.82, FLEXOR: "l'eq avant la disto (fonction très importante pour la variété des kicks) et le sub
-# séparé"): KICK › EQ's first three parts and DIST's SUB SPLIT (DIST's last four until 2 Dec 2026): PRL, PRM, PRH (0.9.87, FLEXOR: each band its own part, K1 DB, K2 FREQ, K3 Q;
+# UPSTREAM (0.9.82): KICK › EQ's first three parts and DIST's SUB SPLIT (DIST's last four until 2 Dec 2026): PRL, PRM, PRH (0.9.87, UPSTREAM: each band its own part, K1 DB, K2 FREQ, K3 Q;
 # PRE EQ / PRE EQ + before), three bells before the drive and the DISTOs; SUB SPLIT (K1 X FREQ OFF, 40 .. 300 Hz,
 # K2 SUB LEVEL, K3 SUB DIRT, K4 SUB DECAY), the lows around the dirt. Each kick its own; a built-in PRESET clears them.
-#   app/build/host/loaf-breaker_host tests/scenarios/prexsub.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/prexsub.txt app/build/scenarios
 wait 4200
 tap EDIT
 wait 300
@@ -73,7 +72,7 @@ shot subsplit0.png
 turn K1 -30 10
 wait 200
 expect xo 1
-# (0.9.95, FLEXOR) a quick turn down stops at 40 Hz; a pause, then one detent: OFF
+# (0.9.95, UPSTREAM) a quick turn down stops at 40 Hz; a pause, then one detent: OFF
 turn K1 -3 60
 wait 100
 expect xo 1
@@ -82,7 +81,7 @@ turn K1 -1 10
 wait 200
 expect xo 0
 shot subsplitoff.png
-# (4 Dec 2026, FLEXOR: "un petit cran de sécurité"): OFF held a moment, then a detent at a time, no jump back
+# (4 Dec 2026): OFF held a moment, then a detent at a time, no jump back
 turn K1 1 10
 wait 50
 expect xo 0

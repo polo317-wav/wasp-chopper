@@ -1,6 +1,6 @@
-# LOAF BREAKER (0.9.26, FLEXOR): in the KICK LAB, SEL + ARP copies the kick, on another kick pastes it (everything:
+# UPSTREAM (0.9.26, UPSTREAM): in the KICK LAB, SEL + ARP copies the kick, on another kick pastes it (everything:
 # here its FX1 DRIVE); on the drums the same for a drum's memory.
-#   app/build/host/loaf-breaker_host tests/scenarios/clip.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/clip.txt app/build/scenarios
 wait 4200
 tap EDIT
 wait 300

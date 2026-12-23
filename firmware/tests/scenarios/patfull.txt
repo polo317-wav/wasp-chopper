@@ -1,7 +1,6 @@
-# LOAF BREAKER (2 Dec 2026, FLEXOR: "quand je change de pattern, si le pattern en cours fait un certain nombre de step,
-# aller au bout des steps pour changer de pattern"): the kick's lane 64 steps (four bars), PLAY, the next pattern picked
+# UPSTREAM (2 Dec 2026): the kick's lane 64 steps (four bars), PLAY, the next pattern picked
 # (PRESETS): not in at the break's loop end (32 16ths), only at the end of the 64 steps.
-#   app/build/host/loaf-breaker_host tests/scenarios/patfull.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/patfull.txt app/build/scenarios
 wait 4200
 tap SEQ
 wait 300

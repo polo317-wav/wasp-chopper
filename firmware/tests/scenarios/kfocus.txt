@@ -1,8 +1,8 @@
-# LOAF BREAKER: HOME › SETTINGS K2 WAVE TYPE, the waves' colours, SERATO; KICK › KNOBS › TOOLS K3 EDIT VIEW (SYSTEM
-# EFFECTS' K4 until 0.9.28, FLEXOR), PART: the KICK menu's picture shows the part edited. BODY's MIX: the whole kick;
+# UPSTREAM: HOME › SETTINGS K2 WAVE TYPE, the waves' colours, SERATO; KICK › KNOBS › TOOLS K3 EDIT VIEW (SYSTEM
+# EFFECTS' K4 until 0.9.28, UPSTREAM), PART: the KICK menu's picture shows the part edited. BODY's MIX: the whole kick;
 # SUB: the SUB alone; ATTACK's CLICK: the CLICK alone over 50 ms, PUNCH alone over 150; TAIL: the whole tail over a
 # second. K3 back: WHOLE.
-#   app/build/host/loaf-breaker_host tests/scenarios/kfocus.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/kfocus.txt app/build/scenarios
 wait 4200
 tap HOME
 wait 200

@@ -1,10 +1,10 @@
-# LOAF BREAKER (0.9.57, FLEXOR): SYSTEM › LIGHTS. K1 GLOW (the lights at rest, every button and key; OFF .. 7, 6 as
+# UPSTREAM (0.9.57, UPSTREAM): SYSTEM › LIGHTS. K1 GLOW (the lights at rest, every button and key; OFF .. 7, 6 as
 # before), K2 PULSE (on the tempo while PLAY runs: OFF, KICK, 1/8, 1/4, 1/2, BAR), K3 PULSE ON (BUTTONS, WHITE KEYS,
 # BLACK KEYS, ALL KEYS, EVERYTHING), K4 STYLE (FLASH, FADE, BREATHE, BLINK, CHASE). The step playing on SEQ at the
 # middle level, the SEL functions mid while SEL is held.
-#   app/build/host/loaf-breaker_host tests/scenarios/lights.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/lights.txt app/build/scenarios
 wait 4200
-layout_0961   # (0.9.78: FLEXOR LAYOUT changed; this scenario was written on the one before, as CUSTOM)
+layout_0961   # (0.9.78: UPSTREAM LAYOUT changed; this scenario was written on the one before, as CUSTOM)
 tap HOME
 wait 300
 expect lglow 6

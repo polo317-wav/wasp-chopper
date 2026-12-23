@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* LOAF BREAKER: DISTO's shaper, the wavetables, made by tools/make_wavetable.py (never edit it by hand): CLASSIC, FAT, FOLD, DIGITAL,
+/* UPSTREAM: DISTO's shaper, the wavetables, made by tools/make_wavetable.py (never edit it by hand): CLASSIC, FAT, FOLD, DIGITAL,
  * nine curves each, KICK_WT_N points, as values of KICK_WT_ONE (the tool says how a curve is read) */
 #pragma once
 #include <stdint.h>

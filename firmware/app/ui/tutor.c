@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* LOAF BREAKER: the TUTORIAL (FLEXOR, 10 Nov 2026): the firmware's basics learnt on the FM-1 itself, a step at a time.
+/* UPSTREAM: the TUTORIAL (UPSTREAM, 10 Nov 2026): the firmware's basics learnt on the FM-1 itself, a step at a time.
  * Each step says one thing to do in the header (when no other message is up) and blinks the button or keys that do
  * it; when it is done (tut_done), "OK!" and the next: at once, or for a step with a result to hear (an effect, a
- * kick: its `wait`, FLEXOR 0.213) 5 s later (TUT_WAIT). Seven lessons
+ * kick: its `wait`, UPSTREAM 0.213) 5 s later (TUT_WAIT). Seven lessons
  * (HOME first: the PERFORM menu): the break, the effects, the kick (0.235: its BEGINNER pages, KICK and SHAPE), the
  * drums (SELECT, PRESET, FX), the pattern, the FX page, the drop, SAVE. Started from SYSTEM › SETUP K3 MODE (TUTORIAL, left of BEGINNER) and on a new FM-1; GLO
  * quits it, SEL + GLO skips a step. set.tut: 0 off, 1..TUT_N the step running (kept with SAVE), TUT_DONE finished.
  * (Part of app.c's unity: included there in order, before screen.c, which draws the header.) */
 
 enum { TC_HGEN = 100, TC_HSET, TC_HVIEW, TC_HBACK, TC_HHOLD, TC_BSQPG, TC_BSQ, TC_VOXPG, TC_VOXK, TC_VOXP };   /* (WASP:
-                                          * HOME › VOICE, its keys, its PITCH) */   /* (0.9.2, FLEXOR: HOME's tabs; 5 Dec
+                                          * HOME › VOICE, its keys, its PITCH) */   /* (0.9.2, UPSTREAM: HOME's tabs; 5 Dec
                                           * 2026 BRK SEQ's presets) */
 enum { TC_HOME, TC_PLAY, TC_SLICES, TC_BRK, TC_PAD, TC_OVLPG, TC_OVLKEY, TC_EDIT, TC_STOP, TC_KEYS4, TC_KPRE, TC_DISTO, TC_SHAPE, TC_TAIL, TC_PRESETS,
        TC_SNPG, TC_PPRE, TC_PFX, TC_SEQ, TC_KICKS, TC_SNARE, TC_FXPG, TC_FXT, TC_DROP, TC_SAVE, TC_END };
@@ -26,8 +26,7 @@ static const struct {
     uint8_t lesson, cond, keys, wait;    /* (wait: 1, its result to hear: 5 s before the next; 0: at once) */
     uint16_t btn;                        /* (the buttons it blinks: bit B_*) */
     const char *say;
-} TUT[] = {                              /* (5 Dec 2026, FLEXOR: "refaire le tuto logiquement en évitant qu'il y ait trop
-                                          * d'étapes": 18, the 29 before cut down and in the order things are built: the
+} TUT[] = {                              /* (5 Dec 2026: 18, the 29 before cut down and in the order things are built: the
                                           * break and its keys, an effect, a BRK SEQ preset, the pattern's kick and snare,
                                           * the kick's sound, the snare's, the FX chain, the drop, SAVE; the BEGINNER of
                                           * that day. Playing all along: no stop to hear a kick on key 1 any more) */
@@ -55,7 +54,7 @@ static const struct {
 };
 #define TUT_N (sizeof TUT / sizeof TUT[0])
 #define TUT_DONE 0xFEu
-#define TUT_WAIT 5000u                   /* (FLEXOR: a step done with a result to hear, 5 s before the next) */
+#define TUT_WAIT 5000u                   /* (UPSTREAM: a step done with a result to hear, 5 s before the next) */
 static uint32_t tut_ok;                  /* (a step done: when, |1; 0: none) */
 static int tut_on(void) { return WASP_TUT && !LB_CUSTOM && set.tut >= 1u && set.tut <= TUT_N; }   /* (the CUSTOM, WASP's main: none) */
 /* what the steps watch (common.c's counters, counted where it happens: main.c, seq.c), against the step's start */
@@ -98,8 +97,7 @@ static void tut_mark(void)
     tut_at.t = plat_ms();
     tut_drs = 0u;
 }
-/* 18 Dec 2026 (FLEXOR: "un moyen d'annuler le tutoriel ... un petit prompt qui apparaît au bon moment pour quitter le
- * tutoriel et aller sur le mode débutant simple"): a player off the steps is told how to leave. tut_stray: the page
+/* 18 Dec 2026: a player off the steps is told how to leave. tut_stray: the page
  * buttons held back in this step (main.c's FOLLOW THE STEP), tut_off_t: since when off the step's page; lost (three held
  * back, 8 s off its page, or 90 s on one step), the header's second line says LOST? GLO: QUIT THE TUTORIAL every other
  * 2 s and GLO blinks. GLO asks first (tut_glo: GLO again within TUT_GLO_MS quits, any other button stays) */
@@ -110,7 +108,7 @@ static void tut_go(uint32_t step)        /* step 1..TUT_N (past the last: finish
 {
     set.tut = (uint8_t)(step > TUT_N ? TUT_DONE : step);
     if (step > TUT_N)
-        set.auto_save = 1u;              /* (LOAF BREAKER, 0.250, FLEXOR: AUTO SAVE off for the tutorial, on after it) */
+        set.auto_save = 1u;              /* (UPSTREAM, 0.250, UPSTREAM: AUTO SAVE off for the tutorial, on after it) */
     set_dirty = 1u;
     tut_ok = 0u;
     tut_stray = 0u;
@@ -124,9 +122,9 @@ static void tut_start(void)              /* SETUP K3 left of BEGINNER: from wher
     tut_go(set.tut >= 1u && set.tut <= TUT_N ? set.tut : 1u);
     app_say("TUTORIAL", "GLO: QUIT, SEL+GLO: SKIP");
 }
-/* LOAF BREAKER (FLEXOR, 11 Nov 2026, 0.229): a new FM-1 (or RESET ALL) asks first: TUTORIAL, BEGINNER or EXPERT. set.tut
+/* UPSTREAM (UPSTREAM, 11 Nov 2026, 0.229): a new FM-1 (or RESET ALL) asks first: TUTORIAL, BEGINNER or EXPERT. set.tut
  * TUT_ASK while it asks (after the start screen); a knob or ALGORITHM moves the choice, PLAY (or white key 1-3) takes
- * it. The FM-1 and the web emulator only (the simulator's scenarios start EXPERT, LOAF_ASK set: it asks) */
+ * it. The FM-1 and the web emulator only (the simulator's scenarios start EXPERT, WASP_ASK set: it asks) */
 #define TUT_ASK 0xFDu
 static uint8_t ask_sel = 1u, ask_drawn = 0xFFu;
 #define ASK_C0 (WASP_TUT ? 0u : 1u)      /* (WASP's main: no TUTORIAL to pick, BEGINNER and EXPERT) */
@@ -142,7 +140,7 @@ static void ask_pick(uint32_t c)
     set2.news = NEWS_V;                  /* (a first start: nothing moved for this player, no WHAT'S NEW) */
     if (NOVICE)
         novice_lengths();
-    if (c == 1u)                         /* (0.250, FLEXOR: a first start, BEGINNER: AUTO SAVE on; the TUTORIAL: off
+    if (c == 1u)                         /* (0.250, UPSTREAM: a first start, BEGINNER: AUTO SAVE on; the TUTORIAL: off
                                           * while it runs, on after it; EXPERT: as it was) */
         set.auto_save = 1u;
     if (WASP_TUT && c == 0u) {
@@ -201,7 +199,7 @@ static void tut_quit(void)
 {
     set.tut = TUT_DONE;
     set.auto_save = 1u;                  /* (0.250: on after the tutorial) */
-    set.novice = 1u;                     /* (18 Dec 2026, FLEXOR: quit, the plain BEGINNER mode) */
+    set.novice = 1u;                     /* (18 Dec 2026, UPSTREAM: quit, the plain BEGINNER mode) */
     set_dirty = 1u;
     tut_glo = 0u;
     app_say("BEGINNER MODE", "TUTORIAL: SETUP K3");
@@ -285,7 +283,7 @@ static int tut_done(uint32_t c, const brk_status_t *st)
         return plat_ms() - tut_at.t > 6000u;
     }
 }
-/* LOAF BREAKER (0.248, FLEXOR): off the step's page, the header says how to go back there instead (and blinks that
+/* UPSTREAM (0.248, UPSTREAM): off the step's page, the header says how to go back there instead (and blinks that
  * button); NULL: on the way */
 static const char *tut_away(uint32_t c, uint16_t *btn)
 {
@@ -378,7 +376,7 @@ static const char *tut_away(uint32_t c, uint16_t *btn)
         return 0;
     }
 }
-/* LOAF BREAKER (0.249, FLEXOR: "the tutorial must flow"): the page buttons a step lets through: its own, the way back
+/* UPSTREAM (0.249): the page buttons a step lets through: its own, the way back
  * (tut_away), the next step's once this one is done; GLO (quit, SEL + GLO skip), PLAY, SAVE, REC are never held back */
 #define TUT_NAV (1u << B_HOME | 1u << B_FX | 1u << B_EDIT | 1u << B_LFO | 1u << B_SEQ | 1u << B_ENV | 1u << B_ARP)
 static uint32_t tut_btn_ok(void)

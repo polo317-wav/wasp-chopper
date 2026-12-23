@@ -1,6 +1,6 @@
-# LOAF BREAKER: SEL + SELECT, on any page, turns the tempo (4 Dec 2026, FLEXOR; the drums' filter until then): here on
+# UPSTREAM: SEL + SELECT, on any page, turns the tempo (4 Dec 2026, UPSTREAM; the drums' filter until then): here on
 # SONG, whose SELECT alone is its tabs; the kick and the filter untouched.
-#   app/build/host/loaf-breaker_host tests/scenarios/trkflt.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/trkflt.txt app/build/scenarios
 wait 4200
 tap ENV
 wait 300

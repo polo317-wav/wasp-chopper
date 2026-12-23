@@ -1,7 +1,7 @@
-# LOAF BREAKER: the KICK menu's FX1 (SELECT four times: its FX1 section, the FX page on the kick's slot 1); PRESETS: DRIVE,
+# UPSTREAM: the KICK menu's FX1 (SELECT four times: its FX1 section, the FX page on the kick's slot 1); PRESETS: DRIVE,
 # its GAIN up (K1); SELECT: FX2, PRESETS past TREMOLO: EQ (no REVERB, no DELAY there); HOME: PERFORM; FX: the chain's
 # slot 1 again.
-#   app/build/host/loaf-breaker_host tests/scenarios/kfx.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/kfx.txt app/build/scenarios
 wait 4200
 tap EDIT
 wait 300

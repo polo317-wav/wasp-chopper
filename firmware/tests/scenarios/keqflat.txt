@@ -1,6 +1,6 @@
-# LOAF BREAKER (0.9.57, FLEXOR): SYSTEM › SETUP K2 KICK EQ (EXPERT): left, every kick's EQ left out (flat), the EQs
+# UPSTREAM (0.9.57, UPSTREAM): SYSTEM › SETUP K2 KICK EQ (EXPERT): left, every kick's EQ left out (flat), the EQs
 # themselves untouched; right, ON again. Never saved: ON at every start, whatever was left.
-#   app/build/host/loaf-breaker_host tests/scenarios/keqflat.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/keqflat.txt app/build/scenarios
 wait 4200
 expect keqflat 0
 tap GLO

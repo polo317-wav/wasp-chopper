@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* LOAF BREAKER: a stand-in for felucca-bsp's FM-1 panel (boards/fm1/fm1_lcd_hw.h) on a computer, for
+/* UPSTREAM: a stand-in for felucca-bsp's FM-1 panel (boards/fm1/fm1_lcd_hw.h) on a computer, for
  * tests/loader/src/preview.c: the ST7789's column / row windows and RAM writes, into a 240 x 240 RGB565 picture */
 #include <stdint.h>
 

@@ -1,10 +1,10 @@
-# LOAF BREAKER (0.9.24, FLEXOR): DST (the DISTO switch) and SUB (0.9.43: the SUB FX switch) are each kick's own: on
-# KICK 4, both off; KICK 5 has them on; back on KICK 4, both off again. In BEGINNER too (its layout kept: FLEXOR LAYOUT
-# here). 0.9.40 (FLEXOR): K1 PRESET to SPINE (its DISTO RECT 30, its SUB DRIVE): both on again with it; to 909 the SUB
+# UPSTREAM (0.9.24, UPSTREAM): DST (the DISTO switch) and SUB (0.9.43: the SUB FX switch) are each kick's own: on
+# KICK 4, both off; KICK 5 has them on; back on KICK 4, both off again. In BEGINNER too (its layout kept: UPSTREAM LAYOUT
+# here). 0.9.40 (UPSTREAM): K1 PRESET to SPINE (its DISTO RECT 30, its SUB DRIVE): both on again with it; to 909 the SUB
 # layer's effect none, as 909 is made. SUB never changes the effect itself: ROTTERDAM's stays as it was.
-#   app/build/host/loaf-breaker_host tests/scenarios/dstkick.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/dstkick.txt app/build/scenarios
 wait 4200
-layout_0961   # (0.9.78: FLEXOR LAYOUT changed; this scenario was written on the one before, as CUSTOM)
+layout_0961   # (0.9.78: UPSTREAM LAYOUT changed; this scenario was written on the one before, as CUSTOM)
 tap GLO
 wait 150
 turn SELECT 1 10

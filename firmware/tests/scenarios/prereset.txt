@@ -1,8 +1,7 @@
-# LOAF BREAKER (27 Nov 2026, 0.9.92, FLEXOR: "placer les 3 points des EQ absolument où je veux ... une option reset, avec
-# 5 tours de potard"): KICK › DIST › PRE L: its FREQ from 20 Hz to 12 kHz (the band's semitones -24 .. 86 from 80 Hz),
+# UPSTREAM (27 Nov 2026, 0.9.92): KICK › DIST › PRE L: its FREQ from 20 Hz to 12 kHz (the band's semitones -24 .. 86 from 80 Hz),
 # K4 RESET: four detents right say how many more, the fifth puts the band back (0 dB, 80 Hz, its Q); a detent left
 # starts the count again.
-#   app/build/host/loaf-breaker_host tests/scenarios/prereset.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/prereset.txt app/build/scenarios
 wait 4200
 tap EDIT
 wait 300

@@ -1,7 +1,7 @@
-# LOAF BREAKER (11 Nov 2026): ARP's tabs, ARP EFFECTS, BLACK KEYS (EXPERT; MORE gone for now, 0.259). BLACK KEYS: K1 the preset (CHOPPAH,
-# FLEXOR LAYOUT, CUSTOM), K2 the key (or a black key pressed: it picks itself), K3 its effect (a preset: a CUSTOM copy
-# first). CHOPPAH's FREEZE and DUB back on its keys. (The simulator starts on FLEXOR LAYOUT; an FM-1 on CHOPPAH.)
-#   app/build/host/loaf-breaker_host tests/scenarios/blackkeys.txt app/build/scenarios
+# UPSTREAM (11 Nov 2026): ARP's tabs, ARP EFFECTS, BLACK KEYS (EXPERT; MORE gone for now, 0.259). BLACK KEYS: K1 the preset (CHOPPAH,
+# UPSTREAM LAYOUT, CUSTOM), K2 the key (or a black key pressed: it picks itself), K3 its effect (a preset: a CUSTOM copy
+# first). CHOPPAH's FREEZE and DUB back on its keys. (The simulator starts on UPSTREAM LAYOUT; an FM-1 on CHOPPAH.)
+#   app/build/host/wasp-chopper_host tests/scenarios/blackkeys.txt app/build/scenarios
 wait 4200
 expect bk_pre 1
 tap ARP
@@ -55,7 +55,7 @@ wait 600
 shot a_dub.png
 key b10 up
 wait 300
-# back to FLEXOR LAYOUT: the ARP key the eighth again
+# back to UPSTREAM LAYOUT: the ARP key the eighth again
 tap ARP
 wait 200
 turn SELECT 1 10
@@ -68,10 +68,10 @@ tap HOME
 wait 200
 key b6 down
 wait 300
-shot a_flexor_arp.png
+shot a_records_arp.png
 key b6 up
 wait 300
-# (0.9.71: SEL WHITE and KITS gone: three tabs) (0.9.52, FLEXOR) SELECT on ARP goes both ways: left from ARP to SEL BLACK, right back to ARP (0.9.86: seven, ASSIGN, K4, MOTION, M SET last: left from ARP to M SET)
+# (0.9.71: SEL WHITE and KITS gone: three tabs) (0.9.52, UPSTREAM) SELECT on ARP goes both ways: left from ARP to SEL BLACK, right back to ARP (0.9.86: seven, ASSIGN, K4, MOTION, M SET last: left from ARP to M SET)
 tap ARP
 wait 300
 expect opage 0

@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: MPL-2.0
-# The sound editor's link (LOAF BREAKER 0.9.43, the site's editor/ page; ui/main.c ed_sysex) end to end in the host
+# The sound editor's link (UPSTREAM 0.9.43, the site's editor/ page; ui/main.c ed_sysex) end to end in the host
 # simulator: ED_INFO's sections and parts; a kick part, a drum page and the kick EQ read and turned (their texts change,
 # the FM-1's screen stays where it was); FX1's effect and a knob of it; the kick's wave; KICK n; the Studio's ED_X (status, pages,
 # a track written, the patterns, RGB, transport, the live scope); the sequencer (ED_SEQ,
@@ -82,7 +82,7 @@ echo "expect page 0"
 echo "sysex_log off"
 } > "$O/editor.txt"
 rm -f "$O/out.syx"
-app/build/host/loaf-breaker_host "$O/editor.txt" app/build/scenarios > "$O/run.log" 2>&1 || { grep -E "FAIL|host:" "$O/run.log"; exit 1; }
+app/build/host/wasp-chopper_host "$O/editor.txt" app/build/scenarios > "$O/run.log" 2>&1 || { grep -E "FAIL|host:" "$O/run.log"; exit 1; }
 python3 - "$O/out.syx" <<'P'
 import sys
 raw = open(sys.argv[1], "rb").read()
