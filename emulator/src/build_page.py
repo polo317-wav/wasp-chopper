@@ -133,7 +133,7 @@ out = once(out, '<header>\n', _part('NAV') + '<header>\n')
 out = once(out, '<h2 class="sr">The FM-1</h2>', '<section class="emu" id="emulator" aria-label="Emulator">\n<h2 class="sr">Emulator</h2>')
 out = once(out, 'document.title = FIRMWARES[FIRMWARE].name + " in the browser";', 'document.title = FIRMWARES[FIRMWARE].name + " im Browser";')
 out = once(out, '<section class="rack" id="rack"', '</section>\n' + _part('TAPE') + _part('NEWS') + _part('DIFF') + open(B + 'vox_section.html').read() + '\n' + _part('BANG') + '<section class="rack" id="rack"')
-out = once(out, '<details class="speak" id="speak">', _part('TUTV') + _part('FLASH') + _part('OUTRO') + '<details class="speak" id="speak">')
+out = once(out, '<details class="speak" id="speak">', _part('TUTV') + _part('FLASH') + _part('OUTRO') + _part('BETA') + '<details class="speak" id="speak">')
 js = 'const VOX_PRESETS = ' + open(B + 'presets/presets.json').read().strip() + ';\n' + open(B + 'vox_core.js').read() + '\n' + open(B + 'vox_ui.js').read() + '\nVOXUI.init();\n'
 assert '</script' not in js
 out = once(out, 'FT_RACK.mount(document.getElementById("rack-root"));\n', 'FT_RACK.mount(document.getElementById("rack-root"));\n' + js)

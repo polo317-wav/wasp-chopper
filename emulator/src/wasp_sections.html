@@ -14,7 +14,7 @@
     <canvas id="fm3d" role="img" aria-label="Das FM-1 in 3D: Es setzt sich zusammen und dreht sich beim Scrollen durch die vier Schritte"></canvas>
     <div class="hero-copy">
       <h2 id="hero-h">Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals auf dem M-VAVE FM-1</h2>
-      <p>Eine Firmware von DJ Poloch 23, gebaut auf LOAF BREAKER von FLEXOR.</p>
+      <p><b class="beta">Beta 0.9.0.9</b> Eine Firmware von DJ Poloch 23, gebaut auf LOAF BREAKER von FLEXOR.</p>
       <div class="cta"><a class="btn1" href="#wasp-flash">Aufs FM-1 spielen</a><a class="btn2" href="#emulator">Im Browser ausprobieren</a></div>
     </div>
     <ol class="tour-steps" aria-label="So geht's">
@@ -37,58 +37,37 @@
 <section class="band cream" id="wasp-news" aria-labelledby="news-h">
   <div class="in">
 <h2 id="news-h">Update News</h2>
-  <p class="wasp-lead">Was mit jedem Update dazukommt, das neueste oben. Die Firmware ist noch in der Alpha, deshalb tragen die Versionen 0.0.x. Der Knopf „WASP-Firmware laden (neueste)“ holt immer die aktuelle Version.</p>
+  <p class="wasp-lead">WASP CHOPPER ist in der Beta. Der Knopf „WASP-Firmware laden (neueste)“ holt immer die aktuelle Version.</p>
   <div class="wasp-news">
-    <article class="wasp-upd wasp-upd-new">
-      <header><b>0.0.21</b><span>23. Dezember 2026</span></header>
-      <ul>
-          <li><b>Lautere Vocals:</b> Alle Stimmen sind deutlich lauter, auch deine eigenen. Leise Samples werden stärker angehoben, damit sie ähnlich laut klingen. Zu laut für dich? Auf VOICE regelt K4 LEVEL.</li>
-      </ul>
-    </article>
-    <article class="wasp-upd">
-      <header><b>0.0.20</b><span>23. Dezember 2026</span></header>
-      <ul>
-          <li><b>Sofort loslegen:</b> Die Frage „YOUR MODE“ beim Einschalten ist weg. Das FM-1 startet gleich auf der Seite PERFORM im Modus BEGINNER.</li>
-          <li><b>Alle Seiten:</b> EXPERT findest du unter GLO › SETUP. Dort K3 MODE nach rechts drehen.</li>
-          <li><b>Kurze Tipps auf VOICE:</b> Auch ein ganz kurzer Druck auf eine weiße Taste spielt jetzt seinen Slice. Vorher ging er beim laufenden Track oft verloren.</li>
-          <li><b>Stimme wechseln ohne Störgeräusch:</b> Bei laufendem Track konnte der Wechsel kurz knistern.</li>
-          <li><b>Keine Hänger mehr:</b> Eine Stimme lief endlos weiter, wenn du beim Halten einer Taste die Seite gewechselt hast.</li>
-      </ul>
-    </article>
-    <article class="wasp-upd">
-      <header><b>0.0.19</b><span>23. Dezember 2026</span></header>
-      <ul>
-          <li><b>Acht Filter für die Stimme:</b> Auf VOICE FX wählst du mit dem Regler ALGORITHM den Filter, K3 stellt ein, wie stark er wirkt. SWEEP ist der bisherige Tief- und Hochpass, neu sind LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA und VOWEL.</li>
-          <li><b>Stimme wechseln:</b> Das geht weiter mit ALGORITHM auf dem Tab VOICE, auf VOICE FX steuert der Regler jetzt den Filter.</li>
-      </ul>
-    </article>
-    <article class="wasp-upd">
-      <header><b>0.0.16</b><span>23. Dezember 2026</span></header>
-      <ul>
-          <li><b>Komplett eigenständig:</b> Namen, Dateien und Bilder sind jetzt überall die von WASP CHOPPER. Dass er auf LOAF BREAKER basiert, steht weiter auf dem Startbildschirm.</li>
-          <li><b>Es regnet Wespen:</b> Der Bildschirm-Effekt WASPS (SYSTEM › SCREEN FX) lässt Wespenköpfe über das Display fallen. Eine Wespe dreht sich auch auf der Platte von VINYL BREAK.</li>
-          <li><b>Neuer Update-Bildschirm:</b> Beim Aufspielen zeigt das FM-1 jetzt das WASP CHOPPER Graffiti.</li>
-          <li><b>Neue Namen:</b> Das Tasten-Layout heißt WASP LAYOUT, das ursprüngliche CLASSIC, und die Skins AMBER, CORAL und HONEY haben ihren Namen bekommen.</li>
-          <li><b>Nur noch eine Version:</b> Die Version mit Tutorial gibt es nicht mehr. Wer sie hat, spielt einfach die aktuelle auf.</li>
-        </ul>
-    </article>
-    <article class="wasp-upd">
-      <header><b>0.0.15</b><span>23. Dezember 2026</span></header>
-      <ul>
-          <li><b>Neuer Tab VOICE FX</b> gleich neben VOICE: K1 SLICER zerhackt die Stimme im Takt, K2 DELAY schickt sie ins Echo, K3 FILTER (links Tiefpass, rechts Hochpass), K4 CRUSH. Die Effekte bleiben an, bis du sie zurückdrehst.</li>
-          <li><b>Farbige Wellenform</b> auf VOICE wie bei einem XDJ: leise Stellen orange, das meiste gelb, die lautesten fast weiß.</li>
-          <li><b>Neuer Name:</b> Aus WASP SOUNDSYSTEM CHOPPAH wird WASP CHOPPER. Die Firmware-Datei heißt jetzt wasp-chopper.fwsc.</li>
-          <li><b>Neues Bootlogo:</b> das WASP CHOPPER Graffiti, selbst gezeichnet von DJ Poloch 23, beim Einschalten groß mit Glitch und auf dem Startbildschirm.</li>
-          <li><b>Jede Stimme höchstens 2 Takte.</b> Der Voice Chop auf dieser Seite schneidet längere Samples ab, das FM-1 auch bei älteren Stimmen. AUTOTUNE ist dadurch kurz und klingt besser (22 kHz statt 11 kHz).</li>
-        </ul>
-    </article>
-    <article class="wasp-upd">
-      <header><b>0.0.7</b><span>22. Dezember 2026</span></header>
-      <ul><li><b>REV im Tempo:</b> Rückwärts wird die Stimme genauso aufs Tempo des Tracks gestreckt wie vorwärts, die Tonhöhe bleibt.</li></ul>
-    </article>
-    <article class="wasp-upd">
-      <header><b>0.0.6</b><span>22. Dezember 2026</span></header>
-      <ul><li><b>Effekte auf der Stimme:</b> Auf der VOICE-Seite spielen die schwarzen Tasten ihre Effekte auf der Stimme statt auf dem Break: Rolls, REV, FRZ, HLF, VNL, GAT, RND, FLT und DUB. Der Break läuft unverändert weiter.</li></ul>
+    <article class="wasp-upd wasp-upd-new wasp-rel">
+      <header><b>0.9.0.9</b><span>Beta · 23. Dezember 2026</span></header>
+      <p class="rel-lead">Das erste große Release. Alles, was seit dem Start dazugekommen ist, in einer Version.</p>
+      <div class="rel-groups">
+        <section><h3>Deine Vocals</h3><ul>
+          <li><b>Eigene Samples im Takt:</b> Bis zu 8 Stimmen, jede in 16 Slices auf den weißen Tasten. Das FM-1 streckt sie live auf dein Tempo, die Tonhöhe bleibt gleich.</li>
+          <li><b>Mitgeliefert:</b> REGGAE, AUTOTUNE und DANCING.</li>
+          <li><b>Effekte auf der Stimme:</b> Auf VOICE spielen die schwarzen Tasten Rolls, Reverse, Freeze, Half Speed, Bandstopp, Gate, Random, Filter und Dub auf der Stimme. Der Break läuft weiter.</li>
+          <li><b>Laut genug:</b> Alle Stimmen werden auf eine ähnliche Lautheit gebracht. K4 LEVEL regelt nach.</li>
+          <li><b>Farbige Wellenform:</b> leise Stellen orange, laute fast weiß, wie bei einem XDJ.</li>
+        </ul></section>
+        <section><h3>VOICE FX</h3><ul>
+          <li><b>Ein eigener Tab</b> neben VOICE: SLICER, DELAY, FILTER und CRUSH nur für die Stimme.</li>
+          <li><b>Acht Filter:</b> SWEEP, LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA und VOWEL. ALGORITHM wählt, K3 stellt die Stärke ein.</li>
+        </ul></section>
+        <section><h3>Sound</h3><ul>
+          <li><b>HOT DRIVE:</b> warme, schiefe Verzerrung mit Schub in den Mitten.</li>
+          <li><b>LOUD DIST:</b> eine harte Wand mit viel Gain und hellem Biss.</li>
+        </ul></section>
+        <section><h3>Der WASP-Look</h3><ul>
+          <li><b>Gelb auf Schwarz,</b> mit dem WASP CHOPPER Graffiti von DJ Poloch 23 beim Einschalten und beim Update.</li>
+          <li><b>Es regnet Wespen:</b> der Bildschirm-Effekt WASPS unter SYSTEM › SCREEN FX.</li>
+        </ul></section>
+        <section><h3>Sofort spielbereit</h3><ul>
+          <li><b>Ohne Fragen:</b> Einschalten, PLAY drücken, los. Alle Seiten gibt es im Modus EXPERT unter GLO › SETUP.</li>
+          <li><b>Jeder Tipp zählt:</b> Auch ganz kurze Tipps auf die weißen Tasten kommen an.</li>
+        </ul></section>
+        <section class="rel-beta"><h3>Was heißt Beta?</h3><p>Die Funktionen stehen, kleine Fehler kann es noch geben. Findest du einen, melde ihn auf <a href="https://github.com/polo317-wav/wasp-chopper/issues">GitHub</a>.</p></section>
+      </div>
     </article>
   </div>
 </div>
@@ -156,3 +135,28 @@
   <iframe class="wasp-flasher" id="waspFlasher" title="Flasher" allow="midi" srcdoc="{{FLASHER}}"></iframe>
   <script>(() => { const f = document.getElementById("waspFlasher"), fit = () => { try { const d = f.contentDocument, h = Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0); if (h > 100 && Math.abs(f.offsetHeight - h - 4) > 2) f.style.height = (h + 4) + "px"; } catch (e) {} }; f.addEventListener("load", () => { fit(); setInterval(fit, 700); try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (e) {} }); })();</script>
 </div></section>
+<!--BETA-->
+<dialog class="ann" id="ann" aria-labelledby="ann-h" data-lenis-prevent>
+  <img width="1034" height="943" alt="">
+  <div class="ann-t">
+    <h2 id="ann-h">WASP CHOPPER geht in die Beta</h2>
+    <p>Version 0.9.0.9 ist das erste große Release: deine eigenen Vocals im Takt, VOICE FX mit acht Filtern, HOT DRIVE, LOUD DIST und der WASP-Look.</p>
+    <p>Die Funktionen stehen, kleine Fehler kann es noch geben. Sag Bescheid, wenn dir einer auffällt.</p>
+    <div class="cta"><a class="btn1" href="#wasp-flash">Aufs FM-1 spielen</a><a class="btn2" href="#wasp-news">Was ist neu?</a></div>
+  </div>
+  <button type="button" class="ann-x" aria-label="Ankündigung schließen">Schließen</button>
+</dialog>
+<script>
+/* the beta's announcement: once a browser, for this version */
+{
+  const d = document.getElementById("ann"), K = "wasp-ann-0.9.0.9";
+  d.querySelector("img").src = document.querySelector(".hero-art").src;
+  let seen = false;
+  try { seen = localStorage.getItem(K) === "1"; } catch (e) {}
+  const shut = () => d.close();
+  d.addEventListener("close", () => { try { localStorage.setItem(K, "1"); } catch (e) {} window.__stage?.lenis?.start(); });
+  d.querySelector(".ann-x").addEventListener("click", shut);
+  d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("a")) shut(); });
+  if (!seen && d.showModal) addEventListener("load", () => { d.showModal(); window.__stage?.lenis?.stop(); }, { once: true });
+}
+</script>

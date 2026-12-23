@@ -37,11 +37,11 @@ jobs:
 
       - name: Version
         run: |
-          # what people see is 0.0.R, R this run's number (still in alpha); the package's own number is 1.R/100.R%100: the
-          # installer only puts a higher one over a lower one, and 1.0.11 is out
+          # what people see is firmware/VERSION's (the beta's 0.9.0.9: raised by hand with each release); the package's own
+          # number is 1.R/100.R%100, R this run's number: the installer only puts a higher one over a lower one
           R=${{ github.run_number }}
-          V="0.0.$R"; SHOW="$V"
-          if [ "$GITHUB_REF_NAME" = dev ]; then V="$V-test"; SHOW="0.0.$R TEST"; fi
+          V="$(tr -d ' \n' < VERSION)"; SHOW="$V BETA"
+          if [ "$GITHUB_REF_NAME" = dev ]; then SHOW="$V TEST"; V="$V-test$R"; fi
           { echo "VERSION=$V"; echo "PKG=1.$((R / 100)).$((R % 100))"; } >> "$GITHUB_ENV"
           printf '#define WASP_VERSION "%s"\n' "$SHOW" > app/wasp_version.h
           echo "WASP CHOPPER $SHOW" >> "$GITHUB_STEP_SUMMARY"
@@ -165,8 +165,8 @@ jobs:
           SHA="$(git rev-parse --short HEAD)"
           printf '{"version":"%s","file":"%s","commit":"%s","date":"%s"}\n' "$VERSION" "$F" "$SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$D/firmware.json"
           gh release delete "$TAG" --cleanup-tag -y || true
-          gh release create "$TAG" --latest --target "$GITHUB_SHA" --title "$TT ($VERSION, $SHA)" \
-            --notes "Firmware for the M-VAVE FM-1 by DJ Poloch 23. Install: open the website's flasher (Chrome or Edge, the FM-1 on USB) and press the WASP button, or download $F and pick it there. Built from $SHA on $(date -u +%Y-%m-%d). Based on LOAF BREAKER by FLEXOR (MPL-2.0)." \
+          gh release create "$TAG" --latest --target "$GITHUB_SHA" --title "$TT $VERSION Beta" \
+            --notes "The beta of WASP CHOPPER, firmware for the M-VAVE FM-1 by DJ Poloch 23: your own vocals in 16 slices on the beat, VOICE FX with eight filters, HOT DRIVE and LOUD DIST, hardcore kicks and chopped breaks. What is new: https://github.com/$GITHUB_REPOSITORY#update-news. It is a beta: found a fault? https://github.com/$GITHUB_REPOSITORY/issues. Install: open the website's flasher (Chrome or Edge, the FM-1 on USB) and press the WASP button, or download $F and pick it there. Built from $SHA on $(date -u +%Y-%m-%d). Based on LOAF BREAKER by FLEXOR (MPL-2.0)." \
             "$D/$F" "$D/wasp-chopper.wasm" "$D/wasp-chopper.rfm1"
           cd "$D"
           git init -q -b "$BR"
