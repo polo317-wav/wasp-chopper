@@ -26,6 +26,7 @@ const VOXUI = (() => {
       const base = file.name.replace(/\.[^.]*$/, "");
       $("vxName").value = VOX.cleanName(base);
       cur = { src: { chans, rate: ab.sampleRate } };
+      fx = { ...VOXFX.NONE };                    /* (a new sample: as it is) */
       make();
       return true;
     } catch (e) {
@@ -47,6 +48,7 @@ const VOXUI = (() => {
   }
   /* the slices again at the tempo (a new sample, BPM or cut) */
   function recut() {
+    if (cur.dry) cur.pcm = cur.dry;              /* (cut and measured without the effects) */
     if (cur.src && cur.bpm > 0) {                /* (two bars at most, at this tempo: from the file again, so a short
                                                   * voice gets the best rate) */
       const v = VOX.prepare(cur.src.chans, cur.src.rate, VOX.MAX_BARS * 16 * 15 / cur.bpm);
@@ -69,7 +71,13 @@ const VOXUI = (() => {
     for (let k = 1; k < cur.steps.length; k++) if (cur.steps[k] <= cur.steps[k - 1]) cur.steps[k] = cur.steps[k - 1] + 1;
   }
   const nsl = () => cur.slices.length - 1;
+  let fx = { ...VOXFX.NONE };                    /* the effects baked in (vox_fx.js), over cur.dry */
   function rebuild() {
+    if (!cur.dry || cur.pcm !== cur.wet) cur.dry = cur.pcm;
+    cur.slices[nsl()] = cur.dry.length;
+    cur.pcm = cur.wet = VOXFX.apply(cur.dry, cur.rate, cur.slices, cur.bpm, fx);
+    cur.slices[nsl()] = cur.pcm.length;
+    cur.seconds = cur.pcm.length / cur.rate;
     cur.name = VOX.cleanName($("vxName").value);
     bank = VOX.buildBank(cur);
     heard = VOX.readBank(bank).pcm;
@@ -85,6 +93,44 @@ const VOXUI = (() => {
     $("vxEmu").disabled = !emuOk;
     $("vxUsb").disabled = false;
     $("vxAll").disabled = false;
+    fxShow();
+  }
+  /* ---- the effects: ready-made ones, each by itself, the sample without them to compare */
+  function fxShow() {
+    const off = !cur;
+    $("vxFx").classList.toggle("off", off);
+    $("vxFx").querySelectorAll("input, select, button").forEach((e) => { e.disabled = off; });
+    for (const e of $("vxFx").querySelectorAll("[data-fx]")) {
+      const k = e.dataset.fx;
+      if (e.type === "checkbox") e.checked = fx[k]; else e.value = fx[k];
+      const o = e.parentElement.querySelector("output");
+      if (o) o.textContent = fx[k] === 0 ? "0" : k === "pitch" || k === "filter" ? (fx[k] > 0 ? "+" : "\u2212") + Math.abs(fx[k]) : fx[k] + " %";
+    }
+    $("vxFxPre").querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", JSON.stringify({ ...VOXFX.NONE, ...VOXFX.PRESETS[i][1] }) === JSON.stringify(fx) ? "true" : "false"));
+    $("vxDry").disabled = off || VOXFX.isOff(fx);
+  }
+  let fxT = null;
+  function fxSet(next, play) {
+    fx = { ...VOXFX.NONE, ...next };
+    fxShow();
+    clearTimeout(fxT);
+    fxT = setTimeout(() => {
+      if (!cur) return;
+      rebuild();
+      say(VOXFX.isOff(fx) ? "Ohne Effekte." : "Effekte sind im Sample. Gefällt es dir, dann unten in den Emulator oder aufs FM-1 laden.");
+      if (play) hear(-1);
+    }, play ? 0 : 140);
+  }
+  function fxInit() {
+    for (const [n, f] of VOXFX.PRESETS) { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.addEventListener("click", () => fxSet(f, true)); $("vxFxPre").append(b); }
+    for (const e of $("vxFx").querySelectorAll("[data-fx]")) {
+      const k = e.dataset.fx, val = () => (e.type === "checkbox" ? e.checked : e.type === "range" ? +e.value : e.value);
+      e.addEventListener("input", () => fxSet({ ...fx, [k]: val() }));
+      e.addEventListener("change", () => fxSet({ ...fx, [k]: val() }, true));
+      e.addEventListener("dblclick", () => e.type === "range" && fxSet({ ...fx, [k]: 0 }, true));
+    }
+    $("vxDry").addEventListener("click", () => { if (cur) { const h = heard; heard = cur.dry; hear(-1); heard = h; } });
+    fxShow();
   }
   function setBpm(b) {
     if (!cur || !(b >= 40 && b <= 400)) { if (cur) $("vxBpm").value = cur.bpm.toFixed(1); return; }
@@ -375,7 +421,8 @@ const VOXUI = (() => {
     if (!list.length) box.append(para("Keine Vocals drauf. Füge eigene hinzu oder hol die mitgelieferten zurück."));
     const room = VOX.ZONE_CAP[0] + VOX.ZONE_CAP[1], used = list.reduce((n, x) => n + x.bank.length, 0);
     if (list.length < 8) foot.append(btn("Vocal hinzufügen", "go", () => pick(null)));
-    const gone = PRE.filter((p) => !list.some((x) => x.name === p.name));
+    const eq = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+    const gone = PRE.filter((p) => !list.some((x) => x.name === p.name && eq(x.bank, p.bank)));   /* (deleted, or another one in its place) */
     if (gone.length) foot.append(btn(gone.length === PRE.length && !list.length ? "Mitgelieferte laden" : "Mitgelieferte zurückholen", "", () => change(gone, [], null, "Die mitgelieferten Vocals sind wieder da.")));
     const n = document.createElement("span"); n.className = "vxroom"; n.textContent = `${list.length} von 8 Samples · ${Math.round(used / 1024)} von ${Math.round(room / 1024)} KB`; foot.append(n);
   }
@@ -383,6 +430,7 @@ const VOXUI = (() => {
     const v = VOX.readBank(x.bank);
     cur = { name: v.name, pcm: v.pcm, rate: v.rate, slices: v.slices.slice(), seconds: v.pcm.length / v.rate, cut: false, src: null,
             bpm: v.bpm, steps: v.steps ? v.steps.slice() : null, sure: 1 };
+    fx = { ...VOXFX.NONE };
     if (!cur.steps) restep();
     $("vxName").value = v.name;
     sel = 0;
@@ -495,6 +543,7 @@ const VOXUI = (() => {
     $("vxUsb").addEventListener("click", async () => { if (links.usb || await usb()) { view = "usb"; put("usb"); } });
     setLoad();
     board();
+    fxInit();
     scopeInput();
     draw();
   }
