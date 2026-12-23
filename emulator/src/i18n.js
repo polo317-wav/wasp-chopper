@@ -142,6 +142,7 @@ const EN = {
 ". Sie ist gerade in der": ". It is in",
 "Alpha": "alpha",
 ": Sie startet im Emulator, lief aber noch auf keinem Gerät.": " right now: it starts in the emulator but has not run on a device yet.",
+"Aktuell ist Version": "The current version is",
 "Wasptribe ansehen": "See Wasptribe",
 "Auf GitHub": "On GitHub",
 "Wespenkopf in Pixelgrafik, das Startbild von Wasptribe": "Wasp head in pixel art, Wasptribe's start screen",

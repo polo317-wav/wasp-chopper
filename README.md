@@ -304,8 +304,8 @@ Die Webseite baut `emulator/src/build_page.py`.
 
 ## Auch von DJ Poloch 23
 
-[**Wasptribe**](https://github.com/polo317-wav/wasp-Tribe-): Firmware für die Korg Electribe 2 Sampler. Gerade in der
-Alpha: Sie startet im Emulator, lief aber noch auf keinem Gerät.
+[**Wasptribe**](https://github.com/polo317-wav/wasp-Tribe-): Firmware für die Korg Electribe 2 Sampler, aktuell
+Version 0.3.0.5. Gerade in der Alpha: Sie startet im Emulator, lief aber noch auf keinem Gerät.
 
 ## Lizenz und Dank
 

@@ -50,6 +50,7 @@
     <div>
       <h2 id="tr-h">Auch in Arbeit: Wasptribe</h2>
       <p>Meine Firmware für die <b>Korg Electribe 2 Sampler</b>. Sie ist gerade in der <b>Alpha</b>: Sie startet im Emulator, lief aber noch auf keinem Gerät.</p>
+      <p>Aktuell ist Version <b id="tr-v">0.3.0.5</b>.</p>
       <div class="cta"><a class="btn1" href="https://polo317-wav.github.io/wasp-Tribe-/">Wasptribe ansehen</a><a class="btn2" href="https://github.com/polo317-wav/wasp-Tribe-">Auf GitHub</a></div>
     </div>
   </div>
@@ -231,6 +232,8 @@
   <button type="button" class="ann-x" aria-label="Ankündigung schließen">Schließen</button>
 </dialog>
 <script>
+/* Wasptribe's version as its own site names it; the one written above stays if that cannot be read */
+fetch("/wasp-Tribe-/version.json").then((r) => r.json()).then((j) => { if (/^\d+(\.\d+){2,3}$/.test(j.version)) document.getElementById("tr-v").textContent = j.version; }).catch(() => {});
 /* the beta's announcement: once a browser, for this version */
 {
   const d = document.getElementById("ann"), K = "wasp-ann-0.9.0.9";
