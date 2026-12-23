@@ -623,7 +623,9 @@ typedef struct {
     char vox_name[12];                   /* the voice picked (its slot's name; none: the first) */
     uint8_t vfx[4];                      /* (WASP, 22 Dec 2026, DJ Poloch 23) HOME › VOICE FX: SLICER (0 OFF, 1..6 its
                                           * rate), DELAY (the send, %), FILTER (100 + -100 LP .. 100 HP, 0 OFF), CRUSH (%).
-                                          * set2's last field: a new one appended after it */
+                                          */
+    uint8_t vflt;                        /* (WASP, 23 Dec 2026, DJ Poloch 23) VOICE FX's FILTER: its kind (VF_*), 0 SWEEP, its
+                                          * amount in vfx[2]. set2's last field: a new one appended after it */
 } set2_t;
 #define NEWS_V 3u                        /* (the page buttons' second pages, 18 Dec 2026; 2 the same day: HOME's two
                                           * pages, SEQ one again; 3: HOME held, SEQ's KICK KEYS) */
@@ -3714,11 +3716,23 @@ static void vox_send(void) { vox_params((float)vox_lvl() * 0.01f, (float)vox_pit
 /* WASP (22 Dec 2026, DJ Poloch 23): the black keys' pads on HOME › VOICE play on the voice (dsp vox.c): pressed there,
  * held (vx_pad) or latched (vx_lat, their LATCH as on PERFORM), let go wherever; the break's pads untouched meanwhile */
 static uint16_t vx_pad, vx_lat;
+static uint32_t vfx_kind(void) { return set2.vflt < VF_N ? set2.vflt : 0u; }
+/* WASP (23 Dec 2026, DJ Poloch 23: "an einem Drehrädchen Filter für Stimmen einstellen"): on
+ * HOME › VOICE FX ALGORITHM picks the
+ * FILTER's kind, each coming in heard at once (VFT_AT), K3 how much of it (VFT_2: both ways from the middle) */
+static const char *const VFT_NAME[VF_N] = {"SWEEP", "LOW CUT", "BODY", "CLEAR", "DE-ESS", "PHONE", "MEGA", "VOWEL"};
+static const char *const VFT_TEXT[VF_N] = {"LEFT: LOW-PASS   RIGHT: HIGH-PASS", "RUMBLE OUT, ROOM FOR THE KICK",
+                                           "LEFT: MUD OUT   RIGHT: WARMER", "LEFT: SOFTER   RIGHT: WORDS UP FRONT",
+                                           "SHARP S AND T TURNED DOWN", "A TELEPHONE'S BAND, NARROWER ON",
+                                           "A MEGAPHONE: HARD MIDDLE, DRIVEN", "A MOUTH: A E I O U"};
+static const int8_t VFT_AT[VF_N] = {0, 50, -50, 50, 60, 60, 60, 1};
+#define VFT_2 (1u << VF_SWEEP | 1u << VF_BODY | 1u << VF_CLEAR)
 static int32_t vfx_flt(void) { return set2.vfx[2] ? (int32_t)set2.vfx[2] - 100 : 0; }
 static void vfx_send(void)               /* (HOME › VOICE FX: its four, always on the voice) */
 {
-    vox_fx(set2.vfx[0] % 7u, (float)(set2.vfx[1] > 100u ? 100u : set2.vfx[1]) * 0.01f, (float)vfx_flt() * 0.01f,
+    vox_fx(set2.vfx[0] % 7u, (float)(set2.vfx[1] > 100u ? 100u : set2.vfx[1]) * 0.01f, vfx_kind() ? 0.0f : (float)vfx_flt() * 0.01f,
            (float)(set2.vfx[3] > 100u ? 100u : set2.vfx[3]) * 0.01f);
+    vox_filter(vfx_kind(), (float)vfx_flt() * 0.01f);
 }
 static void vox_pad_frame(void)          /* (each frame: what is held, their settings) */
 {

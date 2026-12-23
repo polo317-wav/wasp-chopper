@@ -508,6 +508,18 @@ static void draw_voice_head(void)
     char t[40] = "", nm[13];
     uint32_t n = vox_count();
     cv_begin(240, 44, C_BLACK);
+    if (ui.hvox == 2u) {                 /* (VOICE FX: its FILTER's kind, ALGORITHM; what it does) */
+        text_in(4, 2, 70, 18, "FILTER /", VX_ACID, 1, 1);
+        text_in(80, 2, 112, 18, VFT_NAME[vfx_kind()], C_WHITE, 1, 1);
+        int_text((int32_t)vfx_kind() + 1, t);
+        text_cat(t, "/");
+        int_text(VF_N, t + vx_slen(t));
+        text_in(192, 2, 44, 18, t, VX_DIM, 0, 0);
+        text_in(4, 22, 232, 16, VFT_TEXT[vfx_kind()], VX_DIM, 0, 1);
+        cv_rect(0, 42, 240, 1, VX_GRID);
+        cv_blit(0, 44u);
+        return;
+    }
     text_in(4, 2, 70, 18, "VOICE /", VX_ACID, 1, 1);
     if (sl) {
         memcpy(nm, sl->name, 12u);
@@ -616,7 +628,7 @@ static void draw_voice_rows(const brk_status_t *st, uint32_t keys)   /* (its 104
         text_in(4, y0 + h + 3, 150, 14, t, VX_ACID, 0, 1);
     } else
         text_in(4, y0 + h + 3, 150, 14, "KEYS 1-16: THE SLICES", VX_DIM, 0, 1);
-    text_in(150, y0 + h + 3, 86, 14, "ALGO: VOICE", VX_DIM, 0, 0);
+    text_in(150, y0 + h + 3, 86, 14, ui.hvox == 2u ? "ALGO: FILTER" : "ALGO: VOICE", VX_DIM, 0, 0);
 }
 static void draw_voice(const brk_status_t *st, uint32_t keys)
 {

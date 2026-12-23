@@ -60,6 +60,28 @@ Original-Firmware von M-VAVE zurück. Gebaut wird die .fwsc bei jeder Änderung 
 
 Stimmen erscheinen nur auf der VOICE-Seite, nicht in der Break-Liste.
 
+## VOICE FX: Effekte und Filter für die Stimme
+
+Der Tab gleich nach VOICE. Die Effekte wirken nur auf die Stimme und bleiben an, bis du sie zurückdrehst.
+
+- **K1 SLICER:** zerhackt die Stimme im Takt (1/4 bis 1/32, auch Triolen).
+- **K2 DELAY:** schickt sie ins Echo.
+- **K3 FILTER:** wie stark der Filter wirkt. Ganz zurückgedreht (oder in der Mitte) ist er aus.
+- **K4 CRUSH:** weniger Bits, niedrigere Abtastrate.
+- **ALGORITHM:** wählt den Filter. Jeder ist beim Anwählen sofort zu hören, danach stellst du ihn mit K3 nach. Die
+  Stimme selbst wechselst du auf dem Tab VOICE.
+
+| Filter | Was er macht | K3 |
+|---|---|---|
+| SWEEP | der klassische DJ-Filter | links Tiefpass, rechts Hochpass |
+| LOW CUT | nimmt Rumpeln weg und macht Platz für den Kick | Grenze von 60 bis 500 Hz |
+| BODY | der Bauch der Stimme um 250 Hz | links weniger Mulm (bis −12 dB), rechts wärmer (bis +9 dB) |
+| CLEAR | die Verständlichkeit um 3,5 kHz | links weicher (bis −12 dB), rechts klarer (bis +9 dB) |
+| DE-ESS | dämpft scharfe S- und T-Laute über 5,5 kHz, nur wenn sie hervorstechen | wie stark |
+| PHONE | Telefonstimme, bei 60 % etwa 300 bis 3400 Hz | je weiter, desto enger |
+| MEGA | Megafon: harte Mitten, verzerrt | mehr Verzerrung |
+| VOWEL | formt die Stimme wie ein Mund | fährt durch A, E, I, O, U |
+
 ## Samples laden
 
 Auf der Emulator-Seite unter dem Gerät, im Abschnitt „VOICE CHOP / 16 SLICES“:

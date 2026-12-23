@@ -593,6 +593,13 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
 <h2 id="news-h">Update News</h2>
   <p class="wasp-lead">Was mit jedem Update dazukommt, das neueste oben. Die Firmware ist noch in der Alpha, deshalb tragen die Versionen 0.0.x. Der Knopf „WASP-Firmware laden (neueste)“ holt immer die aktuelle Version.</p>
   <div class="wasp-news">
+    <article class="wasp-upd">
+      <header><b>0.0.17</b><span>23. Dezember 2026</span></header>
+      <ul>
+          <li><b>Acht Filter für die Stimme:</b> Auf VOICE FX wählst du mit dem Regler ALGORITHM den Filter, K3 stellt ein, wie stark er wirkt. SWEEP ist der bisherige Tief- und Hochpass, neu sind LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA und VOWEL.</li>
+          <li><b>Stimme wechseln:</b> Das geht weiter mit ALGORITHM auf dem Tab VOICE, auf VOICE FX steuert der Regler jetzt den Filter.</li>
+      </ul>
+    </article>
     <article class="wasp-upd wasp-upd-new">
       <header><b>0.0.16</b><span>23. Dezember 2026</span></header>
       <div class="wasp-upd-body">
@@ -649,7 +656,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
   </div>
   <div class="f-row">
     <article class="f-vfx"><img data-shot="voicefx" data-in="2" src="media/shot_voicefx.png" width="240" height="240" alt="Bildschirm: der Tab VOICE FX">
-      <h3>VOICE FX</h3><p>Ein eigener Tab neben VOICE mit Slicer, Delay, Filter und Crush für die Stimme. Die Wellenform färbt sich nach der Lautstärke.</p></article>
+      <h3>VOICE FX</h3><p>Ein eigener Tab neben VOICE mit Slicer, Delay, acht Filtern und Crush für die Stimme. Die Wellenform färbt sich nach der Lautstärke.</p></article>
     <article class="f-hot"><img data-in="-2" src="media/shot_hot.png" width="240" height="240" alt="Bildschirm: HOT DRIVE im Effekt-Slot">
       <div><h3>HOT DRIVE und LOUD DIST</h3><p>HOT DRIVE: zwei warme, schiefe Stufen mit Schub in den Mitten, im Geist des Electribe 2. LOUD DIST: eine harte Wand mit viel Gain und hellem Biss.</p></div></article>
   </div>
@@ -5059,6 +5066,10 @@ const EN = {
 "Jetzt du": "Your turn", "Direkt hier drunter läuft die echte Firmware im Browser.": "Right below, the real firmware runs in your browser.",
 /* news */
 "Nur noch eine Version:": "One version only:", "Die Version mit Tutorial gibt es nicht mehr. Wer sie hat, spielt einfach die aktuelle auf.": "The version with the tutorial is gone. If you have it, just install the current one.",
+"Acht Filter für die Stimme:": "Eight filters for the voice:",
+"Auf VOICE FX wählst du mit dem Regler ALGORITHM den Filter, K3 stellt ein, wie stark er wirkt. SWEEP ist der bisherige Tief- und Hochpass, neu sind LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA und VOWEL.": "On VOICE FX the ALGORITHM knob picks the filter and K3 sets how strong it is. SWEEP is the low-pass and high-pass you know; new are LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA and VOWEL.",
+"Stimme wechseln:": "Changing the voice:",
+"Das geht weiter mit ALGORITHM auf dem Tab VOICE, auf VOICE FX steuert der Regler jetzt den Filter.": "Still ALGORITHM on the VOICE tab. On VOICE FX that knob now controls the filter.",
 "Komplett eigenständig:": "Fully its own thing:", "Namen, Dateien und Bilder sind jetzt überall die von WASP CHOPPER. Dass er auf LOAF BREAKER basiert, steht weiter auf dem Startbildschirm.": "Names, files and pictures are now WASP CHOPPER's throughout. The start screen still says that it is based on LOAF BREAKER.",
 "Es regnet Wespen:": "It rains wasps:", "Der Bildschirm-Effekt WASPS (SYSTEM › SCREEN FX) lässt Wespenköpfe über das Display fallen. Eine Wespe dreht sich auch auf der Platte von VINYL BREAK.": "The screen effect WASPS (SYSTEM \u203a SCREEN FX) drops wasp heads across the display. A wasp also spins on VINYL BREAK's record.",
 "Neuer Update-Bildschirm:": "New update screen:", "Beim Aufspielen zeigt das FM-1 jetzt das WASP CHOPPER Graffiti.": "While installing, the FM-1 now shows the WASP CHOPPER graffiti.",
@@ -5080,7 +5091,7 @@ const EN = {
 "Die VOICE-Seite kommt gleich nach PERFORM. Deine Samples liegen dort in 16 Slices, gechoppt wie die Amen-Breaks. Die Webseite erkennt das Tempo einer Stimme, das FM-1 streckt sie live auf das Tempo des Tracks, und die Tonhöhe bleibt gleich.": "The VOICE page comes right after PERFORM. Your samples sit there in 16 slices, chopped like the Amen breaks. The website detects a voice's tempo, the FM-1 stretches it live to the track's tempo, and the pitch stays the same.",
 "Stimme, 150 BPM": "Voice, 150 BPM", "Track, 170 BPM · gleiche Tonhöhe": "Track, 170 BPM · same pitch",
 "Weiße Taste halten: Der Slice kommt auf der nächsten 16tel und wiederholt sich. Loslassen: Die Stimme läuft an der richtigen Stelle weiter. Die schwarzen Tasten legen Rolls, Reverse, Freeze, Half Speed, Bandstopp, Gate, Random, Filter und Dub auf die Stimme, der Break läuft unverändert weiter.": "Hold a white key: the slice comes on the next 16th and repeats. Let go: the voice carries on in the right place. The black keys put rolls, reverse, freeze, half speed, tape stop, gate, random, filter and dub on the voice while the break runs on unchanged.",
-"Ein eigener Tab neben VOICE mit Slicer, Delay, Filter und Crush für die Stimme. Die Wellenform färbt sich nach der Lautstärke.": "A tab of its own next to VOICE with slicer, delay, filter and crush for the voice. The waveform is coloured by loudness.",
+"Ein eigener Tab neben VOICE mit Slicer, Delay, acht Filtern und Crush für die Stimme. Die Wellenform färbt sich nach der Lautstärke.": "A tab of its own next to VOICE with slicer, delay, eight filters and crush for the voice. The waveform is coloured by loudness.",
 "HOT DRIVE und LOUD DIST": "HOT DRIVE and LOUD DIST", "HOT DRIVE: zwei warme, schiefe Stufen mit Schub in den Mitten, im Geist des Electribe 2. LOUD DIST: eine harte Wand mit viel Gain und hellem Biss.": "HOT DRIVE: two warm, lopsided stages with a push in the mids, in the spirit of the Electribe 2. LOUD DIST: a hard wall with lots of gain and bright bite.",
 "LOAF BREAKER und WASP CHOPPER im Vergleich": "LOAF BREAKER and WASP CHOPPER compared", "Eigene Vocals": "Your own vocals", "VOICE-Seite, bis 8 Stimmen, je 16 Slices, höchstens 2 Takte": "VOICE page, up to 8 voices, 16 slices each, 2 bars at most",
 "Tempo der Stimme": "Voice tempo", "Tempo-Erkennung, live auf das Track-Tempo gestreckt, Tonhöhe bleibt": "Tempo detection, stretched live to the track's tempo, pitch stays", "Effekte auf der Stimme": "Effects on the voice", "die schwarzen Tasten auf der VOICE-Seite": "the black keys on the VOICE page",

@@ -102,6 +102,15 @@ static float g_p, g_open, g_ph;          /* GATE: its length and open part (samp
 static uint32_t r_rng = 0x5EED2317u;
 static uint32_t r_free;                  /* (stopped: the GATE's own clock) */
 static int32_t r_lastk = -1;             /* the slice begun last */
+/* WASP: VOICE FX's kinds of FILTER (vox_filter): up to three TPT state-variables (Simper's), one after another, or
+ * (VOWEL) side by side; on the voice's own buffer, so its state runs on from slice to slice */
+#define VF_BUF 256u
+static volatile uint32_t p_vk;           /* asked: the kind, how much */
+static volatile float p_va;
+static uint32_t vf_k, vf_n;              /* sounding: the kind, its sections; how much; the last worked out; wet 0..1 */
+static float vf_a, vf_was = -9.0f, vf_wet;
+static struct { float a1, a2, a3, m0, m1, m2, s1, s2; } vf_s[3];
+static float vf_drv, vf_out, vf_eh, vf_ef;   /* (MEGA) its drive, its level after; (DE-ESS) the highs' level, the whole's */
 #define PB(p) (1u << (p))
 #define PADS_HOLD (PB(PAD_FREEZE) | PB(PAD_HALF) | PB(PAD_TAPESTOP))   /* (the sequence waits while they hold) */
 
@@ -234,6 +243,11 @@ void vox_fx(uint32_t slicer, float delay, float filter, float crush)
     fx_dl = brk_clampf(delay, 0.0f, 1.0f);
     fx_fl = brk_clampf(filter, -1.0f, 1.0f);
     fx_cr = brk_clampf(crush, 0.0f, 1.0f);
+}
+void vox_filter(uint32_t kind, float amount)
+{
+    p_vk = kind < VF_N ? kind : 0u;
+    p_va = brk_clampf(amount, kind == VF_BODY || kind == VF_CLEAR ? -1.0f : 0.0f, 1.0f);
 }
 void vox_padcfg(const brk_padset_t *p, float flt_target, float flt_res, float flt_speed, int half_keep)
 {
@@ -793,7 +807,158 @@ static void pads_edges(int sync, float steplen)   /* (WASP) the black keys press
     (void)steplen;
 }
 
+/* section i: at hz, k its damping (1 / Q), what of the input, its band-pass and its low-pass goes out */
+static BRK_COLD void vf_sec(uint32_t i, float hz, float k, float m0, float m1, float m2)
+{
+    float g = brk_tan_pi_c(hz / (float)BRK_SR);
+    vf_s[i].a1 = 1.0f / (1.0f + g * (g + k));
+    vf_s[i].a2 = g * vf_s[i].a1;
+    vf_s[i].a3 = g * vf_s[i].a2;
+    vf_s[i].m0 = m0;
+    vf_s[i].m1 = m1;
+    vf_s[i].m2 = m2;
+}
+static void vf_hp(uint32_t i, float hz, float k) { vf_sec(i, hz, k, 1.0f, -k, -1.0f); }
+static void vf_bell(uint32_t i, float hz, float q, float db)
+{
+    float A = brk_exp2f(db * 0.0830482f), k = 1.0f / (q * A);   /* (10^(db / 40)) */
+    vf_sec(i, hz, k, 1.0f, k * (A * A - 1.0f), 0.0f);
+}
+static BRK_COLD void vf_set(void)        /* the kind's sections for how much it is on */
+{
+    static const float VW[5][3] = {{730.0f, 1090.0f, 2440.0f}, {530.0f, 1840.0f, 2480.0f}, {270.0f, 2290.0f, 3010.0f},
+                                   {570.0f, 840.0f, 2410.0f}, {300.0f, 870.0f, 2240.0f}};   /* (A E I O U: a man's
+                                          * first three formants, Peterson and Barney 1952) */
+    static const float VG[3] = {1.0f, 0.8f, 0.5f}, VK[3] = {0.22f, 0.14f, 0.12f};
+    float a = vf_a, p;
+    uint32_t i, j;
+    vf_n = 2u;
+    switch (vf_k) {
+    case VF_LOWCUT:
+        p = 60.0f * brk_exp2f(a * 3.06f);
+        vf_hp(0u, p, 1.848f);
+        vf_hp(1u, p, 0.765f);
+        break;
+    case VF_BODY:
+        vf_n = 1u;
+        vf_bell(0u, 250.0f, 0.8f, (a > 0.0f ? 9.0f : 12.0f) * a);
+        break;
+    case VF_CLEAR:
+        vf_n = 1u;
+        vf_bell(0u, 3500.0f, 0.7f, (a > 0.0f ? 9.0f : 12.0f) * a);
+        break;
+    case VF_DEESS:
+        vf_n = 1u;
+        vf_sec(0u, 5500.0f, 1.414f, 1.0f, 0.0f, -1.0f);   /* (all but the low-pass: taken off, no bump under it) */
+        break;
+    case VF_PHONE:
+        vf_n = 3u;
+        p = 100.0f * brk_exp2f(a * 2.64f);
+        vf_hp(0u, p, 1.848f);
+        vf_hp(1u, p, 0.765f);
+        vf_sec(2u, 9000.0f * brk_exp2f(-a * 2.34f), 0.9f, 0.0f, 0.0f, 1.0f);
+        break;
+    case VF_MEGA:
+        vf_n = 3u;
+        vf_hp(0u, 300.0f * brk_exp2f(a), 1.2f);
+        vf_bell(1u, 1700.0f, 1.2f, 4.0f + 10.0f * a);
+        vf_sec(2u, 5000.0f - 1800.0f * a, 0.8f, 0.0f, 0.0f, 1.0f);
+        vf_drv = 1.0f + 7.0f * a;
+        vf_out = 0.75f - 0.3f * a;
+        break;
+    case VF_VOWEL:
+        vf_n = 3u;
+        p = a * 4.0f;
+        j = p >= 3.999f ? 3u : (uint32_t)p;
+        p -= (float)j;
+        for (i = 0; i < 3u; i++)         /* (side by side: each its band alone) */
+            vf_sec(i, VW[j][i] + (VW[j + 1u][i] - VW[j][i]) * p, VK[i], 0.0f, VK[i] * VG[i] * 2.2f, 0.0f);
+        break;
+    default:
+        vf_n = 0u;
+        break;
+    }
+}
+/* the voice's block b (n samples) through it: dry into wet over a block as it comes on, back as it goes or changes */
+static void vf_run(float *b, uint32_t n)
+{
+    float to = p_vk == vf_k && p_va != 0.0f ? 1.0f : 0.0f, w = vf_wet, dw = (to - w) / (float)n, lv;
+    float a = p_vk == vf_k && p_va != 0.0f ? p_va : vf_a, cut = 1.6f * vf_a;
+    uint32_t i, j;
+    vf_a += (a - vf_a) * 0.2f;
+    if (vf_a - a < 0.002f && a - vf_a < 0.002f)
+        vf_a = a;
+    if (vf_a != vf_was) {
+        vf_set();
+        vf_was = vf_a;
+    }
+    lv = p_lvl > 0.05f ? p_lvl : 0.05f;  /* (the drive the same whatever VOICE's LEVEL) */
+    for (i = 0; i < n; i++) {
+        float in = b[i], y = in, sum = 0.12f * in, v1 = 0.0f, v2, v3;
+        for (j = 0; j < vf_n; j++) {
+            float s = vf_k == VF_VOWEL ? in : y;
+            v3 = s - vf_s[j].s2;
+            v1 = vf_s[j].a1 * vf_s[j].s1 + vf_s[j].a2 * v3;
+            v2 = vf_s[j].s2 + vf_s[j].a2 * vf_s[j].s1 + vf_s[j].a3 * v3;
+            vf_s[j].s1 = 2.0f * v1 - vf_s[j].s1;
+            vf_s[j].s2 = 2.0f * v2 - vf_s[j].s2;
+            y = vf_s[j].m0 * s + vf_s[j].m1 * v1 + vf_s[j].m2 * v2;
+            sum += y;
+            if (vf_k == VF_MEGA && j == 1u) {   /* driven, before its top comes off */
+                y *= vf_drv / lv;
+                y = y / (1.0f + (y < 0.0f ? -y : y)) * lv * vf_out;
+            }
+        }
+        if (vf_k == VF_VOWEL)
+            y = sum;
+        else if (vf_k == VF_DEESS) {     /* y: over 5.5 kHz; down by how far the highs stand out of the whole */
+            float hp = y - 1.414f * v1, h = hp < 0.0f ? -hp : hp, f = in < 0.0f ? -in : in, g;
+            vf_eh += (h - vf_eh) * (h > vf_eh ? 0.02f : 0.0008f);
+            vf_ef += (f - vf_ef) * (f > vf_ef ? 0.02f : 0.0008f);
+            g = vf_ef > 1e-4f ? (vf_eh / vf_ef - 0.2f) * 2.5f : 0.0f;
+            g = (g < 0.0f ? 0.0f : g > 1.0f ? 1.0f : g) * cut;
+            y = in - y * (g > 0.95f ? 0.95f : g);
+        }
+        w += dw;
+        b[i] = in + (y - in) * w;
+    }
+    vf_wet = to;
+    for (j = 0; j < 3u; j++) {           /* (silence: their last down to nothing, not on for ever as denormals) */
+        if (vf_s[j].s1 < 1e-9f && vf_s[j].s1 > -1e-9f)
+            vf_s[j].s1 = 0.0f;
+        if (vf_s[j].s2 < 1e-9f && vf_s[j].s2 > -1e-9f)
+            vf_s[j].s2 = 0.0f;
+    }
+}
+
+static void vox_play(float *x, float *echo, uint32_t n, int playing, uint32_t step, float phase16, float steplen);
 void vox_render(float *x, float *echo, uint32_t n, int playing, uint32_t step, float phase16, float steplen)
+{
+    static float b[VF_BUF] BRK_POOL;
+    uint32_t i, j;
+    if (vf_wet <= 0.0f && vf_k != p_vk) {   /* another kind (the last one gone): from silence */
+        vf_k = p_vk;
+        vf_a = p_va;
+        vf_was = -9.0f;
+        vf_eh = vf_ef = 0.0f;
+        for (j = 0; j < 3u; j++)
+            vf_s[j].s1 = vf_s[j].s2 = 0.0f;
+    }
+    if (n > VF_BUF || !vf_k || (vf_wet <= 0.0f && p_va == 0.0f)) {
+        vox_play(x, echo, n, playing, step, phase16, steplen);
+        return;
+    }
+    for (i = 0; i < n; i++)
+        b[i] = 0.0f;
+    vox_play(b, 0, n, playing, step, phase16, steplen);
+    vf_run(b, n);
+    for (i = 0; i < n; i++)
+        x[i] += b[i];
+    if (echo && (d_send0 > 0.0f || d_send > 0.0f))   /* (the DELAY: the voice as filtered) */
+        for (i = 0; i < n; i++)
+            echo[i] += b[i] * (d_send0 + (d_send - d_send0) * (float)i / (float)n);
+}
+static void vox_play(float *x, float *echo, uint32_t n, int playing, uint32_t step, float phase16, float steplen)
 {
     uint32_t j, off = n, i;
     int sync = playing && p_mode != VOX_FREE;

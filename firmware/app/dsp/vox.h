@@ -38,6 +38,18 @@ void vox_padcfg(const brk_padset_t *p, float flt_target, float flt_res, float fl
  * on the voice: SLICER (0 off, 1..6: 1/4 1/8 1/16 1/32 1/8T 1/16T, half of each open), DELAY (its send into the delay,
  * 0..1), FILTER (-1 low-pass .. 1 high-pass, 0 off), CRUSH (0..1: fewer bits, a lower rate) */
 void vox_fx(uint32_t slicer, float delay, float filter, float crush);
+/* WASP (23 Dec 2026, DJ Poloch 23: "an einem Drehrädchen Filter für Stimmen"): VOICE FX's FILTER, its kind (VF_*) and
+ * how much (0 off; SWEEP, BODY and CLEAR -1..1, the others 0..1). SWEEP the FILTER above; the others on the whole
+ * voice, after it and before the DELAY:
+ * LOW CUT  24 dB an octave under 60 .. 500 Hz: rumble, and the kick's room
+ * BODY     a bell at 250 Hz, -12 (mud out) .. 9 dB (warmer)
+ * CLEAR    a bell at 3.5 kHz, -12 (softer) .. 9 dB (the words through the break)
+ * DE-ESS   over 5.5 kHz turned down while S and T stand out
+ * PHONE    a telephone's band, 300 to 3400 Hz at 60 %, narrower on
+ * MEGA     a megaphone: a hard middle, driven
+ * VOWEL    a mouth: A E I O U, one into the next */
+enum { VF_SWEEP, VF_LOWCUT, VF_BODY, VF_CLEAR, VF_DEESS, VF_PHONE, VF_MEGA, VF_VOWEL, VF_N };
+void vox_filter(uint32_t kind, float amount);
 /* render: adds the voices into x (n samples at BRK_SR), DUB's throws into echo (the delay's send; 0 none). The clock:
  * playing, the 16ths since PLAY, how far into the 16th playing at the block's end (0..1), the 16th's length in
  * samples */
