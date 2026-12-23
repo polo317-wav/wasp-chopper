@@ -43,7 +43,7 @@ Was mit jedem Update dazukommt, das neueste oben. Die Firmware ist noch in der A
 0.0.x. Der Knopf „WASP-Firmware laden (neueste)“ im Flasher holt immer die aktuelle
 Version.
 
-**0.0.17** (23. Dezember 2026)
+**0.0.19** (23. Dezember 2026)
 - **Acht Filter für die Stimme:** Auf VOICE FX wählst du mit dem Regler ALGORITHM den Filter, K3 stellt ein, wie stark er wirkt. SWEEP ist der bisherige Tief- und Hochpass, neu sind LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA und VOWEL.
 - **Stimme wechseln:** Das geht weiter mit ALGORITHM auf dem Tab VOICE, auf VOICE FX steuert der Regler jetzt den Filter.
 
