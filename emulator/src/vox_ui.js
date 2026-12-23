@@ -413,7 +413,7 @@ const VOXUI = (() => {
     }
     for (const x of list) {
       const v = VOX.readBank(x.bank), row = document.createElement("div"), name = document.createElement("b"), info = document.createElement("span"), acts = document.createElement("div");
-      row.className = "vxv"; info.className = "dim"; acts.className = "vxacts"; name.textContent = x.name;
+      row.className = "vxv"; row.dataset.name = x.name; info.className = "dim"; acts.className = "vxacts"; name.textContent = x.name;
       info.textContent = `${fmtS(v.pcm.length / v.rate)} · ` + (v.voice ? `${v.bpm.toFixed(1)} BPM · ${v.bars} ${v.bars > 1 ? "Takte" : "Takt"}` : "Break");
       if (v.voice) acts.append(btn("Anhören", "", () => open(x), x.name + " anhören"), btn("Ersetzen", "", () => pick(x.name), x.name + " ersetzen"));
       acts.append(btn("Löschen", "del", (b) => {
@@ -422,6 +422,7 @@ const VOXUI = (() => {
       }, x.name + " löschen"));
       row.append(name, info, acts); box.append(row);
     }
+    lit();
     if (!list.length) box.append(para("Keine Vocals drauf. Füge eigene hinzu oder hol die mitgelieferten zurück."));
     const room = VOX.ZONE_CAP[0] + VOX.ZONE_CAP[1], used = list.reduce((n, x) => n + x.bank.length, 0);
     if (list.length < 8) foot.append(btn("Vocal hinzufügen", "go", () => pick(null)));
@@ -430,7 +431,7 @@ const VOXUI = (() => {
     if (gone.length) foot.append(btn(gone.length === PRE.length && !list.length ? "Mitgelieferte laden" : "Mitgelieferte zurückholen", "", () => change(gone, [], null, "Die mitgelieferten Vocals sind wieder da.")));
     const n = document.createElement("span"); n.className = "vxroom"; n.textContent = `${list.length} von 8 Samples · ${Math.round(used / 1024)} von ${Math.round(room / 1024)} KB`; foot.append(n);
   }
-  function open(x) {                             /* into the window: heard, its markers movable, sent like any other */
+  function open(x, still) {                      /* (still: not played, as the page opens) into the window: heard, its markers movable, sent like any other */
     const v = VOX.readBank(x.bank);
     cur = { name: v.name, pcm: v.pcm, rate: v.rate, slices: v.slices.slice(), seconds: v.pcm.length / v.rate, cut: false, src: null,
             bpm: v.bpm, steps: v.steps ? v.steps.slice() : null, sure: 1 };
@@ -441,9 +442,11 @@ const VOXUI = (() => {
     rebuild();
     bank = x.bank;                               /* (unchanged: sent as it is, not coded twice) */
     heard = v.pcm;
-    say(x.name + ": die 16 Felder spielen die Slices. Ziehst du eine Linie, wird es neu geschnitten.");
-    hear(-1);
+    say(x.name + (still ? " liegt offen: Felder antippen, Effekte probieren oder ein eigenes Sample wählen." : ": die 16 Felder spielen die Slices. Ziehst du eine Linie, wird es neu geschnitten."));
+    lit();
+    if (!still) hear(-1);
   }
+  const lit = () => { for (const r of $("vxRows").children) r.classList.toggle("open", !!cur && r.dataset.name === cur.name); };
   /* these in, those out, where the board looks: on the device, or kept for the emulator's start */
   async function change(items, drop, at, words) {
     const where = view;
@@ -565,6 +568,7 @@ const VOXUI = (() => {
     fxInit();
     scopeInput();
     draw();
+    if (SET.items && SET.items[0]) open(SET.items[0], true);   /* (the bench not empty) */
   }
   return {
     init,

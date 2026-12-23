@@ -104,6 +104,20 @@ html = once(html, "</style>", """  body { font: 400 15px/1.6 "Segoe UI", system-
   button.wasp2 { background: transparent !important; color: var(--fg) !important; border: 1px solid rgba(236,235,230,.25) !important; padding: 0 16px !important; min-height: 48px; margin: 8px 0 0; }
   button.wasp { background: var(--accent) !important; color: var(--on-accent) !important; font-weight: 600 !important; font-size: 16px !important; padding: 0 20px !important; min-height: 48px; border: 0 !important; margin-right: 8px !important; }
   .pick label { color: var(--dim); font-weight: 500; }
+  /* (23 Dec 2026) readable, the page's own type, its parts told apart */
+  @font-face { font-family: "Hanken Grotesk"; font-weight: 400; src: url(lib/hanken-grotesk-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Hanken Grotesk"; font-weight: 500 600; src: url(lib/hanken-grotesk-latin-600-normal.woff2) format("woff2"); }
+  body { font: 400 16px/1.55 "Hanken Grotesk", "Segoe UI", system-ui, sans-serif !important; }
+  main { padding: clamp(20px, 3vw, 32px) clamp(20px, 3vw, 32px) 0 !important; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+  main > * { grid-column: 1 / -1; } main > p, main > ol, main > .small { max-width: 74ch; } .small { font-size: 15px !important; }
+  h1 { font-size: 24px !important; } h2 { font-size: 18px !important; border-top: 1px solid rgba(236,235,230,.16); padding-top: 24px; margin: 32px 0 10px !important; }
+  button { font: 600 16px/1.1 "Hanken Grotesk", system-ui, sans-serif !important; min-height: 48px !important; padding: 0 20px !important; }
+  .backup { max-width: none !important; border: 0 !important; background: #2a2509; border-radius: 10px !important; padding: 14px 18px !important; }
+  input[type="file"] { font: 400 15px/1.4 "Hanken Grotesk", system-ui, sans-serif; margin-top: 8px; color: var(--dim); }
+  input[type="file"]::file-selector-button { font: 600 15px/1 "Hanken Grotesk", system-ui, sans-serif; color: var(--fg); background: #20201d; border: 1px solid rgba(236,235,230,.25); border-radius: 8px; min-height: 44px; padding: 0 16px; margin-right: 14px; cursor: pointer; }
+  input[type="file"]::file-selector-button:hover { border-color: var(--accent); }
+  progress { height: 8px; } #status { min-height: 1.6em; color: var(--fg); } #stockgo:disabled, #go:disabled { background: #2b2b27 !important; color: #85847d !important; opacity: 1; }
+  footer { padding: 8px clamp(20px, 3vw, 32px) 24px !important; } footer .small { font-size: 14px !important; }
   #log { border-color: rgba(236,235,230,.16) !important; border-radius: 8px; font-family: ui-monospace, monospace; font-size: 13px; }
 </style>
 """)
@@ -187,5 +201,7 @@ html = once(html, '<h1>FLASHER</h1>', '<h1>Flasher</h1>')
 html = once(html, '<button type="button" class="lang" id="lang" lang="ja">日本語</button>', '<button type="button" class="lang" id="lang" lang="en">English</button>')
 Path("/home/claude/vox/flasher.html").write_text(html, encoding="utf-8")
 html = html.replace("Fonts: Barlow Semi Condensed (SIL OFL 1.1). ", "")
+# (the credits stand at the page's end, in both languages: here the licence alone)
+html = re.sub(r'(<footer>\n  <p class="small">).*?(<span data-t="license">)', r'\1\2', html, flags=re.S)
 Path("/home/claude/vox/flasher.html").write_text(html, encoding="utf-8")
 print("de", len(html))

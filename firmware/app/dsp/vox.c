@@ -26,7 +26,7 @@ static volatile uint8_t v_ok;            /* (the voice whole, vox_set done with 
 static volatile uint32_t v_gen;          /* (bumped by vox_set: the render drops voices of an older one) */
 /* WASP: the decoder's state every cp_i samples (REVERSE reads backwards: a piece decoded forwards from the nearest,
  * played from its end; a voice turned forwards again from there) */
-#define VOX_CP 48u
+#define VOX_CP 72u
 static int16_t cp_pred[VOX_CP];
 static uint8_t cp_idx[VOX_CP];
 static uint32_t cp_i = 1u;
@@ -145,14 +145,30 @@ static int32_t vdec(int32_t *pred, int32_t *idx, uint32_t i)   /* sample i's nib
     *idx = *idx < 0 ? 0 : *idx > 88 ? 88 : *idx;
     return *pred;
 }
-static BRK_COLD void v_state_at(uint32_t p, int32_t *pred, int32_t *idx)   /* the decoder's state before sample p */
+/* the nearest sample up to p whose decoder state is known (a slice's start too), and that state */
+static uint32_t cp_near(uint32_t p, int32_t *pred, int32_t *idx)
 {
-    uint32_t c = p / cp_i, i;
+    uint32_t c = p / cp_i, k;
     if (c >= VOX_CP)
         c = VOX_CP - 1u;
     *pred = cp_pred[c];
     *idx = cp_idx[c];
-    for (i = c * cp_i; i < p; i++)
+    c *= cp_i;
+    for (k = v_ns; k-- > 0u; )
+        if (v_sl[k] <= p) {
+            if (v_sl[k] > c) {
+                *pred = v_pred[k];
+                *idx = v_idx[k];
+                c = v_sl[k];
+            }
+            break;
+        }
+    return c;
+}
+static BRK_COLD void v_state_at(uint32_t p, int32_t *pred, int32_t *idx)   /* the decoder's state before sample p */
+{
+    uint32_t i;
+    for (i = cp_near(p, pred, idx); i < p; i++)
         (void)vdec(pred, idx, i);
 }
 
@@ -372,6 +388,12 @@ static int v_want_gran(const vv_t *v)    /* (the tempo's speed off the pitch's: 
 /* (WASP, 22 Dec 2026, DJ Poloch 23: "Rev noch an Tempo anpassen") backwards on the tempo: the scout walks back at the
  * tempo's speed, every VG_HOP a grain begins where it is and reads backwards at the pitch's speed under the window (a
  * grain's place in its s0); the first at its window's top */
+static BRK_COLD void g_far(const vv_t *v, vg_t *h)   /* the decoder's state where grain h will have read down to */
+{
+    int32_t lo = (int32_t)(h->s0 - sp_p(v) * (float)h->left) - 4;
+    h->at = lo > (int32_t)v->rlo ? (uint32_t)lo : v->rlo;
+    v_state_at(h->at, &h->pred, &h->idx);
+}
 static BRK_COLD void rev_gran_at(vv_t *v, float pos)
 {
     v->gran = 1u;
@@ -383,6 +405,7 @@ static BRK_COLD void rev_gran_at(vv_t *v, float pos)
     v->h[0].left = VG_HOP;
     v->h[0].on = 1u;
     v->h[1].on = 0u;
+    g_far(v, &v->h[0]);
 }
 static BRK_COLD void v_to_rev(vv_t *v, uint32_t lo)   /* (WASP) backwards from where it is, down to lo */
 {
@@ -526,15 +549,15 @@ static inline void v_out(vv_t *v, float *x, uint32_t i, float y)
 }
 /* (WASP) a voice backwards: pieces decoded forwards into the stack, read from their ends */
 #define VR_BUF 384u
-static void rev_fill(int16_t *buf, int32_t lo, int32_t hi)   /* samples lo .. hi - 1 into buf */
+/* samples lo .. hi - 1 into buf; from the state kept at the grain's far end (h->at), so what lies before the grain is
+ * walked once a grain, not once a piece */
+static void rev_fill(const vg_t *h, int16_t *buf, int32_t lo, int32_t hi)
 {
-    uint32_t c = (uint32_t)lo / cp_i, j;
-    int32_t pred, idx;
-    if (c >= VOX_CP)
-        c = VOX_CP - 1u;
-    pred = cp_pred[c];
-    idx = cp_idx[c];
-    for (j = c * cp_i; j < (uint32_t)hi; j++) {
+    int32_t pred = h->pred, idx = h->idx;
+    uint32_t j = h->at;
+    if ((uint32_t)lo < j)                /* (read faster since) */
+        j = cp_near((uint32_t)lo, &pred, &idx);
+    for (; j < (uint32_t)hi; j++) {
         int32_t s = vdec(&pred, &idx, j);
         if (j >= (uint32_t)lo)
             buf[j - (uint32_t)lo] = (int16_t)s;
@@ -573,7 +596,7 @@ static void v_run_rev_gran(vv_t *v, float *x, uint32_t at, uint32_t n, float lvl
             if (hi - lo > (int32_t)VR_BUF)
                 lo = hi - (int32_t)VR_BUF;
             if (hi > lo)
-                rev_fill(buf, lo, hi);
+                rev_fill(h, buf, lo, hi);
             for (j = 0; j < m && h->on; j++) {
                 float p = h->s0, c;
                 int32_t ip = (int32_t)p;
@@ -616,6 +639,7 @@ static void v_run_rev_gran(vv_t *v, float *x, uint32_t at, uint32_t n, float lvl
                 h->s = 0.0f;
                 h->left = VG_LEN;
                 h->on = 1u;
+                g_far(v, h);
             }
         }
     }
