@@ -27,8 +27,10 @@ const VOXUI = (() => {
       $("vxName").value = VOX.cleanName(base);
       cur = { src: { chans, rate: ab.sampleRate } };
       make();
+      return true;
     } catch (e) {
       say("Diese Datei lässt sich nicht lesen (" + (e && e.message || e) + "). WAV, MP3, OGG oder M4A gehen.", true);
+      return false;
     }
   }
   function make() {
@@ -264,13 +266,15 @@ const VOXUI = (() => {
 
   /* ---------------------------------------------------------------- onto the FM-1 (or the emulator) */
   /* banks [{name, bank}] onto the device beside what is there (the same name replaced); quiet: no list after */
-  async function put(where, many, quiet, drop) {   /* (drop: names taken off the device as well) */
+  let chain = Promise.resolve();
+  const inTurn = (f) => { const p = chain.then(f, f); chain = p.catch(() => {}); return p; };   /* (two at once took each other's answers) */
+  const put = (...a) => inTurn(() => putNow(...a));
+  async function putNow(where, many, quiet, drop, at) {   /* (drop: names taken off the device as well; at: the name whose place the first one takes) */
     const items = many || (bank ? [{ name: cur.name, bank }] : []);
-    if (!items.length) return false;
+    if (!items.length && !(drop && drop.length)) return false;
     const L = links[where], bar = $("vxBar");
     if (!L) return false;
-    const btns = [$("vxEmu"), $("vxUsb"), $("vxPreEmu"), $("vxPreUsb")];
-    btns.forEach((b) => b && (b.disabled = true));
+    busy(true);
     try {
       say("Frage das Gerät …");
       const inf = await L.info();
@@ -280,35 +284,37 @@ const VOXUI = (() => {
         zones.push(inf.zones[z].n ? await L.readZone(z, inf.zones[z].size, (p) => { bar.style.width = (p * 30).toFixed(0) + "%"; say("Lese, was schon drauf ist … " + Math.round(p * 100) + " %"); }) : []);
       const names = new Set([...items.map((it) => it.name), ...(drop || [])]);
       const touched = new Set();
+      let spot = null;
+      if (at) zones.forEach((list, z) => { const i = list.findIndex((one) => VOX.readBank(one).name === at); if (i >= 0) spot = [z, i]; });
       zones.forEach((list, z) => { for (let i = list.length - 1; i >= 0; i--) if (names.has(VOX.readBank(list[i]).name)) { list.splice(i, 1); touched.add(z); } });
       const order = [...items].sort((x, y) => y.bank.length - x.bank.length);   /* (the largest first: they pack better) */
       const left = [];
       for (const it of order) {
+        if (spot && zones[spot[0]].length < VOX.MAX_ZONE && VOX.bankBytes([...zones[spot[0]], it.bank]) <= VOX.ZONE_CAP[spot[0]]) {
+          zones[spot[0]].splice(spot[1], 0, it.bank); touched.add(spot[0]); spot = null; continue;
+        }
         const z = zones.findIndex((list, i) => list.length < VOX.MAX_ZONE && VOX.bankBytes([...list, it.bank]) <= VOX.ZONE_CAP[i]);
         if (z < 0) { left.push(it.name); continue; }
         zones[z].push(it.bank);
         touched.add(z);
       }
-      if (left.length === items.length)
-        throw new Error("Kein Platz mehr: beide Speicherplätze sind voll (je 4 Samples, 140 und 92 KB). Lösche unten eins.");
+      if (items.length && left.length === items.length)
+        throw new Error("Kein Platz mehr: beide Speicherplätze sind voll (je 4 Samples, 140 und 92 KB). Lösche oben eins.");
       const zs = [...touched].sort();
       for (let j = 0; j < zs.length; j++)
         await L.writeZone(zs[j], zones[zs[j]], (p) => { bar.style.width = (30 + (j + p) / zs.length * 70).toFixed(0) + "%"; say("Schreibe … " + Math.round((j + p) / zs.length * 100) + " %"); });
       bar.style.width = "100%";
       const done = items.map((it) => it.name).filter((n) => !left.includes(n));
-      say((done.length === 1 ? `${done[0]} ist drauf.` : `${done.join(", ")} sind drauf.`) +
-          (left.length ? ` Kein Platz mehr für ${left.join(", ")}: unten etwas löschen.` : "") +
+      if (done.length) say((done.length === 1 ? `${done[0]} ist drauf.` : `${done.join(", ")} sind drauf.`) +
+          (left.length ? ` Kein Platz mehr für ${left.join(", ")}: oben etwas löschen.` : "") +
           " Am FM-1: HOME bis zum Tab VOICE, ALGORITHM wählt die Stimme, PLAY: sie läuft im Takt mit, die 16 weißen Tasten springen auf einen Slice.", !!left.length);
-      if (!quiet) await list(where);
+      if (!quiet) await listNow(where);
       return true;
     } catch (e) {
       say("Nicht geladen: " + (e && e.message || e), true);
       return false;
     } finally {
-      $("vxEmu").disabled = !emuOk || !bank;
-      $("vxUsb").disabled = !bank;
-      if ($("vxPreEmu")) $("vxPreEmu").disabled = !emuOk;
-      if ($("vxPreUsb")) $("vxPreUsb").disabled = false;
+      busy(false);
       setTimeout(() => { bar.style.width = "0"; }, 1500);
     }
   }
@@ -319,104 +325,142 @@ const VOXUI = (() => {
     for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
     return { name: p.name, bank: b };
   });
-  function preChips() {
-    const box = $("vxPre");
-    if (!box || !PRE.length) return;
-    box.textContent = "";
-    for (const p of PRE) {
-      const v = VOX.readBank(p.bank), b = document.createElement("button");
-      b.type = "button";
-      b.className = "vxchip";
-      b.innerHTML = `<b></b><span>${fmtS(v.pcm.length / v.rate)} · ${v.bpm.toFixed(1)} BPM · ${v.bars} ${v.bars > 1 ? "Takte" : "Takt"}</span>`;
-      b.querySelector("b").textContent = p.name;
-      b.setAttribute("aria-label", p.name + " ins Fenster holen und anhören");
-      b.addEventListener("click", () => {      /* into the window: heard, its markers movable, sent like any other */
-        cur = { name: v.name, pcm: v.pcm, rate: v.rate, slices: v.slices.slice(), seconds: v.pcm.length / v.rate, cut: false, src: null,
-                bpm: v.bpm, steps: v.steps ? v.steps.slice() : null, sure: 1 };
-        if (!cur.steps) restep();
-        $("vxName").value = v.name;
-        sel = 0;
-        rebuild();
-        bank = p.bank;                          /* (unchanged: sent as it is, not coded twice) */
-        heard = v.pcm;
-        say(p.name + ": die 16 Felder spielen die Slices. Ziehst du eine Linie, wird es neu geschnitten.");
-        hear(-1);
-      });
-      box.appendChild(b);
-    }
-  }
-  async function hasVoices(L) {
-    const inf = await L.info();
-    for (let z = 0; z < inf.zones.length; z++) {
-      if (!inf.zones[z].n) continue;
-      const ones = await L.readZone(z, inf.zones[z].size);
-      if (ones.some((one) => VOX.readBank(one).voice)) return { inf, any: true };
-    }
-    return { inf, any: false };
-  }
-  /* the voices that came with the page before (taken off as the new ones go in; the player's own stay) */
-  const OLD_PRE = ["GAME OVER", "EXTA SI NO", "EYH EYHA", "BREAK DOWN"];
-  const AUTO_KEY = "vx.pre.auto3";   /* (a new set: loaded once more) */
-  let autoT = null;
-  function autoLoad(tries) {           /* the emulator's start: the page's voices in, once (this browser remembers) */
-    clearTimeout(autoT);
+  /* ---------------------------------------------------------------- your vocals: what is on the emulator or the FM-1, each
+   * one heard, replaced or deleted. While the emulator is off the page keeps the set and what is still to do (SET.drop,
+   * SET.todo), and does it as the emulator starts */
+  const SET_KEY = "vx.set", OLD_PRE = ["GAME OVER", "EXTA SI NO", "EYH EYHA", "BREAK DOWN"];   /* (the vocals that came with the page before) */
+  const b64 = (u) => { let t = ""; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t); };
+  const un64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+  let SET = null, view = "emu", working = false;
+  const shown = { emu: null, usb: null };        /* the rows as last read: [{ name, bank, voice }] */
+  function setLoad() {
+    try { const o = JSON.parse(localStorage.getItem(SET_KEY)); if (o && o.items) SET = { items: o.items.map((x) => ({ name: x.name, bank: un64(x.b), voice: true })), drop: o.drop || [], todo: !!o.todo }; } catch (e) { /* none kept */ }
+    if (SET) return;
     let seen = false;
-    try { seen = localStorage.getItem(AUTO_KEY) === "1"; } catch (e) {}
-    if (seen || !PRE.length || !links.emu || tries > 12) return;
+    try { seen = localStorage.getItem("vx.pre.auto3") === "1"; } catch (e) {}
+    SET = seen ? { items: null, drop: [], todo: false } : { items: PRE.map((p) => ({ ...p, voice: true })), drop: [...OLD_PRE], todo: true };
+  }
+  function setSave() { try { localStorage.setItem(SET_KEY, JSON.stringify({ items: SET.items.map((x) => ({ name: x.name, b: b64(x.bank) })), drop: SET.drop, todo: SET.todo })); } catch (e) { /* until the page is closed */ } }
+  const linked = () => !!links[view];
+  const rows = () => (view === "emu" && !linked() ? SET.items : shown[view]);
+  function busy(on) {
+    working = on;
+    $("vxEmu").disabled = on || !emuOk || !bank;
+    $("vxUsb").disabled = on || !bank;
+    $("vxBoard").querySelectorAll("button").forEach((b) => { b.disabled = on; });
+    $("vxBoard").classList.toggle("busy", on);
+  }
+  const btn = (text, cls, f, label) => { const b = document.createElement("button"); b.type = "button"; b.className = cls || ""; b.textContent = text; if (label) b.setAttribute("aria-label", label); b.addEventListener("click", () => f(b)); return b; };
+  const para = (text) => { const p = document.createElement("p"); p.className = "vxsub"; p.textContent = text; return p; };
+  function board() {
+    const box = $("vxRows"), foot = $("vxFoot"), list = rows();
+    for (const k of ["emu", "usb"]) $("vxView_" + k).setAttribute("aria-pressed", view === k ? "true" : "false");
+    box.textContent = ""; foot.textContent = "";
+    if (!list) {
+      if (view === "usb") { box.append(para("Das FM-1 per USB anschließen (Chrome oder Edge am Computer), dann verbinden.")); foot.append(btn("Mit dem FM-1 verbinden", "go", async () => { if (links.usb || await usb()) list_("usb"); })); }
+      else box.append(para("Emulator oben einschalten, dann stehen hier deine Vocals."));
+      return;
+    }
+    for (const x of list) {
+      const v = VOX.readBank(x.bank), row = document.createElement("div"), name = document.createElement("b"), info = document.createElement("span"), acts = document.createElement("div");
+      row.className = "vxv"; info.className = "dim"; acts.className = "vxacts"; name.textContent = x.name;
+      info.textContent = `${fmtS(v.pcm.length / v.rate)} · ` + (v.voice ? `${v.bpm.toFixed(1)} BPM · ${v.bars} ${v.bars > 1 ? "Takte" : "Takt"}` : "Break");
+      if (v.voice) acts.append(btn("Anhören", "", () => open(x), x.name + " anhören"), btn("Ersetzen", "", () => pick(x.name), x.name + " ersetzen"));
+      acts.append(btn("Löschen", "del", (b) => {
+        if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Sicher?"; setTimeout(() => { if (b.isConnected && !working) { delete b.dataset.armed; b.textContent = "Löschen"; } }, 4000); return; }
+        remove(x.name);
+      }, x.name + " löschen"));
+      row.append(name, info, acts); box.append(row);
+    }
+    if (!list.length) box.append(para("Keine Vocals drauf. Füge eigene hinzu oder hol die mitgelieferten zurück."));
+    const room = VOX.ZONE_CAP[0] + VOX.ZONE_CAP[1], used = list.reduce((n, x) => n + x.bank.length, 0);
+    if (list.length < 8) foot.append(btn("Vocal hinzufügen", "go", () => pick(null)));
+    const gone = PRE.filter((p) => !list.some((x) => x.name === p.name));
+    if (gone.length) foot.append(btn(gone.length === PRE.length && !list.length ? "Mitgelieferte laden" : "Mitgelieferte zurückholen", "", () => change(gone, [], null, "Die mitgelieferten Vocals sind wieder da.")));
+    const n = document.createElement("span"); n.className = "vxroom"; n.textContent = `${list.length} von 8 Samples · ${Math.round(used / 1024)} von ${Math.round(room / 1024)} KB`; foot.append(n);
+  }
+  function open(x) {                             /* into the window: heard, its markers movable, sent like any other */
+    const v = VOX.readBank(x.bank);
+    cur = { name: v.name, pcm: v.pcm, rate: v.rate, slices: v.slices.slice(), seconds: v.pcm.length / v.rate, cut: false, src: null,
+            bpm: v.bpm, steps: v.steps ? v.steps.slice() : null, sure: 1 };
+    if (!cur.steps) restep();
+    $("vxName").value = v.name;
+    sel = 0;
+    rebuild();
+    bank = x.bank;                               /* (unchanged: sent as it is, not coded twice) */
+    heard = v.pcm;
+    say(x.name + ": die 16 Felder spielen die Slices. Ziehst du eine Linie, wird es neu geschnitten.");
+    hear(-1);
+  }
+  /* these in, those out, where the board looks: on the device, or kept for the emulator's start */
+  async function change(items, drop, at, words) {
+    const where = view;
+    if (links[where]) {
+      if (!await put(where, items, false, drop, at)) return false;
+    } else if (where === "emu" && SET.items) {
+      const out = new Set([...drop, ...items.map((x) => x.name)]);
+      const i = at ? SET.items.findIndex((x) => x.name === at) : -1, keep = SET.items.filter((x) => !out.has(x.name)), add = items.map((x) => ({ ...x, voice: true }));
+      if (keep.length + add.length > 8 || [...keep, ...add].reduce((n, x) => n + x.bank.length, 0) > VOX.ZONE_CAP[0] + VOX.ZONE_CAP[1]) { say("Kein Platz mehr: beide Speicherplätze sind voll (je 4 Samples, 140 und 92 KB). Lösche oben eins.", true); return false; }
+      if (i >= 0) keep.splice(Math.min(i, keep.length), 0, ...add); else keep.push(...add);
+      SET.items = keep; SET.todo = true;
+      SET.drop = [...new Set([...SET.drop, ...drop])].filter((n) => !keep.some((x) => x.name === n));
+      setSave(); board();
+      words += " Der Emulator übernimmt es beim Einschalten.";
+    } else return false;
+    say(words);
+    return true;
+  }
+  const remove = (name) => change([], [name], null, name + " gelöscht.");
+  /* a file in place of one (or beside them): cut as ever, on the device at once; the window below still changes it */
+  let swap = null;
+  function pick(name) { swap = name || ""; $("vxFile").click(); }
+  async function picked(file) {
+    const old = swap; swap = null;
+    if (!await load(file) || old === null || !bank) return;
+    const taken = new Set((rows() || []).map((x) => x.name).filter((n) => n !== old));
+    let n = cur.name;
+    for (let k = 2; taken.has(n); k++) n = cur.name.slice(0, 11 - String(k).length) + k;
+    if (n !== cur.name) { $("vxName").value = n; rebuild(); }
+    const unsure = cur.sure < 0.25 ? " Tempo unsicher: unten mit „Mit Klick anhören“ prüfen, dann noch einmal laden." : " Schnitt und Tempo kannst du unten ändern und noch einmal laden.";
+    await change([{ name: n, bank }], old ? [old] : [], old || null, (old && old !== n ? `${old} durch ${n} ersetzt.` : old ? `${n} ersetzt.` : `${n} hinzugefügt.`) + unsure);
+  }
+  /* the emulator's start: what is still to do for it, then what it holds */
+  let autoT = null;
+  function autoLoad(tries) {
+    clearTimeout(autoT);
+    if (!links.emu || tries > 12) return;
     autoT = setTimeout(async () => {
       try {
-        const inf = await links.emu.info();
-        if (inf.playing) return autoLoad(tries + 1);
-        if (await put("emu", PRE, true, OLD_PRE)) {
-          try { localStorage.setItem(AUTO_KEY, "1"); } catch (e) {}
-          say((PRE.length === 1 ? "Die mitgelieferte Voice " + PRE[0].name + " ist" : "Die mitgelieferten Voices (" + PRE.map((p) => p.name).join(", ") + ") sind") +
-              " im Emulator. HOME bis zum Tab VOICE, PLAY drücken.");
+        const inf = await inTurn(() => links.emu.info());
+        if (SET.todo) {
+          if (inf.playing) return autoLoad(tries + 1);
+          const first = SET.drop.includes(OLD_PRE[0]);
+          if (!await put("emu", SET.items, true, SET.drop)) return autoLoad(tries + 1);
+          SET.todo = false; SET.drop = []; setSave();
+          try { localStorage.setItem("vx.pre.auto3", "1"); } catch (e) {}
+          say(first ? "Die Vocals sind im Emulator. HOME bis zum Tab VOICE, PLAY drücken." : "Deine Vocals sind im Emulator. HOME bis zum Tab VOICE, PLAY drücken.");
         }
+        await list_("emu");
       } catch (e) { autoLoad(tries + 1); }
     }, tries ? 3000 : 4500);
   }
-  async function list(where) {          /* what the device holds of yours, each with a delete */
-    const L = links[where], box = $("vxList");
+  const list_ = (where) => inTurn(() => listNow(where));
+  async function listNow(where) {                /* what the device holds of yours */
+    const L = links[where];
     if (!L) return;
-    box.textContent = "Lese die Liste …";
+    if (!shown[where] && view === where) { $("vxRows").textContent = ""; $("vxRows").append(para("Lese die Liste …")); $("vxFoot").textContent = ""; }
     try {
-      const inf = await L.info(), rows = [];
+      const inf = await L.info(), out = [];
       for (let z = 0; z < inf.zones.length; z++) {
         if (!inf.zones[z].n) continue;
-        const ones = await L.readZone(z, inf.zones[z].size);
-        ones.forEach((one, i) => rows.push({ z, i, ones, b: VOX.readBank(one), size: one.length }));
+        for (const one of await L.readZone(z, inf.zones[z].size)) { const v = VOX.readBank(one); out.push({ name: v.name, bank: one, voice: v.voice }); }
       }
-      box.textContent = "";
-      const h = document.createElement("p");
-      h.className = "vxsub";
-      h.textContent = (where === "emu" ? "Im Emulator" : "Auf dem FM-1") + ": " + (rows.length === 1 ? "1 eigenes Sample" : rows.length ? rows.length + " eigene Samples" : "noch keine eigenen Samples");
-      box.appendChild(h);
-      for (const r of rows) {
-        const li = document.createElement("div");
-        li.className = "vxrow";
-        li.innerHTML = `<span class="tag ${r.b.voice ? "v" : ""}">${r.b.voice ? "VOICE" : "BREAK"}</span><b></b><span class="dim">${r.b.slices.length - 1} Slices · ${fmtS(r.b.pcm.length / r.b.rate)} · Platz ${r.z + 1}</span>`;
-        li.querySelector("b").textContent = r.b.name;
-        const del = document.createElement("button");
-        del.type = "button"; del.textContent = "Löschen";
-        del.setAttribute("aria-label", r.b.name + " löschen");
-        del.addEventListener("click", async () => {
-          if (!del.dataset.armed) { del.dataset.armed = "1"; del.textContent = "Sicher?"; return; }
-          try {
-            say("Lösche " + r.b.name + " …");
-            const inf2 = await L.info();
-            if (inf2.playing) throw new Error("Erst STOP drücken.");
-            await L.writeZone(r.z, r.ones.filter((_, k) => k !== r.i));
-            say(r.b.name + " gelöscht.");
-            await list(where);
-          } catch (e) { say("Nicht gelöscht: " + (e && e.message || e), true); }
-        });
-        li.appendChild(del);
-        box.appendChild(li);
-      }
+      shown[where] = out;
+      if (where === "emu" && !SET.todo) { SET.items = out.filter((x) => x.voice); setSave(); }
     } catch (e) {
-      box.textContent = "";
       say("Liste nicht gelesen: " + (e && e.message || e), true);
     }
+    board();
   }
   async function usb() {
     try {
@@ -436,8 +480,9 @@ const VOXUI = (() => {
   /* ---------------------------------------------------------------- the panel */
   function init() {
     if (!$("vxScope")) return;
-    $("vxFile").addEventListener("change", (e) => { if (e.target.files[0]) load(e.target.files[0]); e.target.value = ""; });
-    $("vxPick").addEventListener("click", () => $("vxFile").click());
+    $("vxFile").addEventListener("change", (e) => { if (e.target.files[0]) picked(e.target.files[0]); e.target.value = ""; });
+    $("vxPick").addEventListener("click", () => { swap = null; $("vxFile").click(); });
+    for (const k of ["emu", "usb"]) $("vxView_" + k).addEventListener("click", () => { view = k; board(); });
     $("vxMode").addEventListener("change", () => { if (cur) { sel = 0; recut(); } });
     $("vxBpm").addEventListener("change", () => setBpm(parseFloat($("vxBpm").value.replace(",", "."))));
     $("vxHalf").addEventListener("click", () => cur && setBpm(cur.bpm / 2));
@@ -446,13 +491,10 @@ const VOXUI = (() => {
     $("vxClick").addEventListener("click", hearClick);
     $("vxName").addEventListener("change", () => { $("vxName").value = VOX.cleanName($("vxName").value); if (cur) rebuild(); });
     $("vxAll").addEventListener("click", () => hear(-1));
-    $("vxEmu").addEventListener("click", () => put("emu"));
-    $("vxUsb").addEventListener("click", async () => { if (links.usb || await usb()) put("usb"); });
-    if ($("vxPreEmu")) $("vxPreEmu").addEventListener("click", () => (emuOk ? put("emu", PRE, false, OLD_PRE) : say("Erst den Emulator einschalten.", true)));
-    if ($("vxPreUsb")) $("vxPreUsb").addEventListener("click", async () => { if (links.usb || await usb()) put("usb", PRE, false, OLD_PRE); });
-    preChips();
-    $("vxListEmu").addEventListener("click", () => (emuOk ? list("emu") : say("Erst den Emulator einschalten.", true)));
-    $("vxListUsb").addEventListener("click", async () => { if (links.usb || await usb()) list("usb"); });
+    $("vxEmu").addEventListener("click", () => { view = "emu"; put("emu"); });
+    $("vxUsb").addEventListener("click", async () => { if (links.usb || await usb()) { view = "usb"; put("usb"); } });
+    setLoad();
+    board();
     scopeInput();
     draw();
   }
@@ -463,7 +505,6 @@ const VOXUI = (() => {
       emuOk = !!ok;
       links.emu = ok ? VOX.link(send) : null;
       $("vxEmu").disabled = !emuOk || !bank;
-      if ($("vxPreEmu")) $("vxPreEmu").disabled = !emuOk;
       if (ok) autoLoad(0);
       $("vxEmuNote").textContent = ok ? "" : "Der Emulator läuft mit einer Firmware ohne Sample-Speicher.";
     },

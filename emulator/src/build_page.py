@@ -102,7 +102,7 @@ out = once(out, '    node.port.postMessage({ type: "load", wasm, store: loadStor
 out = once(out, '    readerOn();\n    knobs.MASTER.hit.focus();',
            '    readerOn();\n    VOXUI.attachEmu((b) => node.port.postMessage({ type: "app", part: "midi", data: b }), FIRMWARE === "loaf");\n    knobs.MASTER.hit.focus();')
 out = once(out, '    try { localStorage.removeItem(STORE_KEY); } catch {}\n    location.reload();',
-           '    try { localStorage.removeItem(STORE_KEY); localStorage.removeItem("vx.pre.auto"); localStorage.removeItem("vx.pre.auto2"); localStorage.removeItem("vx.pre.auto3"); } catch {}\n    vxData.del(STORE_KEY).catch(() => {}).finally(() => location.reload());')
+           '    try { localStorage.removeItem(STORE_KEY); localStorage.removeItem("vx.pre.auto"); localStorage.removeItem("vx.pre.auto2"); localStorage.removeItem("vx.pre.auto3"); localStorage.removeItem("vx.set"); } catch {}\n    vxData.del(STORE_KEY).catch(() => {}).finally(() => location.reload());')
 # 4b. the rack's DISTORTION: HOT DRIVE and LOUD DIST as the firmware's (WASP)
 out = once(out, '[["hard", "Hard clip"], ["fuzz", "Fuzz"], ["fold", "Wavefold"], ["rect", "Rectifier (octave up)"]], "hard")',
            '[["hard", "Hard clip"], ["fuzz", "Fuzz"], ["fold", "Wavefold"], ["rect", "Rectifier (octave up)"], ["hot", "Hot Drive (Electribe-Stil)"], ["loud", "Loud Distortion"]], "hard")')
