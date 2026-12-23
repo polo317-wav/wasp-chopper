@@ -43,6 +43,7 @@ Original-Firmware von M-VAVE zurück. Gebaut wird die .fwsc bei jeder Änderung 
   - **PLAY:** Die Stimme läuft im Takt mit, Slice 1 auf dem ersten Schlag. Jeder Slice kommt auf der 16tel, auf der er in
     der Stimme liegt. Die Silben werden dabei auf die nächste 16tel gezogen (quantisiert).
   - **Weiße Taste halten:** Ihr Slice kommt auf der nächsten 16tel und wiederholt sich im Abstand seiner Länge, solange du hältst.
+    Ein kurzer Tipp spielt ihn einmal.
   - **Loslassen:** Die Stimme läuft dort weiter, wo sie ohne dich gerade wäre.
   - **Gestoppt:** Eine Taste spielt ihren Slice sofort.
   - Die Tasten-LEDs zeigen den Slice der Stimme. Der Break läuft unverändert weiter.

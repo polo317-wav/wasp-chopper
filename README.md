@@ -46,6 +46,9 @@ Version.
 **0.0.20** (23. Dezember 2026)
 - **Sofort loslegen:** Die Frage „YOUR MODE“ beim Einschalten ist weg. Das FM-1 startet gleich auf der Seite PERFORM im Modus BEGINNER.
 - **Alle Seiten:** EXPERT findest du unter GLO › SETUP. Dort K3 MODE nach rechts drehen.
+- **Kurze Tipps auf VOICE:** Auch ein ganz kurzer Druck auf eine weiße Taste spielt jetzt seinen Slice. Vorher ging er beim laufenden Track oft verloren.
+- **Stimme wechseln ohne Störgeräusch:** Bei laufendem Track konnte der Wechsel kurz knistern.
+- **Keine Hänger mehr:** Eine Stimme lief endlos weiter, wenn du beim Halten einer Taste die Seite gewechselt hast.
 
 **0.0.19** (23. Dezember 2026)
 - **Acht Filter für die Stimme:** Auf VOICE FX wählst du mit dem Regler ALGORITHM den Filter, K3 stellt ein, wie stark er wirkt. SWEEP ist der bisherige Tief- und Hochpass, neu sind LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA und VOWEL.
