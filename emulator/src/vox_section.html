@@ -1,14 +1,13 @@
 <section class="vox" id="vox" lang="de" aria-labelledby="vx-h">
   <div class="vxhead"><h2 id="vx-h">Voice Chop</h2><span class="vxsub" style="margin:0">eigene Samples, gechoppt wie die Amen-Breaks</span></div>
   <p class="vxsub">Ein Sample (Stimme, Shout, Vocal) wird an seinen Silben in 16 Stücke geschnitten und landet auf der VOICE-Seite des FM-1 (HOME, Tab VOICE gleich nach PERFORM). Dort läuft es wie der Break auf PERFORM: mit PLAY spielt es seine 16 Slices im Takt durch, eine weiße Taste gedrückt springt auf der nächsten 16tel auf ihren Slice und wiederholt ihn, losgelassen geht es an der richtigen Stelle weiter. Dafür wird vorher die BPM der Stimme bestimmt: das FM-1 streckt sie dann live auf das Tempo des Tracks (die Tonhöhe bleibt), jeder Slice kommt auf seiner eigenen 16tel.</p>
-  <div class="vxpre" id="vxPreBox">
-    <h3>Mitgelieferte Vocals</h3>
-    <div class="vxchips" id="vxPre"></div>
-    <div class="vxbtns">
-      <button type="button" id="vxPreEmu" disabled>In den Emulator</button>
-      <button type="button" id="vxPreUsb">Aufs FM-1 (USB)</button>
-    </div>
+  <div class="vxboard" id="vxBoard">
+    <div class="vxtop"><h3>Deine Vocals</h3>
+      <div class="vxview" role="group" aria-label="Wo"><button type="button" id="vxView_emu" aria-pressed="true">Emulator</button><button type="button" id="vxView_usb" aria-pressed="false">FM-1</button></div></div>
+    <div id="vxRows"></div>
+    <div class="vxfoot" id="vxFoot"></div>
   </div>
+  <h3 class="vxh3">Sample schneiden</h3>
   <div class="vxrow1">
     <button type="button" id="vxPick" class="go">Sample wählen</button>
     <input type="file" id="vxFile" accept="audio/*,.wav,.mp3,.ogg,.m4a,.aif,.aiff,.flac" hidden>
@@ -34,13 +33,6 @@
   <div class="vxmeter" aria-hidden="true"><i id="vxBar"></i></div>
   <p id="vxStatus" role="status">Ein Sample wählen oder auf die schwarze Fläche ziehen.</p>
   <p id="vxEmuNote"></p>
-  <div class="vxlist">
-    <div class="vxbtns" style="margin-top:0">
-      <button type="button" id="vxListEmu">Samples im Emulator zeigen</button>
-      <button type="button" id="vxListUsb">Samples auf dem FM-1 zeigen</button>
-    </div>
-    <div id="vxList"></div>
-  </div>
   <details>
     <summary>So funktioniert es</summary>
     <ul>
@@ -52,6 +44,7 @@
       <li>K1 GATE: kürzt jeden Slice auf einen Teil seiner Länge (OFF = ganz), wie GATE auf PERFORM. K2 PITCH: ±12 Halbtöne. K3 MODE: CHOP (läuft mit, Tasten springen), KEYS (still, nur die Tasten spielen, im Raster), FREE (Tasten sofort, ohne Raster). K4 LEVEL.</li>
       <li>Die schwarzen Tasten wirken auf der VOICE-Seite auf die Stimme statt auf den Break: R8, R16, R32 rollen den Slice, der gerade klingt; REV spielt rückwärts, im Tempo des Tracks wie vorwärts; FRZ lässt den Slice in einer Schleife stehen; HLF spielt halb so schnell weiter; VNL bremst wie ein Plattenspieler ab; GAT zerhackt im Takt; RND springt ab und zu auf einen anderen Slice mit anderer Tonhöhe; FLT filtert; DUB schickt die Stimme ins Echo. Ihre Einstellungen (K1 bis K4, während eine Taste gehalten wird) gelten für beide. Der Break läuft dabei unverändert weiter.</li>
       <li>Platz: zwei Speicherbereiche mit je bis zu 4 Samples (140 und 92 KB), geteilt mit eigenen Breaks. Stimmen erscheinen nur auf der VOICE-Seite, nicht in der Break-Liste. Ein Sample mit gleichem Namen wird ersetzt.</li>
+      <li>REGGAE, AUTOTUNE und DANCING sind mitgeliefert. Oben unter „Deine Vocals“ kannst du jedes ersetzen oder löschen, im Emulator und auf dem FM-1, und die mitgelieferten jederzeit zurückholen.</li>
       <li>Laden geht nur im Stopp (PLAY aus). Im Emulator bleiben die Samples in diesem Browser gespeichert; „Alles zurücksetzen“ löscht sie.</li>
       <li>Die VOICE-Seite gibt es nur mit WASP CHOPPER. Ein FM-1 mit einer anderen Firmware nimmt die Samples vielleicht an, spielt sie aber als Break (Tonhöhe folgt dem Tempo).</li>
     </ul>
