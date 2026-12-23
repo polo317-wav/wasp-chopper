@@ -1178,7 +1178,9 @@ BRK_COLD uint32_t vox_peaks(int8_t *lo, int8_t *hi, uint32_t cols)
     if (!vd || !v_len || !cols)
         return 0u;
     for (c = 0; c < cols; c++) {
-        uint32_t e = (uint32_t)((uint64_t)v_len * (c + 1u) / cols);
+        uint32_t e = v_len / cols * (c + 1u) + v_len % cols * (c + 1u) / cols;   /* (v_len * (c + 1) / cols in 32
+                                          * bits: a 64-bit multiply beside loads may corrupt a register,
+                                          * base/bsp/docs/CPU.md) */
         int32_t a = 0, b = 0;
         for (; i < e; i++) {
             int32_t v = vdec(&pred, &idx, i);

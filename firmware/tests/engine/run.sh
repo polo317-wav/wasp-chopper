@@ -22,3 +22,7 @@ done
 # a gapless break change never plays a silence (16 Dec 2026): whatever calls the new break's second bar while written
 "$CC" -std=c99 -O2 -Wall -Iapp/dsp tests/engine/test_glide.c "$OUT"/brk.o "$OUT"/brk_synth.o "$OUT"/brk_math.o -lm -o "$OUT/test_glide"
 "$OUT/test_glide"
+# the voice (app/dsp/vox.c, 23 Dec 2026): it plays, short taps are heard, its filters stay on the scale at any setting
+"$CC" -std=c99 -O2 -Wall -Wextra -Werror -Wdouble-promotion -Wfloat-conversion -Iapp/dsp -c app/dsp/vox.c -o "$OUT/vox.o"
+"$CC" -std=c99 -O2 -Wall -Iapp/dsp tests/engine/test_vox.c "$OUT"/vox.o "$OUT"/brk_math.o -lm -o "$OUT/test_vox"
+"$OUT/test_vox"
