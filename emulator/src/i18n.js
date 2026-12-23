@@ -12,7 +12,7 @@ const EN = {
 "PLAY drücken": "Press PLAY", "Der Break läuft. Die 16 weißen Tasten spielen seine Slices, die schwarzen Rolls und Effekte.": "The break runs. The 16 white keys play its slices, the black ones rolls and effects.",
 "HOME bis VOICE": "HOME until VOICE", "Die Stimme läuft im Takt mit. Eine weiße Taste springt auf ihren Slice.": "The voice runs along on the beat. A white key jumps to its slice.",
 "FX, dann PRESETS": "FX, then PRESETS", "Hinter CLIP kommen die beiden neuen Verzerrer HOT DRIVE und LOUD DIST.": "After CLIP come the two new distortions, HOT DRIVE and LOUD DIST.",
-"Jetzt du": "Your turn", "Direkt hier drunter läuft die echte Firmware im Browser.": "Right below, the real firmware runs in your browser.",
+"Jetzt du": "Your turn", "Der Boxenturm": "The stack", "Zieh ihn herum und schau ihn dir von allen Seiten an.": "Drag it around and look at it from every side.", "3D-Modell des Boxenturms: zwei Subwoofer, darauf ein Basshorn mit drei gelben Stegen, oben ein Topteil mit gelbem Horn. Mit den Pfeiltasten drehen": "3D model of the speaker stack: two subwoofers, a bass horn with three yellow fins on them, on top a cabinet with a yellow horn. Turn it with the arrow keys", "Direkt hier drunter läuft die echte Firmware im Browser.": "Right below, the real firmware runs in your browser.",
 /* news */
 "Nur noch eine Version:": "One version only:", "Die Version mit Tutorial gibt es nicht mehr. Wer sie hat, spielt einfach die aktuelle auf.": "The version with the tutorial is gone. If you have it, just install the current one.",
 "Kurze Tipps auf VOICE:": "Short taps on VOICE:",

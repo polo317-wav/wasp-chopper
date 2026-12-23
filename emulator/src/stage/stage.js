@@ -108,8 +108,53 @@ function buildFM1() {
   return { fm, P, sc, sx, st };
 }
 
-/* the place: a concrete wall with his graffiti, sprayed on as the page opens, and beside it a wall of sound the camera
- * tracks along. Its measures are those of the view 31 away from the camera (it stands at z -7). */
+/* DJ Poloch 23's stack, after his photo (100 of its pixels are 1): two subs side by side, a bass horn with three fins on
+ * them, the top with its yellow horn. Stands on y 0, looks along z. parts: the four cabinets; pump(a): their cones, 0..1 */
+function buildTower() {
+  const g = new THREE.Group(), std = (c, ro, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: ro, metalness: .05, ...o });
+  const blk = std(0x111113, .55), dark = std(0x070708, .8), yel = std(0xf5a800, .55), rub = std(0x232325, .5, { side: THREE.DoubleSide }), cap = std(0x34343a, .3), steel = std(0xb9bbc0, .3, { metalness: .9 });
+  const parts = [], cones = [], cab = (x, y) => { const c = new THREE.Group(); c.position.set(x, y, 0); c.userData.y = y; g.add(c); parts.push(c); return c; };
+  const add = (c, geo, mat, x, y, z, ry = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; c.add(m); return m; };
+  const board = (c, w, h, d, x, y, z, mat = blk, ry = 0) => add(c, slab(w, h, .03, d, Math.min(.025, d / 5), 2).translate(0, 0, -d / 2), mat, x, y, z, ry);
+  const shell = (c, w, h, d, t = .13) => { board(c, t, h, d, -w / 2 + t / 2, h / 2, 0); board(c, t, h, d, w / 2 - t / 2, h / 2, 0); board(c, w - 2 * t, t, d, 0, t / 2, 0); board(c, w - 2 * t, t, d, 0, h - t / 2, 0); board(c, w - 2 * t, h - 2 * t, .1, 0, h / 2, -d / 2 + .05, dark); };
+  const speaker = (c, R, x, y, z) => {
+    const q = new THREE.Group(); q.position.set(x, y, z); c.add(q); cones.push([q, z, R]);
+    const cone = new THREE.Mesh(new THREE.LatheGeometry([[.28, -.34], [.78, -.03], [.85, .05], [.93, .05], [1, 0]].map(([a, b]) => new THREE.Vector2(a * R, b * R)), 40).rotateX(Math.PI / 2), rub), dust = new THREE.Mesh(new THREE.SphereGeometry(.31 * R, 24, 12), cap);
+    dust.position.z = -.33 * R; dust.scale.z = .6; q.add(cone, dust);
+  };
+  // a horn: rectangles [width, height, depth], one behind the other
+  const horn = (c, st, mat, x, y, z) => {
+    const v = [], at = ([w, h, d], i) => [[-w / 2, -h / 2, d], [w / 2, -h / 2, d], [w / 2, h / 2, d], [-w / 2, h / 2, d]][i % 4];
+    for (let k = 0; k + 1 < st.length; k++) for (let i = 0; i < 4; i++) v.push(...at(st[k], i), ...at(st[k], i + 1), ...at(st[k + 1], i + 1), ...at(st[k], i), ...at(st[k + 1], i + 1), ...at(st[k + 1], i));
+    const b = new THREE.BufferGeometry(); b.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); b.computeVertexNormals(); const m = mat.clone(); m.side = THREE.DoubleSide; add(c, b, m, x, y, z);
+  };
+  // the subs: closed above and below, the mouth between them with two fins
+  for (const x of [-1.52, 1.52]) {
+    const w = 3.02, h = 4.95, d = 3.6, c = cab(x, 0), f = d / 2; shell(c, w, h, d);
+    board(c, w - .26, 1.12, .14, 0, h - .69, f - .08); board(c, w - .26, 1.2, .14, 0, .73, f - .08);
+    horn(c, [[w - .28, 2.55, 0], [2.1, 2.3, -1.7]], dark, 0, 2.6, f - .15); speaker(c, .98, 0, 2.6, f - 1.75);
+    for (const k of [-1, 1]) board(c, .11, 2.52, 1.35, k * .48, 2.6, f - .74, yel, k * -.09);
+    for (let i = 0; i < 8; i++) add(c, new THREE.SphereGeometry(.022, 8, 6), steel, i < 4 ? -.62 : .72, h - .35 - (i % 4) * .25, f);
+  }
+  // the bass horn
+  { const w = 3.86, h = 2.75, d = 3, c = cab(0, 4.95), f = d / 2; shell(c, w, h, d, .1);
+    board(c, w - .2, .32, .12, 0, .25, f - .12); horn(c, [[w - .22, 2.2, 0], [3, 1.8, -1.6]], dark, 0, 1.53, f - .14);
+    for (const x of [-.75, .75]) speaker(c, .7, x, 1.53, f - 1.65);
+    for (const x of [-.86, 0, .86]) board(c, .1, 2.1, 1.1, x, 1.53, f - .6, yel, x * -.08); }
+  // the top: a yellow horn over a black one
+  { const w = 2.92, h = 2.8, d = 2.4, c = cab(0, 7.7), f = d / 2; shell(c, w, h, d, .12);
+    board(c, w - .24, .24, .16, 0, .24, f - .1); board(c, w - .24, .1, .3, 0, 1.5, f - .17);
+    for (const [bw, bh, x, y] of [[2.66, .08, 0, 2.62], [2.66, .08, 0, 1.6], [.12, .95, -1.27, 2.11], [.12, .95, 1.27, 2.11]]) board(c, bw, bh, .08, x, y, f - .05, yel);
+    horn(c, [[2.44, .96, 0], [1.25, .86, -.35], [.34, .5, -1.05], [.16, .2, -1.35]], yel, 0, 2.11, f - .06); add(c, new THREE.CircleGeometry(.2, 20), dark, 0, 2.11, f - 1.36);
+    horn(c, [[2.66, 1.08, 0], [1.3, 1, -1.05]], dark, 0, .9, f - .14); speaker(c, .5, 0, .9, f - 1.2);
+    for (const x of [-.8, .75]) for (const y of [1.6, 2.62]) add(c, new THREE.SphereGeometry(.028, 8, 6), steel, x, y, f); }
+  /* k: the kick, 0..1. e: how far the cabinets are apart, 0..1 each */
+  return { g, parts, H: 10.5, pump(k) { for (const [q, z, R] of cones) q.position.z = z + k * R * .16; },
+    pose(e, k = 0) { parts.forEach((c, i) => { const q = e(i); c.position.y = c.userData.y + q * (1.2 + i * 1.5) + k * .02 * i; c.position.x = (i < 2 ? (i ? 1 : -1) * (1.52 + q * 1.3) : 0); c.rotation.y = q * (i - 1.5) * .35; }); } };
+}
+
+/* the place: a concrete wall with his graffiti, sprayed on as the page opens, before it the stack.
+ * Its measures are those of the view 31 away from the camera (it stands at z -7). */
 const FAR = 31;
 function buildWorld() {
   const g = new THREE.Group(), W = { g, on: 1 }, lam = (c, o = {}) => new THREE.MeshLambertMaterial({ color: c, ...o });
@@ -132,22 +177,10 @@ function buildWorld() {
         float wet = m * (1. - m) * 4.; gl_FragColor = vec4(c * on * (1. + wet * .5), smoothstep(.01, .06, k) * smoothstep(.12, .6, m)); #include <colorspace_fragment>
       }`.replace("#include", "\n#include") }));
   W.art.position.z = .03; g.add(W.art);
-  // the sound: cabinets five high, their cones move with the kick
-  const COLS = 22, ROWS = 5, cw = 3.1, ch = 2.55, n = COLS * ROWS, M = new THREE.Matrix4();
-  W.stack = new THREE.Group(); g.add(W.stack);
-  const cab = new THREE.InstancedMesh(slab(cw - .08, ch - .08, .1, 2.2, .05, 3), lam(0x23221f), n), frame = new THREE.InstancedMesh(new THREE.TorusGeometry(1, .07, 8, 40), lam(0x5a574e), n * 2);
-  const cone = new THREE.InstancedMesh(new THREE.LatheGeometry([[.3, -.3], [.8, -.02], [.86, .05], [.93, .05], [.97, 0]].map((p) => new THREE.Vector2(...p)), 36).rotateX(Math.PI / 2), lam(0x3b3933, { side: THREE.DoubleSide }), n * 2);
-  const cap = new THREE.InstancedMesh(new THREE.SphereGeometry(.34, 20, 10), lam(0xb08f00), n * 2);
-  W.sp = []; let k = 0;
-  for (let i = 0; i < COLS; i++) for (let j = 0; j < ROWS; j++) {
-    const x = i * cw + cw / 2, y = j * ch + ch / 2, z = (rnd() - .5) * .5; cab.setMatrixAt(k++, M.makeTranslation(x, y, z));
-    if (j === 4) for (const d of [-.72, .72]) W.sp.push([x + d, y, 2.24 + z, .56, 0]); else W.sp.push([x, y, 2.24 + z, 1.06, 1]);
-  }
-  W.sp.forEach(([x, y, z, r], i) => frame.setMatrixAt(i, M.makeScale(r, r, r).setPosition(x, y, z)));
-  for (const q of [cab, frame, cone, cap]) { if (q !== cab) q.count = W.sp.length; q.frustumCulled = false; W.stack.add(q); }
-  W.pump = (a) => { W.sp.forEach(([x, y, z, r, big], i) => { const d = a * (big ? .16 : .05); cone.setMatrixAt(i, M.makeScale(r, r, r).setPosition(x, y, z + d)); cap.setMatrixAt(i, M.setPosition(x, y, z - .3 * r + d)); }); cone.instanceMatrix.needsUpdate = cap.instanceMatrix.needsUpdate = true; };
-  W.pump(0);
-  // light through haze: a fan of beams, two of them real lights that sweep over the cabinets
+  // the floor, and the stack on it
+  const ft = wt.clone(); ft.repeat.set(20, 4); const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 30).rotateX(-Math.PI / 2), lam(0x3a3833, { map: ft })); floor.position.set(40, -7.2, 15); g.add(floor);
+  W.tower = buildTower(); W.tower.g.position.set(0, -7.2, 3.2); g.add(W.tower.g);
+  // light through haze: a fan of beams, two of them real lights that sweep over the stack
   const bg = new THREE.PlaneGeometry(1, 1).translate(0, -.5, 0);
   W.beams = [[-.42, 0xfbd200], [-.12, 0xfff3d6], [.12, 0xff7332], [.34, 0xfbd200], [.5, 0xfff3d6]].map(([x, col], i) => {
     const b = new THREE.Mesh(bg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color(col) }, a: { value: 0 }, t: { value: 0 } },
@@ -210,7 +243,7 @@ function startStage() {
   const lit = (mat, v, c = YEL) => { mat.userData.c ||= mat.color.clone(); mat.color.copy(mat.userData.c).lerp(c, Math.min(1, v)); mat.emissive.copy(c); mat.emissiveIntensity = v * .38; };
 
   /* where it is: each stop of the tour. x,y in halves of the view, s its size in the view's width */
-  const pose = { rx: -.92, ry: -.42, rz: .2, x: 0, y: 0, s: 1, fx: 0, fy: 0, cap: 1.25, wx: 0, wz: 0, wo: 1, ex: calm ? 0 : 1, step: 0, knob: 0 };
+  const pose = { rx: -.92, ry: -.42, rz: .2, x: 0, y: 0, s: 1, fx: 0, fy: 0, cap: 1.25, wx: 0, wz: 0, wo: 1, tx: 0, ts: 1, tr: 0, ex: calm ? 0 : 1, step: 0, knob: 0 };
   let W = 1, H = 1, wide = true, vw = 1, vh = 1, dirty = 3, on = true;
   const mouse = { x: 0, y: 0, drag: 0 }, eased = { x: 0, y: 0, d: 0 };
   cam.position.z = 24;
@@ -221,25 +254,25 @@ function startStage() {
     // the graffiti where the picture stood: at the left edge (it is cut there), under the bar; the sound begins beside it
     const k = FAR / 24, h = vh * k, w = vw * k, aw = wide ? Math.min(h * .62 * 1034 / 943, w * .52) : Math.min(w, h * .5 * 1034 / 943), ah = aw * 943 / 1034, top = h / 2 - 60 / H * h;
     world.art.scale.setScalar(aw); world.art.position.set(-w / 2 + aw / 2, top - ah / 2, .03);
-    world.stack.position.set(-w / 2 + aw + .9, -8.15, 0); world.dust.scale.set(w * 1.1, h, 1); world.dust.material.uniforms.px.value = R.getPixelRatio();
+    world.dust.scale.set(w * 1.1, h, 1); world.dust.material.uniforms.px.value = R.getPixelRatio();
     for (const b of world.beams) { b.position.x = b.userData.x * w * 1.05; b.position.y = h / 2 + .6; b.scale.set(wide ? 6.5 : 4.2, h * 1.15, 1); }
     world.w = w; world.h = h;
   }
-  /* fx, fy: the point of the panel that x, y hold (the camera comes close to it); w*: the place behind */
+  /* tx, ts, tr: the stack, across the view, its size, its turn. fx, fy: the point of the panel that x, y hold (the camera comes close to it); w*: the place behind */
   const STOPS = () => wide ? [
-    { rx: -.78, ry: -.5, rz: .16, x: .5, y: -.12, s: .5, fx: 0, fy: 0, cap: 1.25, wx: 0, wz: 0, wo: 1 },
-    { rx: -.2, ry: .42, rz: -.05, x: .5, y: .02, s: 1.04, fx: -.82, fy: 1.4, cap: 2.6, wx: 15, wz: 2.5, wo: .8 },
-    { rx: -.95, ry: -.42, rz: .2, x: .46, y: -.08, s: .92, fx: .2, fy: -.4, cap: 2.1, wx: 25, wz: 5, wo: .9 },
-    { rx: -.5, ry: -.55, rz: .08, x: .42, y: -.03, s: .6, fx: 0, fy: 0, cap: 1.35, wx: 34, wz: 0, wo: 1 },
-    { rx: -.62, ry: .5, rz: -.1, x: .5, y: .06, s: 1.12, fx: 1.9, fy: 1.5, cap: 2.6, wx: 44, wz: 4, wo: .8 },
-    { rx: 0, ry: 0, rz: 0, x: 0, y: 0, s: .62, fx: 0, fy: 0, cap: 1.25, wx: 50, wz: -6, wo: 0 },
+    { rx: -.78, ry: -.5, rz: .16, x: .56, y: -.44, s: .42, fx: 0, fy: 0, cap: 1.25, wx: 0, wz: 0, wo: 1, tx: 0.38, ts: 1.17, tr: -0.35 },
+    { rx: -.2, ry: .42, rz: -.05, x: .5, y: -.24, s: .74, fx: -.82, fy: 1.2, cap: 2.6, wx: 15, wz: 2.5, wo: .8, tx: 0.33, ts: 1.12, tr: 0.45 },
+    { rx: -.95, ry: -.42, rz: .2, x: .5, y: -.42, s: .72, fx: .2, fy: 0, cap: 2.1, wx: 25, wz: 5, wo: .9, tx: 0.31, ts: 1.1, tr: -0.5 },
+    { rx: -.5, ry: -.55, rz: .08, x: .5, y: -.42, s: .5, fx: 0, fy: 0, cap: 1.35, wx: 34, wz: 0, wo: 1, tx: 0.36, ts: 1.15, tr: 0.5 },
+    { rx: -.62, ry: .5, rz: -.1, x: .52, y: -.26, s: .8, fx: 1.6, fy: 1.3, cap: 2.6, wx: 44, wz: 4, wo: .8, tx: 0.34, ts: 1.1, tr: -0.45 },
+    { rx: 0, ry: 0, rz: 0, x: 0, y: 0, s: .62, fx: 0, fy: 0, cap: 1.25, wx: 50, wz: -6, wo: 0, tx: 0, ts: 1.2, tr: 0 },
   ] : [
-    { rx: -.74, ry: -.36, rz: .14, x: .06, y: -.1, s: .86, fx: 0, fy: 0, cap: 1.6, wx: 0, wz: 0, wo: 1 },
-    { rx: -.2, ry: .36, rz: -.05, x: 0, y: .3, s: 2.3, fx: -.82, fy: 1.35, cap: 3, wx: 9, wz: 1, wo: .8 },
-    { rx: -.9, ry: -.3, rz: .16, x: 0, y: .28, s: 1.7, fx: .1, fy: -.3, cap: 3, wx: 17, wz: 3, wo: .9 },
-    { rx: -.5, ry: -.5, rz: .08, x: 0, y: .3, s: .98, fx: 0, fy: 0, cap: 1.6, wx: 26, wz: 0, wo: 1 },
-    { rx: -.7, ry: .42, rz: -.1, x: 0, y: .3, s: 2, fx: 2.4, fy: 1.4, cap: 3, wx: 36, wz: 2, wo: .8 },
-    { rx: 0, ry: 0, rz: 0, x: 0, y: .12, s: .92, fx: 0, fy: 0, cap: 1.6, wx: 42, wz: -6, wo: 0 },
+    { rx: -.74, ry: -.36, rz: .14, x: .06, y: -.1, s: .86, fx: 0, fy: 0, cap: 1.6, wx: 0, wz: 0, wo: 1, tx: 2.2, ts: 0.98, tr: -0.5 },
+    { rx: -.2, ry: .36, rz: -.05, x: .1, y: .13, s: 1.45, fx: -.82, fy: 1.35, cap: 3, wx: 9, wz: 1, wo: .8, tx: 0, ts: 1.08, tr: 0.4 },
+    { rx: -.9, ry: -.3, rz: .16, x: 0, y: .02, s: 1.3, fx: .1, fy: 0, cap: 3, wx: 17, wz: 3, wo: .9, tx: 0, ts: 1.08, tr: -0.45 },
+    { rx: -.5, ry: -.5, rz: .08, x: 0, y: .04, s: .92, fx: 0, fy: 0, cap: 1.6, wx: 26, wz: 0, wo: 1, tx: 0, ts: 1.08, tr: 0.45 },
+    { rx: -.7, ry: .42, rz: -.1, x: .05, y: .08, s: 1.5, fx: 1.8, fy: 1.4, cap: 3, wx: 36, wz: 2, wo: .8, tx: 0, ts: 1.08, tr: -0.4 },
+    { rx: 0, ry: 0, rz: 0, x: 0, y: .12, s: .92, fx: 0, fy: 0, cap: 1.6, wx: 42, wz: -6, wo: 0, tx: 0, ts: 1, tr: 0 },
   ];
   const SCREEN_AT = [0, 0, 1, 2, 4, 3];
 
@@ -263,16 +296,20 @@ function startStage() {
   /* what plays on it, by the tour's step */
   let last = -1; const lv = { w: new Float32Array(16), b: new Float32Array(11) };
   const SEQ = [0, 1, 4, 3, 8, 9, 4, 11, 0, 4, 2, 4, 8, 12, 14, 12];
-  let t0 = performance.now(), beat = -1, up = calm ? 1 : 0;
+  let t0 = performance.now(), beat = -1, up = calm ? 1 : 0, lift = calm || scrollY > 200 ? 0 : 1;
   const hold = new THREE.Vector3();
   function place(t, dt) {
     const w = world, o = pose.wo; w.g.visible = o > .005; if (!w.g.visible) return;
     if (artOn) { w.art.visible = true; if (spray < 1) spray = scrollY > innerHeight * .6 ? 1 : Math.min(1, spray + dt / 2.7); w.spray(spray); }
     up = Math.min(1, up + dt / 1.8); const rise = up * up * (3 - 2 * up);      // the lights come up
     w.g.position.set(-pose.wx, 0, 24 - FAR + pose.wz); S.fog.far = 29 + 37 * o * o; w.art.material.uniforms.on.value = Math.min(1, o * 1.2);
-    const kick = calm ? 0 : Math.exp(-((t * 170 / 60) % 1) * 5); w.pump(kick);
+    const kick = calm ? 0 : Math.exp(-((t * 170 / 60) % 1) * 5), T = w.tower; T.pump(kick);
+    // cabinet by cabinet it comes down onto the floor, then it stands and works
+    if (lift > 0) lift = Math.max(0, lift - dt / 2.3);
+    T.pose((i) => { const q = Math.min(1, Math.max(0, lift * 1.9 - (3 - i) * -.3 - .9)); return q * q * q * 3; }, kick);
+    T.g.position.x = pose.wx + pose.tx * w.w / 2; T.g.scale.setScalar(pose.ts); T.g.rotation.y = pose.tr + (calm ? 0 : Math.sin(t * .4) * .06) + eased.x * .06;
     w.beams.forEach((b) => { const { i } = b.userData; b.position.x = pose.wx + b.userData.x * w.w * 1.05; b.rotation.z = -b.userData.x * .5 + (calm ? 0 : Math.sin(t * (.31 + i * .07) + i * 1.9) * .32); b.material.uniforms.a.value = rise * o * (i % 2 ? .3 : .46); b.material.uniforms.t.value = calm ? 0 : t; });
-    w.spots.forEach((l, i) => { const b = w.beams[i * 2 + 1]; l.position.x = b.position.x; l.position.y = w.h * .5; l.target.position.set(b.position.x + Math.sin(b.rotation.z) * w.h * .9, -1.5, 0); l.intensity = 900 * rise * o; });
+    w.spots.forEach((l, i) => { const b = w.beams[i * 2 + 1]; l.position.x = b.position.x; l.position.y = w.h * .5; l.target.position.set(w.tower.g.position.x + Math.sin(t * .5 + i * 2.4) * 2, -1 + i * 2, 0); l.intensity = 300 * rise * o; });
     w.dust.position.x = pose.wx; const u = w.dust.material.uniforms; u.t.value = calm ? 0 : t; u.on.value = o * rise; u.wx.value = pose.wx / 3;
   }
   function frame() {
@@ -324,6 +361,38 @@ function startStage() {
 }
 /* (no WebGL, or it fails: the page as it stands, its steps under each other) */
 try { startStage(); } catch (e) { console.warn("3D:", e); document.documentElement.classList.remove("has3d"); ScrollTrigger.refresh(); }
+
+/* ---- the stack as a model, at the very bottom: put together as it comes into view, then yours to turn */
+function startTower() {
+  const box = $("#turm"), cv = $("#tower3d"); if (!box) return;
+  let begun = false;
+  new IntersectionObserver((e, o) => { if (!begun && e.some((q) => q.isIntersecting)) { begun = true; o.disconnect(); try { go(); } catch (x) { console.warn("3D:", x); box.classList.add("flat"); } } }, { rootMargin: "600px" }).observe(box);
+  function go() {
+    const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.15; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+    const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 1, 120); S.background = new THREE.Color(0x000000); S.fog = new THREE.Fog(0x000000, 34, 58);
+    S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .5;
+    const T = buildTower(), key = new THREE.DirectionalLight(0xfff3d6, 3.2), a = new THREE.PointLight(0xffb400, 320, 40, 1.7), b = new THREE.PointLight(0xff6a22, 320, 40, 1.7), low = new THREE.PointLight(0xfff0cf, 26, 30, 1.6);
+    key.position.set(-6, 13, 14); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0006; key.shadow.normalBias = .03; Object.assign(key.shadow.camera, { left: -9, right: 9, top: 14, bottom: -3, near: 4, far: 40 });
+    a.position.set(-8, 8, -5); b.position.set(8, 5, -5); low.position.set(0, 6, 11);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x191815, roughness: .7 })); floor.receiveShadow = true;
+    S.add(T.g, key, a, b, low, floor);
+    let on = false, yaw = -.5, vel = 0, down = false, px = 0, idle = 0, open = calm ? 0 : 1, last = 0;
+    const size = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(w, h, false); cam.aspect = w / h; const d = Math.max(28, 21 / cam.aspect); cam.position.set(0, 4.2, d); S.fog.near = d + 4; S.fog.far = d + 28; cam.lookAt(0, 5.2, 0); T.g.position.x = w > 820 ? 3 : 0; cam.updateProjectionMatrix(); draw(performance.now()); };
+    function draw(ms) {
+      const t = ms / 1000, dt = Math.min(.05, Math.max(0, t - last)); last = t;
+      const q = box.getBoundingClientRect(), goal = calm ? 0 : Math.min(1, Math.max(0, (q.top - innerHeight * .12) / (innerHeight * .75))); open += (goal - open) * Math.min(1, dt * 6);
+      if (!down) { yaw += vel * dt; vel *= Math.exp(-dt * 2); idle += dt; if (!calm && idle > 1.2) yaw += dt * .28 * Math.min(1, (idle - 1.2) / 1.5); }
+      const kick = calm ? 0 : Math.exp(-((t * 170 / 60) % 1) * 5) * (1 - open); T.pump(kick); T.pose(() => open * open * 1.1, kick); T.g.rotation.y = yaw; R.render(S, cam);
+    }
+    const loop = () => { if (on) draw(performance.now()); };
+    new ResizeObserver(size).observe(cv); size(); gsap.ticker.add(loop); new IntersectionObserver((e) => { on = e[e.length - 1].isIntersecting; }).observe(box);
+    cv.addEventListener("pointerdown", (e) => { down = true; px = e.clientX; vel = 0; cv.classList.add("grab"); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* gone already */ } });
+    cv.addEventListener("pointermove", (e) => { if (!down) return; const d = (e.clientX - px) / Math.min(700, cv.clientWidth) * 4.5; px = e.clientX; yaw += d; vel = Math.max(-6, Math.min(6, d * 40)); });
+    for (const n of ["pointerup", "pointercancel"]) cv.addEventListener(n, () => { down = false; idle = 0; cv.classList.remove("grab"); });
+    cv.addEventListener("keydown", (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); vel = d * 2.2; idle = 0; } });
+  }
+}
+startTower();
 
 /* ---- the sections below: their big parts slide in once; without this script they simply stand there */
 if (!calm) {
