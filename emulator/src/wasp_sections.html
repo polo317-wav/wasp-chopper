@@ -14,7 +14,7 @@
     <canvas id="fm3d" role="img" aria-label="Das FM-1 in 3D: Es setzt sich zusammen und dreht sich beim Scrollen durch die vier Schritte"></canvas>
     <div class="hero-copy">
       <h2 id="hero-h">Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals auf dem M-VAVE FM-1</h2>
-      <p><b class="beta">Beta 0.9.0.9</b> Eine Firmware von DJ Poloch 23, gebaut auf LOAF BREAKER von FLEXOR.</p>
+      <p><b class="beta">Beta 0.9.1.0</b> Eine Firmware von DJ Poloch 23, gebaut auf LOAF BREAKER von FLEXOR.</p>
       <div class="cta"><a class="btn1" href="#wasp-flash">Aufs FM-1 spielen</a><a class="btn2" href="#emulator">Im Browser ausprobieren</a></div>
     </div>
     <ol class="tour-steps" aria-label="So geht's">
@@ -34,7 +34,7 @@
     <p class="wasp-lead">Die Beta wird mit jeder Meldung besser. Schreib kurz, was du gemacht hast und was passiert ist.</p>
     <div class="me-form">
       <label>Wo?<select id="meWhere"><option>Auf dem FM-1</option><option>Im Emulator</option><option>Voice Chop oder FX-Rack</option><option>Beim Aufspielen oder Sichern</option><option>Webseite</option></select></label>
-      <label>Version auf dem Startbild (falls FM-1)<input type="text" id="meVer" placeholder="0.9.0.9 BETA" maxlength="40"></label>
+      <label>Version auf dem Startbild (falls FM-1)<input type="text" id="meVer" placeholder="0.9.1.0 BETA" maxlength="40"></label>
       <label class="wide">Was ist passiert?<textarea id="meWhat" rows="5" maxlength="4000" placeholder="Zum Beispiel: Auf VOICE FX den Filter VOWEL gewählt, REV gehalten, dann setzt der Ton aus."></textarea></label>
       <p class="wide me-facts">Das kommt automatisch dazu: <output id="meFacts"></output></p>
       <div class="wide cta"><a class="btn1" id="meGo" href="https://github.com/polo317-wav/wasp-chopper/issues/new" target="_blank" rel="noopener">Auf GitHub melden</a><button type="button" class="btn2" id="meCopy">Text kopieren</button></div>
@@ -74,7 +74,14 @@
 <h2 id="news-h">Update News</h2>
   <p class="wasp-lead">WASP CHOPPER ist in der Beta. Der Knopf „WASP-Firmware laden (neueste)“ holt immer die aktuelle Version.</p>
   <div class="wasp-news">
-    <article class="wasp-upd wasp-upd-new wasp-rel">
+    <article class="wasp-upd wasp-upd-new">
+      <header><b>0.9.1.0</b><span>Beta · 23. Dezember 2026</span></header>
+      <ul>
+        <li><b>Sicherer:</b> Die Seite VOICE berechnet ihre Wellenform jetzt anders. Eine mögliche Ursache für Abstürze ist damit weg.</li>
+        <li><b>Mehr Luft im Speicher:</b> Jede Stimme hat fest 16 Slices, so viele wie weiße Tasten. Deine Samples klingen wie vorher.</li>
+      </ul>
+    </article>
+    <article class="wasp-upd wasp-rel">
       <header><b>0.9.0.9</b><span>Beta · 23. Dezember 2026</span></header>
       <p class="rel-lead">Das erste große Release. Alles, was seit dem Start dazugekommen ist, in einer Version.</p>
       <div class="rel-groups">

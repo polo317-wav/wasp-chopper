@@ -125,6 +125,7 @@
 /* the big release */
 .beta { display: inline-block; background: var(--y); color: #000; font-weight: 600; padding: 2px 10px; border-radius: 6px; margin-right: 8px; }
 .wasp-upd-new header { flex-wrap: wrap; }
+.wasp-upd.wasp-rel { grid-template-columns: minmax(0, 1fr); }
 .rel-lead { font-size: clamp(20px, 2.2vw, 28px); line-height: 1.35; color: var(--t1); margin: 24px 0 40px; max-width: 32ch; text-wrap: balance; }
 .rel-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 56px; }
 .rel-groups section { border-top: 3px solid var(--t1); padding-top: 16px; } .rel-groups section:first-child, .rel-groups .rel-beta { grid-column: 1 / -1; }

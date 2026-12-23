@@ -1,10 +1,8 @@
-# CHOPPAH: the kick on EDIT (EDIT again: the snare, the hat, the kick again). ALGORITHM turns through its parts: MIX,
-# each layer and its FX (SUB, SUB FX, PUNCH ... CLICK FX), MACRO, OUT; PRESETS the built-in kicks; its steps are on
+# CHOPPAH: the kick on EDIT (EDIT again: the drums). SELECT its sections, ALGORITHM their parts: a
+# layer, its FX, MACRO, OUT; PRESETS the built-in kicks; its steps are on
 # SEQ's KICK lane; MIDI note 36 plays it
 #   app/build/host/wasp-chopper_host tests/scenarios/kick.txt app/build/scenarios
 wait 4200
-tap SEQ
-tap SEQ
 tap SEQ
 wait 100
 expect seq_lane 2
@@ -21,7 +19,8 @@ wav kick.wav
 wait 1500
 expect peak_db_min -16
 shot k_playing.png
-turn ALGO 5 10
+turn SELECT 1 60
+wait 200
 turn K3 6 10
 wait 300
 expect kpage 1
@@ -32,7 +31,22 @@ turn K2 6 10
 wait 300
 expect kpage 2
 shot k_layerfx.png
-turn ALGO 3 10
+turn SELECT 1 60
+wait 100
+turn ALGO 1 60
+wait 100
+turn ALGO 1 60
+wait 100
+turn ALGO 1 60
+wait 100
+turn ALGO 1 60
+wait 100
+turn ALGO 1 60
+wait 100
+turn ALGO 1 60
+wait 100
+turn ALGO 1 60
+wait 100
 turn K4 5 10
 wait 300
 expect kpage 3
@@ -47,7 +61,8 @@ shot k_out.png
 tap EDIT
 wait 100
 expect page 7
-tap EDIT
+tap HOME
+wait 100
 tap EDIT
 wait 100
 expect page 4

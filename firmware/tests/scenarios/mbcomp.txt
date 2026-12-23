@@ -50,7 +50,7 @@ turn K3 12 10
 wait 900
 shot c_mb_xover.png
 # past the last part: the next slot, its AMOUNT
-turn ALGO 1 10
+turn SELECT 1 10
 wait 100
 expect fx_focus 1
 expect fx_page 0

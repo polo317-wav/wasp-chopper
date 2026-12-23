@@ -1,4 +1,4 @@
-# CHOPPAH: every page button, again for its next part, and ALGORITHM where it picks a part: each one says the button
+# CHOPPAH: every page button, again for its next part, and SELECT or ALGORITHM where it picks a part: each one says the button
 # and the part in the header (as its tabs show), and lights its button
 #   app/build/host/wasp-chopper_host tests/scenarios/pages.txt app/build/scenarios
 wait 4200
@@ -9,7 +9,7 @@ expect page 1
 shot n_arp.png
 tap HOME
 wait 120
-expect page 0
+expect page 12
 shot n_home.png
 tap FX
 wait 120
@@ -24,11 +24,11 @@ tap GLO
 wait 120
 expect page 3
 shot n_glo.png
-tap GLO
+turn SELECT 1 10
 wait 120
 expect gpage 2
 shot n_glo2.png
-turn ALGO 1 10
+turn SELECT 2 60
 wait 120
 expect gpage 3
 shot n_glo3.png
@@ -65,7 +65,7 @@ tap SEQ
 wait 120
 expect page 6
 shot n_seq.png
-tap SEQ
+turn ALGO 1 80
 wait 120
 expect seq_lane 3
 shot n_seq2.png

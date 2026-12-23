@@ -1,4 +1,4 @@
-# CHOPPAH: the snare and the hat on EDIT (EDIT again from the kick: the snare, then the hat). ALGORITHM turns SOUND /
+# CHOPPAH: the snare and the hat on EDIT (from SEQ's HAT lane: the hat). ALGORITHM turns SOUND /
 # SHAPE; PRESETS their sounds; their steps are on SEQ's SNARE and HAT lanes; MIDI notes 38 and 42 play them
 #   app/build/host/wasp-chopper_host tests/scenarios/perc.txt app/build/scenarios
 wait 4200
@@ -8,16 +8,19 @@ turn K1 -50 10
 turn K2 -50 10
 wait 100
 tap SEQ
-tap SEQ
-tap SEQ
-tap SEQ
 wait 100
-expect seq_lane 3
+turn ALGO 1 80
+wait 150
+turn ALGO 1 80
+wait 150
+expect seq_lane 6
 tapkey w4
 tapkey w12
-tap SEQ
-wait 100
-expect seq_lane 4
+turn ALGO 1 80
+wait 150
+turn ALGO 1 80
+wait 150
+expect seq_lane 10
 tapkey w2
 tapkey w6
 tapkey w10
@@ -25,8 +28,6 @@ tapkey w14
 wait 200
 expect lane_hat 17476
 shot q_hat.png
-tap EDIT
-tap EDIT
 tap EDIT
 wait 300
 expect page 7
