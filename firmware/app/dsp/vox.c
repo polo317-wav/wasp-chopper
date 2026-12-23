@@ -3,6 +3,7 @@
 #include "vox.h"
 #include "brk.h"
 #include "brk_math.h"
+/* (the flash is full: what runs once a block, a slice or a voice is built for size, BRK_COLD; the per-sample code at -O2) */
 
 static const int16_t VSTEP[89] = {7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60,
     66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598,
@@ -135,7 +136,7 @@ static int32_t vdec(int32_t *pred, int32_t *idx, uint32_t i)   /* sample i's nib
     *idx = *idx < 0 ? 0 : *idx > 88 ? 88 : *idx;
     return *pred;
 }
-static void v_state_at(uint32_t p, int32_t *pred, int32_t *idx)   /* the decoder's state before sample p */
+static BRK_COLD void v_state_at(uint32_t p, int32_t *pred, int32_t *idx)   /* the decoder's state before sample p */
 {
     uint32_t c = p / cp_i, i;
     if (c >= VOX_CP)
@@ -146,7 +147,7 @@ static void v_state_at(uint32_t p, int32_t *pred, int32_t *idx)   /* the decoder
         (void)vdec(pred, idx, i);
 }
 
-void vox_set(const uint8_t *adpcm, uint32_t len, uint32_t rate, const uint32_t *slice, uint32_t nslices, uint32_t bars,
+BRK_COLD void vox_set(const uint8_t *adpcm, uint32_t len, uint32_t rate, const uint32_t *slice, uint32_t nslices, uint32_t bars,
              uint32_t bpm_x100, const uint32_t *steps)
 {
     uint32_t k, i, loop, c;
@@ -231,7 +232,7 @@ void vox_key(int32_t k, int on)
     }
 }
 void vox_stop(void) { v_gen++; }
-void vox_params(float level, float pitch, uint32_t mode, float gate)
+BRK_COLD void vox_params(float level, float pitch, uint32_t mode, float gate)
 {
     float r = 1.0f, p = pitch < -24.0f ? -24.0f : pitch > 24.0f ? 24.0f : pitch;
     while (p >= 1.0f) { r *= 1.059463094f; p -= 1.0f; }
@@ -242,7 +243,7 @@ void vox_params(float level, float pitch, uint32_t mode, float gate)
     p_gate = gate < 0.05f ? 0.05f : gate > 1.0f ? 1.0f : gate;
 }
 void vox_pads(uint32_t mask) { p_pads = mask; }
-void vox_fx(uint32_t slicer, float delay, float filter, float crush)
+BRK_COLD void vox_fx(uint32_t slicer, float delay, float filter, float crush)
 {
     fx_sl = slicer < 7u ? slicer : 0u;
     fx_dl = brk_clampf(delay, 0.0f, 1.0f);
@@ -254,7 +255,7 @@ BRK_COLD void vox_filter(uint32_t kind, float amount)
     p_vk = kind < VF_N ? kind : 0u;
     p_va = brk_clampf(amount, kind == VF_BODY || kind == VF_CLEAR ? -1.0f : 0.0f, 1.0f);
 }
-void vox_padcfg(const brk_padset_t *p, float flt_target, float flt_res, float flt_speed, int half_keep)
+BRK_COLD void vox_padcfg(const brk_padset_t *p, float flt_target, float flt_res, float flt_speed, int half_keep)
 {
     static const float RL[BRK_ROLL_DIVS] = {4.0f, 2.0f, 1.0f, 0.5f, 0.25f, 4.0f / 3.0f, 2.0f / 3.0f, 1.0f / 3.0f, 6.0f,
                                             3.0f, 1.5f};   /* (BRK_ROLL_DIV_NAME's, in 16ths) */
@@ -326,7 +327,7 @@ static void g_begin(vv_t *v, vg_t *h, uint32_t at, int32_t pred, int32_t idx, in
     h->left = left;
     h->on = 1u;
 }
-static void v_to_gran(vv_t *v)           /* (WASP) a plain voice on by grains from where it is (HALF keeping the pitch) */
+static BRK_COLD void v_to_gran(vv_t *v)           /* (WASP) a plain voice on by grains from where it is (HALF keeping the pitch) */
 {
     vg_t *h = &v->h[0];
     if (v->gran || v->rev || !h->on)
@@ -351,7 +352,7 @@ static int v_want_gran(const vv_t *v)    /* (the tempo's speed off the pitch's: 
 /* (WASP, 22 Dec 2026, DJ Poloch 23: "Rev noch an Tempo anpassen") backwards on the tempo: the scout walks back at the
  * tempo's speed, every VG_HOP a grain begins where it is and reads backwards at the pitch's speed under the window (a
  * grain's place in its s0); the first at its window's top */
-static void rev_gran_at(vv_t *v, float pos)
+static BRK_COLD void rev_gran_at(vv_t *v, float pos)
 {
     v->gran = 1u;
     v->spos = v->rpos = pos;
@@ -363,7 +364,7 @@ static void rev_gran_at(vv_t *v, float pos)
     v->h[0].on = 1u;
     v->h[1].on = 0u;
 }
-static void v_to_rev(vv_t *v, uint32_t lo)   /* (WASP) backwards from where it is, down to lo */
+static BRK_COLD void v_to_rev(vv_t *v, uint32_t lo)   /* (WASP) backwards from where it is, down to lo */
 {
     float pos;
     if (!v->on || v->rev)
@@ -374,7 +375,7 @@ static void v_to_rev(vv_t *v, uint32_t lo)   /* (WASP) backwards from where it i
     v->rev = 1u;
     rev_gran_at(v, pos);
 }
-static void v_to_fwd(vv_t *v)            /* (WASP) forwards again from where it is */
+static BRK_COLD void v_to_fwd(vv_t *v)            /* (WASP) forwards again from where it is */
 {
     int32_t pred, idx;
     uint32_t p;
@@ -399,7 +400,7 @@ static void v_to_fwd(vv_t *v)            /* (WASP) forwards again from where it 
 }
 /* slice k in the other voice, the last one faded out; for len samples at most (the GATE; -1 open); its level and pitch;
  * plain: read straight, no grains (FREEZE's loop) */
-static void v_trig(int32_t k, int32_t len, float amp, float pm, int plain)
+static BRK_COLD void v_trig(int32_t k, int32_t len, float amp, float pm, int plain)
 {
     vv_t *o = &vv[vv_last], *v = &vv[vv_last ^ 1u];
     float q;
@@ -677,7 +678,7 @@ static int32_t gate_of(int32_t k, float steplen)
 {
     return p_gate >= 0.999f ? -1 : (int32_t)(p_gate * (float)v_per(k) * steplen);
 }
-static void roll_hit(float steplen)      /* (WASP) the roll's next repeat */
+static BRK_COLD void roll_hit(float steplen)      /* (WASP) the roll's next repeat */
 {
     float amp = 1.0f, len = pc.roll16[r_roll] * steplen;
     uint32_t k;
@@ -694,7 +695,7 @@ static void roll_hit(float steplen)      /* (WASP) the roll's next repeat */
     if (r_rnext < 32)
         r_rnext = 32;
 }
-static void frz_turn(void)               /* (WASP) FREEZE's loop again */
+static BRK_COLD void frz_turn(void)               /* (WASP) FREEZE's loop again */
 {
     uint32_t seg = (v_sl[f_k + 1] - v_sl[f_k]) >> pc.frz_sh;
     float sp = r_rp * pc.frz_pm * r_tape * (pc.keep ? 1.0f : r_half);
@@ -706,7 +707,7 @@ static void frz_turn(void)               /* (WASP) FREEZE's loop again */
     v_trig(f_k, f_next, 1.0f, pc.frz_pm, 1);
 }
 /* a 16th begins: a roll, FREEZE; the key held (from its first 16th, again each slice's length), else CHOP's sequence */
-static void v_step(uint32_t step, float steplen)
+static BRK_COLD void v_step(uint32_t step, float steplen)
 {
     uint32_t loop = v_bars * 16u;
     int32_t gl;
@@ -762,7 +763,7 @@ static void v_step(uint32_t step, float steplen)
         v_trig(k, gl, 1.0f, 1.0f, 0);
     }
 }
-static void pads_edges(int sync, float steplen)   /* (WASP) the black keys pressed and let go since the last block */
+static BRK_COLD void pads_edges(int sync, float steplen)   /* (WASP) the black keys pressed and let go since the last block */
 {
     uint32_t now = p_pads, on = now & ~r_pads, off = r_pads & ~now, p;
     vv_t *v = &vv[vv_last];
@@ -936,7 +937,7 @@ static __attribute__((noinline)) void vf_run(float *b, uint32_t n)
     }
 }
 
-static void vox_play(float *x, uint32_t n, int playing, uint32_t step, float phase16, float steplen);
+static BRK_COLD void vox_play(float *x, uint32_t n, int playing, uint32_t step, float phase16, float steplen);
 void vox_render(float *x, float *echo, float *b, uint32_t n, int playing, uint32_t step, float phase16, float steplen)
 {
     uint32_t i;
@@ -964,7 +965,7 @@ void vox_render(float *x, float *echo, float *b, uint32_t n, int playing, uint32
         echo[i] += b[i] * e;
     }
 }
-static void vox_play(float *x, uint32_t n, int playing, uint32_t step, float phase16, float steplen)
+static BRK_COLD void vox_play(float *x, uint32_t n, int playing, uint32_t step, float phase16, float steplen)
 {
     uint32_t j, off = n, i;
     int sync = playing && p_mode != VOX_FREE;
@@ -1139,7 +1140,7 @@ static void vox_play(float *x, uint32_t n, int playing, uint32_t step, float pha
     }
 }
 
-uint32_t vox_peaks(int8_t *lo, int8_t *hi, uint32_t cols)
+BRK_COLD uint32_t vox_peaks(int8_t *lo, int8_t *hi, uint32_t cols)
 {
     uint32_t c, i = 0;
     int32_t pred = 0, idx = 0;
