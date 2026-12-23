@@ -43,6 +43,10 @@ Was mit jedem Update dazukommt, das neueste oben. Die Firmware ist noch in der A
 0.0.x. Der Knopf „WASP-Firmware laden (neueste)“ im Flasher holt immer die aktuelle
 Version.
 
+**0.0.20** (23. Dezember 2026)
+- **Sofort loslegen:** Die Frage „YOUR MODE“ beim Einschalten ist weg. Das FM-1 startet gleich auf der Seite PERFORM im Modus BEGINNER.
+- **Alle Seiten:** EXPERT findest du unter GLO › SETUP. Dort K3 MODE nach rechts drehen.
+
 **0.0.19** (23. Dezember 2026)
 - **Acht Filter für die Stimme:** Auf VOICE FX wählst du mit dem Regler ALGORITHM den Filter, K3 stellt ein, wie stark er wirkt. SWEEP ist der bisherige Tief- und Hochpass, neu sind LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA und VOWEL.
 - **Stimme wechseln:** Das geht weiter mit ALGORITHM auf dem Tab VOICE, auf VOICE FX steuert der Regler jetzt den Filter.
@@ -76,6 +80,7 @@ Das FM-1 von M-VAVE kann statt seiner eigenen Firmware auch Firmware aus der Com
 - **Eigene Vocals im Takt (neu):** Auf der Seite **VOICE** werden deine Samples in 16 Slices geschnitten und live auf
   das Tempo des Tracks gestreckt, die Tonhöhe bleibt dabei gleich. Dabei sind REGGAE (188 BPM), AUTOTUNE und
   DANCING (160 BPM).
+- **VOICE FX (neu):** ein eigener Tab mit Slicer, Delay, acht Filtern und Crush, nur für die Stimme.
 - **HOT DRIVE und LOUD DIST (neu)** in der Effektkette.
 - **Der WASP-Look (neu):** Gelb auf Schwarz, mit dem WASP CHOPPER Graffiti beim Einschalten.
 
@@ -84,8 +89,7 @@ läuft genau diese Firmware im Browser, ganz ohne FM-1.
 
 ## Zum ersten Mal Firmware wechseln?
 
-Keine Angst: Man kann das FM-1 dabei nicht kaputt machen. Der Flasher kann jederzeit die Original-Firmware von M-VAVE
-zurückspielen ([siehe unten](#zurück-zur-original-firmware)).
+Keine Angst: Der Flasher kann die Original-Firmware von M-VAVE jederzeit wieder zurückspielen ([siehe unten](#zurück-zur-original-firmware)).
 
 ### Das brauchst du
 
@@ -114,15 +118,13 @@ zurückspielen ([siehe unten](#zurück-zur-original-firmware)).
 
 ## Erster Start: so geht's
 
-1. Nach der Animation fragt das FM-1 nach dem **Modus**. Mit einem Knopf auswählen, mit **PLAY** bestätigen:
-   - **BEGINNER:** nur das Wichtigste, sofort losspielen. **Für den Anfang empfohlen.**
-   - **EXPERT:** alles, jede Einstellung.
+1. Nach der Animation bist du sofort auf der Seite PERFORM, im Modus **BEGINNER** mit dem Wichtigsten.
 2. **PLAY** drücken: Der Break läuft.
 3. Die **weißen Tasten** spielen die 16 Slices des Breaks.
 4. **ALGORITHM** drehen: ein anderer Break.
 5. **HOME** mehrmals drücken, bis **VOICE** leuchtet: Dort sind deine Vocals. Die weißen Tasten spielen ihre Slices.
 
-Den Modus kannst du später jederzeit ändern: **GLO → SETUP → K3 MODE**.
+**Alle Seiten und Einstellungen** gibt es im Modus **EXPERT**: **GLO** drücken, zu **SETUP** gehen, **K3 MODE** nach rechts drehen.
 
 ## Zurück zur Original-Firmware
 
@@ -177,10 +179,10 @@ passiert ist und welche Version auf dem Startbild steht.
 | **PLAY** | Start und Stopp |
 | **Weiße Tasten** | Die 16 Slices des Breaks (auf VOICE: die Slices deiner Vocals) |
 | **Schwarze Tasten** | Live-Effekte wie Rolls, Kill, Filter (ab Werk belegt; auf VOICE auf der Stimme) |
-| **ALGORITHM** | Den Break wechseln (auf VOICE: die Stimme) |
+| **ALGORITHM** | Den Break wechseln (auf VOICE: die Stimme, auf VOICE FX: den Filter) |
 | **SELECT** | Das Tempo |
 | **KNOB 1–4** | Die vier Werte der Seite, die unten auf dem Display stehen |
-| **HOME** | Die Live-Seiten: PERFORM, VOICE, KICKS … |
+| **HOME** | Die Live-Seiten: PERFORM, VOICE, VOICE FX, KICKS … |
 | **EDIT** | Kick und Drums bearbeiten |
 | **FX** | Die Effektkette (hier sind HOT DRIVE und LOUD DIST) |
 | **SEQ** | Der Sequencer |
@@ -192,13 +194,19 @@ K4 LEVEL. Mit PLAY läuft die Stimme im Takt mit. Eine gehaltene Taste wiederhol
 spielen hier ihre Effekte auf der Stimme statt auf dem Break: Rolls (R8, R16, R32), REV, FRZ, HLF, VNL (Bandstopp),
 GAT, RND, FLT und DUB. Der Break läuft dabei unverändert weiter.
 
+**Auf der Seite VOICE FX:** K1 SLICER, K2 DELAY, K3 FILTER, K4 CRUSH. ALGORITHM wählt den Filter: SWEEP, LOW CUT, BODY,
+CLEAR, DE-ESS, PHONE, MEGA oder VOWEL.
+
 Alles Weitere steht in der ausführlichen [Anleitung](firmware/ANLEITUNG.md). Alle übrigen
 Seiten, Regler und Tastenkürzel erklärt das [Handbuch](firmware/MANUAL.md) (auf Englisch).
 
 ### Eigene Vocals aufs FM-1
 
 Auf der [Webseite](https://polo317-wav.github.io/wasp-chopper/emulator/) unter **VOICE CHOP**:
-Sample hineinziehen. Die Seite erkennt das Tempo und schneidet an den Silben. Dann **„Aufs FM-1 (USB)“** drücken.
+Sample hineinziehen. Die Seite erkennt das Tempo und schneidet an den Silben. Dann **„Aufs FM-1 senden (USB)“** drücken.
+
+Unter **Deine Vocals** kannst du jedes Sample ersetzen oder löschen, auch die mitgelieferten. Oben rechts wählst du
+zwischen Emulator und FM-1. Die mitgelieferten holst du jederzeit zurück.
 
 ## Was ist anders als bei LOAF BREAKER?
 
@@ -206,13 +214,14 @@ Sample hineinziehen. Die Seite erkennt das Tempo und schneidet an den Silben. Da
 |---|---|---|
 | Eigene Vocals im Takt (VOICE) | – | 16 Slices, Time-Stretch, Tonhöhe bleibt |
 | Effekte auf der Stimme | – | Die schwarzen Tasten wirken auf VOICE auf die Stimme |
+| VOICE FX | – | Eigener Tab: Slicer, Delay, acht Filter, Crush |
 | Mitgelieferte Vocals | – | REGGAE, AUTOTUNE, DANCING |
-| HOT DRIVE / LOUD DIST | – | |
+| HOT DRIVE / LOUD DIST | – | ja |
 | Look | Rot | Gelb auf Schwarz (WASP) |
 | Startbild | LOAF LORD | WASP CHOPPER Graffiti |
 | Tutorial | 18 Schritte | entfernt, um Platz für neue Funktionen zu schaffen |
-| Kicks, Breaks, Drums, Sequencer, Songs | | alles übernommen |
-| Fernsteuerung „Studio“ | | – (aus Platzgründen auf dem Gerät entfernt) |
+| Kicks, Breaks, Drums, Sequencer, Songs | ja | alles übernommen |
+| Fernsteuerung „Studio“ | ja | – (aus Platzgründen auf dem Gerät entfernt) |
 
 ## Aufbau des Repos
 
@@ -221,6 +230,8 @@ wasp-chopper/
 ├── README.md          diese Seite
 ├── fmhub.json         die Karte für The Firmware Hub
 ├── firmware.json      die Beschreibung der Firmware (für Hubs und Apps)
+├── index.html         leitet zur Webseite weiter
+├── words/             Texte für die Sprachausgabe
 ├── emulator/          die Webseite: Emulator, Voice Chop, FX-Rack, Flasher
 │   ├── index.html
 │   ├── fw/            der Emulator (WebAssembly) und eine Kopie der Firmware

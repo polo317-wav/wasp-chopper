@@ -8,9 +8,8 @@ The break is a drum kit: the firmware hears each slice as a kick, a snare or a h
 
 ## Start in five minutes
 
-You don't need this whole manual to start. A new FM-1 asks first how you want to begin: **BEGINNER** (the
-essential pages only) or **EXPERT** (everything). Turn a knob to choose, press
-PLAY. You can change it later in SYSTEM › SETUP.
+You don't need this whole manual to start. A new FM-1 starts in **BEGINNER** (the essential pages only).
+**EXPERT** (everything) is in SYSTEM › SETUP: press GLO, SELECT once, K3 MODE to the right.
 
 **1. Press PLAY.** The break plays with its kick. **ALGORITHM** picks another break (it comes in at the end of the loop playing, with no gap),
 **SELECT** sets the tempo.

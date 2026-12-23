@@ -2282,7 +2282,7 @@ static void input(void)
         int32_t d = 0;
         for (k = 0; k < NE; k++)
             d += plat_enc(k);
-        if (!ui.intro)
+        if (WASP_TUT && !ui.intro)
             ask_input(kdn, bdn, d);
         ui.keys = keys;
         ui.btn = btn;
@@ -4823,8 +4823,13 @@ void app_frame(void)
     }
     if (!LB_CUSTOM && set.tut == TUT_ASK && !ui.lobo_t) {   /* UPSTREAM (0.229): the mode asked, after the start screen (0.236:
                                           * and after RESET ALL's own screen) */
+#if WASP_TUT
         ask_draw();
         return;
+#else
+        ask_pick(1u);                    /* (WASP, 23 Dec 2026, DJ Poloch 23: no question at the start: BEGINNER, playing
+                                          * right away; EXPERT in SYSTEM › SETUP, K3) */
+#endif
     }
     if (news_up()) {                     /* (18 Dec 2026: WHAT'S NEW, once) */
         if (!news_drawn) {

@@ -8,7 +8,7 @@
 <title>WASP CHOPPER im Browser</title>
 <meta name="theme-color" content="#000000">
 <script>document.documentElement.classList.add("has3d")</script>
-<meta name="description" content="WASP CHOPPER von DJ Poloch 23: Firmware für das M-VAVE FM-1. Im Browser ausprobieren, eigene Vocals choppen, aufs Gerät spielen.">
+<meta name="description" content="WASP CHOPPER von DJ Poloch 23: Firmware für das M-VAVE FM-1. Im Browser ausprobieren, eigene Vocals choppen, aufs Gerät spielen."><link rel="canonical" href="https://polo317-wav.github.io/wasp-chopper/emulator/"><meta property="og:type" content="website"><meta property="og:title" content="WASP CHOPPER"><meta property="og:description" content="Firmware für das M-VAVE FM-1 von DJ Poloch 23: Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals."><meta property="og:url" content="https://polo317-wav.github.io/wasp-chopper/emulator/"><meta property="og:image" content="https://raw.githubusercontent.com/polo317-wav/wasp-chopper/main/firmware/docs/img/wasp_card.png"><meta name="twitter:card" content="summary">
 
 <style>
 /* light: --muted, --accent and --teal darkened just enough for 4.5:1 on the cream */
@@ -519,6 +519,12 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
 .vox .vxfoot:empty { display: none; } .vox .vxroom { color: var(--t3); font-size: 14px; margin-left: auto; font-variant-numeric: tabular-nums; }
 .vox .vxboard .vxsub { margin: 0; padding: 14px 0; }
 @media (max-width: 820px) { .vox .vxboard { margin-inline: -12px; padding: 16px 12px; } .vox .vxv { grid-template-columns: minmax(0, 1fr) auto; } .vox .vxacts { grid-column: 1 / -1; padding-top: 6px; } .vox .vxacts button { flex: 1; } .vox .vxroom { margin-left: 0; } }
+
+/* the newest news without a picture; summaries a thumb can hit */
+.wasp-upd-new > ul { font-size: 18px; margin-top: 8px; }
+.vox details summary, .speak summary { min-height: 44px; padding-block: 10px; box-sizing: border-box; }
+/* (no 3D: the steps side by side, their titles in their columns) */
+.tour-steps .tour-step h3 { font-size: clamp(22px, 2vw, 26px); overflow-wrap: anywhere; } .has3d .tour-step:not(.tour-end) h3 { font-size: clamp(30px, 4.4vw, 64px); }
 </style>
 </head>
 <body>
@@ -593,6 +599,13 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
 <h2 id="news-h">Update News</h2>
   <p class="wasp-lead">Was mit jedem Update dazukommt, das neueste oben. Die Firmware ist noch in der Alpha, deshalb tragen die Versionen 0.0.x. Der Knopf „WASP-Firmware laden (neueste)“ holt immer die aktuelle Version.</p>
   <div class="wasp-news">
+    <article class="wasp-upd wasp-upd-new">
+      <header><b>0.0.20</b><span>23. Dezember 2026</span></header>
+      <ul>
+          <li><b>Sofort loslegen:</b> Die Frage „YOUR MODE“ beim Einschalten ist weg. Das FM-1 startet gleich auf der Seite PERFORM im Modus BEGINNER.</li>
+          <li><b>Alle Seiten:</b> EXPERT findest du unter GLO › SETUP. Dort K3 MODE nach rechts drehen.</li>
+      </ul>
+    </article>
     <article class="wasp-upd">
       <header><b>0.0.19</b><span>23. Dezember 2026</span></header>
       <ul>
@@ -600,18 +613,15 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
           <li><b>Stimme wechseln:</b> Das geht weiter mit ALGORITHM auf dem Tab VOICE, auf VOICE FX steuert der Regler jetzt den Filter.</li>
       </ul>
     </article>
-    <article class="wasp-upd wasp-upd-new">
+    <article class="wasp-upd">
       <header><b>0.0.16</b><span>23. Dezember 2026</span></header>
-      <div class="wasp-upd-body">
-        <img data-in="-3" src="media/shot_wasps.png" width="240" height="240" alt="Bildschirm: Wespenköpfe fallen über die Seite PERFORM">
-        <ul>
+      <ul>
           <li><b>Komplett eigenständig:</b> Namen, Dateien und Bilder sind jetzt überall die von WASP CHOPPER. Dass er auf LOAF BREAKER basiert, steht weiter auf dem Startbildschirm.</li>
           <li><b>Es regnet Wespen:</b> Der Bildschirm-Effekt WASPS (SYSTEM › SCREEN FX) lässt Wespenköpfe über das Display fallen. Eine Wespe dreht sich auch auf der Platte von VINYL BREAK.</li>
           <li><b>Neuer Update-Bildschirm:</b> Beim Aufspielen zeigt das FM-1 jetzt das WASP CHOPPER Graffiti.</li>
           <li><b>Neue Namen:</b> Das Tasten-Layout heißt WASP LAYOUT, das ursprüngliche CLASSIC, und die Skins AMBER, CORAL und HONEY haben ihren Namen bekommen.</li>
           <li><b>Nur noch eine Version:</b> Die Version mit Tutorial gibt es nicht mehr. Wer sie hat, spielt einfach die aktuelle auf.</li>
         </ul>
-      </div>
     </article>
     <article class="wasp-upd">
       <header><b>0.0.15</b><span>23. Dezember 2026</span></header>
@@ -668,6 +678,7 @@ kbd { background: var(--raised); border-color: var(--line2); color: var(--t1); f
       <tr><th scope="row">Eigene Vocals</th><td>–</td><td>VOICE-Seite, bis 8 Stimmen, je 16 Slices, höchstens 2 Takte</td></tr>
       <tr><th scope="row">Tempo der Stimme</th><td>–</td><td>Tempo-Erkennung, live auf das Track-Tempo gestreckt, Tonhöhe bleibt</td></tr>
       <tr><th scope="row">Effekte auf der Stimme</th><td>–</td><td>die schwarzen Tasten auf der VOICE-Seite</td></tr>
+      <tr><th scope="row">VOICE FX</th><td>–</td><td>eigener Tab: Slicer, Delay, acht Filter, Crush</td></tr>
       <tr><th scope="row">Mitgelieferte Vocals</th><td>–</td><td>REGGAE (188 BPM), AUTOTUNE und DANCING (160 BPM)</td></tr>
       <tr><th scope="row">Verzerrer</th><td>DRIVE, CRUNCH, TAPE, CLIP</td><td>dazu HOT DRIVE und LOUD DIST</td></tr>
       <tr><th scope="row">Standard-Skin</th><td>RED</td><td>WASP, Gelb auf Schwarz</td></tr>
@@ -5066,6 +5077,11 @@ const EN = {
 "Jetzt du": "Your turn", "Direkt hier drunter läuft die echte Firmware im Browser.": "Right below, the real firmware runs in your browser.",
 /* news */
 "Nur noch eine Version:": "One version only:", "Die Version mit Tutorial gibt es nicht mehr. Wer sie hat, spielt einfach die aktuelle auf.": "The version with the tutorial is gone. If you have it, just install the current one.",
+"Sofort loslegen:": "Play right away:",
+"Die Frage „YOUR MODE“ beim Einschalten ist weg. Das FM-1 startet gleich auf der Seite PERFORM im Modus BEGINNER.": "The “YOUR MODE” question at power-on is gone. The FM-1 starts straight on the PERFORM page in BEGINNER mode.",
+"Alle Seiten:": "Every page:",
+"EXPERT findest du unter GLO › SETUP. Dort K3 MODE nach rechts drehen.": "EXPERT is under GLO › SETUP. Turn K3 MODE to the right there.",
+"eigener Tab: Slicer, Delay, acht Filter, Crush": "a tab of its own: slicer, delay, eight filters, crush",
 "Acht Filter für die Stimme:": "Eight filters for the voice:",
 "Auf VOICE FX wählst du mit dem Regler ALGORITHM den Filter, K3 stellt ein, wie stark er wirkt. SWEEP ist der bisherige Tief- und Hochpass, neu sind LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA und VOWEL.": "On VOICE FX the ALGORITHM knob picks the filter and K3 sets how strong it is. SWEEP is the low-pass and high-pass you know; new are LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA and VOWEL.",
 "Stimme wechseln:": "Changing the voice:",

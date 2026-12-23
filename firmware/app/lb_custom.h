@@ -23,7 +23,7 @@
 #define LB_CUSTOM_STUDIO 0
 #endif
 #ifndef WASP_TUT                         /* (23 Dec 2026, DJ Poloch 23: no TUTORIAL: its steps, texts and checks stay
-                                          * out for the room; the mode question BEGINNER or EXPERT) */
+                                          * out for the room; nothing asked at the start, BEGINNER) */
 #define WASP_TUT 0
 #endif
 #ifndef LB_KICKER                       /* (18 Dec 2026, UPSTREAM: KICKER, his kick machine: LB_CUSTOM 1 too, the drums,
