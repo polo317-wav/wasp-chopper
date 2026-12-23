@@ -2303,15 +2303,21 @@ static void input(void)
             ui.tap_combo = 1u;
     ovl_keys(keys, kdn);                 /* the OVERLAY page's white keys (and the latched ones, any page) */
     for (i = 0; i < 16u; i++) {          /* white keys: slices, or a page's own */
+        if (vx_kdn >> i & 1u && kup >> WK[i] & 1u) {   /* (WASP: a key pressed on VOICE let go, wherever it is by then:
+                                          * its slice went on for good once the page was left with it held) */
+            vx_kdn &= (uint16_t)~(1u << i);
+            vox_key((int32_t)i, 0);
+            continue;
+        }
         if (ui.page == PG_OVL)
             continue;
         if (vox_page()) {                /* (WASP: the voice's slices) */
             if (kdn >> WK[i] & 1u) {
                 vox_key((int32_t)i, 1);
+                vx_kdn |= (uint16_t)(1u << i);
                 tut_vk++;
                 ui.redraw |= RG_BLOCKS;
-            } else if (kup >> WK[i] & 1u)
-                vox_key((int32_t)i, 0);
+            }
             continue;
         }
         if (kick_keys_page()) {          /* (18 Dec 2026, issue #10: HOME › KICKS's keys) */
@@ -2497,8 +2503,10 @@ static void input(void)
             if (lat) {
                 vx_lat ^= (uint16_t)(1u << i);
                 app_say("VOICE", vx_lat >> i & 1u ? "LATCHED" : "OFF");
-            } else
+            } else {
+                vx_lat &= (uint16_t)~(1u << i);   /* (latched, its LATCH turned off since: off as it is let go) */
                 vx_pad |= (uint16_t)(1u << i);
+            }
             ui.pad_focus = (int8_t)i;
             ui.pad_since = now;
             continue;
@@ -6937,6 +6945,8 @@ int app_sysex(const uint8_t *p, uint32_t n)
                                           * the zone, the size rounded up wrapped round 2^32, nothing erased, and DATA
                                           * then wrote anywhere in the data area, the saved objects too) */
             code = 2u;
+        if (!code)
+            vox_load(-1);                /* (WASP: the voice silent before its flash goes; breaks_count finds it again) */
         for (i = 0; !code && i < (cu_size + 4095u) / 4096u; i++)
             if (i >= CU_ZS[z] || plat_data_erase(CU_ZB[z] + i * 4096u))
                 code = i >= CU_ZS[z] ? 2u : 3u;

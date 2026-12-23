@@ -22,6 +22,7 @@ static float v_bpm;
 static uint8_t v_st[VOX_SLICES];         /* (measured) each slice's own 16th in its loop (rising; WASP: in place of a
                                           * table a 16th, 256 B, for the black keys' room) */
 static uint8_t v_p16[VOX_SLICES];        /* each slice's 16ths (to the next one's) */
+static volatile uint8_t v_ok;            /* (the voice whole, vox_set done with it: the render, an interrupt, reads it only then) */
 static volatile uint32_t v_gen;          /* (bumped by vox_set: the render drops voices of an older one) */
 /* WASP: the decoder's state every cp_i samples (REVERSE reads backwards: a piece decoded forwards from the nearest,
  * played from its end; a voice turned forwards again from there) */
@@ -75,6 +76,7 @@ static volatile float s_pos;
 static float r_rs = 1.0f, r_rp = 1.0f;   /* the render's: the scout's and the grains' speeds (the voice's samples a sample) */
 /* the render's own: the key held (-1 none), waiting for the next 16th (pend), the 16ths since it began; the clock */
 static int32_t r_key = -1, r_pend = -1;
+static uint8_t r_tap;                    /* (the key waiting let go already: one hit, as the break's keys) */
 static uint32_t r_kst, r_step = 0xFFFFFFFFu, r_seq = 0xFFFFFFFFu;
 static int r_play;
 
@@ -152,9 +154,13 @@ BRK_COLD void vox_set(const uint8_t *adpcm, uint32_t len, uint32_t rate, const u
 {
     uint32_t k, i, loop, c;
     int32_t pred = 0, idx = 0;
+    v_ok = 0u;                           /* (23 Dec 2026: vd was set for the states below while the render, coming in
+                                          * between, still had the old voice's length and slices: noise as a voice was
+                                          * changed playing) */
     vd = 0;
     v_gen++;
-    if (!adpcm || !len || !rate || !nslices || nslices > VOX_SLICES)
+    if (!adpcm || !len || rate < 4000u || rate > 48000u || !nslices || nslices > VOX_SLICES)   /* (a rate past those:
+                                          * no voice of ours, the render's reads a sample without end) */
         return;
     if (bpm_x100 >= 4000u && bpm_x100 <= 40000u && steps && nslices <= 16u) {   /* WASP (22 Dec 2026, DJ Poloch 23:
                                           * "alle Samples auf 2 Takte maximal"): a measured voice two bars at most, a
@@ -218,6 +224,7 @@ BRK_COLD void vox_set(const uint8_t *adpcm, uint32_t len, uint32_t rate, const u
     }
     vd = adpcm;
     v_gen++;
+    v_ok = 1u;
 }
 float vox_bpm(void) { return v_bpm; }
 
@@ -330,7 +337,7 @@ static void g_begin(vv_t *v, vg_t *h, uint32_t at, int32_t pred, int32_t idx, in
 static BRK_COLD void v_to_gran(vv_t *v)           /* (WASP) a plain voice on by grains from where it is (HALF keeping the pitch) */
 {
     vg_t *h = &v->h[0];
-    if (v->gran || v->rev || !h->on)
+    if (!v->on || v->gran || v->rev || !h->on)
         return;
     v->sat = h->at;
     v->spred = h->pred;
@@ -606,10 +613,6 @@ static void v_run(vv_t *v, float *x, uint32_t at, uint32_t n, float lvl)
     float rp, rs;
     if (!v->on)
         return;
-    if (v->gen != v_gen) {               /* (another voice set, or stopped) */
-        v->on = 0u;
-        return;
-    }
     if (v->rev) {
         v_run_rev_gran(v, x, at, n, lvl);   /* (by grains always: the same speeds, the whole read again) */
         return;
@@ -723,6 +726,8 @@ static BRK_COLD void v_step(uint32_t step, float steplen)
         r_pend = -1;
         r_kst = step;
         v_trig(r_key, gate_of(r_key, steplen), 1.0f, 1.0f, 0);
+        if (r_tap)
+            r_key = -1;
         r_seq = 0xFFFFFFFFu;
         return;
     }
@@ -979,8 +984,9 @@ static BRK_COLD void vox_play(float *x, uint32_t n, int playing, uint32_t step, 
         r_raw = 0xFFFFFFFFu;
         r_wrap = 0u;
     }
-    if (!vd) {
+    if (!v_ok) {
         s_slice = -1;
+        r_roll = f_k = -1;               /* (a roll, FREEZE: the slice they had is gone) */
         r_pads = p_pads;
         return;
     }
@@ -993,6 +999,9 @@ static BRK_COLD void vox_play(float *x, uint32_t n, int playing, uint32_t step, 
         if (r_rs < 0.25f * base)
             r_rs = 0.25f * base;
     }
+    for (j = 0; j < 2u; j++)             /* (another voice set, or stopped: before anything reads on from where they were) */
+        if (vv[j].gen != v_gen)
+            vv[j].on = 0u;
     pads_edges(sync, steplen);
     {                                    /* (WASP) HALF, the tape, GATE, FILTER, DUB: their state for this block */
         float sl = steplen > 1.0f ? steplen : 1.0f, ht = (r_pads & PB(PAD_HALF)) ? pc.half : 1.0f, t;
@@ -1050,11 +1059,13 @@ static BRK_COLD void vox_play(float *x, uint32_t n, int playing, uint32_t step, 
         cr_q = fx_cr > 0.005f ? brk_exp2f(-15.0f + 12.0f * fx_cr) : 0.0f;   /* (CRUSH: 15 bits down to 3, */
         cr_n = 1u + (uint32_t)(fx_cr * 15.0f);   /* each sample held up to 16) */
     }
+    if (!sync)
+        r_pend = -1;                     /* (stopped before its 16th came: not kept for the next PLAY) */
     if (r_n != q_n) {                    /* a press: on the next 16th (playing), else at once */
         r_n = q_n;
         if (q_key >= 0 && (uint32_t)q_key < v_ns) {
             if (sync)
-                r_pend = q_key;
+                r_pend = q_key, r_tap = 0u;
             else {
                 r_key = q_key;
                 r_kst = step;
@@ -1068,7 +1079,7 @@ static BRK_COLD void vox_play(float *x, uint32_t n, int playing, uint32_t step, 
     if (r_up_n != q_up_n) {              /* a release: the sequence back (KEYS: the voice out) */
         r_up_n = q_up_n;
         if (q_up == r_pend)
-            r_pend = -1;
+            r_tap = 1u;
         if (q_up == r_key) {
             r_key = -1;
             if (sync && p_mode == VOX_KEYS && r_roll < 0 && f_k < 0)
@@ -1081,7 +1092,7 @@ static BRK_COLD void vox_play(float *x, uint32_t n, int playing, uint32_t step, 
         r_rnext = 0;
     if (r_roll >= 0 && r_pend >= 0) {    /* (WASP: a key pressed while rolling: the roll takes its slice) */
         r_rk = r_pend;
-        r_key = r_pend;
+        r_key = r_tap ? -1 : r_pend;
         r_kst = step;
         r_pend = -1;
     }

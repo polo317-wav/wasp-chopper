@@ -3715,7 +3715,7 @@ static uint32_t vox_gate(void) { return set2.vox_gate && set2.vox_gate <= 100u ?
 static void vox_send(void) { vox_params((float)vox_lvl() * 0.01f, (float)vox_pit(), set2.vox_mode % VOX_MODES, (float)vox_gate() * 0.01f); }
 /* WASP (22 Dec 2026, DJ Poloch 23): the black keys' pads on HOME › VOICE play on the voice (dsp vox.c): pressed there,
  * held (vx_pad) or latched (vx_lat, their LATCH as on PERFORM), let go wherever; the break's pads untouched meanwhile */
-static uint16_t vx_pad, vx_lat;
+static uint16_t vx_pad, vx_lat, vx_kdn;   /* (vx_kdn: the white keys down since VOICE) */
 static uint32_t vfx_kind(void) { return set2.vflt < VF_N ? set2.vflt : 0u; }
 /* WASP (23 Dec 2026, DJ Poloch 23: "an einem Drehrädchen Filter für Stimmen einstellen"): on
  * HOME › VOICE FX ALGORITHM picks the

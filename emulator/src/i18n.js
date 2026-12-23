@@ -15,6 +15,12 @@ const EN = {
 "Jetzt du": "Your turn", "Direkt hier drunter läuft die echte Firmware im Browser.": "Right below, the real firmware runs in your browser.",
 /* news */
 "Nur noch eine Version:": "One version only:", "Die Version mit Tutorial gibt es nicht mehr. Wer sie hat, spielt einfach die aktuelle auf.": "The version with the tutorial is gone. If you have it, just install the current one.",
+"Kurze Tipps auf VOICE:": "Short taps on VOICE:",
+"Auch ein ganz kurzer Druck auf eine weiße Taste spielt jetzt seinen Slice. Vorher ging er beim laufenden Track oft verloren.": "Even a very short press on a white key now plays its slice. Before, it often got lost while the track was running.",
+"Stimme wechseln ohne Störgeräusch:": "Changing the voice without noise:",
+"Bei laufendem Track konnte der Wechsel kurz knistern.": "While the track was running, the change could crackle for a moment.",
+"Keine Hänger mehr:": "No more stuck voices:",
+"Eine Stimme lief endlos weiter, wenn du beim Halten einer Taste die Seite gewechselt hast.": "A voice kept repeating for good when you changed the page while holding a key.",
 "Sofort loslegen:": "Play right away:",
 "Die Frage „YOUR MODE“ beim Einschalten ist weg. Das FM-1 startet gleich auf der Seite PERFORM im Modus BEGINNER.": "The “YOUR MODE” question at power-on is gone. The FM-1 starts straight on the PERFORM page in BEGINNER mode.",
 "Alle Seiten:": "Every page:",
