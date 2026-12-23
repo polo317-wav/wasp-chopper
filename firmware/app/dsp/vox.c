@@ -76,6 +76,13 @@ static volatile float s_pos;
 static float r_rs = 1.0f, r_rp = 1.0f;   /* the render's: the scout's and the grains' speeds (the voice's samples a sample) */
 /* the render's own: the key held (-1 none), waiting for the next 16th (pend), the 16ths since it began; the clock */
 static int32_t r_key = -1, r_pend = -1;
+/* (23 Dec 2026, DJ Poloch 23: "die Vocal samples noch lauter": every voice brought to one loudness as it is
+ * set, 4 to 10 dB up, a quiet one more; what goes over VOX_KNEE is bent softly under 1 (vox_render), never cut) */
+#define VOX_LOUD 0.355f                  /* (the RMS aimed at, full scale 1: -9 dB) */
+#define VOX_GMIN 1.6f
+#define VOX_GMAX 3.2f
+static float v_gain = VOX_GMIN;
+#define VOX_KNEE 0.6f
 static uint8_t r_tap;                    /* (the key waiting let go already: one hit, as the break's keys) */
 static uint32_t r_kst, r_step = 0xFFFFFFFFu, r_seq = 0xFFFFFFFFu;
 static int r_play;
@@ -154,6 +161,7 @@ BRK_COLD void vox_set(const uint8_t *adpcm, uint32_t len, uint32_t rate, const u
 {
     uint32_t k, i, loop, c;
     int32_t pred = 0, idx = 0;
+    float e = 0.0f, g;
     v_ok = 0u;                           /* (23 Dec 2026: vd was set for the states below while the render, coming in
                                           * between, still had the old voice's length and slices: noise as a voice was
                                           * changed playing) */
@@ -195,8 +203,13 @@ BRK_COLD void vox_set(const uint8_t *adpcm, uint32_t len, uint32_t rate, const u
         }
         if (i >= len)
             break;
-        (void)vdec(&pred, &idx, i++);
+        g = (float)vdec(&pred, &idx, i++) * (1.0f / 32768.0f);
+        e += g * g;
     }
+    e = e / (float)len * (1.0f / (VOX_LOUD * VOX_LOUD));   /* (its power against the one aimed at) */
+    for (g = VOX_GMIN; g < VOX_GMAX && g * g * e < 1.0f; g += 0.05f)
+        ;
+    v_gain = g;
     for (; c < VOX_CP; c++) {            /* (past the end: the last state) */
         cp_pred[c] = (int16_t)pred;
         cp_idx[c] = (uint8_t)idx;
@@ -671,7 +684,7 @@ static void v_run(vv_t *v, float *x, uint32_t at, uint32_t n, float lvl)
 }
 static void v_mix(float *x, uint32_t at, uint32_t n)
 {
-    float lvl = p_lvl * p_lvl;
+    float lvl = v_gain * p_lvl * p_lvl;
     if (!n)
         return;
     v_run(&vv[0], x, at, n, lvl);
@@ -900,7 +913,8 @@ static __attribute__((noinline)) void vf_run(float *b, uint32_t n)
         vf_set();
         vf_was = vf_a;
     }
-    lv = p_lvl > 0.05f ? p_lvl : 0.05f;  /* (the drive the same whatever VOICE's LEVEL) */
+    lv = v_gain * p_lvl * p_lvl;
+    lv = lv > 0.05f ? lv : 0.05f;  /* (the drive the same whatever VOICE's LEVEL) */
     VF_ROLLED
     for (i = 0; i < n; i++) {
         float in = b[i], y = in, sum = 0.12f * in, v1 = 0.0f, v2, v3;
@@ -966,8 +980,14 @@ void vox_render(float *x, float *echo, float *b, uint32_t n, int playing, uint32
     de = (d_send - d_send0) / (float)n;
     VF_ROLLED
     for (i = 0; i < n; i++, e += de) {
-        x[i] += b[i];
-        echo[i] += b[i] * e;
+        float y = b[i], a = brk_absf(y);
+        if (a > VOX_KNEE) {
+            a = (a - VOX_KNEE) * (1.0f / (1.0f - VOX_KNEE));
+            a = VOX_KNEE + (1.0f - VOX_KNEE) * a / (1.0f + a);
+            y = y < 0.0f ? -a : a;
+        }
+        x[i] += y;
+        echo[i] += y * e;
     }
 }
 static BRK_COLD void vox_play(float *x, uint32_t n, int playing, uint32_t step, float phase16, float steplen)
