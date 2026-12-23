@@ -43,6 +43,9 @@ Was mit jedem Update dazukommt, das neueste oben. Die Firmware ist noch in der A
 0.0.x. Der Knopf „WASP-Firmware laden (neueste)“ im Flasher holt immer die aktuelle
 Version.
 
+**0.0.21** (23. Dezember 2026)
+- **Lautere Vocals:** Alle Stimmen sind deutlich lauter, auch deine eigenen. Leise Samples werden stärker angehoben, damit sie ähnlich laut klingen. Zu laut für dich? Auf VOICE regelt K4 LEVEL.
+
 **0.0.20** (23. Dezember 2026)
 - **Sofort loslegen:** Die Frage „YOUR MODE“ beim Einschalten ist weg. Das FM-1 startet gleich auf der Seite PERFORM im Modus BEGINNER.
 - **Alle Seiten:** EXPERT findest du unter GLO › SETUP. Dort K3 MODE nach rechts drehen.

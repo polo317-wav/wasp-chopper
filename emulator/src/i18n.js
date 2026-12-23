@@ -21,6 +21,8 @@ const EN = {
 "Bei laufendem Track konnte der Wechsel kurz knistern.": "While the track was running, the change could crackle for a moment.",
 "Keine Hänger mehr:": "No more stuck voices:",
 "Eine Stimme lief endlos weiter, wenn du beim Halten einer Taste die Seite gewechselt hast.": "A voice kept repeating for good when you changed the page while holding a key.",
+"Lautere Vocals:": "Louder vocals:",
+"Alle Stimmen sind deutlich lauter, auch deine eigenen. Leise Samples werden stärker angehoben, damit sie ähnlich laut klingen. Zu laut für dich? Auf VOICE regelt K4 LEVEL.": "Every voice is clearly louder, your own ones too. Quiet samples are raised more, so they sound about as loud as the others. Too loud for you? K4 LEVEL on VOICE.",
 "Sofort loslegen:": "Play right away:",
 "Die Frage „YOUR MODE“ beim Einschalten ist weg. Das FM-1 startet gleich auf der Seite PERFORM im Modus BEGINNER.": "The “YOUR MODE” question at power-on is gone. The FM-1 starts straight on the PERFORM page in BEGINNER mode.",
 "Alle Seiten:": "Every page:",

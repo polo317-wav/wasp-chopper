@@ -55,7 +55,7 @@ Original-Firmware von M-VAVE zurück. Gebaut wird die .fwsc bei jeder Änderung 
   - CHOP: läuft mit PLAY mit, die Tasten springen (wie oben)
   - KEYS: still, nur gedrückte Tasten spielen, im 16tel-Raster
   - FREE: Tasten spielen sofort, ohne Raster
-- **K4 LEVEL:** Lautstärke der Stimme.
+- **K4 LEVEL:** Lautstärke der Stimme. Alle Stimmen werden beim Laden auf eine ähnliche Lautheit gebracht.
 - **Effekte:** Die Stimme läuft durch dieselben Filter und Effekte wie der Break.
 - **Speichern:** Die Einstellungen werden mit SAVE gespeichert.
 
