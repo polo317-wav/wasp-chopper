@@ -33,7 +33,7 @@ turn K1 2 10
 turn K2 20 10
 wait 700
 shot v_filter_mod.png
-turn ALGO 1 10
+turn SELECT 1 10
 wait 100
 expect fx_focus 2
 expect fx_page 0

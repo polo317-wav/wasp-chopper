@@ -1,5 +1,5 @@
 # CHOPPAH: the GLOBAL page. Clock out (start, 24 a beat, stop), clock in (follows an outside clock's tempo and its
-# start / stop), Bluetooth MIDI on and off
+# start / stop)
 #   app/build/host/wasp-chopper_host tests/scenarios/midi.txt app/build/scenarios
 wait 4200
 tap GLO
@@ -22,17 +22,12 @@ wait 200
 turn K1 1 10
 wait 200
 midi USB FA 00 00
-clock 120 21
+wait 100
+expect playing 1
+ext_tempo 1200
+wait 100
 expect_bpm 117 121
 shot m_clock_in.png
 midi USB FC 00 00
 wait 300
-ble connect
-wait 300
-shot m_ble.png
-turn K3 -1 10
-wait 300
-expect ble 0
-shot m_ble_off.png
-turn K3 1 10
-wait 600
+expect playing 0

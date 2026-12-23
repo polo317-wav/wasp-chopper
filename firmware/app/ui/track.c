@@ -1341,12 +1341,11 @@ static void selk_assign_k(uint32_t kn, int32_t d)   /* (ENV KNOB's knob, or EDIT
     kn &= 3u;
     f = selk_fn(kn);
     for (k = 0; k < SK_CODES; k++)       /* (where it is in the list now: p, 0 .. SK_CODES - 4) */
-        if (SK_CODE[k] == f)
-            for (j = 0, p = 0; j < SK_CODES; j++)
-                if (j == k)
-                    break;
-                else if (j != 0u && j != 2u && j != 9u)
+        if (SK_CODE[k] == f) {
+            for (j = 0, p = 0; j < SK_CODES && j != k; j++)
+                if (j != 0u && j != 2u && j != 9u)
                     p++;
+        }
     if (f >= SK_PREQ)
         p = n_ + (f - SK_PREQ);
     p = (uint32_t)clamp((int32_t)p + (d > 0 ? 1 : -1), 0, (int32_t)SK_CODES - 1);
