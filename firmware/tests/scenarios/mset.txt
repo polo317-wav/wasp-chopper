@@ -1,8 +1,7 @@
-# LOAF BREAKER (0.9.86, FLEXOR: "un rec qui rec de M1 à M4 pour que tous les M s'enchaînent ... 256 steps propre et on
-# time"; "un onglet motion setting"; "une touche noire motion on off"): ARP › M SET (MOTION SETTINGS). K1 LENGTH M1>M4:
+# UPSTREAM (0.9.86; "un onglet motion setting"; "une touche noire motion on off"): ARP › M SET (MOTION SETTINGS). K1 LENGTH M1>M4:
 # one REC pass of 256 steps writes M1, M2, M3, M4 in turn, at the engine's own count; LATCH writes every step once a knob
 # is touched; COPY M1 > M3 (five detents right); MOT (a black key) stops them playing, what they hold kept.
-#   app/build/host/loaf-breaker_host tests/scenarios/mset.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/mset.txt app/build/scenarios
 wait 4200
 layout_0961   # (written as CUSTOM on the 0.9.61-0.9.77 layout)
 tap ARP

@@ -1,39 +1,39 @@
 # Breaks
 
-The source of the breaks built into LOAF BREAKER, and which of them go in: [`breaks.txt`](breaks.txt) lists every WAV here
+The source of the breaks built into WASP CHOPPER, and which of them go in: [`breaks.txt`](breaks.txt) lists every WAV here
 with its tempo, its bars and a name, and marks with `*` the ones in the firmware; ALGORITHM steps through them by
 tempo, slowest first (the slowest is the break at power-on). All paths are relative to this folder. The firmware has five: AMEN10 135, UPDOWN 165, AMEN19 172, AMEN14 175 (four of Cyberworm's Amens, from `cw/` and
-`huge/`) and FOCUZ 175 (from `flexor/`); every line is in the site's library: 134 breaks, 64 of `flexor/`, 60 of
-`cw/` and `huge/`, 10 classics. The VST plays all of them.
+`huge/`) and FOCUZ 175 (from `records/`); the folder holds 134: 64 in `records/`, 60 in
+`cw/` and `huge/`, 10 classics.
 
 ## classics/: the records
 
 Ten breaks from the records, 4 bars each, 32-bit float WAV, 44.1 kHz (from a shared "10 breaks" folder; the tempos
 here come from their lengths, a hair off the folder's labels; the Amen was labelled at half its tempo, 71). None is
-built into the firmware now: all ten are in the site's library, two bars each (the AMEN, from CHOPPAH 1.5.3, bars 3 and
+built into the firmware now: all ten are in the folder, two bars each (the AMEN, from CHOPPAH 1.5.3, bars 3 and
 4 of the record, cut at the drummer's own tempo, 144.72 BPM: AMEN 145):
 
 | Name | Record | BPM | Where |
 | --- | --- | --- | --- |
-| AMEN | The Winstons, "Amen, Brother" | 141.82 | the library (AMEN 145, bars 3+4) |
-| DRUMMER | James Brown, "Funky Drummer" | 99.81 | the library |
-| THE WORM | Jimmy McGriff, "The Worm" | 109.79 | the library |
-| THINK | Lyn Collins, "Think (About It)" | 113.78 | the library |
-| COLD SWEAT | James Brown, "Cold Sweat" | 114.00 | the library |
-| HOT PANTS | Bobby Byrd, "Hot Pants" | 114.78 | the library |
-| APACHE | Incredible Bongo Band, "Apache" | 114.78 | the library |
-| SPORT | Lightnin' Rod, "Sport" | 120.69 | the library |
-| LIFE COULD | Rotary Connection, "Life Could" | 99.81 | the library |
-| NEW DAY | Skull Snaps, "It's a New Day" | 94.81 | the library |
+| AMEN | The Winstons, "Amen, Brother" | 141.82 | not built in (AMEN 145, bars 3+4) |
+| DRUMMER | James Brown, "Funky Drummer" | 99.81 | not built in |
+| THE WORM | Jimmy McGriff, "The Worm" | 109.79 | not built in |
+| THINK | Lyn Collins, "Think (About It)" | 113.78 | not built in |
+| COLD SWEAT | James Brown, "Cold Sweat" | 114.00 | not built in |
+| HOT PANTS | Bobby Byrd, "Hot Pants" | 114.78 | not built in |
+| APACHE | Incredible Bongo Band, "Apache" | 114.78 | not built in |
+| SPORT | Lightnin' Rod, "Sport" | 120.69 | not built in |
+| LIFE COULD | Rotary Connection, "Life Could" | 99.81 | not built in |
+| NEW DAY | Skull Snaps, "It's a New Day" | 94.81 | not built in |
 
 These are commercial recordings: their rights belong to the labels and artists. They are here because the project's
 owner chose to publish them; anyone building on this should make their own call.
 
-## flexor/: FLEXOR's breaks
+## records/: breaks from records
 
-64 breaks FLEXOR picked (since 14 Nov 2026), sampled from hardcore, terror and speedcore records: not royalty free, their rights with the artists
-and labels, published by FLEXOR's choice. Their list, the records they come from and how to add one:
-[`flexor/README.md`](flexor/README.md).
+64 breaks picked by FLEXOR for LOAF BREAKER, sampled from hardcore, terror and speedcore records: not royalty free, their rights with the artists
+and labels, published there by his choice. Their list, the records they come from and how to add one:
+[`records/README.md`](records/README.md).
 
 ## cw/, huge/: Cyberworm's Amens
 
@@ -49,13 +49,13 @@ EVEN GRID; a line without `=` would put the markers on the drum hits). The firmw
 may be at most 106,496 samples (2 bars at 99.4 BPM and up); `./build.sh bank` builds the bank on its own and says
 whether it fits. The tool reads integer PCM (8–32 bit) and float WAVs.
 
-Every break is brought to the same loudness as heard, −12 LUFS (0.9.70, FLEXOR: every break at the same level; −16
+Every break is brought to the same loudness as heard, −12 LUFS (0.9.70, WASP CHOPPER: every break at the same level; −16
 before, and since 0.9.42 the level as heard: some sounded louder than others at the same RMS; ITU-R BS.1770's
 K-weighting and its gates, `loudness_db`), and a
 look-ahead limiter (2 ms ahead, 40 ms release) holds its peaks under −0.2 dBFS, so a spiky break is as loud as a dense
 one.
 A line of breaks.txt may give a break its own sample rate after its name (`NNNNNHz`; THINK 114 was at 16 kHz in
-0.9.37 for room: it is at 22.05 kHz again, and no break is at 16 kHz any more, FLEXOR), and its own level: `@-14`
+0.9.37 for room: it is at 22.05 kHz again, and no break is at 16 kHz any more, WASP CHOPPER), and its own level: `@-14`
 (LUFS), or `@0`, the file's own level, its peaks to full scale. The build prints each break's gain and how much its peaks were held down; `--loudness 0` puts the peaks at full scale
 instead (the old way, which left THINK about 8 dB quieter than DRUMMER).
 

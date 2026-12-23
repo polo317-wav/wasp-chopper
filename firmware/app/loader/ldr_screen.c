@@ -1,27 +1,27 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 Charles Vestal (felucca-bsp loader/ldr_screen.c); CHOPPAH's look, 2026; LOAF BREAKER's, 2026 */
-/* LOAF BREAKER's update screen: the update loader's own (felucca-bsp loader/ldr_screen.c, which build.sh swaps this in
- * for while the firmware builds, ldr_loaf.h beside it). Black: LOAF BREAKER (its face and lettering, ldr_loaf.h,
- * tools/make_egg.py) at the top, "UPDATING" in white and "DO NOT UNPLUG" in red under it, and at the very bottom the
+/* WASP CHOPPER's update screen: the update loader's own (felucca-bsp loader/ldr_screen.c, which build.sh swaps this in
+ * for while the firmware builds, ldr_wasp.h beside it). Black: WASP CHOPPER (DJ Poloch 23's graffiti, ldr_wasp.h,
+ * tools/make_wasp_icons.py) at the top, "UPDATING" in white and "DO NOT UNPLUG" in orange under it, and at the very bottom the
  * slice mark (sixteen bars, two chopped out of line) filling in white as the app area is written: the progress (the
  * segmented bar and CHOPPAH's name are gone). Only the drawing differs from the original: the panel's start (reset,
  * sleep out, RGB565, IPS inversion), ldr_screen_init and ldr_screen_progress are the same, and every buffer is in RAM
- * (the SPI DMA reads RAM only; the picture is decoded into scr_strip). LOAF BREAKER on fm1-base's 1.0 loader (as
+ * (the SPI DMA reads RAM only; the picture is decoded into scr_strip). WASP CHOPPER on fm1-base's 1.0 loader (as
  * CHOPPAH 1.0's): before the install a lit bar runs through the mark (waiting); a host silent 2 s mid-install turns
  * the lines to "USB LOST" / "RECONNECT THE CABLE" (its next frame turns them back); the end, "DONE" / "RESTARTING".
  * Part of loader.c's single unit. */
 #include "../boards/fm1/fm1_lcd_hw.h"
-#include "ldr_loaf.h"
+#include "ldr_wasp.h"
 
 #define SCR_BG 0x0000u                              /* black */
-#define SCR_FG 0xFFFFu                              /* white: UPDATING, the mark written */
-#define SCR_AMB 0xF8C3u                             /* #ff1818 red: DO NOT UNPLUG, the two chopped bars */
+#define SCR_FG 0xFE80u                              /* yellow: UPDATING, the mark written */
+#define SCR_AMB 0xFB80u                             /* orange: DO NOT UNPLUG, the two chopped bars */
 #define SCR_DIM 0x2945u                             /* #282828: the mark, not yet written */
-#define SCR_LOAF_Y 2u                               /* the picture's top */
+#define SCR_PIC_Y 2u                               /* the picture's top */
 #define SCR_MARK_B 236u                             /* the mark's bars' foot (the chopped two 8 px higher) */
 #define SCR_ROWS 21u                                /* the tallest line: 5x7 glyphs at 3x */
-#define SCR_LINE1 (SCR_LOAF_Y + LDR_LOAF_H + 3u)    /* UPDATING's row */
-#define SCR_LINE2 (SCR_LOAF_Y + LDR_LOAF_H + 28u)   /* DO NOT UNPLUG's */
+#define SCR_LINE1 (SCR_PIC_Y + LDR_WASP_H + 3u)    /* UPDATING's row */
+#define SCR_LINE2 (SCR_PIC_Y + LDR_WASP_H + 28u)   /* DO NOT UNPLUG's */
 #define SCR_LOST_POLLS 4000u                        /* 2 s of loader.c's 0.5 ms USB polls without a frame */
 #define SCR_SWEEP_POLLS 200u                        /* the waiting bar a step every 100 ms of polls */
 
@@ -134,27 +134,27 @@ static void scr_mark(uint32_t k, int lit)          /* bar k of the mark, written
     scr_fill(8u + k * 14u, y, 12u, h, lit ? (chop ? SCR_AMB : SCR_FG) : SCR_DIM);
 }
 
-/* LOAF BREAKER, centred at the top: ldr_loaf.h's runs (a byte a run: bits 0-3 the grey, 4-7 the length less one),
+/* WASP CHOPPER, centred at the top: ldr_wasp.h's runs (a byte a run: bits 0-3 the colour, 4-7 the length less one),
  * decoded into scr_strip as many rows at a time as it holds, each batch sent as one window */
-static void scr_loaf(void)
+static void scr_wasp(void)
 {
-    uint32_t per = 240u * SCR_ROWS / LDR_LOAF_W, i = 0, x = 0, y = 0, n = 0;
-    uint32_t x0 = (240u - LDR_LOAF_W) / 2u;
-    while (y < LDR_LOAF_H) {
-        uint32_t rows = LDR_LOAF_H - y < per ? LDR_LOAF_H - y : per, row = 0;
+    uint32_t per = 240u * SCR_ROWS / LDR_WASP_W, i = 0, x = 0, y = 0, n = 0;
+    uint32_t x0 = (240u - LDR_WASP_W) / 2u;
+    while (y < LDR_WASP_H) {
+        uint32_t rows = LDR_WASP_H - y < per ? LDR_WASP_H - y : per, row = 0;
         n = 0;
-        while (row < rows && i < sizeof LDR_LOAF_RLE) {
-            uint32_t b = LDR_LOAF_RLE[i++], k = (b >> 4) + 1u;
-            uint16_t c = scr_swap(LDR_LOAF_PAL[b & 15u]);
+        while (row < rows && i < sizeof LDR_WASP_RLE) {
+            uint32_t b = LDR_WASP_RLE[i++], k = (b >> 4) + 1u;
+            uint16_t c = scr_swap(LDR_WASP_PAL[b & 15u]);
             while (k--) {
                 scr_strip[n++] = c;
-                if (++x == LDR_LOAF_W) {
+                if (++x == LDR_WASP_W) {
                     x = 0;
                     row++;
                 }
             }
         }
-        scr_window(x0, SCR_LOAF_Y + y, x0 + LDR_LOAF_W - 1u, SCR_LOAF_Y + y + rows - 1u);
+        scr_window(x0, SCR_PIC_Y + y, x0 + LDR_WASP_W - 1u, SCR_PIC_Y + y + rows - 1u);
         scr_data(scr_strip, n * 2u);
         y += rows;
     }
@@ -178,7 +178,7 @@ static void ldr_screen_init(void)
     scr_cmd(0x21);                                  /* INVON: IPS panel */
     scr_cmd(0x13);                                  /* NORON */
     scr_fill(0, 0, 240, 240, SCR_BG);
-    scr_loaf();
+    scr_wasp();
     scr_text(SCR_LINE1, "UPDATING", 3, SCR_FG);
     scr_text(SCR_LINE2, "DO NOT UNPLUG", 2, SCR_AMB);
     for (k = 0; k < 16u; k++)

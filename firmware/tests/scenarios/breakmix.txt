@@ -1,10 +1,9 @@
-# LOAF BREAKER (5 Dec 2026, FLEXOR: "rajoute un FX ... mixer le break ... le kick, soit le snare, soit le hi-hat plus
-# fort ou moins fort ... un fader qui commence à 0"; then "break mix tu peux mettre dans LFO (un onglet brk mix avec
+# UPSTREAM (5 Dec 2026; then "break mix tu peux mettre dans LFO (un onglet brk mix avec
 # exactement le même truc) ... une touche noire pour régler le FX break mix ... rajoute une option OFF parmi les options
 # de k4 ... tu peux enlever le break mix des FX"): MIX › BRK MIX, K1 KICK, K2 SNARE, K3 HAT (0 dB in the middle, OFF at
 # the bottom, +12 dB at the top), K4 ACTIVE OFF / KICK PLAYS / KICK KILLED / ALWAYS; the break's slices by their role. The
 # BMX key: a press OFF or back, held its four.
-#   app/build/host/loaf-breaker_host tests/scenarios/breakmix.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/breakmix.txt app/build/scenarios
 wait 4200
 tap LFO
 wait 300
@@ -30,7 +29,7 @@ expect bmhat 44
 shot breakmix.png
 tap PLAY
 wait 600
-# K4 ACTIVE (FLEXOR: "qu'il soit actif que quand il y a un kick"): KICK PLAYS (WITH KICK before 15 Dec 2026; the first on): KIL holding the kicks out,
+# K4 ACTIVE: KICK PLAYS (WITH KICK before 15 Dec 2026; the first on): KIL holding the kicks out,
 # every role as it is; KICK KILLED (NO KICK before) the other way round; ALWAYS whatever KIL does
 key b10 down
 wait 50
@@ -61,19 +60,18 @@ wait 200
 expect bmsnare 229
 key b10 up
 wait 200
-# ON KICK (5 Dec 2026, FLEXOR: "seuls les snares qui se joueront sur des kicks qui sont placés dans les steps du
-# séquenceur seront plus forts"): the fifth, the slices begun on a kick's step alone
+# ON KICK (5 Dec 2026): the fifth, the slices begun on a kick's step alone
 turn K4 1 10
 wait 200
 expect bmact 4
 shot breakmix_onkick.png
-# ON 5+13 (6 Dec 2026, FLEXOR: "les active snare soient juste effectifs sur le step 5 et 13"): the sixth, the last
+# ON 5+13 (6 Dec 2026): the sixth, the last
 turn K4 1 10
 wait 200
 expect bmact 5
 expect bmsnare 229
 shot breakmix_on513.png
-# (7 Dec 2026, FLEXOR: "ça s'active seulement quand il y a les kicks"): KIL holding the kicks out, the snares as they are
+# (7 Dec 2026): KIL holding the kicks out, the snares as they are
 key b10 down
 wait 200
 expect bmsnare 100
@@ -120,7 +118,7 @@ shot breakmix_key.png
 key b0 up
 wait 100
 expect bmsnare 100
-# (FLEXOR: "le même principe que les filtres ... par rapport au cran de sûreté"): back at 0 dB a fader holds there while
+#: back at 0 dB a fader holds there while
 # turned on the same way, until the knob rests half a second; the other way at once
 tap LFO
 wait 300

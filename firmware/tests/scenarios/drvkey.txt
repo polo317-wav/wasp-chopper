@@ -1,9 +1,9 @@
-# LOAF BREAKER (0.9.43, FLEXOR): DRV, a black key's switch for the kick's DRIVE (INTENSITY), as DST for its DISTO: a
+# UPSTREAM (0.9.43, UPSTREAM): DRV, a black key's switch for the kick's DRIVE (INTENSITY), as DST for its DISTO: a
 # press off, the next on again, its amount never touched; each kick its own; a built-in kick picked with a DRIVE puts it
 # on again. Here on the last key of a CUSTOM layout (ARP › BLACK KEYS: the key pressed picks itself, K3 its function).
-#   app/build/host/loaf-breaker_host tests/scenarios/drvkey.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/drvkey.txt app/build/scenarios
 wait 4200
-layout_0961   # (0.9.78: FLEXOR LAYOUT changed; this scenario was written on the one before, as CUSTOM)
+layout_0961   # (0.9.78: UPSTREAM LAYOUT changed; this scenario was written on the one before, as CUSTOM)
 tap ARP
 wait 300
 turn SELECT 1 10

@@ -1,9 +1,9 @@
-# LOAF BREAKER (16 Dec 2026): a long set. The engine hands the app its count of 16ths in 16 bits (pat_pos, play_pos),
+# UPSTREAM (16 Dec 2026): a long set. The engine hands the app its count of 16ths in 16 bits (pat_pos, play_pos),
 # 0xFFFF before anything began: the 65,536th 16th of one pattern (71 min at 230 BPM, 96 at 170), a loop's last, read
 # as that, and its checks were skipped (a pattern, a drop's kick, BRK SEQ's pattern asked for the bar's end waited a
 # bar more); and FOLLOW turned on past 65,536 16ths took the clock's count from those 16 bits: the loop jumped back
 # with it. `steps N` jumps the count on (as a clock far off does); pposn the count's 32 bits.
-#   app/build/host/loaf-breaker_host tests/scenarios/longplay.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/longplay.txt app/build/scenarios
 wait 4200
 tap HOME
 wait 150

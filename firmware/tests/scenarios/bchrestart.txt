@@ -1,8 +1,8 @@
-# LOAF BREAKER (16 Dec 2026, a sweep): BRK CHAIN B1 = BP1-BP8. HOME + PLAY in the run's second bar: place 2 after one
+# UPSTREAM (16 Dec 2026, a sweep): BRK CHAIN B1 = BP1-BP8. HOME + PLAY in the run's second bar: place 2 after one
 # more bar, as a restart in any later bar (global.c poly_frame took the replayed first bar's end for the one counted
 # before, a bar late). Then a drop asked on place 1 (lands on place 5) and HOME + PLAY on place 2's second bar: the drop
 # still on place 5 in its time (app.c ch_dt moved with the restart).
-#   app/build/host/loaf-breaker_host tests/scenarios/bchrestart.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/bchrestart.txt app/build/scenarios
 wait 4200
 tap ENV
 wait 200

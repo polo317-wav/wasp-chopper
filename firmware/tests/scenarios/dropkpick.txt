@@ -1,12 +1,9 @@
-# LOAF BREAKER (29 Nov 2026, FLEXOR: "la même chose avec le kick ... pendant le drop ... je navigue dans les kicks ... de
-# manière prioritaire, pour choisir un kick pour un drop. Si ... le drop a déjà un kick d'assigné, ça annule
-# l'assignation ... c'est la dernière chose de ces deux choses-là qui a été changée en dernier qui s'affichera en haut"):
+# UPSTREAM (29 Nov 2026):
 # a kick turned (SEL + PRESETS) while a build runs waits for the drop: the header says AT THE DROP and the kick, the
 # kick playing goes on, and at the drop the kick picked comes in (over the build's own BUILD KICK and the one before).
-# The header names the last turned of the break and the kick. The drop's kick goes in ahead (FLEXOR: "le premier kick du
-# drop, ce sera quand même le kick du build ... gagner un peu d'avance"), in the GAP or the build's last 16th: dkat, the
+# The header names the last turned of the break and the kick. The drop's kick goes in ahead, in the GAP or the build's last 16th: dkat, the
 # kick as the drop came, is already it.
-#   app/build/host/loaf-breaker_host tests/scenarios/dropkpick.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/dropkpick.txt app/build/scenarios
 wait 4200
 expect kslot 3
 tap PLAY
@@ -72,7 +69,7 @@ expect kslot 7
 expect dkat 8
 tap PLAY
 wait 300
-# DROP's K3 AFTER DROP KICK (29 Nov 2026, FLEXOR: "met after drop kick sur k3 dans drop"): KICK 3 at the drop; a kick
+# DROP's K3 AFTER DROP KICK (29 Nov 2026): KICK 3 at the drop; a kick
 # turned in the build (from it: KICK 4) wins over it
 tap ENV
 wait 200

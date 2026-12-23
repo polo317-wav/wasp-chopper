@@ -5,11 +5,11 @@
 static void reset_all(void);             /* (below, with the break's change) */
 static void bk_release_all(void);        /* (ovl.c: whatever a black key had on lets go) */
 /* the GLOBAL page's knobs: clock in, clock out, Bluetooth, where MIDI goes */
-static uint8_t *sfx_knob(int i)          /* LOAF BREAKER: GLO EFFECTS' K1-K4: AMOUNT, on a KICK, at the DROP, LENGTH */
+static uint8_t *sfx_knob(int i)          /* UPSTREAM: GLO EFFECTS' K1-K4: AMOUNT, on a KICK, at the DROP, LENGTH */
 {
     return i == 0 ? &set.scrfx : i == 1 ? &set.sfx_kick : i == 2 ? &set.sfx_drop : &set.sfx_len;
 }
-static void sfx_toggle(uint32_t e, int on)   /* LOAF BREAKER: GLO EFFECTS: effect e (SFX_*) on (1), off (0), or turned
+static void sfx_toggle(uint32_t e, int on)   /* UPSTREAM: GLO EFFECTS: effect e (SFX_*) on (1), off (0), or turned
                                           * over (-1) */
 {
     uint8_t b = (uint8_t)(1u << (e - 1u));
@@ -19,13 +19,13 @@ static void sfx_toggle(uint32_t e, int on)   /* LOAF BREAKER: GLO EFFECTS: effec
     app_say(SFX_NAME[e], set.sfx_on & b ? "ON" : "OFF");
     ui.redraw = RG_ALL;
 }
-/* LOAF BREAKER (0.201, the pages by domain): two parts of this page's code are shown elsewhere: GP_BREAK, the break's
+/* UPSTREAM (0.201, the pages by domain): two parts of this page's code are shown elsewhere: GP_BREAK, the break's
  * PITCH, GRAIN, SNAP and LEVEL, is SOUNDS' BREAK (SEL + EDIT); GP_FILL, SWING and FILL, is PATTERN's GROOVE (SEQ's
  * ALGORITHM past KEYS, SEL + ARP). SYSTEM (GLO) itself: MIDI, SETUP, EFFECTS, FX SET, RESET */
 #define GP_BREAK 1u
 #define GP_FILL 6u
-#define GP_LIGHTS 7u                     /* (0.9.57, FLEXOR: the LEDs: GLOW and the PULSE) */
-#define GLO_HSET 0xF0u                   /* (0.9.56, FLEXOR: HOME's SETTINGS, its page PG_HSET, now SYSTEM's, after SETUP) */
+#define GP_LIGHTS 7u                     /* (0.9.57, UPSTREAM: the LEDs: GLOW and the PULSE) */
+#define GLO_HSET 0xF0u                   /* (0.9.56, UPSTREAM: HOME's SETTINGS, its page PG_HSET, now SYSTEM's, after SETUP) */
 #if LB_CUT_SFX                           /* (CUSTOM: no SCREEN FX: its page ROLL VIEW alone, SCREEN SET gone) */
 #define NGLO 6u
 static const uint8_t GLO_ORD[NGLO] = {0u, 2u, GLO_HSET, 3u, GP_LIGHTS, 5u};
@@ -41,10 +41,10 @@ static uint32_t glo_next(int32_t d)      /* SYSTEM's next or previous part (from
             return GLO_ORD[(i + (d > 0 ? 1u : NGLO - 1u)) % NGLO];
     return 0u;
 }
-static int tut_on(void);                 /* (LOAF BREAKER: the TUTORIAL, tutor.c: further on) */
+static int tut_on(void);                 /* (UPSTREAM: the TUTORIAL, tutor.c: further on) */
 static void tut_start(void);
 static void tut_quit(void);
-/* LOAF BREAKER (0.9.57, FLEXOR): SYSTEM › LIGHTS: K1 GLOW (the lights at rest), K2 PULSE (on the tempo while PLAY
+/* UPSTREAM (0.9.57, UPSTREAM): SYSTEM › LIGHTS: K1 GLOW (the lights at rest), K2 PULSE (on the tempo while PLAY
  * runs: OFF, each KICK, 1/8, 1/4, 1/2, a BAR), K3 PULSE ON (which lights), K4 STYLE; set.leds, app.c led_cfg */
 static const char *const LP_NAME[LP_N] = {"OFF", "KICK", "1/8", "1/4", "1/2", "BAR"};
 static const char *const LO_NAME[LO_N] = {"BUTTONS", "WHITE KEYS", "BLACK KEYS", "ALL KEYS", "EVERYTHING"};
@@ -91,7 +91,7 @@ static const char *const CLK_IN_NAME[4] = {"OFF", "FOLLOW", "FOLLOW X2", "FOLLOW
 static void global_value(int i, char *t)
 {
     t[0] = 0;
-    if (ui.gpage == GP_FILL) {           /* (SEQ's SETTINGS: SWING; 0.9.31, FLEXOR: BREAK ROWS, FOLLOW) */
+    if (ui.gpage == GP_FILL) {           /* (SEQ's SETTINGS: SWING; 0.9.31, UPSTREAM: BREAK ROWS, FOLLOW) */
         if (i == 0) {
             int_text(set.swing, t);
             text_cat(t, "%");
@@ -115,15 +115,15 @@ static void global_value(int i, char *t)
             text_cat(t, SFX_NAME[e]);
         else if (i == 1)
             text_cat(t, SFX_ON(e) ? "ON" : "OFF");
-        else if (i == 2)                 /* (2 Dec 2026, FLEXOR: ROLL VIEW, a roll key held) */
+        else if (i == 2)                 /* (2 Dec 2026, UPSTREAM: ROLL VIEW, a roll key held) */
             text_cat(t, RV_NAME[rv_mode()]);
         return;                          /* (K3 DRUM FILTER and K4 KICK SWITCH until 0.9.96: MIX › FILTERS since) */                          /* (K4 EDIT VIEW and PRESETS DRUM VIEW ZOOM until 0.9.28: KICK › KNOBS › TOOLS) */
     }
-    if (ui.gpage == 2u) {                /* SETUP (FLEXOR, 0.213: the knobs in the screen's order, top to bottom): K1 SKIN,
+    if (ui.gpage == 2u) {                /* SETUP (UPSTREAM, 0.213: the knobs in the screen's order, top to bottom): K1 SKIN,
                                           * K2 WAVE ZOOM, K3 MODE, K4 AUTO SAVE */
-        if (i == 0)                      /* (LOAF BREAKER, 0.237: the names nine letters at most, to fit its column) */
+        if (i == 0)                      /* (UPSTREAM, 0.237: the names nine letters at most, to fit its column) */
             text_cat(t, SKIN_NAME[skin_idx()]);
-        else if (i == 1)                 /* (0.9.57, FLEXOR: KICK EQ, EXPERT's; WAVE ZOOM until 0.9.1) */
+        else if (i == 1)                 /* (0.9.57, UPSTREAM: KICK EQ, EXPERT's; WAVE ZOOM until 0.9.1) */
             text_cat(t, keq_flat ? "OFF (FLAT)" : "ON");
         else if (i == 2)                 /* (TUTORIAL, left of BEGINNER) */
             text_cat(t, tut_on() ? "TUTORIAL" : NOVICE ? "BEGINNER" : "EXPERT");
@@ -139,7 +139,7 @@ static void global_value(int i, char *t)
             text_cat(t, " MS");
         } else if (i == 2)
             text_cat(t, SNAP_SHORT[snap_index()]);
-        else {                           /* (LOAF BREAKER: K4 the break's LEVEL, the MIXER's BREAK; RESET ALL: SYSTEM
+        else {                           /* (UPSTREAM: K4 the break's LEVEL, the MIXER's BREAK; RESET ALL: SYSTEM
                                           * RESET, EVERYTHING) */
             int_text(set.brk_level, t);
             text_cat(t, "%");
@@ -148,7 +148,7 @@ static void global_value(int i, char *t)
     }
     if (i == 3 && LB_CUT_METRO)          /* (the CUSTOM: no BPM FINE TUNE) */
         return;
-    if (i == 3) {                        /* (0.9.81, FLEXOR: K4 BPM FINE TUNE, 0.1 BPM a detent) */
+    if (i == 3) {                        /* (0.9.81, UPSTREAM: K4 BPM FINE TUNE, 0.1 BPM a detent) */
         if (ext_active())
             text_cat(t, "EXT CLOCK");
         else
@@ -157,11 +157,11 @@ static void global_value(int i, char *t)
     }
     text_cat(t, i == 0 ? CLK_IN_NAME[set.clk_in & 3u] : i == 1 ? (set.clk_out ? "ON" : "OFF")
                 : i == 2 && !NOVICE ? (ui.meter_on ? "ON" : "OFF")
-                : "");                   /* (LOAF BREAKER: K3 the METER, EXPERT only; K4 BREAK TIME 0.256-0.9.1: HOME's
+                : "");                   /* (UPSTREAM: K3 the METER, EXPERT only; K4 BREAK TIME 0.256-0.9.1: HOME's
                                           * SETTINGS now) */
 }
 
-/* (0.9.64, FLEXOR: a TR-8S's notes cutting the break) SYSTEM › MIDI's PRESETS: NOTES IN, ALL (the slices 48-63 and
+/* (0.9.64, UPSTREAM: a TR-8S's notes cutting the break) SYSTEM › MIDI's PRESETS: NOTES IN, ALL (the slices 48-63 and
  * the drums 36-46, as before), DRUMS (the drums alone), OFF (no notes: the clock, start, stop alone) */
 static void notes_in_turn(int32_t d)
 {
@@ -183,7 +183,7 @@ static void notes_ch_turn(int32_t d)
     app_say("NOTES IN", c ? t : "ANY CHANNEL");
     ui.redraw |= RG_BLOCKS;
 }
-/* (0.9.81, FLEXOR, from CHOPPAH's: "tap it in and roll out") SYSTEM › MIDI: any white key a tap. From the second, the
+/* (0.9.81, UPSTREAM, from CHOPPAH's: "tap it in and roll out") SYSTEM › MIDI: any white key a tap. From the second, the
  * tempo the mean of the last four gaps, to 0.1 BPM, 40-300; 2 s without one: a new count. Not while CLOCK IN follows */
 static uint32_t tap_t[5], tap_last;
 static uint8_t tap_n;
@@ -217,7 +217,7 @@ static void tap_tempo(void)
     app_say("TAP", t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-/* LOAF BREAKER (FLEXOR, 11 Nov 2026): BEGINNER's BREAK its LEVEL alone (K4; the pitch: OCT), GROOVE its SWING alone */
+/* UPSTREAM (UPSTREAM, 11 Nov 2026): BEGINNER's BREAK its LEVEL alone (K4; the pitch: OCT), GROOVE its SWING alone */
 static int glo_knob_ok(int i)
 {
     return !NOVICE || ui.page != PG_GLOBAL || (ui.gpage == GP_FILL ? i < 3 : ui.gpage == GP_BREAK ? i == 0 || i == 3 : ui.gpage == 2u ? i != 1 : 1);
@@ -230,7 +230,7 @@ static void global_turn(int i, int32_t d)
         easy_no(knob_name(i));
         return;
     }
-    if (ui.gpage == GP_FILL) {           /* LOAF BREAKER: SEQ's SETTINGS (GROOVE until 0.9.30): K1 SWING; 0.9.31, FLEXOR:
+    if (ui.gpage == GP_FILL) {           /* UPSTREAM: SEQ's SETTINGS (GROOVE until 0.9.30): K1 SWING; 0.9.31, UPSTREAM:
                                           * K2 BREAK ROWS, the FULL view's (right 32), K3 FOLLOW, the grid's bar the one
                                           * playing (right ON) */
         static const char *const SN[2] = {"SWING", "FOLLOW"};   /* (3 Dec 2026: BREAK ROWS gone, FULL without the
@@ -247,7 +247,7 @@ static void global_turn(int i, int32_t d)
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
         return;
     }
-    if (ui.gpage == 3u) {                /* LOAF BREAKER: EFFECTS: K1 the effect, K2 it on (right) or off (left) */
+    if (ui.gpage == 3u) {                /* UPSTREAM: EFFECTS: K1 the effect, K2 it on (right) or off (left) */
         uint32_t e = ui.sfx_cur < SFX_CRT || ui.sfx_cur >= SFX_N ? SFX_CRT : ui.sfx_cur;
         if (LB_CUT_SFX && i < 2)
             return;
@@ -257,22 +257,22 @@ static void global_turn(int i, int32_t d)
             ui.redraw |= RG_BLOCKS | RG_FOOT;
         } else if (i == 1)
             sfx_toggle(e, d > 0);
-        else if (i == 2) {               /* (2 Dec 2026, FLEXOR: ROLL VIEW ROLL, COLOR, WAVE) */
+        else if (i == 2) {               /* (2 Dec 2026, UPSTREAM: ROLL VIEW ROLL, COLOR, WAVE) */
             set2.rollv = (uint8_t)clamp((int32_t)rv_mode() + (d > 0 ? 1 : -1), 0, RV_N - 1);
             set_dirty = 1u;
             app_say("ROLL VIEW", RV_NAME[rv_mode()]);
             ui.redraw |= RG_BLOCKS | RG_FOOT;
         }
-                                         /* (K3 DRUM FILTER, K4 KICK SWITCH until 0.9.96: MIX › FILTERS since, FLEXOR) */
+                                         /* (K3 DRUM FILTER, K4 KICK SWITCH until 0.9.96: MIX › FILTERS since, UPSTREAM) */
                                          /* (K3 WAVE until 0.9.24: HOME's SETTINGS K2 alone; K4 EDIT VIEW until 0.9.28:
-                                          * KICK › MORE › TOOLS, FLEXOR; neither named here since 0.9.30) */
+                                          * KICK › MORE › TOOLS, UPSTREAM; neither named here since 0.9.30) */
         return;
     }
     if (ui.gpage == GP_LIGHTS) {         /* (0.9.57: LIGHTS) */
         lights_turn(i, d);
         return;
     }
-    if (ui.gpage == 4u) {                /* LOAF BREAKER: FX SET: K1 AMOUNT, K2 KICK, K3 DROP, K4 LENGTH, 5 % a detent */
+    if (ui.gpage == 4u) {                /* UPSTREAM: FX SET: K1 AMOUNT, K2 KICK, K3 DROP, K4 LENGTH, 5 % a detent */
         static const char *const SN[4] = {"EFFECT AMOUNT", "ON A KICK", "AT THE DROP", "MOMENTS' LENGTH"};
         uint8_t *p = sfx_knob(i);
         *p = (uint8_t)clamp((int32_t)*p + d * 5, 0, 100);
@@ -288,7 +288,7 @@ static void global_turn(int i, int32_t d)
             changed();                   /* (settings_apply: skin_apply) */
             app_say("SKIN", SKIN_NAME[skin_idx()]);
             ui.redraw = RG_ALL;
-        } else if (i == 1) {             /* (0.9.57, FLEXOR: K2 KICK EQ, every kick's EQ on (right) or left out, flat
+        } else if (i == 1) {             /* (0.9.57, UPSTREAM: K2 KICK EQ, every kick's EQ on (right) or left out, flat
                                           * (left); the EQs untouched, nothing saved: ON at every start. K2 WAVE ZOOM
                                           * until 0.9.1: HOME's SETTINGS) */
             keq_flat = d < 0 ? 1u : 0u;
@@ -316,7 +316,7 @@ static void global_turn(int i, int32_t d)
                         ui.fx_focus = 0u;   /* (0.229: the chain's two slots) */
                     if (ui.fx_main >= FX_EASY_SLOTS)
                         ui.fx_main = 0u;
-                    novice_lengths();    /* (0.227, FLEXOR: the kick 32 steps, the drums 16; 0.246: all 16) */
+                    novice_lengths();    /* (0.227, UPSTREAM: the kick 32 steps, the drums 16; 0.246: all 16) */
                 }
                 changed();
                 app_say("MODE", NOVICE ? "BEGINNER" : "EXPERT");
@@ -337,7 +337,7 @@ static void global_turn(int i, int32_t d)
             set.grain_ms = (uint8_t)clamp((int32_t)(set.grain_ms ? set.grain_ms : 30u) + d * 5, 10, 80);
         else if (i == 2)
             set.snap = (uint8_t)(clamp((int32_t)snap_index() + (d > 0 ? 1 : -1), 0, SNAPS - 1) + 1);
-        else                             /* (LOAF BREAKER: K4 the break's LEVEL) */
+        else                             /* (UPSTREAM: K4 the break's LEVEL) */
             set.brk_level = (uint8_t)clamp((int32_t)set.brk_level + d * 2, 0, 100);
         global_value(i, t);
         app_say(i == 0 ? "PITCH" : i == 1 ? "GRAIN" : i == 2 ? "SNAP" : "BREAK LEVEL", i == 0 && pitch_keeps()
@@ -359,14 +359,14 @@ static void global_turn(int i, int32_t d)
         }
     } else if (i == 1)
         set.clk_out = d > 0;
-    else if (i == 2 && !NOVICE) {    /* LOAF BREAKER: K3 the METER, EXPERT only (0.213; SETUP's before): right on,
+    else if (i == 2 && !NOVICE) {    /* UPSTREAM: K3 the METER, EXPERT only (0.213; SETUP's before): right on,
                                           * left off (not saved): CPU, IMG, FR in the header */
         ui.meter_on = d > 0 ? 1u : 0u;
         app_say("METER", ui.meter_on ? "ON: CPU, IMG, FR" : "OFF");
         ui.redraw |= RG_HEAD | RG_FOOT;
         return;
-    } else {                             /* (K4 REC KEY 0.9.58-0.9.69: gone, FLEXOR: REC set on ARP › BLACK alone;
-                                          * 0.9.81, FLEXOR: K4 BPM FINE TUNE, 0.1 BPM a detent, SELECT's 1 BPM kept) */
+    } else {                             /* (K4 REC KEY 0.9.58-0.9.69: gone, UPSTREAM: REC set on ARP › BLACK alone;
+                                          * 0.9.81, UPSTREAM: K4 BPM FINE TUNE, 0.1 BPM a detent, SELECT's 1 BPM kept) */
         if (LB_CUT_METRO)                /* (the CUSTOM: none) */
             return;
         if (ext_active()) {
@@ -387,14 +387,14 @@ static void global_turn(int i, int32_t d)
 }
 
 /* the GLOBAL page's panel: Bluetooth, the clock coming in, the clock going out, MIDI through each port */
-/* LOAF BREAKER (0.9.30, FLEXOR): GLO EFFECTS' cards, two rows of four on rows 46-189, drawn into the strip from screen
+/* UPSTREAM (0.9.30, UPSTREAM): GLO EFFECTS' cards, two rows of four on rows 46-189, drawn into the strip from screen
  * row top: each effect's card a small picture (a block, a zigzag, a floor) with that effect done to it, its key and
  * name below, lit when on; the eighth what the keys do */
 static void sfx_cards(int32_t top)
 {
     uint32_t f, cur = ui.sfx_cur < SFX_CRT || ui.sfx_cur >= SFX_N ? SFX_CRT : ui.sfx_cur;
     cv_oy = -top;
-    for (f = SFX_CRT; f < SFX_N; f++) {   /* (0.9.87: LOAF RAIN the eighth card, where what the keys do was) */
+    for (f = SFX_CRT; f < SFX_N; f++) {   /* (0.9.87: WASP RAIN the eighth card, where what the keys do was) */
         int32_t x = 4 + (int32_t)((f - 1u) % 4u) * 59, y = 46 + (int32_t)((f - 1u) / 4u) * 74, i, yy;
         char n[12] = {(char)('0' + f), ' ', 0};
         if (f == cur)
@@ -453,7 +453,7 @@ static void sfx_cards(int32_t top)
                     p[i] = tmp[(i - d + 53) % 53];
             }
         }
-        if (f == SFX_RAIN)               /* (a LOAF LORD over the picture) */
+        if (f == SFX_RAIN)               /* (a WASP over the picture) */
             rain_put(x + 11, y + 10, 0, top);
         cv_rect(x, y + 53, 55, 17, SFX_ON(f) ? C_HI : C_BLOCK);
         text_cat(n, SFX_NAME[f]);
@@ -461,8 +461,7 @@ static void sfx_cards(int32_t top)
     }
     cv_oy = 0;
 }
-/* LOAF BREAKER (0.9.83, FLEXOR: "la page MIDI ... pas très jolie, redesigne-la et affiche un petit métronome, mets
- * l'accent sur la fonction tap, fais-en quelque chose de joli et de digeste"): SYSTEM › MIDI. On top the tempo large
+/* UPSTREAM (0.9.83): SYSTEM › MIDI. On top the tempo large
  * and a metronome beating it (its pendulum at an end on each beat; playing, on the bar's beats; stopped, at the tempo
  * all the same), the bar's four beats under the tempo; then TAP: any white key, the taps of the count so far (four
  * gaps make the tempo), K4 the 0.1 BPM; then the MIDI: CLOCK IN, CLOCK OUT, NOTES IN, USB and TRS in and out */
@@ -596,14 +595,14 @@ static void draw_global(const brk_status_t *st)
     char t[32], v[16];
     uint32_t p;
     int bs = plat_ble_state();
-    cv_begin(240, 44, C_BLACK);          /* LOAF BREAKER: no waveform on GLOBAL: its place the skins' on MORE, black
+    cv_begin(240, 44, C_BLACK);          /* UPSTREAM: no waveform on GLOBAL: its place the skins' on MORE, black
                                           * on the others */
-    if (ui.gpage == GP_FILL) {           /* LOAF BREAKER: GROOVE: the swing (0.244: FILL gone), and the bar's 16ths
+    if (ui.gpage == GP_FILL) {           /* UPSTREAM: GROOVE: the swing (0.244: FILL gone), and the bar's 16ths
                                           * as it lays them out */
         static const char *const SN[2] = {"SWING", "FOLLOW"};
         uint32_t s;
         char v[12];
-        cv_text(6, 1, &FONT_T, "GROOVE", C_GRAY);   /* (0.9.31-0.9.67 SEQ SETTINGS; 0.9.68, FLEXOR: GROOVE, its tab's name) */
+        cv_text(6, 1, &FONT_T, "GROOVE", C_GRAY);   /* (0.9.31-0.9.67 SEQ SETTINGS; 0.9.68, UPSTREAM: GROOVE, its tab's name) */
         cv_text(6, 16, &FONT_XS, "K1 SWING: THE ODD 16THS LATER", C_DIM);
         cv_text(6, 28, &FONT_XS, "K2 FOLLOW: THE GRID ON THE BAR PLAYING", C_DIM);
         cv_blit(0, 44);
@@ -660,8 +659,8 @@ static void draw_global(const brk_status_t *st)
         cv_blit(0, 140);
         return;
     }
-    if (ui.gpage == 3u) {                /* LOAF BREAKER: EFFECTS: the eight, lit when on (keys 1-8), K1's outlined;
-                                          * 0.9.30, FLEXOR: bigger, each one's picture with its effect on it */
+    if (ui.gpage == 3u) {                /* UPSTREAM: EFFECTS: the eight, lit when on (keys 1-8), K1's outlined;
+                                          * 0.9.30, UPSTREAM: bigger, each one's picture with its effect on it */
         static const uint8_t TOP[3] = {44u, 92u, 140u}, HT[3] = {48u, 48u, 52u};
         uint32_t b;
 #if LB_CUT_SFX                           /* (CUSTOM: ROLL VIEW alone) */
@@ -680,7 +679,7 @@ static void draw_global(const brk_status_t *st)
         }
         return;
     }
-    if (ui.gpage == 4u) {                /* LOAF BREAKER: FX SET: the effects' four settings as bars */
+    if (ui.gpage == 4u) {                /* UPSTREAM: FX SET: the effects' four settings as bars */
         static const char *const L[4] = {"AMOUNT", "ON A KICK", "AT THE DROP", "LENGTH"};
         uint32_t k;
         cv_text(6, 1, &FONT_T, "EFFECTS SET", C_GRAY);
@@ -709,8 +708,8 @@ static void draw_global(const brk_status_t *st)
         cv_text(6, 1, &FONT_T, "K1 SKIN", C_GRAY);
         cv_text(96, 1, &FONT_T, SKIN_NAME[skin_idx()], C_HI);
         for (s = 0; s < NSKINS; s++) {   /* a swatch each: its value colour on its ground, the one on outlined */
-            int32_t x = 6 + (int32_t)(s % 12u) * 19, y = 18 + (int32_t)(s / 12u) * 13;   /* (LOAF BREAKER, 0.237:
-                                          * two rows of twelve, FLEXOR's) */
+            int32_t x = 6 + (int32_t)(s % 12u) * 19, y = 18 + (int32_t)(s / 12u) * 13;   /* (UPSTREAM, 0.237:
+                                          * two rows of twelve, UPSTREAM's) */
             const uint8_t (*c)[3] = SKIN_RGB[s];
             if (s == skin_idx())
                 cv_rect(x - 2, y - 2, 21, 15, C_WHITE);
@@ -720,13 +719,12 @@ static void draw_global(const brk_status_t *st)
         }
         cv_blit(0, 44);
         cv_begin(240, 52, C_BLACK);
-        if (!LB_NOKICK) {                /* (LOAF BREAKER BREAK: no kick) */
-            cv_text(6, 2, &FONT_T, "K2 KICK EQ", C_GRAY);   /* (0.9.57, FLEXOR: every kick's EQ, or none) */
+        if (!LB_NOKICK) {                /* (BREAK: no kick) */
+            cv_text(6, 2, &FONT_T, "K2 KICK EQ", C_GRAY);   /* (0.9.57, UPSTREAM: every kick's EQ, or none) */
             cv_text(96, 2, &FONT_T, keq_flat ? "OFF (FLAT)" : "ON", keq_flat ? C_AMB : C_HI);
             cv_text(96, 14, &FONT_XS, "ALL KICKS, ON AT START", C_DIM);
         }
-        cv_rect(0, 33, 240, 19, C_HI);   /* (3 Dec 2026, FLEXOR: "insister visuellement sur l'endroit dans GLO où changer
-                                          * de mode de complexité (surligner)": the line lit, its card framed) */
+        cv_rect(0, 33, 240, 19, C_HI);   /* (3 Dec 2026: the line lit, its card framed) */
         cv_text(6, 37, &FONT_T, "K3 MODE", C_BLACK);
         cv_text(96, 37, &FONT_T, tut_on() ? "TUTORIAL" : NOVICE ? "BEGINNER" : "EXPERT", C_BLACK);
         cv_text(238 - text_w(&FONT_XS, NOVICE ? "> EXPERT" : "< BEGINNER"), 39, &FONT_XS,
@@ -743,7 +741,7 @@ static void draw_global(const brk_status_t *st)
         return;
     }
     if (!ui.gpage && !LB_CUT_METRO) {    /* (0.9.83: SYSTEM › MIDI, the tempo and TAP first; the CUSTOM: the page
-                                          * before it, below, FLEXOR, 14 Dec 2026: "le métronome ... le tap bpm etc") */
+                                          * before it, below, UPSTREAM, 14 Dec 2026: "le métronome ... le tap bpm etc") */
         draw_midi(st);
         return;
     }
@@ -781,14 +779,14 @@ static void draw_global(const brk_status_t *st)
         cv_blit(0, 140);
         return;
     }
-    cv_begin(240, 52, C_BLACK);          /* where MIDI goes (LOAF BREAKER: no Bluetooth), and the clock in */
+    cv_begin(240, 52, C_BLACK);          /* where MIDI goes (UPSTREAM: no Bluetooth), and the clock in */
     (void)bs;
     cv_text(6, 2, &FONT_T, "MIDI", C_GRAY);
     cv_text(96, 2, &FONT_T, "USB AND THE TRS JACK", C_WHITE);
-    cv_text(6, 16, &FONT_T, "NOTES IN", C_GRAY);   /* (0.9.64, FLEXOR: PRESETS, ALL / DRUMS / OFF) */
+    cv_text(6, 16, &FONT_T, "NOTES IN", C_GRAY);   /* (0.9.64, UPSTREAM: PRESETS, ALL / DRUMS / OFF) */
     cv_text(96, 16, &FONT_T, notes_in() == NI_ALL ? "ALL  (PRESETS)" : notes_in() == NI_DRUMS ? "DRUMS ONLY  (PRESETS)"
             : "OFF  (PRESETS)", notes_in() == NI_ALL ? C_WHITE : C_HI);
-                                         /* (BREAK TIME gone, 0.9.25, FLEXOR: HOME's SETTINGS K4 alone) */
+                                         /* (BREAK TIME gone, 0.9.25, UPSTREAM: HOME's SETTINGS K4 alone) */
     cv_text(6, 30, &FONT_T, "CLOCK IN", C_GRAY);
     t[0] = 0;
     if (!set.clk_in)
@@ -820,12 +818,12 @@ static void draw_global(const brk_status_t *st)
     if (!set.clk_out)
         text_cat(t, "OFF");
     else {
-        text_cat(t, "TO USB");           /* (LOAF BREAKER, 0.259: no Bluetooth: USB, whatever MIDI TO says) */
+        text_cat(t, "TO USB");           /* (UPSTREAM, 0.259: no Bluetooth: USB, whatever MIDI TO says) */
         text_cat(t, st->playing ? "  SENDING" : "  (WHILE PLAYING)");
     }
     cv_text(96, 2, &FONT_T, t, set.clk_out && st->playing ? C_HI : set.clk_out ? C_WHITE : C_DIM);
     cv_text(6, 30, &FONT_T, "MIDI", C_GRAY);
-    for (p = 0; p < NPORTS; p++) {       /* (LOAF BREAKER, 0.259: USB and TRS; no Bluetooth, no BT box) */
+    for (p = 0; p < NPORTS; p++) {       /* (UPSTREAM, 0.259: USB and TRS; no Bluetooth, no BT box) */
         int32_t x = 96 + (p == PORT_TRS ? 1 : 0) * 48;
         if (p != PORT_TRS && p != 0u)
             continue;
@@ -843,7 +841,7 @@ static void draw_global(const brk_status_t *st)
     cv_blit(0, 140);
 }
 
-static void global_part(uint32_t g)      /* GLO (again: the next part) and ALGORITHM on GLOBAL (LOAF BREAKER: and the
+static void global_part(uint32_t g)      /* GLO (again: the next part) and ALGORITHM on GLOBAL (UPSTREAM: and the
                                           * break's page, GROOVE) */
 {
     ui.hdisp = 0u;                       /* (SYSTEM's DISPLAY, not HOME's) */
@@ -859,7 +857,7 @@ static void global_part(uint32_t g)      /* GLO (again: the next part) and ALGOR
     page_say();
 }
 
-/* LOAF BREAKER (0.9.2, FLEXOR): HOME's SETTINGS, the waveform's settings where it is played: K1 VIEW (the waveform or
+/* UPSTREAM (0.9.2, UPSTREAM): HOME's SETTINGS, the waveform's settings where it is played: K1 VIEW (the waveform or
  * the slices; HOME held still flips it), K2 WAVE TYPE (REKORDBOX, SERATO; SYSTEM EFFECTS' K3 until 0.9.24), K3 WAVE ZOOM (SYSTEM
  * SETUP's K2 until 0.9.1), K4 BREAK TIME (SYSTEM MIDI's K4 until 0.9.1). VIEW saved in bkeys.bk[BK_VIEW] */
 static const char *const HSET_NAME[4] = {"VIEW", "WAVE TYPE", "WAVE ZOOM", "BREAK TIME"};
@@ -867,10 +865,9 @@ static const char *const BT_NAME[4] = {"NORMAL", "HALF", "HALF FAST", "DOUBLE"};
 static const uint8_t BT_B[4] = {0u, 1u, 3u, 2u};   /* (bk[BK_BHALF] of each: DOUBLE 2, which an older firmware reads
                                           * as NORMAL) */
 #define BT_GUARD_MS 400u                 /* (HALF's hold coming down from HALF FAST: hset_turn) */
-static uint32_t bt_mode(void)            /* (2 Dec 2026, FLEXOR: "remettre le fonctionnement original avant correction mais
-                                          * comme une option") 0 NORMAL, 1 HALF, 2 HALF FAST (bk 3: BRK SEQ in the tempo's
+static uint32_t bt_mode(void)            /* (2 Dec 2026) 0 NORMAL, 1 HALF, 2 HALF FAST (bk 3: BRK SEQ in the tempo's
                                           * 16ths, one step in two heard, as before 0.9.110); 3 DOUBLE (bk 2; 13 Dec 2026,
-                                          * FLEXOR: "une 4eme option pour le break time : DOUBLE") */
+                                          * ) */
 {
     uint8_t b = set.bkeys.bk[BK_BHALF];
     return b & 1u ? (b & 2u ? 2u : 1u) : (b & 3u) == 2u ? 3u : 0u;
@@ -893,14 +890,12 @@ static void hset_turn(int i, int32_t d)
     if (i == 0) {
         ui.blocks = d > 0 ? 1u : 0u;     /* (right the slices, left the waveform) */
         set.bkeys.bk[BK_VIEW] = ui.blocks;
-    } else if (i == 1)                   /* (0.9.70, FLEXOR: RGB, SERATO, 3 BAND, BLUE) */
+    } else if (i == 1)                   /* (0.9.70, UPSTREAM: RGB, SERATO, 3 BAND, BLUE) */
         set.wstyle = (uint8_t)clamp((int32_t)ws_style() + (d > 0 ? 1 : d < -1 ? (int32_t)d : -1), 0, WS_N - 1);   /* (the Studio: -3 back to RGB) */
     else if (i == 2)
         set.wzoom = (uint8_t)clamp((int32_t)(set.wzoom % CDJ_ZN) + (d > 0 ? 1 : -1), 0, CDJ_ZN - 1);
     else {
-        static uint32_t bt_gt;           /* (5 Dec 2026, FLEXOR: "jongler entre le half et le half fast sans retomber sur
-                                          * le normal ... une petite sécurité ... mais il faut que je puisse y retourner
-                                          * rapidement quand même"): come down from HALF FAST, HALF holds while the turn
+        static uint32_t bt_gt;           /* (5 Dec 2026): come down from HALF FAST, HALF holds while the turn
                                           * goes on; a pause of BT_GUARD_MS, then a detent left, NORMAL */
         uint32_t m = bt_mode();
         if (d < 0 && m == 1u && bt_gt && !off_hold && plat_ms() - bt_gt < BT_GUARD_MS) {   /* (off_hold: the VST looking ahead) */
@@ -916,7 +911,7 @@ static void hset_turn(int i, int32_t d)
     app_say(HSET_NAME[i & 3], t);
     ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
 }
-static void strip_turn(int32_t d)        /* (0.9.70, FLEXOR) SYSTEM › DISPLAY's PRESETS: the strip's style, round */
+static void strip_turn(int32_t d)        /* (0.9.70, UPSTREAM) SYSTEM › DISPLAY's PRESETS: the strip's style, round */
 {
     strip_put((strip_style() + (d > 0 ? 1u : SS_N - 1u)) % SS_N);
     set_dirty = 1u;
@@ -924,9 +919,8 @@ static void strip_turn(int32_t d)        /* (0.9.70, FLEXOR) SYSTEM › DISPLAY'
     ui.redraw |= RG_ALL;
 }
 static void break_ask(uint32_t i);
-/* LOAF BREAKER (0.9.71, FLEXOR, from CHOPPAH 1.5, PRD S-030 to S-033): the split, HOME's third part (EXPERT); redone 8
- * Dec 2026 (FLEXOR: "la proposition 1. Avec split et split plus ... demi, quart, 8e, 16e, et ensuite tes
- * dispositions"). The settings by number: 0 ON, 1 BREAK B, 2 BAR OF A, 3 BAR OF B (the SPL key's K1 K2 K4: 1 2 3), 4
+/* UPSTREAM (0.9.71, UPSTREAM, from CHOPPAH 1.5, PRD S-030 to S-033): the split, HOME's third part (EXPERT); redone 8
+ * Dec 2026. The settings by number: 0 ON, 1 BREAK B, 2 BAR OF A, 3 BAR OF B (the SPL key's K1 K2 K4: 1 2 3), 4
  * DISPO (GRID mode: the grid's bar), 5 B PITCH, 6 B LEVEL, 7 CHANGE. SPLIT K1-K4 0 1 4 5, SPLIT+ 2 3 6 7 */
 static const char *const SPD_NAME[SPD_N] = {"HALF", "QUARTER", "8TH", "16TH", "B | A", "LAST QTR B", "BAR END B",
                                             "EVERY 2ND", "B SNARES", "A KICKS", "GRID"};
@@ -954,7 +948,7 @@ static void split_value(int i, char *t)
 }
 static void split_turn(int i, int32_t d)
 {
-    uint32_t a = set.brk, was = sp_get(a), v = was;   /* (0.9.71, FLEXOR: the break playing's own split, kept for it) */
+    uint32_t a = set.brk, was = sp_get(a), v = was;   /* (0.9.71, UPSTREAM: the break playing's own split, kept for it) */
     char t[16];
     if (NOVICE) {
         easy_no("SPLIT");
@@ -1049,8 +1043,7 @@ static void draw_split(void)
             int32_t x = 4 + (int32_t)i * 14 + (int32_t)(i / 4u) * 2;
             if (g && r)
                 break;
-            cv_frame(x, 14, 12, 22, !on ? C_LINE : b ? C_AMB : C_GRAY);   /* (8 Dec 2026, FLEXOR: "l'affichage
-                                          * avec la waveform créée par la découpe ... un cadre"): the 16th's own wave,
+            cv_frame(x, 14, 12, 22, !on ? C_LINE : b ? C_AMB : C_GRAY);   /* (8 Dec 2026): the 16th's own wave,
                                           * from its half, framed in B's colour or A's */
             if (on && bk && bk->split && bk->len) {
                 uint32_t lo = b ? bk->slice[bk->split] : 0u, hi = b ? bk->len : bk->slice[bk->split], k;
@@ -1065,7 +1058,7 @@ static void draw_split(void)
         cv_blit(0, 88 + 52 * (int32_t)r);
     }
 }
-/* LOAF BREAKER (0.9.75, FLEXOR: "une fonction un peu mathcore lite ... scramble ... pour rajouter du chaos", the
+/* UPSTREAM (0.9.75, the
  * break): HOME › CHAOS, after GENERATOR (and SPLIT in EXPERT). K1 CHAOS (each hit for another of its role: a kick for a
  * kick, a snare for a snare; backwards from 50), K2 MATH (OFF, 3, 5, 7, 11, 13: each bar's first N 16ths round against
  * the bar), K3 ROLLS (snares in three, hats in two), K4 SEED (the variation: the same seed, the same chaos every loop).
@@ -1081,7 +1074,7 @@ static uint32_t chaos_math_idx(void)
             return i;
     return 0u;
 }
-/* LOAF BREAKER (0.9.95, FLEXOR: "ok pour les presets de chaos mais pas de mention mathcore"; "ok pour la page CHAOS +"):
+/* UPSTREAM (0.9.95; "ok pour la page CHAOS +"):
  * CHAOS+, the page's second part (ui.chpg 1; HOME again after CHAOS): K1 EVOLVE, K2 TARGET, K3 WHERE, K4 COLOR, its
  * PRESETS PRINT (five detents right within 2 s: the chaos this loop written into the pattern's break steps; SEL + SAVE
  * takes it back). CHAOS's PRESETS: styles, every setting of both at once (set2.ch[5] the one picked last) */
@@ -1101,14 +1094,13 @@ static const uint8_t CH_STYLE[CH_STYLES][9] = {
     {30u, 0u, 90u, 5u, 1u, 2u, 0u, 0u, 0u},     /* STUTTER: the snares rolled in 4 and 6 */
     {60u, 7u, 30u, 42u, 0u, 0u, 0u, 3u, 0u},    /* GLITCH: seven against the bar, pitched and cut */
     {80u, 3u, 70u, 9u, 1u, 1u, 2u, 1u, 0u}};    /* FILLS: the loop's second bar only, every loop a new one */
-/* LOAF BREAKER (29 Nov 2026, FLEXOR: "des effets ou des schémas de breaks tout droits venus du breakcore"; "envoie un
+/* UPSTREAM (29 Nov 2026; "envoie un
  * test comme si j'avais dit oui à tout"): BRKCORE (SHRED on the screen), the CHAOS page's third part (ui.chpg 2), from
- * the BREAKCORE LAB's renders (https://claude.ai/artifact/1XEvCUYkWybAtdshzKz4Sv, store bclab/choix): K1 MOVE (one of
+ * the BREAKCORE LAB's renders, store bclab/choix): K1 MOVE (one of
  * eight, at a bar's end: brk.h brk_bcore), K2 EVERY (when the move comes by itself; the SHR black key fires it). Its
- * SCHEMES are POLY's presets since 1 Dec 2026 (FLEXOR: "que la fonction schemes soit retirée et adaptée au séquenceur
- * plutôt qu'il y ait deux schemes"; set2.bc[0] kept, unread: a saved one became POLY's, app.c bc_to_poly) */
+ * SCHEMES are POLY's presets since 1 Dec 2026 (; set2.bc[0] kept, unread: a saved one became POLY's, app.c bc_to_poly) */
 static const char *const BC_NAME[4] = {"MOVE", "EVERY", "LENGTH", "WHERE"};
-/* (5 Dec 2026, FLEXOR: "ok pour lenght et where") K3 LENGTH: the move as it is, or a quarter, half, whole bar (cut to its
+/* (5 Dec 2026) K3 LENGTH: the move as it is, or a quarter, half, whole bar (cut to its
  * end, or again ending on its end); K4 WHERE: at the bar's end (as ever), the next bar's start, the next beat.
  * set2.bc[3] bits 2-3, 4-5 (0 as ever: older saves) */
 static const char *const BC_LEN_NAME[4] = {"AUTO", "1/4 BAR", "1/2 BAR", "1 BAR"};
@@ -1117,15 +1109,13 @@ static uint32_t bc_lw(int i) { return i == 2 ? set2.bc[3] >> 2 & 3u : (set2.bc[3
 static const char *const BC_MOVE_NAME[BRK_BC_MOVES + 1u] = {"OFF", "SNARE RUSH", "DRILL BURST", "REVERSE", "TAPE STOP",
                                                              "SLICE LOOP", "7/8 BAR", "PITCH DIVE", "GATE CHOP"};
 static const char *const BC_EVERY_NAME[8] = {"BY KEY", "1 BAR", "2 BARS", "4 BARS", "8 BARS", "16 BARS", "RANDOM",
-                                            "OFF"};   /* (5 Dec 2026, FLEXOR: "un paramètre OFF à every qui permette
-                                          * d'actionner la touche noire pour avoir accès aux paramètres mais sans
-                                          * déclencher le move": 7 OFF, turned first; the engine reads it as BY KEY
+                                            "OFF"};   /* (5 Dec 2026: 7 OFF, turned first; the engine reads it as BY KEY
                                           * and the SHR key fires nothing, its knobs held as ever; an older firmware
                                           * reads 7 as BY KEY) */
 static const uint8_t BC_MAX[3] = {0u, BRK_BC_MOVES, 7u};   /* (set2.bc[1] MOVE, bc[2] EVERY) */
 #define BC_EV_OFF 7u
 static uint32_t bc_ev_pos(uint32_t v) { return v == BC_EV_OFF ? 0u : v + 1u; }   /* (EVERY in turning order: OFF first) */
-/* LOAF BREAKER (30 Nov 2026, FLEXOR: "rajoute le contenu de mathcore ... on appellera ça chaos"; the tab's name his,
+/* UPSTREAM (30 Nov 2026; the tab's name his,
  * POLY; 1 Dec 2026: "dans l'onglet poly tu va mettre un séquenceur comme dans SEQ et me laisser placer chaque drum de
  * break sur 16 pas avec le même fonctionnement que poly dans la mesure du possible, juste avec des longueurs réglables
  * de 16, 32 et 64 seulement ... un system de 16 patterns indépendants des patterns de SEQ"; then: "que la fonction
@@ -1210,8 +1200,7 @@ static void pl_changed(void)             /* (an edit: heard at once, POLY on aga
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-/* (2 Dec 2026, FLEXOR: "sur le k4 de FX sur le brk seq, rajouter une option k4 pour assigner un preset au pattern sur
- * lequel je me trouve (un scheme déjà existant mais à poser sur p1 jusqu'à p16) et ensuite le modifier"): the FX row's K4
+/* (2 Dec 2026): the FX row's K4
  * LOAD: on BP1-BP16, each detent a built-in preset or scheme written into the pattern (heard at once, to edit after);
  * OWN at the left end puts back the pattern as it was before the first LOAD (kept in RAM while it stays the one picked);
  * its PICK kept. A preset or scheme played itself: nothing (it is one already) */
@@ -1350,7 +1339,7 @@ static void poly_turn(int i, int32_t d)
         p->vary = (uint8_t)clamp((int32_t)p->vary + sg, 0, 20);
     else if (i == 1)
         p->gaps = (uint8_t)((p->gaps & ~1u) | (d > 0 ? 1u : 0u));
-    else if (i == 2)                     /* (2 Dec 2026, FLEXOR: PICK, which slice of the role: FIRST FOLLOW CYCLE RANDOM) */
+    else if (i == 2)                     /* (2 Dec 2026, UPSTREAM: PICK, which slice of the role: FIRST FOLLOW CYCLE RANDOM) */
         pl_pick_put((uint32_t)clamp((int32_t)pl_pick() + sg, 0, BRK_PL_PICKS - 1));
     else {                               /* (2 Dec 2026: K4, K3 PICK's since) CLEAR five detents left, COPY five right */
         uint32_t now = plat_ms();
@@ -1426,14 +1415,14 @@ static void pl_row_say(void)
 }
 static uint8_t pl_dbar;                  /* (the bar shown: the row's; MIX keeps the bar it was reached from) */
 static void poly_row_turn(int32_t d)     /* ALGORITHM: the row, bar by bar, MIX after each window's two bars (K S H L FX
-                                          * of bar 1, of bar 2, MIX, then bars 3 and 4 ..), round (2 Dec 2026, FLEXOR: MIX on every page, no
+                                          * of bar 1, of bar 2, MIX, then bars 3 and 4 ..), round (2 Dec 2026, UPSTREAM: MIX on every page, no
                                           * scrolling down to reach it) */
 {
     uint8_t o[PL_MIX + 8u], ob[PL_MIX + 8u];
     uint32_t r = pl_row(), n = 0u, b, l, at = 0u, nb = 1u;
     for (l = 0; l < 5u; l++)
         nb = pl_bars(l) > nb ? pl_bars(l) : nb;
-    for (b = 0; b < nb; b++) {           /* (5 Dec 2026, FLEXOR: the left bar's rows, then the right bar's, then MIX,
+    for (b = 0; b < nb; b++) {           /* (5 Dec 2026, UPSTREAM: the left bar's rows, then the right bar's, then MIX,
                                           * then the next window's: bars 3-4) */
         for (l = 0; l < 5u; l++)
             if (b < pl_bars(l)) {
@@ -1453,8 +1442,7 @@ static void poly_row_turn(int32_t d)     /* ALGORITHM: the row, bar by bar, MIX 
     pl_row_say();
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-static void poly_bar_turn(int32_t d)     /* (4 Dec 2026, FLEXOR: "si je veux bosser sur les 4 bars ... je suis obligé de
-                                          * défiler ... un raccourci"; his pick: SELECT on BRK SEQ the bar, the lane kept,
+static void poly_bar_turn(int32_t d)     /* (4 Dec 2026; his pick: SELECT on BRK SEQ the bar, the lane kept,
                                           * round within the lane's bars; MIX: the bar its page shows; the tempo SEL + SELECT) */
 {
     uint32_t r = pl_row(), nb = 1u, l;
@@ -1472,7 +1460,7 @@ static void poly_bar_turn(int32_t d)     /* (4 Dec 2026, FLEXOR: "si je veux bos
 }
 static uint8_t pl_next = 0xFFu;          /* (PRESETS playing: the pattern asked, in at the bar's end) */
 static int poly_pick_at_drop(int32_t d);   /* (main.c: a build running, the BRK SEQ pattern picked for the drop) */
-/* (8 Dec 2026, FLEXOR: "des chains de break pattern pour chaîner des patterns de break ... B1 jusqu'à B8") chain c of
+/* (8 Dec 2026) chain c of
  * BRK SEQ patterns picked on BRK SEQ's wheel (after its patterns and presets): its first in at the bar's end (stopped,
  * or already playing: at once), each place then played for its own bars (its longest lane), round */
 static void bchain_pick(uint32_t c)
@@ -1518,7 +1506,7 @@ static void poly_preset_turn(int32_t d)  /* PRESETS: BP1-BP16, then the presets 
     uint32_t to = (at + (d > 0 ? 1u : w - 1u)) % w, n;
     brk_status_t st;
     char t[12];
-    if (poly_pick_at_drop(d))            /* (1 Dec 2026, FLEXOR: as the kick and the break, in a build: at the drop) */
+    if (poly_pick_at_drop(d))            /* (1 Dec 2026, UPSTREAM: as the kick and the break, in a build: at the drop) */
         return;
     if (to >= PL_WHEEL) {
         bchain_pick(to - PL_WHEEL);
@@ -1648,14 +1636,14 @@ static const char *pl_fx_mark(uint32_t f)   /* (an FX step's letter on the page)
         return "C";
     return f & 0x80u ? "<" : "";
 }
-/* the page, y 64..205 in three strips (1 Dec 2026, FLEXOR: "le but, c'est de tout voir": the wave 44..63 above it, the
+/* the page, y 64..205 in three strips (1 Dec 2026: the wave 44..63 above it, the
  * cards alone under it, no black keys' row): a line (the pattern, ON / OFF, the next asked, the bar shown), then one bar of every
  * lane (K S H L FX, the bar the row the keys edit is in; a lane shorter: its own bar round, dim), 16 steps across, the
  * beats apart; the steps on in the lane's colour, the step playing white, the row the keys edit outlined; the FX row its
  * effects' letters; then MIX's row, its VARY and GAPS */
 static void poly_strip(const brk_status_t *st, int32_t top)
 {
-    /* (3 Dec 2026, FLEXOR: "pareil pour les couleurs du séquenceur de break": K S H in the drums' colours, as SEQ's
+    /* (3 Dec 2026: K S H in the drums' colours, as SEQ's
      * BAR; L the break's own loop green, FX violet) */
     const uint16_t LC[5] = {DR_COL[0], DR_COL[1], DR_COL[2], RGB(120, 220, 110), DR_COL[3]};
     static const char *const LT[5] = {"K", "S", "H", "L", "FX"};
@@ -1703,7 +1691,7 @@ static void poly_strip(const brk_status_t *st, int32_t top)
             cv_text(xx, 63, &FONT_XS, nx, C_AMB);
         }
     }
-    if (pl_v16()) {                      /* (6 Dec 2026, FLEXOR: SYSTEM › DISPLAY's BRK SEQ 16: one bar across the screen,
+    if (pl_v16()) {                      /* (6 Dec 2026, UPSTREAM: SYSTEM › DISPLAY's BRK SEQ 16: one bar across the screen,
                                           * as before 5 Dec 2026; the row framed white, its letter filled) */
         for (l = 0; l < 5u; l++) {
             uint32_t b = pl_dbar % pl_bars(l);
@@ -1731,9 +1719,7 @@ static void poly_strip(const brk_status_t *st, int32_t top)
                     { LC_LOOSE(1); text_in(xx, y + 1, ww, h - 2, pl_fx_mark(x->fx[q]), C_BLACK, 1, 0); LC_LOOSE(0); }
             }
         }
-    } else {                             /* (5 Dec 2026, FLEXOR: "la même vision ... 32 pas ... les deux parties de 16 pas
-                                          * séparées ... un encadrement ... sur les 16 pas des 4 rangées ... la ligne sur
-                                          * laquelle je suis soulignée"): two bars side by side, the window of the bar the
+    } else {                             /* (5 Dec 2026): two bars side by side, the window of the bar the
                                           * row is in (bars 1-2, then 3-4), the bar edited framed over every lane, the
                                           * row underlined; a lane shorter than the window: its own bars round, dim */
         static const int32_t HX[2] = {19, 131};   /* (each half: 16 steps of 6, the beats 2 apart: 102 wide) */
@@ -1743,7 +1729,7 @@ static void poly_strip(const brk_status_t *st, int32_t top)
             int now = pl_step_now(st, l), sel = !on_mix && r / 4u == l;
             y = y0 + (int32_t)l * h;
             if (sel) {
-                cv_rect(1, y + 1, 15, h - 2, LC[l]);   /* (15 Dec 2026, FLEXOR: the H "collé au bas de la case": on its ink) */
+                cv_rect(1, y + 1, 15, h - 2, LC[l]);   /* (15 Dec 2026: on its ink) */
                 text_in(1, y + 1, 15, h - 2, LT[l], C_BLACK, 1, 0);
             } else
                 text_in(1, y + 1, 15, h - 2, LT[l], LC[l], 1, 0);
@@ -1780,8 +1766,7 @@ static void poly_strip(const brk_status_t *st, int32_t top)
     }
     y = y0 + 5 * h + 1;
     h = 206 - y;                         /* (MIX: to the cards, 31 rows) */
-    {                                    /* (2 Dec 2026, FLEXOR: "le bandeau mix ... un autre étage reconnaissable du
-                                          * séquenceur", not words noted round it: a band of its own under an amber rule,
+    {                                    /* (2 Dec 2026, not words noted round it: a band of its own under an amber rule,
                                           * its three settings as framed cells, name and value) */
         static const char *const GN[2] = {"HOLD", "BREAK"};
         const char *cn[4], *cv[4];
@@ -1812,7 +1797,7 @@ static void poly_strip(const brk_status_t *st, int32_t top)
         cv_rect(0, y, 240, h, sel ? C_LINE : C_BLOCK);
         cv_rect(0, y - 1, 240, 1, sel ? C_WHITE : C_AMB);
         cv_text(18 - 2 - text_w(&FONT_T, "MIX"), y + 8, &FONT_T, "MIX", sel ? C_WHITE : C_AMB);
-        for (i = 0; i < 4u; i++) {       /* (2 Dec 2026, FLEXOR: "rien n'est cadré": a cell a beat, on the steps' own
+        for (i = 0; i < 4u; i++) {       /* (2 Dec 2026: a cell a beat, on the steps' own
                                           * columns above, framed alike; its name small on top, its value under it, both
                                           * centred) */
             int32_t cx = 18 + (int32_t)i * 53, cw = 51, vw = text_w(&FONT_XS, cv[i]);
@@ -1827,7 +1812,7 @@ static void poly_strip(const brk_status_t *st, int32_t top)
     }
     cv_oy = 0;
 }
-/* (5 Dec 2026, FLEXOR: "rajoute break seq en mode presets") BEGINNER's BRK SEQ: no grid, no editing. K1 (and PRESETS)
+/* (5 Dec 2026) BEGINNER's BRK SEQ: no grid, no editing. K1 (and PRESETS)
  * the built-in presets in the wheel's order, OFF at the left end (the BSQ key's switch); K2 BRK FLT and K3 DRUM FLT as
  * on PERFORM; K4 PICK. The picture: the preset's name large, its K S H L lanes drawn as they play. A preset picked while
  * playing comes in at the bar's end (poly_frame), as PRESETS in EXPERT; from OFF at once */
@@ -2120,7 +2105,7 @@ static void chaos_preset_turn(int32_t d) /* PRESETS on the page: CHAOS the style
         chaos_style((n + (d > 0 ? 1u : CH_STYLES - 1u)) % CH_STYLES);
         return;
     }
-    if (ui.chpg == 2u) {                 /* (SHRED: its schemes are POLY's presets now; 4 Dec 2026, FLEXOR: PRESETS the
+    if (ui.chpg == 2u) {                 /* (SHRED: its schemes are POLY's presets now; 4 Dec 2026, UPSTREAM: PRESETS the
                                           * MOVE, as K1) */
         chaos_turn(0, d);
         return;
@@ -2225,12 +2210,12 @@ static void draw_hset(void)
     tenths_text((int32_t)set.tempo_x10 * (bt_mode() == 3u ? 2 : 1) / ((set.bkeys.bk[BK_BHALF] & 1u) ? 2 : 1), v);
     text_cat(t, v);
     text_cat(t, " BPM");
-    {                                    /* (0.9.70, FLEXOR: PRESETS, the strip's style) */
+    {                                    /* (0.9.70, UPSTREAM: PRESETS, the strip's style) */
         char sv[32] = "PRESETS: THE STRIP ";
         text_cat(sv, SS_NAME[strip_style()]);
         cv_text(6, 2, &FONT_XS, sv, C_HI);
     }
-    {                                    /* (19 Dec 2026, FLEXOR: HOME › KICKS's view, the scrolling wave; BRK SEQ's 16 /
+    {                                    /* (19 Dec 2026, UPSTREAM: HOME › KICKS's view, the scrolling wave; BRK SEQ's 16 /
                                           * 32, 6 Dec 2026, its ALGORITHM's before, SEL + ALGORITHM's) */
         char sv[40] = "ALGORITHM: KICKS VIEW ";
         text_cat(sv, KKV_NAME[kkv_view()]);

@@ -1,6 +1,6 @@
-# LOAF BREAKER: GLO RESET (LOAF BREAKER TEST: ENV's no more), KICK: the kick selected (its memory) back to its start (ROTTERDAM, SYNTH and BASS at 0, its
+# UPSTREAM: GLO RESET (a TEST: ENV's no more), KICK: the kick selected (its memory) back to its start (ROTTERDAM, SYNTH and BASS at 0, its
 # volume kept). The kick's BASS part (EDIT, EDIT: SYNTH; ALGORITHM twice): REV BASS to 50 %, then RESET KICK: off.
-#   app/build/host/loaf-breaker_host tests/scenarios/kreset.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/kreset.txt app/build/scenarios
 wait 4200
 tap EDIT
 wait 300

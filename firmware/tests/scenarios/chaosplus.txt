@@ -1,9 +1,8 @@
-# LOAF BREAKER (0.9.95, FLEXOR: "ok pour les presets de chaos mais pas de mention mathcore ... ok pour la page CHAOS +
-# ... ok pour le comportement de la touche noire quand elle est maintenue"): HOME › CHAOS's PRESETS the styles; K2 MATH
+# UPSTREAM (0.9.95): HOME › CHAOS's PRESETS the styles; K2 MATH
 # on past 13 to SHIFT 3 5 7; HOME again CHAOS+ (K1 EVOLVE, K2 TARGET, K3 WHERE, K4 COLOR; PRESETS five detents right:
 # PRINT, the chaos written into the pattern's break steps, CHAOS off); the CHS key held: K1 LATCH (OFF: CHAOS while
 # held), K2 SEED, over SEL + K1-K4. SAVE keeps CHAOS+ through a restart (set2).
-#   app/build/host/loaf-breaker_host tests/scenarios/chaosplus.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/chaosplus.txt app/build/scenarios
 wait 4200
 tap HOME
 wait 150
@@ -62,7 +61,7 @@ turn PRESET 1 60
 wait 300
 expect pslices >0
 expect chsw 0
-# the CHS key (FLEXOR LAYOUT's key 10): held, K1 LATCH OFF, K2 SEED; SEL pressed while it is held: its knobs still
+# the CHS key (UPSTREAM LAYOUT's key 10): held, K1 LATCH OFF, K2 SEED; SEL pressed while it is held: its knobs still
 key b9 down
 wait 100
 expect chsw 1

@@ -1,10 +1,10 @@
-# LOAF BREAKER: RESET (GLO's sixth part). 0.239 (FLEXOR): K4 picks what, K2 alone counts the five clicks, then GLO
+# UPSTREAM: RESET (GLO's sixth part). 0.239 (UPSTREAM): K4 picks what, K2 alone counts the five clicks, then GLO
 # resets (not pressed within 5 s: cancelled). BUILD changed (KICK ROLL, a beat's gap); RESET: K4 to BUILD; K2 four
 # clicks, a pause of 2.5 s, one more: nothing (counted from 0 again); K2 two clicks, then three: asked; GLO: BUILD back
 # to SNARE ROLL, no gap; then 3 s where RESET's knobs do nothing (a turn there: lost), DONE shown. KNOB: K1 given T+
 # TAIL (EDIT KICK KNOBS, K1 SET, PRESETS), then RESET KNOB (K4, K2 five clicks, GLO): K1 DUCK again. Five clicks left
 # without GLO: nothing reset.
-#   app/build/host/loaf-breaker_host tests/scenarios/reset.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/reset.txt app/build/scenarios
 wait 4200
 tap ENV
 wait 100
@@ -113,7 +113,7 @@ wait 200
 tap GLO
 wait 300
 expect sfx_on 0
-# (0.9.52, FLEXOR) WHITE KEYS, ARP, SEL KEYS: each its own reset. A white key's LENGTH and DECAY changed (held, K1, K4),
+# (0.9.52, UPSTREAM) WHITE KEYS, ARP, SEL KEYS: each its own reset. A white key's LENGTH and DECAY changed (held, K1, K4),
 # ARP's DIST on the BREAK; then RESET WHITE KEYS, ARP, SEL KEYS: all as they came (0.9.71: SEL WHITE gone)
 tap HOME
 wait 200

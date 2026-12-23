@@ -1,6 +1,6 @@
-# LOAF BREAKER: LFO held + K1 the break's level, K2 the kick's (K3 the drums', K4 the FX's), on any page: the page stays
+# UPSTREAM: LFO held + K1 the break's level, K2 the kick's (K3 the drums', K4 the FX's), on any page: the page stays
 # (HOME here) and LFO let go does not open the MIXER; LFO alone still does. 5 % a detent (the MIXER: 2 %).
-#   app/build/host/loaf-breaker_host tests/scenarios/lfomix.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/lfomix.txt app/build/scenarios
 wait 4200
 tap PLAY
 wait 300
@@ -25,7 +25,7 @@ expect page 5
 turn K1 1 10
 wait 100
 expect brk_lvl 92
-# (0.9.50, FLEXOR) LFO + K4 the FX fader (SENDS' K1), any page; the FX page shows it beside its slots: FX MIX nn%
+# (0.9.50, UPSTREAM) LFO + K4 the FX fader (SENDS' K1), any page; the FX page shows it beside its slots: FX MIX nn%
 tap HOME
 wait 200
 tap FX

@@ -1,9 +1,8 @@
-# LOAF BREAKER (29 Nov 2026, a TEST, FLEXOR: "Montre moi avec des captures d'écran ce que donnerai le séquenceur comme
-# tu l'imagine"): SEQ's views BAR (one bar of everything, large: the break's half, KICK, SN, HH, CP in their colours,
+# UPSTREAM (29 Nov 2026, a TEST): SEQ's views BAR (one bar of everything, large: the break's half, KICK, SN, HH, CP in their colours,
 # the four bars' map over it, the white keys' numbers under it; ALGORITHM bar by bar, each drum in it) and LANE (one
 # drum's four bars, its steps' HITS, COND, NUDGE and the kick's NOTE / the hat's OH under them). SELECT: BAR, LANE,
 # FULL, DRUMS, GROOVE (the FM-1 opens on BAR; the simulator on the grid, its scenarios).
-#   app/build/host/loaf-breaker_host tests/scenarios/seqview.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/seqview.txt app/build/scenarios
 wait 4200
 tap SEQ
 wait 300

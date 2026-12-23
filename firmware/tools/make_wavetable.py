@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LOAF BREAKER (9 Dec 2026, FLEXOR: "une wavetable de distorsion"; then "dans la Wavetable ... tous les types de disto
+"""WASP CHOPPER "dans la Wavetable ... tous les types de disto
 qu'il y a déjà dans Disto Plus ... remplacer complètement cet endroit"; "plusieurs [tables] sélectionnables qui soient
 pertinentes"): DISTO's shaper, app/dsp/kick_wt.h. Four tables of nine curves each (KICK_WT_TABLES x KICK_WT_CURVES), the
 first, CLASSIC, D+'s nine types in their order (a saved D+ TYPE n is CLASSIC's curve n), as 16-bit values of KICK_WT_ONE.
@@ -117,7 +117,7 @@ for tn, curves in TABLES:
         rows.append((tn, n, row(p, f)))
         k += 1
 print("/* SPDX-License-Identifier: MPL-2.0 */")
-print("/* LOAF BREAKER: DISTO's shaper, the wavetables, made by tools/make_wavetable.py (never edit it by hand): " +
+print("/* UPSTREAM: DISTO's shaper, the wavetables, made by tools/make_wavetable.py (never edit it by hand): " +
       ", ".join(t[0] for t in TABLES) + ",")
 print(" * nine curves each, KICK_WT_N points, as values of KICK_WT_ONE (the tool says how a curve is read) */")
 print("#pragma once")

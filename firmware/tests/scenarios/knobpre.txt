@@ -1,8 +1,8 @@
-# LOAF BREAKER: STYLE's PRESET 1-4 (EDIT five times: KNOBS; ALGORITHM twice back: STYLE). EARLY NEXT GEN, SEL + K1 deepens
+# UPSTREAM: STYLE's PRESET 1-4 (EDIT five times: KNOBS; ALGORITHM twice back: STYLE). EARLY NEXT GEN, SEL + K1 deepens
 # the pitch drop; PRESETS to PRESET 1 (empty: the knobs stay); SAVE stores the four knobs and their values in it.
 # The drop back to nothing, TERROR; PRESET 1 again: EARLY NEXT GEN's knobs and the deep drop. KICK 6 (INDUSTRIAL, no DROP of
 # its own, 0.9.39): PRESET 1 gives it the same knobs and values.
-#   app/build/host/loaf-breaker_host tests/scenarios/knobpre.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/knobpre.txt app/build/scenarios
 wait 4200
 tap EDIT
 wait 300
@@ -31,7 +31,7 @@ turn K1 5 10
 release SEL
 wait 200
 expect kdrop 10
-turn PRESET 8 60   # (0.9.62: past FLEXOR)
+turn PRESET 8 60   # (0.9.62: past UPSTREAM)
 wait 200
 expect selk1_fn 15
 shot kp_empty.png
@@ -39,7 +39,7 @@ tap SAVE
 wait 300
 expect kpre 1
 shot kp_stored.png
-turn PRESET -8 60   # (0.9.62: past FLEXOR)
+turn PRESET -8 60   # (0.9.62: past UPSTREAM)
 wait 200
 press SEL
 turn K1 -5 10

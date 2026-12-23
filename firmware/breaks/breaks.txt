@@ -1,4 +1,4 @@
-# LOAF BREAKER's breaks (from CHOPPAH's): every WAV in this folder, and which of them go into the firmware.
+# WASP CHOPPER's breaks: every WAV in this folder, and which of them go into the firmware.
 # ./build.sh turns the lines marked * into the bank built into the firmware (app/bank_data.h, generated), in this
 # order: the first is the break at power-on. ALGORITHM steps through them. Swap breaks in or out by moving the *; the
 # firmware has 400 KB for breaks: 8 classics at 2 bars fill ~360 KB (./build.sh says if they don't fit;
@@ -7,36 +7,25 @@
 #   in:    * in the firmware, - not; *= or -= its slices on an even grid (the BREAKS page's EVEN GRID), else on the hits
 #   name @X: (optional, after the name) its own loudness instead of -12 LUFS (-16 until 0.9.69) (as heard, 0.9.42; RMS before); @0 its file's own (the peaks to full scale).
 #   name NNNNNHz: (optional) its own sample rate instead of 22050 (THINK 114 at 16000 for room, 0.9.37)
-#   flexor/'s breaks are all at -12 LUFS (FLEXOR: his DJ library, mastered alike) unless their line says @X
 #   file:  relative to this folder   bpm:   the loop's tempo   bars: how many bars go into the firmware
 #   (the WAV holds 'of' bars)        name:  on the screen, up to 11 characters
 #
 # in  file                                        bpm     bars  of  name
 #
-# LOAF BREAKER's base (0.9.70, FLEXOR's Break Lab 3, https://claude.ai/artifact/XTFcM7rNcos7EK8c2hDHQw, store `lab3/choix`):
 # 8 breaks, sorted by BPM: AMEN10 135 (at power-on), AMEN05 158, AMEN20 164, UPDOWN 165, AMEN06 169, AMEN19 172, AMEN13
-# 173, FOCUZ 175 (0.9.93, FLEXOR: AMEN06 169 out to the library, for the REC layer's room: seven; then his Break Lab 4,
-# https://claude.ai/artifact/4Bd5DR4RP3YbkUxENmBpCg, store `lab4/choix`: AMEN10 135, AMEN20 164, UPDOWN 165, AMEN19 172,
-# FOCUZ 175, DETEST 175, AMEN14 175, SATAN 200, eight; AMEN05 and AMEN13 to the library; 0.9.95, FLEXOR: SATAN 200 to the library too, for room: seven); LOUDER, SATAN, PANTHER, BANGPHS and NIGHT to the library. Every break on an even grid (*= / -=, FLEXOR:
-# "absolument tous les breaks ... sur grille") and at -12 LUFS (prep_breaks.py's default since 0.9.70, FLEXOR: every
-# break at the same level); no 16 kHz (FLEXOR: "la qualité est terriblement naze").
-# Before: the 9 breaks (0.9.50, FLEXOR: DETEST 175 out, TIMES 175 out for BANGPHS 155: the library's). FLEXOR's Break
-# Lab (14 Nov 2026, 0.9.34, https://claude.ai/artifact/RqYzxYRDr9nMWw98PXnesW): his five of flexor/ in, on an even grid
-# (*=), named and ordered by him; NUSKOOL, JUNGLE, APACHE and THEWORM out. Break Sort (10 Nov 2026, FLEXOR's listening
+# break at the same level); no 16 kHz.
 # page, 0.193-0.196): AMEN20 164 and JUNGLE 175 in; AMEN04, AMEN13, IDM, AMEN10, BREAKIN and (0.200, for room) LO-FI
 # out. Before: Break Swap (9 Nov), the Break Picks tests.
 -=  cw/cw_amen20_164.wav                        164     2     2   AMEN20 164
 *=  cw/cw_amen19_172.wav                        172     2     4   AMEN19 172
 *=  huge/cw_amen_updown.wav                     165     2     2   UPDOWN 165
--=  flexor/lil_texas_louder.wav                 175     2     2   LOUDER 175
--=  flexor/the_satan_gangzta_cash.wav           200     2     2   SATAN 200
--=  flexor/tripped_matt_green_underground_panther_jacket.wav 170 2 2 PANTHER 170
--=  flexor/dolphin_rotterdam_shuffle.wav        190     2     2   SHUFFLE 190
-*=  flexor/dngn_drgns_focuz_dngn_drgns_remix.wav    175     2     2   FOCUZ 175
--=  flexor/dolphin_bangphase.wav                    155     2     2   BANGPHS 155
+-=  records/lil_texas_louder.wav                 175     2     2   LOUDER 175
+-=  records/the_satan_gangzta_cash.wav           200     2     2   SATAN 200
+-=  records/tripped_matt_green_underground_panther_jacket.wav 170 2 2 PANTHER 170
+-=  records/dolphin_rotterdam_shuffle.wav        190     2     2   SHUFFLE 190
+*=  records/dngn_drgns_focuz_dngn_drgns_remix.wav    175     2     2   FOCUZ 175
+-=  records/dolphin_bangphase.wav                    155     2     2   BANGPHS 155
 #
-# out of the base on 14 Nov 2026 (FLEXOR, 0.9.34: THEWORM, then NUSKOOL, JUNGLE and APACHE for his five; 0.9.40 AKIRA 190,
-# to the library below; THINK 114 on an even grid, 0.9.40; 0.9.43, FLEXOR's Break Lab 2: THINK 114 out, FOCUZ 175 and TIMES 175 in)
 -=  huge/cw_amen_nuskool.wav                    139.99  2     4   NUSKOOL 140
 -=  classics/lyn_collins_think_about_it.wav     113.78  2     4   THINK 114
 -=  huge/cw_amen_jungle.wav                     175     2     2   JUNGLE 175
@@ -44,7 +33,6 @@
 -=  classics/jimmy_mcgriff_the_worm.wav         109.79  2     4   THEWORM 110
 -=  cw/cw_amen15_174.wav                        174     2     4   AMEN15 174
 #
-# out of the base on 10 Nov 2026 (Break Sort; IDM was in 0.193-0.194, AMEN10 0.193-0.195, LO-FI 0.196-0.199):
 -=  huge/cw_amen_lo-fi.wav                      165.06  1     1   LO-FI 165
 *=  cw/cw_amen10_135.wav                        135     2     2   AMEN10 135
 -=  cw/cw_amen04_170.wav                        170     2     2   AMEN04 170
@@ -59,37 +47,35 @@
 -=  cw/cw_amen02_165.wav                        165     2     2   AMEN02 165
 -=  classics/bobby_byrd_hot_pants.wav           114.78  2     4   HOTPANT 115
 #
-# flexor/: FLEXOR's breaks (14 Nov 2026), sampled from artists' records (not royalty free: flexor/README.md), all at
-# -12 LUFS on an even grid; those not in the firmware (in the site's library):
--=  flexor/artheist_the_obedience_algorithm.wav 165   2     2   OBEDIENC165
--=  flexor/akira_custom_grind.wav               190     2     2   AKIRA 190
--=  flexor/deathmachine_bad_man_crew.wav        200     2     2   BADMAN 200
--=  flexor/detest_tripped_hardcore_to_the_penis.wav 175 2  2   DETEST 175
--=  flexor/detest_tripped_hardcore_to_the_penis_vocal.wav 175 2 2 DETESTV 175
--=  flexor/dolphin_buckshot.wav                 200     2     2   BUCKSHT 200
--=  flexor/dolphin_hong_kong_ping_pong.wav      220     2     2   HONGKONG220
--=  flexor/lil_texas_louder_2.wav               175     2     2   LOUDER2 175
--=  flexor/the_outside_agency_hells_basement.wav 175   2     2   TOAHELL 175
--=  flexor/the_outside_agency_like_a_fire.wav   160     2     2   TOAFIRE 160
--=  flexor/dj_hidden_the_nightmare_connector_vip.wav 175     2     2   NIGHT 175
--=  flexor/dj_hidden_the_nightmare_connector_vip_outro_break.wav 175     2     2   NIGHT2 175
--=  flexor/dj_hidden_times_like_these_vip_break_2.wav 175     2     2   TIMES2 175
--=  flexor/dngn_drgns_focuz_dngn_drgns_remix_break_2.wav 175     2     2   FOCUZ2 175
--=  flexor/dj_hidden_times_like_these_vip.wav       175     2     2   TIMES 175
--=  flexor/poley_tight_facecracker_break_2.wav      170     2     2   FACECR2 170
--=  flexor/poley_tight_facecracker.wav              170     2     2   FACECR 170
--=  flexor/tripped_krtm_fcking_zutsu.wav            160     2     2   ZUTSU 160
--=  flexor/the_outside_agency_deep_sleep.wav        175     2     2   TOASLEEP175
--=  flexor/the_outside_agency_enlightened_species.wav 175     2     2   TOASPC 175
--=  flexor/the_outside_agency_enlightened_species_break_2.wav 175     2     2   TOASPC2 175
--=  flexor/the_satan_strangers.wav                  175     2     2   STRANGR 175
--=  flexor/dolphin_the_polychronicon_vip.wav          190     2     2   POLYCHR 190
--=  flexor/dolphin_the_polychronicon_vip_break_2.wav  190     2     2   POLYCH2 190
--=  flexor/dolphin_the_polychronicon_vip_break_3.wav  190     2     2   POLYCH3 190
--=  flexor/the_outside_agency_pass_the_buck_intro.wav 200     2     2   BUCKINT 200
--=  flexor/the_outside_agency_pass_the_buck.wav       120     1     1   BUCK 120
--=  flexor/krtm_horsepowder.wav                       150     2     2   HORSEP 150
--=  flexor/krtm_horsepowder_break_2.wav               150     2     2   HORSEP2 150
+-=  records/artheist_the_obedience_algorithm.wav 165   2     2   OBEDIENC165
+-=  records/akira_custom_grind.wav               190     2     2   AKIRA 190
+-=  records/deathmachine_bad_man_crew.wav        200     2     2   BADMAN 200
+-=  records/detest_tripped_hardcore_to_the_penis.wav 175 2  2   DETEST 175
+-=  records/detest_tripped_hardcore_to_the_penis_vocal.wav 175 2 2 DETESTV 175
+-=  records/dolphin_buckshot.wav                 200     2     2   BUCKSHT 200
+-=  records/dolphin_hong_kong_ping_pong.wav      220     2     2   HONGKONG220
+-=  records/lil_texas_louder_2.wav               175     2     2   LOUDER2 175
+-=  records/the_outside_agency_hells_basement.wav 175   2     2   TOAHELL 175
+-=  records/the_outside_agency_like_a_fire.wav   160     2     2   TOAFIRE 160
+-=  records/dj_hidden_the_nightmare_connector_vip.wav 175     2     2   NIGHT 175
+-=  records/dj_hidden_the_nightmare_connector_vip_outro_break.wav 175     2     2   NIGHT2 175
+-=  records/dj_hidden_times_like_these_vip_break_2.wav 175     2     2   TIMES2 175
+-=  records/dngn_drgns_focuz_dngn_drgns_remix_break_2.wav 175     2     2   FOCUZ2 175
+-=  records/dj_hidden_times_like_these_vip.wav       175     2     2   TIMES 175
+-=  records/poley_tight_facecracker_break_2.wav      170     2     2   FACECR2 170
+-=  records/poley_tight_facecracker.wav              170     2     2   FACECR 170
+-=  records/tripped_krtm_fcking_zutsu.wav            160     2     2   ZUTSU 160
+-=  records/the_outside_agency_deep_sleep.wav        175     2     2   TOASLEEP175
+-=  records/the_outside_agency_enlightened_species.wav 175     2     2   TOASPC 175
+-=  records/the_outside_agency_enlightened_species_break_2.wav 175     2     2   TOASPC2 175
+-=  records/the_satan_strangers.wav                  175     2     2   STRANGR 175
+-=  records/dolphin_the_polychronicon_vip.wav          190     2     2   POLYCHR 190
+-=  records/dolphin_the_polychronicon_vip_break_2.wav  190     2     2   POLYCH2 190
+-=  records/dolphin_the_polychronicon_vip_break_3.wav  190     2     2   POLYCH3 190
+-=  records/the_outside_agency_pass_the_buck_intro.wav 200     2     2   BUCKINT 200
+-=  records/the_outside_agency_pass_the_buck.wav       120     1     1   BUCK 120
+-=  records/krtm_horsepowder.wav                       150     2     2   HORSEP 150
+-=  records/krtm_horsepowder_break_2.wav               150     2     2   HORSEP2 150
 #
 # classics/: ten breaks from the records (32-bit float WAV, 4 bars each, tempos from their lengths)
 -=  classics/the_winstons_amen_brother.wav      141.82  3+4   4   AMEN 145
@@ -145,33 +131,32 @@
 -=  huge/cw_amen_downtempo.wav                  180     2     3   DOWNTEM 180
 -=  huge/cw_amen_drumroll.wav                   181.32  2     2   DRUMROL 181
 -=  huge/cw_amen_downshift.wav                  183.96  2     3   DOWNSHI 184
-# FLEXOR's upload of 15 Dec 2026 (29 breaks, two bars each, BPM from their lengths): the library, for the CUSTOM's page
--=  flexor/bsa_clubwalker.wav                   175     2     2   CLUBWLK 175
--=  flexor/bsa_clubwalker_intro.wav             175     2     2   CLUBINT 175
--=  flexor/deathmachine_dred.wav                195     2     2   DRED 195
--=  flexor/deathmachine_dred_break_2.wav        195     2     2   DRED2 195
--=  flexor/deformer_the_bone_breaker_angerfist_remix.wav 220     2     2   BONEBRK 220
--=  flexor/deformer_the_bone_breaker_angerfist_remix_break_2.wav 220     2     2   BONEBR2 220
--=  flexor/deformer_the_bone_breaker_angerfist_remix_break_3.wav 220     2     2   BONEBR3 220
--=  flexor/dios_bass_pressure.wav               160     2     2   BASSPRS 160
--=  flexor/dios_bass_pressure_intro.wav         160     2     2   BASSINT 160
--=  flexor/dolphin_automaticity_intro.wav       175     2     2   AUTOMAT 175
--=  flexor/lil_texas_double_bassdrum.wav        215     2     2   DBLBASS 215
--=  flexor/lil_texas_double_bassdrum_intro.wav  215     2     2   DBLBINT 215
--=  flexor/lil_texas_lekker_cowboy.wav          210     2     2   COWBOY 210
--=  flexor/lil_texas_lekker_cowboy_break_2.wav  210     2     2   COWBOY2 210
--=  flexor/stormtrooper_beautiful_music.wav     170     2     2   BEAUTY 170
--=  flexor/stormtrooper_beautiful_music_intro.wav 170     2     2   BEAUINT 170
--=  flexor/the_dj_producer_future_incognito.wav 205     2     2   INCOGN 205
--=  flexor/the_outside_agency_here_be_dragons.wav 160     2     2   DRAGONS 160
--=  flexor/the_silence_something_hardcore_extended.wav 145     2     2   SMTHC 145
--=  flexor/the_silence_something_hardcore_extended_break_2.wav 145     2     2   SMTHC2 145
--=  flexor/the_silence_something_hardcore_extended_break_3.wav 145     2     2   SMTHC3 145
--=  flexor/the_silence_something_hardcore_extended_break_4.wav 145     2     2   SMTHC4 145
--=  flexor/the_silence_something_hardcore_extended_break_5.wav 145     2     2   SMTHC5 145
--=  flexor/the_silence_something_hardcore_extended_break_6.wav 145     2     2   SMTHC6 145
--=  flexor/the_silence_something_hardcore_extended_break_7.wav 145     2     2   SMTHC7 145
--=  flexor/the_silence_something_hardcore_extended_break_8.wav 145     2     2   SMTHC8 145
--=  flexor/the_silence_something_hardcore_extended_break_9.wav 145     2     2   SMTHC9 145
--=  flexor/the_silence_something_hardcore_extended_break_10.wav 145     2     2   SMTHC10 145
--=  flexor/the_silence_something_hardcore_extended_break_11.wav 145     2     2   SMTHC11 145
+-=  records/bsa_clubwalker.wav                   175     2     2   CLUBWLK 175
+-=  records/bsa_clubwalker_intro.wav             175     2     2   CLUBINT 175
+-=  records/deathmachine_dred.wav                195     2     2   DRED 195
+-=  records/deathmachine_dred_break_2.wav        195     2     2   DRED2 195
+-=  records/deformer_the_bone_breaker_angerfist_remix.wav 220     2     2   BONEBRK 220
+-=  records/deformer_the_bone_breaker_angerfist_remix_break_2.wav 220     2     2   BONEBR2 220
+-=  records/deformer_the_bone_breaker_angerfist_remix_break_3.wav 220     2     2   BONEBR3 220
+-=  records/dios_bass_pressure.wav               160     2     2   BASSPRS 160
+-=  records/dios_bass_pressure_intro.wav         160     2     2   BASSINT 160
+-=  records/dolphin_automaticity_intro.wav       175     2     2   AUTOMAT 175
+-=  records/lil_texas_double_bassdrum.wav        215     2     2   DBLBASS 215
+-=  records/lil_texas_double_bassdrum_intro.wav  215     2     2   DBLBINT 215
+-=  records/lil_texas_lekker_cowboy.wav          210     2     2   COWBOY 210
+-=  records/lil_texas_lekker_cowboy_break_2.wav  210     2     2   COWBOY2 210
+-=  records/stormtrooper_beautiful_music.wav     170     2     2   BEAUTY 170
+-=  records/stormtrooper_beautiful_music_intro.wav 170     2     2   BEAUINT 170
+-=  records/the_dj_producer_future_incognito.wav 205     2     2   INCOGN 205
+-=  records/the_outside_agency_here_be_dragons.wav 160     2     2   DRAGONS 160
+-=  records/the_silence_something_hardcore_extended.wav 145     2     2   SMTHC 145
+-=  records/the_silence_something_hardcore_extended_break_2.wav 145     2     2   SMTHC2 145
+-=  records/the_silence_something_hardcore_extended_break_3.wav 145     2     2   SMTHC3 145
+-=  records/the_silence_something_hardcore_extended_break_4.wav 145     2     2   SMTHC4 145
+-=  records/the_silence_something_hardcore_extended_break_5.wav 145     2     2   SMTHC5 145
+-=  records/the_silence_something_hardcore_extended_break_6.wav 145     2     2   SMTHC6 145
+-=  records/the_silence_something_hardcore_extended_break_7.wav 145     2     2   SMTHC7 145
+-=  records/the_silence_something_hardcore_extended_break_8.wav 145     2     2   SMTHC8 145
+-=  records/the_silence_something_hardcore_extended_break_9.wav 145     2     2   SMTHC9 145
+-=  records/the_silence_something_hardcore_extended_break_10.wav 145     2     2   SMTHC10 145
+-=  records/the_silence_something_hardcore_extended_break_11.wav 145     2     2   SMTHC11 145

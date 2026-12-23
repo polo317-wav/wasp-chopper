@@ -1,8 +1,7 @@
-# LOAF BREAKER (2 Dec 2026, FLEXOR: "quand j'appuie sur les rolls des touches noires j'ai la waveform quand même et pas
-# forcément la représentation visuelle grise du roll ... la même vue du roll mais avec une waveform custom"): SYSTEM ›
+# UPSTREAM (2 Dec 2026): SYSTEM ›
 # SCREEN FX K3 ROLL VIEW: ROLL (the grey picture, as ever), COLOR (the same in WAVE TYPE's colours), WAVE (no picture:
-# HOME as it was, the knobs still the roll's). Key 1 is R8 (FLEXOR LAYOUT).
-#   app/build/host/loaf-breaker_host tests/scenarios/rollview.txt app/build/scenarios
+# HOME as it was, the knobs still the roll's). Key 1 is R8 (UPSTREAM LAYOUT).
+#   app/build/host/wasp-chopper_host tests/scenarios/rollview.txt app/build/scenarios
 wait 4200
 tap PLAY
 wait 600
@@ -11,8 +10,7 @@ key b0 down
 wait 300
 expect shown 0
 shot rollview_roll.png
-# (2 Dec 2026, FLEXOR: "si ça fait doublon superposé ... pas besoin de considérer visuellement le drum filter comme un
-# paramètre de contexte"): on HOME a roll's K3 DRUM FLT is HOME's own: not framed; K1 RATE, K2 START (6 Dec 2026), K4 DECAY are
+# (2 Dec 2026): on HOME a roll's K3 DRUM FLT is HOME's own: not framed; K1 RATE, K2 START (6 Dec 2026), K4 DECAY are
 expect fctx 11
 key b0 up
 wait 200

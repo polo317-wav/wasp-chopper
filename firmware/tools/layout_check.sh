@@ -1,25 +1,24 @@
 #!/bin/sh
-# The framing check (15 Dec 2026, FLEXOR: "que ce soit quelque chose que tu vérifies systématiquement pour que tout soit
-# bien cadré"): every scenario of loaf.yml run with LOAF_LAYOUT (app/ui/common.c lc_check), each text looked at in the
+# The framing check (15 Dec 2026): every scenario of firmware.yml run with WASP_LAYOUT (app/ui/common.c lc_check), each text looked at in the
 # strip it went out in. Prints what's left once tests/layout_ok.txt's accepted lines are taken out (its lines: KIND
 # "TEXT", KIND "TEXT" x,y, or KIND @function: what a drawing function does on purpose, a label over a picture). Exit 1
 # if anything's left. ./build.sh --host first.
 # Usage: tools/layout_check.sh [OUTDIR]   (OUTDIR: each scenario's own list; default app/build/layout)
 set -u
 cd "$(dirname "$0")/.."
-H=app/build/host/loaf-breaker_host
+H=app/build/host/wasp-chopper_host
 OUT=${1:-app/build/layout}
 rm -rf "$OUT"; mkdir -p "$OUT/shots"
-SC=${LC_SC:-$(sed -n 's/.*for sc in \(.*\); do .*/\1/p' .github/workflows/loaf.yml | head -1)}   # (LC_SC: these scenarios
+SC=${LC_SC:-$(sed -n 's/.*for sc in \([^;]*\); do .*/\1/p' ../.github/workflows/firmware.yml | head -1)}   # (LC_SC: these scenarios
                                          # alone, an edition's: LC_SC=kicker)
-SC=$(echo "$SC" | tr " " "\n" | grep -vx "loafrain\|sfxset" | tr "\n" " ")
-run() { LOAF_LAYOUT_CROPS="${CROPS:-}" LOAF_LAYOUT="$OUT/$1.txt" "$H" "tests/scenarios/$1.txt" "$OUT/shots" >/dev/null 2>&1; }
+SC=$(echo "$SC" | tr " " "\n" | grep -vx "wasprain\|sfxset" | tr "\n" " ")
+run() { WASP_LAYOUT_CROPS="${CROPS:-}" WASP_LAYOUT="$OUT/$1.txt" "$H" "tests/scenarios/$1.txt" "$OUT/shots" >/dev/null 2>&1; }
 for sc in $SC; do run "$sc" & while [ "$(jobs -p | wc -l)" -ge "${JOBS:-8}" ]; do sleep 0.2; done; done
 wait
 python3 - "$OUT" <<'PY'
 import sys, os, re, collections, subprocess
 out = sys.argv[1]
-H = 'app/build/host/loaf-breaker_host'
+H = 'app/build/host/wasp-chopper_host'
 ok = []                                  # (kind, text or None, xy or None, function or None)
 if os.path.exists('tests/layout_ok.txt'):
     for l in open('tests/layout_ok.txt'):

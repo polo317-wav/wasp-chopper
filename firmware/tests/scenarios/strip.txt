@@ -1,8 +1,8 @@
-# LOAF BREAKER (0.9.70, FLEXOR: the strip over the master's wave "stylisée ... RGB, 3 band, Blue, Serato, actuel", RGB at
+# UPSTREAM (0.9.70, RGB at
 # the start; "rajoute aussi 3 band et blue aux waveform classiques"): SYSTEM › DISPLAY's PRESETS the strip's style, round
 # (RGB, 3 BAND, BLUE, SERATO, GREY), in colour by the level as heard, the beats behind; K2 WAVE TYPE RGB, SERATO, 3 BAND,
 # BLUE for the CDJ view, the kick's and the drums' pictures.
-#   app/build/host/loaf-breaker_host tests/scenarios/strip.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/strip.txt app/build/scenarios
 wait 4200
 expect strip 0
 expect wstyle 0

@@ -1,9 +1,7 @@
-# LOAF BREAKER (1 Dec 2026, FLEXOR: "dans l'onglet poly tu va mettre un séquenceur comme dans SEQ ... chaque drum de
-# break sur 16 pas ... des longueurs réglables de 16, 32 et 64 ... une touche noire pour désactiver POLY ... un system
-# de 16 patterns indépendants des patterns de SEQ"): HOME › POLY, the CHAOS page's fourth part. ALGORITHM the row (K and
+# UPSTREAM (1 Dec 2026): HOME › POLY, the CHAOS page's fourth part. ALGORITHM the row (K and
 # its bars, S, H, MIX), the white keys its steps; a lane's K1 LENGTH 16 / 32 / 64, K2 HITS, K3 ROTATE, K4 RATE; MIX K1
 # VARY, K2 GAPS, K3 PICK (2 Dec 2026), K4 CLEAR five detents left / COPY five right; PRESETS BP1-BP16. plrow ppat plk pls plh (LENGTH * 1000 + steps on) ploff.
-#   app/build/host/loaf-breaker_host tests/scenarios/poly.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/poly.txt app/build/scenarios
 wait 4200
 tap HOME
 wait 150
@@ -24,7 +22,7 @@ expect chpg 3
 expect ppat 0
 expect plrow 0
 expect plk 32000
-# every lane 32 steps at first (1 Dec 2026, FLEXOR: "l'équivalent d'un break entier"); the kick on steps 1, 4, 7, 11
+# every lane 32 steps at first (1 Dec 2026); the kick on steps 1, 4, 7, 11
 # (keys 1 4 7 11)
 key w0 down
 wait 40
@@ -64,7 +62,7 @@ expect plh 32000
 turn K2 8 10
 wait 100
 expect plh 32008
-# under 16 (2 Dec 2026, FLEXOR: "seulement en dessous de 16 ... de 1 à 15"): 16, then 7 steps across the whole width;
+# under 16 (2 Dec 2026): 16, then 7 steps across the whole width;
 # back up, the steps kept
 turn K1 -1 10
 wait 100
@@ -138,8 +136,7 @@ wait 200
 expect ppat 1
 expect plk 32004
 expect plh 32008
-# (2 Dec 2026, FLEXOR: "un break scheme a tendance a jouer seulement les premières mesures du break ... plus de
-# versatilité") K3 PICK: which slice of a role a hit takes: FIRST (as ever), FOLLOW, CYCLE, RANDOM; BP2's own
+# (2 Dec 2026) K3 PICK: which slice of a role a hit takes: FIRST (as ever), FOLLOW, CYCLE, RANDOM; BP2's own
 expect plpick 1   # (FOLLOW to start: BP1's, copied)
 turn K3 -1 60
 wait 200
@@ -156,7 +153,7 @@ turn K4 -5 30
 wait 200
 expect plk 32000
 expect pls 32000
-# PRESETS, a wheel (FLEXOR: "après avoir scrollé dans les 16 patterns ... ça revient à son point de départ"): P2 left
+# PRESETS, a wheel: P2 left
 # twice (and past the chains B8 .. B1 since 8 Dec 2026): the last preset, SHRED's last scheme, SNARE SPRAY; right: BP1; BP1 left 48 (the chains, the 12 presets, the 14 of 3 Dec 2026,
 # the 14 schemes): AMEN, the first preset (the kick 32 steps, 7 on)
 turn PRESET -10 10   # (8 Dec 2026: past B8 .. B1)
@@ -222,7 +219,7 @@ wait 40
 key w0 up
 wait 100
 expect plfx 32000
-# SEL + ALGORITHM: the break (ALGORITHM alone the row; 1 Dec 2026, FLEXOR)
+# SEL + ALGORITHM: the break (ALGORITHM alone the row; 1 Dec 2026, UPSTREAM)
 expect brk 0
 press SEL
 turn ALGO 1 10
@@ -230,8 +227,7 @@ release SEL
 wait 400
 expect brk 1
 expect plrow 17
-# (2 Dec 2026, FLEXOR: "sur le k4 de FX ... assigner un preset au pattern sur lequel je me trouve ... et ensuite le
-# modifier") the FX row's K4 LOAD on BP1: AMEN first (its kick 32 steps, 7 on), on to SHRED's AMEN CUT (64 steps), back
+# (2 Dec 2026) the FX row's K4 LOAD on BP1: AMEN first (its kick 32 steps, 7 on), on to SHRED's AMEN CUT (64 steps), back
 # to OWN: BP1 as it was
 expect ppat 0
 expect plk 32004

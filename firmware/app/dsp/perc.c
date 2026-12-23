@@ -1,18 +1,18 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* CHOPPAH's snare and hi-hat (perc.h). */
-#define BRK_ENGINE 1                     /* (LOAF BREAKER, 0.226: the maths inlined into the per-sample code) */
+#define BRK_ENGINE 1                     /* (UPSTREAM, 0.226: the maths inlined into the per-sample code) */
 #include "perc.h"
 #include "brk.h"
 #include "brk_math.h"
 #include "adpcm.h"
 #include "../lb_custom.h"
-#if LB_CUT_DRUMS                            /* (FLEXOR's CUSTOM: no drums; .ram_text is kept whole, so not there) */
+#if LB_CUT_DRUMS                            /* (UPSTREAM's CUSTOM: no drums; .ram_text is kept whole, so not there) */
 #define PERC_RAM
 #else
 #define PERC_RAM BRK_RAM
 #endif
 
-const char *const PERC_VOICE_NAME[PERC_VOICES] = {"SNARE", "HAT", "CLAP", ""};   /* (LOAF BREAKER, 0.209: the fourth,
+const char *const PERC_VOICE_NAME[PERC_VOICES] = {"SNARE", "HAT", "CLAP", ""};   /* (UPSTREAM, 0.209: the fourth,
                                           * the MELODY's, gone: kicks and drums only; its place kept, the saves' layout) */
 const char *const PERC_PRESET_NAME[PERC_VOICES][PERC_PRESETS] = {{"909", "TIGHT", "FAT", "GABBER"},
                                                                  {"909 CH", "808", "909 OH", "TRASH"},
@@ -42,9 +42,9 @@ BRK_COLD float perc_decay_ms(uint32_t voice, float d)
 
 typedef struct {                         /* a voice sounding */
     float env, env2, pe, ph[6], hp1, hp2, lp, last, declick;
-    float lenv, lg, bits;                /* (LOAF BREAKER: LIFT's level followed and its gain; BITS' sample held) */
+    float lenv, lg, bits;                /* (UPSTREAM: LIFT's level followed and its gain; BITS' sample held) */
     uint32_t ln;
-    adpcm_state_t sst;                   /* (LOAF BREAKER 0.9.45: its sample: the decoder, the next sample to decode, */
+    adpcm_state_t sst;                   /* (UPSTREAM 0.9.45: its sample: the decoder, the next sample to decode, */
     uint32_t spos;                       /* the two read between, how far between; playing) */
     float sa, sb, sf;
     uint8_t sact;
@@ -62,7 +62,7 @@ typedef struct {                         /* a voice sounding */
 #define LW_NEW 0xFFFFFFFFu
 typedef struct {                         /* a voice's settings, mapped for the block */
     float f, dec, dec2, lvl, hpk, lpk, body, noise, crack, g, make;
-    float depth, kpe, lift, room;        /* (LOAF BREAKER: the drop, its fall a sample, LIFT, the room's send) */
+    float depth, kpe, lift, room;        /* (UPSTREAM: the drop, its fall a sample, LIFT, the room's send) */
     uint32_t dirt, gate;                 /* (the saturation; the room's length in samples) */
     const uint8_t *sdat;                 /* (0.9.45: its sample, or 0: the synthesis; its length; its step a sample at */
     uint32_t slen;                       /* the pitch; its tone, a low-pass or a high-pass) */
@@ -81,7 +81,7 @@ typedef struct {                         /* a voice's settings, mapped for the b
                                           * shape, the first burst, the thump, the tail's tone) */
 } pc_t;
 static volatile uint32_t p_gen = 1u;    /* (each setter's change: the render works its settings out again, pc_c) */
-static const uint8_t *volatile p_sd[PERC_VOICES];   /* (LOAF BREAKER 0.9.45: each drum's sample, perc_set_sample) */
+static const uint8_t *volatile p_sd[PERC_VOICES];   /* (UPSTREAM 0.9.45: each drum's sample, perc_set_sample) */
 static volatile uint32_t p_sl[PERC_VOICES], p_sr[PERC_VOICES];
 BRK_COLD void perc_set_sample(uint32_t voice, const uint8_t *adpcm, uint32_t len, uint32_t rate)
 {
@@ -98,7 +98,7 @@ BRK_COLD float perc_sample_ms(float d)
     d = brk_clampf(d, 0.0f, 1.0f);
     return d >= 0.99f ? 0.0f : 30.0f + 1500.0f * d * d;
 }
-static volatile uint8_t p_x[PERC_VOICES][PX_N];   /* (LOAF BREAKER: the extras, perc_set_x) */
+static volatile uint8_t p_x[PERC_VOICES][PX_N];   /* (UPSTREAM: the extras, perc_set_x) */
 void perc_set_x(uint32_t voice, const uint8_t *x)
 {
     uint32_t j;
@@ -187,7 +187,7 @@ BRK_COLD static void pc_make(uint32_t voice, const perc_voice_t *s, float volume
     c->lvl = brk_clampf(s->level, 0.0f, 1.0f) * brk_clampf(volume, 0.0f, 1.0f);
     c->g = 1.0f + 15.0f * dr * dr;       /* the drive, made back up to a full-scale peak */
     c->make = (1.0f + c->g) / c->g;
-    {                                    /* LOAF BREAKER: the extras (all 0: as it always was) */
+    {                                    /* UPSTREAM: the extras (all 0: as it always was) */
         const volatile uint8_t *x = p_x[voice % PERC_VOICES];
         float t = (float)x[PX_DTIME];
         c->depth = x[PX_DROP] ? 0.7f + 0.043f * (float)x[PX_DROP] : 0.7f;
@@ -272,7 +272,7 @@ BRK_COLD static void pc_make(uint32_t voice, const perc_voice_t *s, float volume
                 c->gstep = 1.0f / ((1.0f + (float)l[SNL_GFADE] * 0.8f) * 0.001f * (float)BRK_SR);
             }
         }
-    } else if (voice == PV_CLAP) {       /* LOAF BREAKER: the bursts' band, their spacing, the tail */
+    } else if (voice == PV_CLAP) {       /* UPSTREAM: the bursts' band, their spacing, the tail */
         float hz = c->f * (float)BRK_SR;
         c->dec = decay_factor(ms);
         c->dec2 = decay_factor(14.0f);   /* a burst: gone in 14 ms */
@@ -394,7 +394,7 @@ BRK_INL void pv_hit(pv_t *v)
     v->q1 = 0u;
 }
 
-/* LOAF BREAKER (0.9.45): the voice's sample, decoded a sample at a time as the pitch asks, read between two; the fade,
+/* UPSTREAM (0.9.45): the voice's sample, decoded a sample at a time as the pitch asks, read between two; the fade,
  * the tone */
 BRK_INL float sample_tick(pv_t *v, const pc_t *c)
 {
@@ -439,7 +439,7 @@ BRK_INL float snare_tick(pv_t *v, const pc_t *c)
         if (v->ph[1] >= 1.0f)
             v->ph[1] -= 1.0f;
     }
-    v->pe *= c->kpe;                     /* (the body's drop: ~15 ms; LOAF BREAKER: PX_DTIME's) */
+    v->pe *= c->kpe;                     /* (the body's drop: ~15 ms; UPSTREAM: PX_DTIME's) */
     v->hp1 += (n - v->hp1) * c->hpk;     /* noise: a high-pass then a low-pass, a band */
     v->lp += ((n - v->hp1) - v->lp) * c->lpk;
     x = b * v->env * c->body + v->lp * v->env2 * (c->noise + c->crack * 2.0f * v->pe * v->pe);
@@ -750,7 +750,7 @@ BRK_INL float hat_tick(pv_t *v, const pc_t *c)
     return x;
 }
 
-/* LOAF BREAKER: the clap: three more bursts c->crack samples apart (ph[0] counting, ph[1] how many), then the tail */
+/* UPSTREAM: the clap: three more bursts c->crack samples apart (ph[0] counting, ph[1] how many), then the tail */
 BRK_INL float clap_tick(pv_t *v, const pc_t *c)
 {
     float n = noise(), x;
@@ -781,7 +781,7 @@ BRK_INL float synth_tick(uint32_t k, pv_t *v, const pc_t *c)   /* (the synthesis
         return c->lab ? clap_lab_tick(v, c) : clap_tick(v, c);
     return c->lab ? hat_lab_tick(v, c) : hat_tick(v, c);
 }
-/* LOAF BREAKER: a voice's sample out: its saturation (SOFT as ever, HARD, FOLD, BITS: 5 bits held 3 samples), LIFT
+/* UPSTREAM: a voice's sample out: its saturation (SOFT as ever, HARD, FOLD, BITS: 5 bits held 3 samples), LIFT
  * (quiet up, loud down: the gain worked out every 16th sample), its level */
 BRK_INL float voice_out(pv_t *v, const pc_t *c, float x)
 {
@@ -811,7 +811,7 @@ BRK_INL float voice_out(pv_t *v, const pc_t *c, float x)
     v->ln++;
     return y * c->lvl;
 }
-/* LOAF BREAKER: the drums' short room (Schroeder: four combs, two allpasses; 16-bit lines), gated: open for the longest
+/* UPSTREAM: the drums' short room (Schroeder: four combs, two allpasses; 16-bit lines), gated: open for the longest
  * hit's PX_ROOM length, then closed in ~6 ms */
 #define RM_C 4u
 static const uint16_t RM_CL[RM_C] = {557u, 617u, 691u, 751u}, RM_AL[2] = {225u, 76u};
@@ -851,7 +851,7 @@ BRK_COLD void perc_init(void)
     for (k = 0; k < PERC_VOICES; k++) {
         pv[k].env = pv[k].env2 = pv[k].pe = 0.0f;
         pv[k].last = pv[k].declick = 0.0f;
-        pv[k].ph[1] = 3.0f;              /* (LOAF BREAKER: the clap's bursts done: none until a hit) */
+        pv[k].ph[1] = 3.0f;              /* (UPSTREAM: the clap's bursts done: none until a hit) */
         pv[k].lg = 1.0f;                 /* (LIFT: untouched until it has followed something) */
         hits_seen[k] = p_hits[k];
     }
@@ -867,13 +867,12 @@ void perc_hit(uint32_t voice)
         p_hits[voice]++;
 }
 
-static const float *vs_sp;               /* LOAF BREAKER: the vinyl's speed (perc_speed), as the kick's */
+static const float *vs_sp;               /* UPSTREAM: the vinyl's speed (perc_speed), as the kick's */
 static float vs_ph, vs_a, vs_b, vs_last;
 static uint8_t vs_on;
 void perc_speed(const float *sp) { vs_sp = sp; }
 
-/* LOAF BREAKER (30 Nov 2026, FLEXOR: "avec le snare, le hh et le clap, j'atteins plus facilement le fx bypassed due to
- * overload"): a voice over the block (its hits where they come, the samples the vinyl moves on, tk), into out (its sample
+/* UPSTREAM (30 Nov 2026): a voice over the block (its hits where they come, the samples the vinyl moves on, tk), into out (its sample
  * and its declick added) and rs (its room send); the synthesis from RAM on the FM-1 (voice_run_ram: everything inlined,
  * out of the flash cache's way, as the FX chain), a sample voice from the flash (adpcm_at) */
 BRK_INL void voice_loop(uint32_t k, pv_t *v, const pc_t *c0, const pc_t *coh, float *out, float *rs, uint32_t n,
@@ -999,7 +998,7 @@ void perc_render(float *out, uint32_t n, const uint16_t *at, const uint8_t *who,
     }
     for (k = 0; k < PV_STAB; k++)
         if (mh >> k & 1u && c[k].room > 0.0f && c[k].gate > rm_open)
-            rm_open = c[k].gate;         /* (LOAF BREAKER: a MIDI hit opens the room) */
+            rm_open = c[k].gate;         /* (UPSTREAM: a MIDI hit opens the room) */
     if (vs_sp && !vs_on) {               /* the vinyl begins: from the drums as they are */
         vs_a = vs_b = vs_last;
         vs_ph = 0.0f;
@@ -1023,7 +1022,7 @@ void perc_render(float *out, uint32_t n, const uint16_t *at, const uint8_t *who,
         out[i] = 0.0f;
         rs[i] = 0.0f;
     }
-    for (k = 0; k < PV_STAB; k++) {      /* (LOAF BREAKER, 30 Nov 2026: a voice at a time over the block, not the
+    for (k = 0; k < PV_STAB; k++) {      /* (UPSTREAM, 30 Nov 2026: a voice at a time over the block, not the
                                           * three a sample at a time: the same sums in the same order) */
         pv_t *v = &pv[k];
         uint32_t own = 0u;
@@ -1044,7 +1043,7 @@ void perc_render(float *out, uint32_t n, const uint16_t *at, const uint8_t *who,
                 if ((who[j] >> k) & 1u) {
                     const pc_t *ck = k == PV_HAT && who[j] >> PV_STAB & 1u ? &c[PV_STAB] : &c[k];
                     if (ck->room > 0.0f && ck->gate > rm_open)
-                        rm_open = ck->gate;   /* (LOAF BREAKER: its room open for its length) */
+                        rm_open = ck->gate;   /* (UPSTREAM: its room open for its length) */
                 }
             j++;
         }
@@ -1119,7 +1118,7 @@ BRK_COLD void perc_wave(uint32_t voice, const perc_voice_t *s, int8_t *px, uint3
     }
 }
 
-/* LOAF BREAKER (0.231, FLEXOR: the KICK's RGB view for the drums too): one hit's lows, mids, highs and peak a column,
+/* UPSTREAM (0.231, UPSTREAM: the KICK's RGB view for the drums too): one hit's lows, mids, highs and peak a column,
  * each band followed (~15 ms down), as kick_rgb: the KICK menu's colours, rekordbox's or SERATO's */
 BRK_COLD void perc_rgb(uint32_t voice, const perc_voice_t *s, uint8_t (*col)[4], uint32_t n, uint32_t ms)
 {
@@ -1156,7 +1155,7 @@ BRK_COLD void perc_rgb(uint32_t voice, const perc_voice_t *s, uint8_t (*col)[4],
     }
 }
 
-/* LOAF BREAKER (0.9.83, FLEXOR: "optimiser tout ça à tout prix"): the drums' big picture a slice at a time, as the
+/* UPSTREAM (0.9.83): the drums' big picture a slice at a time, as the
  * kick's (kick.c kick_pic_*): perc_rgb's columns, or perc_shape's and perc_wave's in one pass */
 typedef struct {
     pc_t c;
@@ -1244,7 +1243,7 @@ BRK_COLD int perc_pic_step(uint32_t ticks)   /* 1: done (or nothing begun) */
 
 /* the built-in sounds: level, tune, decay, tone, snap (the hat's cut), drive */
 static const float PRESET[PERC_VOICES][PERC_PRESETS][6] = {
-    {{0.80f, 0.36f, 0.50f, 0.60f, 0.60f, 0.10f},    /* 909 (0.9.97, FLEXOR's 909 Lab, kit A: 185 Hz, brighter noise,
+    {{0.80f, 0.36f, 0.50f, 0.60f, 0.60f, 0.10f},    /* 909 (0.9.97, UPSTREAM's 909 Lab, kit A: 185 Hz, brighter noise,
                                                     * 220 ms; 0.45 0.40 0.50 0.55 before) */
      {0.75f, 0.65f, 0.20f, 0.70f, 0.70f, 0.20f},    /* TIGHT */
      {0.85f, 0.25f, 0.65f, 0.35f, 0.45f, 0.30f},    /* FAT */
@@ -1272,7 +1271,7 @@ BRK_COLD void perc_preset(perc_voice_t *v, uint32_t voice, uint32_t i)
     v->drive = p[5];
 }
 
-/* LOAF BREAKER (0.9.97, FLEXOR: "les drums une base de 909", kit A of his 909 Lab): a new FM-1's and RESET's drums,
+/* UPSTREAM (0.9.97, kit A of his 909 Lab): a new FM-1's and RESET's drums,
  * the preset each voice starts on: the 909s (the clap's is its second) */
 const uint8_t PERC_DEF[PERC_VOICES] = {0u, 0u, 1u, 0u};
 BRK_COLD void perc_defaults(perc_t *p)

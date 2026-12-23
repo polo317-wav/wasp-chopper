@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: MPL-2.0
-# The breaks' order (1 Dec 2026, FLEXOR: "un système d'ordre afin de pouvoir les ranger comme on le souhaite"), as the
+# The breaks' order (1 Dec 2026), as the
 # site's BREAKS page sets it, in the host simulator: ORDER written over SysEx (cmd 15, the break numbers), ALGORITHM
 # then going through the breaks in that order, kept by name through a reboot, refused while playing or when it isn't
 # every break once; ORDER read back (cmd 14: the order and every break's name); an empty one the FM-1's own order again.
@@ -63,7 +63,7 @@ expect brk 2
 sysex F0 7D 43 48 0E F7
 wait 100
 S
-app/build/host/loaf-breaker_host "$O/order.txt" app/build/scenarios > "$O/run.log" 2>&1 || { grep -E "FAIL|host:" "$O/run.log"; exit 1; }
+app/build/host/wasp-chopper_host "$O/order.txt" app/build/scenarios > "$O/run.log" 2>&1 || { grep -E "FAIL|host:" "$O/run.log"; exit 1; }
 python3 - "$O/out.syx" "$B" <<'P'
 import sys
 raw = open(sys.argv[1], "rb").read()

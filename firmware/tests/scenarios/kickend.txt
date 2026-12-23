@@ -1,6 +1,6 @@
-# LOAF BREAKER (0.9.70, FLEXOR: "couper une tail plus loin que 1000ms, cela ne suffit pas"): KICK › TAIL K4 END, 40 ..
+# UPSTREAM (0.9.70): KICK › TAIL K4 END, 40 ..
 # 1000 ms by 20 ms as before (49 detents), then on to 3 s by 50 ms (40 more): 89 its last.
-#   app/build/host/loaf-breaker_host tests/scenarios/kickend.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/kickend.txt app/build/scenarios
 wait 4200
 tap EDIT
 wait 300

@@ -1,9 +1,8 @@
-# LOAF BREAKER (17 Dec 2026, FLEXOR: "les kicks souvent sonnent avec des volumes différents ... il me faudrait un procédé
-# fiable pour avoir un volume similaire sur mes kicks"; "Go mesure et MATCH"): KICK › MORE › LEVEL, the kick as heard
+# UPSTREAM (17 Dec 2026; "Go mesure et MATCH"): KICK › MORE › LEVEL, the kick as heard
 # (its voice, its RUMBLE, its KICK EQ; one beat at the tempo, K-weighted as the breaks' -12 LUFS), K1 TARGET, K2 MATCH
 # (the kick's LEVEL TRIM set so it is heard on the TARGET), K3 MATCH ALL (five right, stopped: the twenty kicks), K4
 # TRIM; each kick its own TRIM, saved.
-#   app/build/host/loaf-breaker_host tests/scenarios/kickloud.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/kickloud.txt app/build/scenarios
 wait 4200
 tap EDIT
 wait 300

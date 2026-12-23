@@ -1,4 +1,4 @@
-# LOAF BREAKER (18 Dec 2026): KICK › MORE › LEVEL's measure a slice a frame, playing or not (the FM-1 cuts it at
+# UPSTREAM (18 Dec 2026): KICK › MORE › LEVEL's measure a slice a frame, playing or not (the FM-1 cuts it at
 # KV_BUDGET_MS; the host's plat_ms stands still in a frame, so lu_step N cuts it at N slices of 128 samples), MATCH
 # waiting for it (MEASURING ...), the same reading and the same TRIM as whole; its RUMBLE's line in memory idle
 # meanwhile (luon: 1 measuring, 2 lb_bu_buf, 4 / 8 the view not shown's, 16 MATCH asked, 32 the reading not this
@@ -7,7 +7,7 @@
 # while playing (lb_bu_buf its place) drops a measure there, a short line then in a view, a long one at the stop, the
 # group's patterns intact; never a picture's work and the measure in brk_pic_mem at once (luclash 0); a MATCH waiting
 # for its kick alone (another picked: dropped), the TRIM by hand winning over it.
-#   app/build/host/loaf-breaker_host tests/scenarios/levelslice.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/levelslice.txt app/build/scenarios
 lu_step 4
 wait 4200
 tap EDIT

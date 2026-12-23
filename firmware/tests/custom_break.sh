@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: MPL-2.0
-# The player's breaks (LOAF BREAKER 0.9.32, CHOPPAH 1.4's custom break, several, in two places) end to end in the host
+# The player's breaks (UPSTREAM 0.9.32, CHOPPAH 1.4's custom break, several, in two places) end to end in the host
 # simulator: two WAVs made into one bank as the BREAKS page makes it (tools/cu_frames.py, prep_breaks.py's way),
 # uploaded over SysEx into the first place, a third into the second; checked, breaks 11 to 13 (the one sent played; eight in the firmware, 0.9.93),
 # kept through a reboot, each place read back byte for byte, an update record's mark refused, deleted one place at a
@@ -190,7 +190,7 @@ open(p, "w").write(s)
 P2
 sed -i "1,/^sysex_out\$/s|^sysex_out\$|sysex_log $PWD/$O/out.syx\nsysex_out|" "$O/custom.txt"   # (the first one: the others only empty the script's frames)
 rm -f "$O/out.syx"
-app/build/host/loaf-breaker_host "$O/custom.txt" app/build/scenarios > "$O/run.log" 2>&1 || { grep -E "FAIL|host:" "$O/run.log"; exit 1; }
+app/build/host/wasp-chopper_host "$O/custom.txt" app/build/scenarios > "$O/run.log" 2>&1 || { grep -E "FAIL|host:" "$O/run.log"; exit 1; }
 grep -E "FAIL|host:" "$O/run.log" || true
 python3 - "$O/out.syx" "$O/bank.bin" "$O/bank1.bin" <<'P'
 import sys

@@ -1,7 +1,6 @@
-# LOAF BREAKER (2 Dec 2026, FLEXOR: "pour sel + octaves et rec + octaves tu peux les rajouter a gauche dans SEL black et
-# SEL rec"): ARP › SEL BLK, OCT- left of key 1 (K2), given KDR (K3): SEL + OCT- switches the drums off and back, the
+# UPSTREAM (2 Dec 2026): ARP › SEL BLK, OCT- left of key 1 (K2), given KDR (K3): SEL + OCT- switches the drums off and back, the
 # break's pitch untouched; OCT- alone the pitch as ever. REC BLK alike with REC MODE BLACK KEYS (REC + OCT+).
-#   app/build/host/loaf-breaker_host tests/scenarios/octkeys.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/octkeys.txt app/build/scenarios
 wait 4200
 tap ARP
 wait 300
@@ -61,7 +60,7 @@ wait 200
 turn SELECT 1 10
 wait 300
 expect opage 7
-# (5 Dec 2026, FLEXOR: "que les octaves fonctionnent de la même façon sur sel black et rec"): on SEL BLK / REC BLK,
+# (5 Dec 2026): on SEL BLK / REC BLK,
 # OCT- / OCT+ pressed pick themselves, as a black key does; the pitch untouched
 tap OCT-
 wait 200
@@ -88,7 +87,7 @@ expect dmute 2
 expect bpitch 0
 tap PLAY
 wait 300
-# (5 Dec 2026, FLEXOR: "les raccourcis que j'ai enregistrés sur Select, Rec et Octave+ ... ne sont plus à jour" after a
+# (5 Dec 2026 after a
 # restart: selk_clear at power-on cleared set2's OCT functions, read just before) SAVE, a restart: both kept
 tap PLAY
 wait 300

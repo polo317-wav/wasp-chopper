@@ -1,7 +1,7 @@
-# LOAF BREAKER (28 Nov 2026, 0.9.99, FLEXOR: "ok pour 1": the RAM freed by the reverb): playing, a changed group left
+# UPSTREAM (28 Nov 2026, 0.9.99: the RAM freed by the reverb): playing, a changed group left
 # for another is parked in RAM (no write, the sound plays on), written once PLAY stops; with one parked already and the
 # group in RAM changed too, a third group is refused (SAVE OR STOP, the parked one named). Eight motions too: M5 picked.
-#   app/build/host/loaf-breaker_host tests/scenarios/grppark.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/grppark.txt app/build/scenarios
 wait 4200
 tap SEQ
 wait 300

@@ -211,7 +211,7 @@ def k_weight(x, rate):
 
 
 def loudness_db(x, rate):
-    """the break's level as it is heard (LOAF BREAKER 0.9.42, FLEXOR: "tout mieux égaliser"; the RMS before): K-weighted
+    """the break's level as it is heard (UPSTREAM 0.9.42; the RMS before): K-weighted
     (k_weight), 400 ms blocks every 100 ms, those under -70 and then 10 dB under the mean left out (BS.1770's gates),
     in LUFS"""
     y, n, hop = k_weight(x, rate), max(1, int(rate * 0.4)), max(1, int(rate * 0.1))
@@ -268,7 +268,7 @@ def level(x, rate, target_db, ceiling=0.98):
 
 def name_opts(field):
     """a catalogue line's NAME and its options after it, in any order: @X its own loudness, NNNNNHz its own sample
-    rate (LOAF BREAKER 0.9.37, FLEXOR: THINK at 16 kHz for room): "THINK 114 16000Hz" -> ("THINK 114", None, 16000)"""
+    rate (UPSTREAM 0.9.37 -> ("THINK 114", None, 16000)"""
     name, loud, hz = field.strip(), None, None
     while True:
         m = re.match(r"^(.*?)\s+(@[+-]?\d+(?:\.\d+)?|\d{4,5}Hz)$", name)
@@ -287,12 +287,12 @@ def name_loud(field):
     return name, loud
 
 
-FOLDER_LOUD = {"flexor": -12.0}         # (LOAF BREAKER, 14 Nov 2026, FLEXOR: his breaks, from his DJ library, all
+FOLDER_LOUD = {"records": -12.0}         # (UPSTREAM, 14 Nov 2026, UPSTREAM: his breaks, from his DJ library, all
                                          # mastered alike: every one at -12 LUFS unless its line says @X)
 
 
 def line_loud(file, loud):
-    """a catalogue line's level: its own @X, or its folder's (flexor/: -12), or None (the default, -12 since 0.9.70)"""
+    """a catalogue line's level: its own @X, or its folder's (records/: -12), or None (the default, -12 since 0.9.70)"""
     return loud if loud is not None else FOLDER_LOUD.get(file.split("/")[0])
 
 
@@ -305,7 +305,7 @@ def read_list(path, every=False):
         f = line.split(None, 5)
         if len(f) < 6 or f[0] not in ("*", "-", "*=", "-="):
             raise SystemExit(f"{path}:{n}: expected IN FILE BPM BARS OF NAME, IN * or - (*= or -=: slices on an even grid)")
-        if f[0].startswith("*") or every:   # (--all, LOAF BREAKER's VST: the library's lines too)
+        if f[0].startswith("*") or every:   # (--all, UPSTREAM's VST: the library's lines too)
             name, loud, hz = name_opts(f[5])
             loud = line_loud(f[1], loud)
             specs.append((f"{Path(path).parent / f[1]}:{f[2]}:{f[3]}:{name}" + (":grid" if f[0].endswith("=") else "") +
@@ -315,9 +315,8 @@ def read_list(path, every=False):
     return specs
 
 
-# (LOAF BREAKER, 24 Nov 2026, FLEXOR: "les breaks mis à jour par profikid dans CHOPPAH doivent être à jour sur LOAF
-# BREAKER"): CHOPPAH 1.5.3's bars picked from a live recording (BARS "3+4"), cut at the drummer's own tempo; its slices
-# stay on an even grid here (FLEXOR: "tous les breaks ... ON GRID et pas ON HIT"), not on the hits as CHOPPAH's
+# (UPSTREAM, 24 Nov 2026): CHOPPAH 1.5.3's bars picked from a live recording (BARS "3+4"), cut at the drummer's own tempo; its slices
+# stay on an even grid here, not on the hits as CHOPPAH's
 def downbeat(x, rate, at, win):
     """where the drummer played the bar line near sample at: the strongest attack within win samples of it, 3 ms
     before it so the attack is whole; at itself when nothing there stands out (a bar that starts without a hit)"""
@@ -381,7 +380,7 @@ def prepare(spec, args, shown=None):
     pick = [int(b) for b in parts[2].split("+")] if len(parts) > 2 and "+" in parts[2] else None
     bars = len(pick) if pick else int(parts[2]) if len(parts) > 2 and parts[2] else args.bars
     given = parts[3] if len(parts) > 3 else None
-    extra = parts[4:]                        # (LOAF BREAKER 0.9.34: "grid", a break marked *= or -= in the catalogue: an even
+    extra = parts[4:]                        # (UPSTREAM 0.9.34: "grid", a break marked *= or -= in the catalogue: an even
     transients = args.transients and "grid" not in extra   # grid, the BREAKS page's EVEN GRID; 0.9.35 "loud=X": its own
     loud = next((float(e[5:]) for e in extra if e.startswith("loud=")), args.loudness)   # loudness, NAME @X there; @0 its
                                              # file's own level, the peaks to full scale; 0.9.37 "hz=N": its own rate)
@@ -414,7 +413,7 @@ def prepare(spec, args, shown=None):
                          f"holds {max_len} (fewer bars)")
     nslices = min(BANK_SLICES, args.break_slices or args.slices * bars)
     pts = slice_points(x, out_rate, nslices, transients)
-    if getattr(args, "pcm16", False):  # (LOAF BREAKER's VST: 16-bit PCM, as recorded; the slot's rsv bit 0 says so)
+    if getattr(args, "pcm16", False):  # (UPSTREAM's VST: 16-bit PCM, as recorded; the slot's rsv bit 0 says so)
         data = struct.pack(f"<{len(x)}h", *(max(-32768, min(32767, int(round(v * 32767.0)))) for v in x))
     else:
         data = adpcm_encode(x)
@@ -582,14 +581,14 @@ def main():
     ap.add_argument("--rate", type=int, default=22050, help="sample rate in the bank (default 22050, PRD Q4)")
     ap.add_argument("--transients", action="store_true", help="move markers to the nearest hit")
     ap.add_argument("--loudness", type=float, default=-12.0,
-                    help="every break to this level, LUFS (as heard: K-weighted, gated), its peaks limited (default -12 since 0.9.70, FLEXOR: every break at the same level; -16 before; "
+                    help="every break to this level, LUFS (as heard: K-weighted, gated), its peaks limited (default -12 since 0.9.70, UPSTREAM: every break at the same level; -16 before; "
                          "0: peaks to full scale instead)")
     ap.add_argument("--name-prefix", default="", help="put before each name")
     ap.add_argument("-o", "--out", type=Path, default=Path("build/bank.bin"))
     ap.add_argument("--dry-run", action="store_true", help="report what fits, write nothing")
     ap.add_argument("--header", type=Path, help="also write the bank as a C header (CH_BANK[]) for the firmware")
     ap.add_argument("--verify", action="store_true", help="decode again and report the ADPCM's SNR")
-    ap.add_argument("--all", action="store_true", help="--list: every line, * and - (LOAF BREAKER's VST: the whole library)")
+    ap.add_argument("--all", action="store_true", help="--list: every line, * and - (UPSTREAM's VST: the whole library)")
     ap.add_argument("--pcm16", action="store_true", help="16-bit PCM instead of IMA ADPCM (the VST's bank: no FM-1 reads it)")
     ap.add_argument("--slots", type=int, default=0, help="at most this many breaks (default the FM-1's 16)")
     ap.add_argument("--capacity", type=int, default=0, help="bytes the bank may take (default the FM-1's)")
@@ -601,7 +600,7 @@ def main():
     if len(specs) > (args.slots or BANK_SLOTS):
         raise SystemExit(f"{len(specs)} breaks: at most {args.slots or BANK_SLOTS}")
     slots = [prepare(s, args, shown) for s, shown in specs]
-    if args.list:                        # (LOAF BREAKER 0.9.43, FLEXOR: the bank always slowest to fastest, whatever the
+    if args.list:                        # (UPSTREAM 0.9.43, UPSTREAM: the bank always slowest to fastest, whatever the
         slots.sort(key=lambda s: s["bpm"])   # catalogue's order (the same BPM: its order kept): a new FM-1 starts on the
                                          # slowest, the bank's first)
     capacity = args.capacity or (IMAGE_CAPACITY if args.header else BANK_CAPACITY)

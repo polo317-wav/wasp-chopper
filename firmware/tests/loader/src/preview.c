@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* LOAF BREAKER: the update loader's screen (app/loader/ldr_screen.c) drawn on a computer, through a stand-in panel
+/* UPSTREAM: the update loader's screen (app/loader/ldr_screen.c) drawn on a computer, through a stand-in panel
  * (tests/loader/boards/fm1/fm1_lcd_hw.h): waiting, at 0, half, the cable lost, all written, done: ldr_*.ppm here.
  *   cc -std=c99 -I tests/loader/src tests/loader/src/preview.c -o ldr_preview && ./ldr_preview */
 #include <stdio.h>

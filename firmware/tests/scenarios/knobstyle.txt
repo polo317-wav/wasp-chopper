@@ -1,8 +1,8 @@
-# LOAF BREAKER: KNOBS' STYLE (EDIT five times: KNOBS; ALGORITHM twice back: STYLE). PRESETS right once: EARLY NEXT GEN, SEL +
+# UPSTREAM: KNOBS' STYLE (EDIT five times: KNOBS; ALGORITHM twice back: STYLE). PRESETS right once: EARLY NEXT GEN, SEL +
 # K1 PITCH DROP, K2 RUMBLE, K3 PUNCH, K4 DRUM FLT. SEL + K1 deepens the pitch drop. K1 there: K1's own function alone
 # (PITCH DROP to RUMBLE: CUSTOM). KICK 5 (KNOBS, PRESETS) has its own knobs (TERROR's); KICK 4 again: its own back (the
 # fifth bit with it). PRESETS on STYLE once more: HARDCORE.
-#   app/build/host/loaf-breaker_host tests/scenarios/knobstyle.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/knobstyle.txt app/build/scenarios
 wait 4200
 tap EDIT
 wait 300

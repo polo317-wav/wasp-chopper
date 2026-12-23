@@ -1,7 +1,7 @@
-# LOAF BREAKER (14 Dec 2026, FLEXOR: "il peut y en avoir qu'un seul latché à la fois"): X2, X4 and TRI latched, one on
+# UPSTREAM (14 Dec 2026): X2, X4 and TRI latched, one on
 # at a time: latching one on turns off the other latched ones (their LATCH kept); one held without LATCH leaves the
-# latched one on. FLEXOR LAYOUT (the simulator's start): key 6 TRI, 7 X4, 8 X2.
-#   app/build/host/loaf-breaker_host tests/scenarios/x2solo.txt app/build/scenarios
+# latched one on. UPSTREAM LAYOUT (the simulator's start): key 6 TRI, 7 X4, 8 X2.
+#   app/build/host/wasp-chopper_host tests/scenarios/x2solo.txt app/build/scenarios
 wait 4200
 tapkey b7
 wait 100

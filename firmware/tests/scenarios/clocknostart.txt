@@ -1,8 +1,8 @@
-# LOAF BREAKER (2 Dec 2026, issue #6: "in 1 minute of playing it goes off beat"): a MIDI clock with no Start (the FM-1's
+# UPSTREAM (2 Dec 2026, issue #6: "in 1 minute of playing it goes off beat"): a MIDI clock with no Start (the FM-1's
 # own PLAY while it runs, or an app that sends none). Before, the loop took the clock's tempo but never its beats and
 # drifted; now PLAY waits for the next tick and holds the loop to the ticks, as a Start; and FOLLOW turned on while it
 # plays takes the ticks from where the loop is. The clock at 172 BPM, its ticks a millisecond and a half off at random.
-#   app/build/host/loaf-breaker_host tests/scenarios/clocknostart.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/clocknostart.txt app/build/scenarios
 wait 4200
 tap HOME
 wait 300

@@ -1,6 +1,6 @@
-# LOAF BREAKER (0.9.45, FLEXOR's Kick Lab 2, chosen by ear): ATTACK's TOK (a short pitched attack: LEVEL, TYPE, PITCH,
+# UPSTREAM (0.9.45, UPSTREAM's Kick Lab 2, chosen by ear): ATTACK's TOK (a short pitched attack: LEVEL, TYPE, PITCH,
 # LENGTH) and TAIL's GATE (the kick chopped in time: DIVISION, LENGTH, FADE IN), each kick its own, kept by SAVE.
-#   app/build/host/loaf-breaker_host tests/scenarios/kicklab2.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/kicklab2.txt app/build/scenarios
 wait 4200
 expect tok 0
 expect gate 0

@@ -1,8 +1,8 @@
-# LOAF BREAKER (15 Dec 2026): a slice's effect type is a saved byte (set.slx[k].type) that no page writes past
+# UPSTREAM (15 Dec 2026): a slice's effect type is a saved byte (set.slx[k].type) that no page writes past
 # BRK_SLX - 1; HOME's SLICES view read SLX_TAG[type] with it unchecked (8 names): a save holding another byte
 # (another firmware's settings under the same magic, a damaged one) read past the table and crashed the FM-1 at the
 # view's first drawing (the host: SEGV). Shown as none now, as the engine (brk.c) and the keys' pages read it.
-#   app/build/host/loaf-breaker_host tests/scenarios/badslx.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/badslx.txt app/build/scenarios
 wait 4200
 bad_slx 255
 reboot

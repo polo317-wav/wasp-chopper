@@ -1,7 +1,7 @@
-# LOAF BREAKER (16 Dec 2026, a sweep): a BRK SEQ pattern picked for the drop (dropppat's), the drop back into the
+# UPSTREAM (16 Dec 2026, a sweep): a BRK SEQ pattern picked for the drop (dropppat's), the drop back into the
 # same pattern (DROP's AFTER: SAME): the next pattern asked (P2) must bring its own BRK SEQ pattern (BP3), not the
 # drop's pick written over it (main.c pbp_drop was left set when the drop brought no other pattern).
-#   app/build/host/loaf-breaker_host tests/scenarios/pbpdrop.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/pbpdrop.txt app/build/scenarios
 wait 4200
 tap HOME
 wait 150

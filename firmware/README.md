@@ -1,12 +1,17 @@
 # firmware/: die Firmware
 
-Der Quellcode von WASP CHOPPER, auf Basis von LOAF BREAKER 0.9.137
-([README von LOAF BREAKER](README-LOAF-BREAKER.md)).
+Der Quellcode von WASP CHOPPER.
 
-- **Anleitung (Deutsch):** [ANLEITUNG.md](ANLEITUNG.md)
-- **Neu gegenüber LOAF BREAKER:** `app/dsp/vox.c` (die VOICE-Engine), `app/ui/screen.c` und `app/ui/main.c` (VOICE-Seite,
-  Bootlogo), `app/dsp/brk_fx.*` und `app/ui/fx.c` (HOT DRIVE, LOUD DIST), `app/ui/common.c` (WASP-Skin),
-  `app/splash_data.h` und `app/start_data.h` (aus `tools/make_wasp_logo.py`)
+- **Anleitung (Deutsch):** [ANLEITUNG.md](ANLEITUNG.md), alles zu VOICE, VOICE FX und den Verzerrern
+- **Handbuch (Englisch):** [MANUAL.md](MANUAL.md), alle übrigen Seiten, Regler und Tastenkürzel
 - **Bauen:** `scripts/bootstrap.sh`, dann `./build.sh` (siehe die README im Hauptordner)
 
-`CLAUDE.md` und `docs/` sind die Notizen und Dokumente von LOAF BREAKER und bleiben zum Nachschlagen erhalten.
+| Ordner | Inhalt |
+|---|---|
+| `app/` | der Code: `app/dsp/` die Klangerzeugung (`vox.c` die Stimme), `app/ui/` die Seiten |
+| `art/` | das Graffiti; daraus machen `tools/make_wasp_logo.py` und `tools/make_wasp_icons.py` die Bilder der Firmware |
+| `breaks/` | die Breaks |
+| `base/` | fm1-base und felucca-bsp, die Plattform |
+| `tests/` | die Engine-Tests und die Szenarien für den Simulator |
+
+Woher der Code kommt, steht in [NOTICE.md](NOTICE.md).

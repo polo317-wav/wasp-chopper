@@ -1,13 +1,12 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* CHOPPAH: the OVERLAY page (ARP, PRD B-52; LOAF BREAKER: gone 0.1xx-0.243 for FILL, back in 0.244, FLEXOR: "the screen
- * from before with all the FX"). Each white key an effect over everything that plays (dsp/ovl.c), on while held, any
+/* CHOPPAH: the OVERLAY page (ARP, PRD B-52; UPSTREAM: gone 0.1xx-0.243 for FILL, back in 0.244). Each white key an effect over everything that plays (dsp/ovl.c), on while held, any
  * together; with LATCH a press switches its effect on and off (and latched ones stay on on the other pages). K1 the
  * amount of the effect touched last, K2 the rate of the ones on the beat, K3 the sweeps' length, K4 LATCH. The ARP
  * black key shares the effect touched last (0.9.27, ovl_last), and the white keys of the effects on are lit (seq.c
  * keys_lit). (Part of app.c's unity: included there in order.) */
 
 static uint32_t ovl_held, ovl_latched;   /* bit OV_*: held down on this page; switched on (LATCH) */
-#define ovl_last (set.ovl_pad & 15u)     /* the effect touched last: K1 its amount (0.9.27, FLEXOR: the ARP key's own, one
+#define ovl_last (set.ovl_pad & 15u)     /* the effect touched last: K1 its amount (0.9.27, UPSTREAM: the ARP key's own, one
                                           * effect for both: touched on the page, the key plays it; turned on the key's K1,
                                           * the page tunes it) */
 
@@ -23,11 +22,10 @@ static void ovl_push(void)
 {
     uint32_t on = ovl_held | ovl_latched | ovl_pad_bits();
     ovl_set(on, set.ovl_amt, set.ovl_rate, set.ovl_sweep);
-    kick_ovl = (uint8_t)(LB_NOKICK ? 0u : on >> OV_KX2 & 7u);   /* (0.9.55, FLEXOR: KICK X2, X4, TRI: the render's, as
-                                          * the black keys; LOAF BREAKER BREAK none) */
+    kick_ovl = (uint8_t)(LB_NOKICK ? 0u : on >> OV_KX2 & 7u);   /* (0.9.55, UPSTREAM: KICK X2, X4, TRI: the render's, as
+                                          * the black keys; BREAK none) */
 }
-static int ovl_ok(uint32_t e)            /* (an ARP effect the edition has: LOAF BREAKER BREAK v2, 19 Dec 2026, FLEXOR: "enlève
-                                          * ... les fonctions ARP qui servent pour les kicks x2, x4, triplets": none of the
+static int ovl_ok(uint32_t e)            /* (an ARP effect the edition has: BREAK v2, 19 Dec 2026: none of the
                                           * KICK ones) */
 {
     return !LB_NOKICK || (e & 15u) < OV_KX2;
@@ -46,14 +44,14 @@ static uint32_t ovl_next(uint32_t e, int32_t d)   /* (the next effect it has, ro
 #else
 #define ovl_next(e, d) (((e) + ((d) > 0 ? 1u : 15u)) & 15u)   /* (every edition but BREAK: as it always was) */
 #endif
-static void ovl_pad_key(uint32_t j, int down)   /* GLOUPI BREAKS: the ARP black key j (0..10) down or up */
+static void ovl_pad_key(uint32_t j, int down)   /* UPSTREAM: the ARP black key j (0..10) down or up */
 {
     uint16_t b = (uint16_t)(1u << (j % 11u));
     if (down) {                          /* (0.9.45: the key touched last: its knobs; the OVERLAY page's K1 its effect) */
         arp_foc = (uint8_t)(j % 11u);
         set.ovl_pad = (uint8_t)((set.ovl_pad & ~15u) | arpk_fx(j));
     }
-    if (arpk_latch(j)) {                 /* LOAF BREAKER: K4 LATCH on: each press turns it on, or off */
+    if (arpk_latch(j)) {                 /* UPSTREAM: K4 LATCH on: each press turns it on, or off */
         if (down)
             arp_lat ^= b;
         arp_held &= (uint16_t)~b;
@@ -75,7 +73,7 @@ static void ovl_keys(uint32_t keys, uint32_t kdn)   /* every input: the white ke
                 arpk_set_fx(arpk_focus(), i);   /* (0.9.45: the ARP key touched last plays it) */
                 set.ovl_pad = (uint8_t)((set.ovl_pad & ~15u) | i);
                 set_dirty = 1u;
-                tut_ovl++;               /* (LOAF BREAKER: the TUTORIAL's count) */
+                tut_ovl++;               /* (UPSTREAM: the TUTORIAL's count) */
                 if (set.ovl_latch && i != OV_RISE)   /* (0.9.95: RISE never latches) */
                     ovl_latched ^= 1u << i;
                 app_say(OVL_NAME[i], set.ovl_latch && i != OV_RISE ? (ovl_latched >> i & 1u ? "ON" : "OFF") : "");
@@ -89,11 +87,11 @@ static void ovl_keys(uint32_t keys, uint32_t kdn)   /* every input: the white ke
     ovl_held = held;
     ovl_push();
 }
-/* ------------------------------------------------ BLACK KEYS (LOAF BREAKER) --- */
-/* LOAF BREAKER (11 Nov 2026, FLEXOR): ARP's second tab, EXPERT's: the black keys' layout. K1 the PRESET (CHOPPAH,
- * FLEXOR LAYOUT, CUSTOM), K2 the KEY (or a black key pressed: it picks itself, nothing played), K3 its EFFECT (any of
- * CHOPPAH's and FLEXOR LAYOUT's, BKF_*; on a preset, K3 makes a CUSTOM of it first). (MORE, a third: gone for
- * now, 0.259, FLEXOR) */
+/* ------------------------------------------------ BLACK KEYS (UPSTREAM) --- */
+/* UPSTREAM (11 Nov 2026, UPSTREAM): ARP's second tab, EXPERT's: the black keys' layout. K1 the PRESET (CHOPPAH,
+ * UPSTREAM LAYOUT, CUSTOM), K2 the KEY (or a black key pressed: it picks itself, nothing played), K3 its EFFECT (any of
+ * CHOPPAH's and UPSTREAM LAYOUT's, BKF_*; on a preset, K3 makes a CUSTOM of it first). (MORE, a third: gone for
+ * now, 0.259, UPSTREAM) */
 static void bk_release_all(void)         /* (the layout changes: whatever a key had on lets go) */
 {
     uint32_t i;
@@ -124,7 +122,7 @@ static void bk_key_name(uint32_t j, char *t)   /* ("KEY 3"; 2 Dec 2026: 11 OCT-,
     text_cat(t, "KEY ");
     int_text((int32_t)j % 11 + 1, t + 4);
 }
-/* (2 Dec 2026, FLEXOR) SEL BLK and REC BLK: OCT- and OCT+ left of key 1, K2's order OCT- OCT+ 1 .. 11 (ui.bk_sel 11, 12,
+/* (2 Dec 2026, UPSTREAM) SEL BLK and REC BLK: OCT- and OCT+ left of key 1, K2's order OCT- OCT+ 1 .. 11 (ui.bk_sel 11, 12,
  * then 0 .. 10); BLACK KEYS: the eleven */
 #define BK_SL_PAGE (ui.opage == 2u || ui.opage == 7u)
 static uint32_t bk_slpos(uint32_t s) { return s >= 11u ? s - 11u : s + 2u; }
@@ -134,14 +132,14 @@ static void bk_sel_fix(void)             /* (a key 11 / 12 picked on SEL BLK, th
     if (ui.bk_sel >= (BK_SL_PAGE ? 13u : nbk()))
         ui.bk_sel = 0u;
 }
-#define FLAY_TAG 0x5Cu                    /* (kx2.rsv[52]: FLEXOR LAYOUT's own set, 0.9.78; 0x5B: 0.9.58's, key 5 RISE) */
-static void flexor_lay_fix(int force)    /* (0.9.58, FLEXOR; 0.9.78, FLEXOR's new FLEXOR LAYOUT: its ARP keys' effects, its
+#define FLAY_TAG 0x5Cu                    /* (kx2.rsv[52]: UPSTREAM LAYOUT's own set, 0.9.78; 0x5B: 0.9.58's, key 5 RISE) */
+static void wasp_lay_fix(int force)    /* (0.9.58, UPSTREAM; 0.9.78, UPSTREAM's new UPSTREAM LAYOUT: its ARP keys' effects, its
                                           * SEL layer and its REC key, set once on an FM-1 on it and each time the preset
                                           * is picked; changed after, they stay as changed) */
 {
-    if (bk_preset() != BKP_FLEXOR)
+    if (bk_preset() != BKP_WASP)
         return;
-    if (force || !rl_ok()) {             /* (0.9.93, FLEXOR: the preset picked, REC MODE BLACK KEYS: its REC layer at once;
+    if (force || !rl_ok()) {             /* (0.9.93, UPSTREAM: the preset picked, REC MODE BLACK KEYS: its REC layer at once;
                                           * an FM-1 on it whose REC MODE was never set, once) */
         (void)rl_at(0u);
         kx2.rsv[RL_RSV] |= 1u;
@@ -149,7 +147,7 @@ static void flexor_lay_fix(int force)    /* (0.9.58, FLEXOR; 0.9.78, FLEXOR's ne
     }
     if (!force && kx2.rsv[52] == FLAY_TAG)
         return;
-#if LB_NOBRK                             /* (LOAF KICKER: key 11's ARP the BOOM) */
+#if LB_NOBRK                             /* (KICKER: key 11's ARP the BOOM) */
     arpk_set_fx(10u, OV_BOOM);
 #else
     arpk_set_fx(4u, OV_RISE);            /* (key 5 RISE, key 9 CHOP; its SEL layer and REC: app.c FLX_SEL, read as is) */
@@ -158,7 +156,7 @@ static void flexor_lay_fix(int force)    /* (0.9.58, FLEXOR; 0.9.78, FLEXOR's ne
     kx2.rsv[52] = FLAY_TAG;
     set_dirty = 1u;
 }
-static void bk_custom_of(void)           /* a preset edited: CUSTOM, its copy (0.9.78: FLEXOR LAYOUT's SEL layer and REC
+static void bk_custom_of(void)           /* a preset edited: CUSTOM, its copy (0.9.78: UPSTREAM LAYOUT's SEL layer and REC
                                           * key too) */
 {
     uint32_t j, p = bk_preset();
@@ -166,40 +164,39 @@ static void bk_custom_of(void)           /* a preset edited: CUSTOM, its copy (0
         return;
     for (j = 0; j < 11u; j++)
         set.bkeys.bk[2u + j] = BK_LAY[p][j];
-    if (p == BKP_FLEXOR) {
+    if (p == BKP_WASP) {
         memcpy(kx2.selk, FLX_SEL, sizeof kx2.selk);
         for (j = 0; j < 11u; j++)        /* (0.9.93: its REC layer too) */
             *rl_at(j) = FLX_RL[j];
     }
     set.bkeys.bk[1] = BKP_CUSTOM;
 }
-/* (4 Dec 2026, FLEXOR: "refaire les pages de sélection pour les touches noires ... une vue globale ... un petit peu
- * comme une liste déroulante, mais ... garder les touches noires en visuel"): every function at once, by family, five
+/* (4 Dec 2026): every function at once, by family, five
  * rows of ten: BREAK (the slices' effects), LIVE (the pages switched), KICK, SCULPT (the kick's distortions and layers),
  * DRUMS; K3 walks them in this order (SCH passed over: BSQ is it), SEL BLK and REC BLK's ITS OWN after LIVE */
 #define BKG_OWN 0xFEu
 #define BKG_NONE 0xFFu
 static const uint8_t BK_GRID[5][10] = {
-#if LB_NOBRK                             /* (LOAF KICKER: no slice to throw) */
+#if LB_NOBRK                             /* (KICKER: no slice to throw) */
     {BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE},
 #else
     {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 9u},
 #endif
-#if LB_NOBRK                             /* (LOAF KICKER: the break's functions out, ARP and MOTION kept) */
+#if LB_NOBRK                             /* (KICKER: the break's functions out, ARP and MOTION kept) */
     {BKG_NONE, BKG_NONE, BKG_NONE, BKF_ARP, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKF_MOT, BKG_OWN},
 #else
     {10u, BKF_KBR, BKF_BTM, BKF_ARP, BKF_CHS, BKF_SPL, BKF_BRC, BKF_PLY, LB_CUT_MOTION ? BKG_NONE : BKF_MOT, BKG_OWN},   /* (CUSTOM: no MOTION) */
 #endif
-#if LB_NOKICK                            /* (LOAF BREAKER BREAK v2, 19 Dec 2026, FLEXOR: "enlève tout ce qui sert au kick":
+#if LB_NOKICK                            /* (BREAK v2, 19 Dec 2026:
                                           * no KICK row, no SCULPT) */
     {BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE},
     {BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE},
 #else
     {BKF_KIL, BKF_X2, BKF_X4, BKF_TRI, BKF_DST, BKF_DRV, BKF_SUB, BKF_SDR, BKF_XSB, BKF_PEQ},
     {BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKG_NONE, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK},   /* (MBD's place empty:
-                                          * MB DRIVE out on 9 Dec 2026, FLEXOR: "enlève le mb drive") */
+                                          * MB DRIVE out on 9 Dec 2026) */
 #endif
-#if LB_NOKICK                             /* (LOAF BREAKER BREAK v2: the drums back, no KCK) */
+#if LB_NOKICK                             /* (BREAK v2: the drums back, no KCK) */
     {BKG_NONE, BKF_SNR, BKF_HAT, BKF_CLP, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BMX, BKF_NTE}};
 #elif LB_CUT_DRUMS                          /* (CUSTOM: no snare, hat or clap: their keys out) */
     {BKF_KCK, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKF_BMX, BKF_NTE}};
@@ -277,7 +274,7 @@ static void bk_value(int i, char *t)
         return;
     }
     if (i == 0)
-        text_cat(t, bk_preset() == BKP_FLEXOR ? "FLEXOR" : BKP_NAME[bk_preset()]);   /* (the foot's room) */
+        text_cat(t, bk_preset() == BKP_WASP ? "WASP" : BKP_NAME[bk_preset()]);   /* (the foot's room) */
     else if (i == 1)
         int_text((int32_t)ui.bk_sel % 11 + 1, t);
     else if (i == 2)
@@ -290,7 +287,7 @@ static void bk_turn(int i, int32_t d)
     int dir = d > 0 ? 1 : -1;
     if (NOVICE)
         return;
-    if (ui.opage == 2u && i == 3) {      /* (0.9.93, FLEXOR: SEL BLK's K4 REC MODE: CLASSIC, REC as ever; BLACK KEYS, REC
+    if (ui.opage == 2u && i == 3) {      /* (0.9.93, UPSTREAM: SEL BLK's K4 REC MODE: CLASSIC, REC as ever; BLACK KEYS, REC
                                           * as SEL, its tabs REC BLK and REC ASN in ARP) */
         (void)rl_at(0u);
         kx2.rsv[RL_RSV] = (uint8_t)(RL_TAG | (d > 0 ? 1u : 0u));
@@ -310,7 +307,7 @@ static void bk_turn(int i, int32_t d)
         if (ui.bk_sel >= 11u)            /* (2 Dec 2026: REC + OCT- / OCT+, the player's own on every layout) */
             v = &set2.oct[2u + ui.bk_sel - 11u];
         else {
-            if (bk_preset() == BKP_FLEXOR)   /* (FLEXOR LAYOUT's REC layer the preset's: edited, a CUSTOM of it
+            if (bk_preset() == BKP_WASP)   /* (UPSTREAM LAYOUT's REC layer the preset's: edited, a CUSTOM of it
                                           * first) */
                 bk_custom_of();
             v = rl_at(ui.bk_sel % 11u);
@@ -322,14 +319,14 @@ static void bk_turn(int i, int32_t d)
         ui.redraw |= RG_BLOCKS | RG_FOOT;
         return;
     }
-    if (ui.opage == 2u && i != 1) {      /* (0.9.49, FLEXOR: SEL KEYS: K3 the key's function with SEL, ITS OWN (none)
+    if (ui.opage == 2u && i != 1) {      /* (0.9.49, UPSTREAM: SEL KEYS: K3 the key's function with SEL, ITS OWN (none)
                                           * then every function, round) */
         uint8_t *v = ui.bk_sel >= 11u ? &set2.oct[ui.bk_sel - 11u] : &kx2.selk[ui.bk_sel % 11u];   /* (2 Dec 2026:
                                           * SEL + OCT- / OCT+) */
         if (i != 2)
             return;
         bk_release_all();
-        if (bk_preset() == BKP_FLEXOR && ui.bk_sel < 11u)   /* (0.9.78: its SEL layer the preset's: edited, a CUSTOM of
+        if (bk_preset() == BKP_WASP && ui.bk_sel < 11u)   /* (0.9.78: its SEL layer the preset's: edited, a CUSTOM of
                                           * it first) */
             bk_custom_of();
         *v = (uint8_t)bkg_step(selb_fn(ui.bk_sel), dir, 1);   /* (the grid's order, SCH not in it) */
@@ -344,7 +341,7 @@ static void bk_turn(int i, int32_t d)
             return;
         bk_release_all();
         set.bkeys.bk[1] = (uint8_t)p;
-        flexor_lay_fix(1);               /* (0.9.58: its key 5 RISE) */
+        wasp_lay_fix(1);               /* (0.9.58: its key 5 RISE) */
         app_say("BLACK KEYS", BKP_NAME[p]);
     } else if (i == 1) {
         if (BK_SL_PAGE)                  /* (2 Dec 2026: OCT- OCT+ then the keys) */
@@ -361,7 +358,7 @@ static void bk_turn(int i, int32_t d)
         bk_release_all();
         set.bkeys.bk[2u + ui.bk_sel % 11u] = (uint8_t)f;
         bk_say();
-    } else if (ui.bk_sel < 11u && bk_fn(ui.bk_sel) == BKF_ARP) {   /* K4 (0.9.45, FLEXOR): an ARP key's own effect, several ARP keys at
+    } else if (ui.bk_sel < 11u && bk_fn(ui.bk_sel) == BKF_ARP) {   /* K4 (0.9.45, UPSTREAM): an ARP key's own effect, several ARP keys at
                                           * once each with its own */
         uint32_t e = ovl_next(arpk_fx(ui.bk_sel), dir);
         arpk_set_fx(ui.bk_sel, e);
@@ -458,7 +455,7 @@ static void draw_bk(void)
 }
 
 static void ovl_value(int i, char *t);
-static void ovl_step(int32_t d)          /* (0.9.52, FLEXOR: ALGORITHM, the effect K1-K3 tune: the next or the one before,
+static void ovl_step(int32_t d)          /* (0.9.52, UPSTREAM: ALGORITHM, the effect K1-K3 tune: the next or the one before,
                                           * round, nothing played; the ARP key's too, as a key touched here) */
 {
     uint32_t e = ovl_next(ovl_last, d);
@@ -515,7 +512,7 @@ static void ovl_value(int i, char *t)
     if (i == 0) {
         int_text(set.ovl_amt[ovl_last & 15u], t);
         text_cat(t, " %");
-    } else if (i == 1)                   /* (0.9.50, FLEXOR: K2 this effect's THRU: BREAK, KICK, THRU; K3 its RATE or
+    } else if (i == 1)                   /* (0.9.50, UPSTREAM: K2 this effect's THRU: BREAK, KICK, THRU; K3 its RATE or
                                           * SWEEP, the one it has) */
         text_cat(t, ARP_THRU[arp_route(ovl_last)]);
     else if (i == 2) {
@@ -612,7 +609,7 @@ static void draw_ovl(void)
         for (i = band * 8u; i < band * 8u + 8u; i++) {
             int32_t x = 1 + (int32_t)(i % 4u) * 60, y = (int32_t)((i / 4u) & 1u) * 26;
             int lit = on >> i & 1u, lat = ovl_latched >> i & 1u, sel = i == ovl_last;
-            if (!ovl_ok(i)) {            /* (LOAF BREAKER BREAK: the KICK ones' places empty) */
+            if (!ovl_ok(i)) {            /* (BREAK: the KICK ones' places empty) */
                 cv_rect(x, y, 57, 24, C_LINE);
                 cv_rect(x + 1, y + 1, 55, 22, C_BLACK);
                 continue;

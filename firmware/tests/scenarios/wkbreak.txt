@@ -1,7 +1,6 @@
-# LOAF BREAKER (0.9.71, FLEXOR: "assigner des réglages de length de white key pour chaque break afin de mieux chopper,
-# que les réglages des white keys restent sur les breaks"): each break its own white keys (LENGTH, PITCH, MODE, DECAY,
+# UPSTREAM (0.9.71): each break its own white keys (LENGTH, PITCH, MODE, DECAY,
 # held K1-K4): a break change brings in its own, SAVE keeps them all, a restart finds them on their breaks.
-#   app/build/host/loaf-breaker_host tests/scenarios/wkbreak.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/wkbreak.txt app/build/scenarios
 wait 4200
 expect brk 0
 expect klen0 3
@@ -53,7 +52,7 @@ turn ALGO -1 10
 wait 400
 expect brk 0
 expect klen0 4
-# (0.9.71, FLEXOR: "un RESET WHITE LENGTH") SYSTEM › RESET › WHITE LENGTH on break 1: its keys one slice again, key 1's
+# (0.9.71) SYSTEM › RESET › WHITE LENGTH on break 1: its keys one slice again, key 1's
 # DECAY kept; break 2's own lengths untouched
 key w0 down
 wait 200

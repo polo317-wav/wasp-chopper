@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-BASE = Path("/home/claude/loaf/base")
+BASE = Path("/home/claude/wasp-soundsystem-choppah-1/firmware/base")
 NAME = "WASP CHOPPER"
 
 

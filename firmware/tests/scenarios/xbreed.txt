@@ -1,8 +1,7 @@
-# LOAF BREAKER (5 Dec 2026, FLEXOR: "une fonction qui remplace ou invisibilise plus ou moins l'attaque du kick par un
-# snare quand c'en est un, pour faire comme du crossbreed et garder bien la tail du kick"): MIX › CROSS, K1 AMOUNT
+# UPSTREAM (5 Dec 2026): MIX › CROSS, K1 AMOUNT
 # (OFF, 5-100 %), K2 LENGTH, K3 RETURN (2 ms .. 200 ms), K4 ON SNARE / SN+GHOST / ANY HIT: a kick that falls with a
 # break slice of that kind has its attack lowered, its tail as it was. Kept with SAVE.
-#   app/build/host/loaf-breaker_host tests/scenarios/xbreed.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/xbreed.txt app/build/scenarios
 wait 4200
 # the kick on steps 1, 5, 9, 13 of its lane's four bars (as kickx2.txt): the break's snares on 5 and 13
 tap SEQ
@@ -82,8 +81,7 @@ turn K4 2 10
 wait 4000
 expect xbhits 16
 shot cross.png
-# K4's fourth, BRK MIX (FLEXOR: "que le cross fonctionne avec le break mix ... sur les snares concernés par le break
-# mix"): a snare slice only while BREAK MIX is heard with its SNARE above 0 dB; BREAK MIX OFF: no kick lowered
+# K4's fourth, BRK MIX: a snare slice only while BREAK MIX is heard with its SNARE above 0 dB; BREAK MIX OFF: no kick lowered
 turn K4 1 10
 wait 4000
 expect xbhits 16
@@ -98,8 +96,7 @@ turn SELECT 1 10
 wait 4000
 expect xbhits 23
 shot cross_brkmix.png
-# (FLEXOR: "si je joue avec le kill kick ... à la première activation et au premier kick, le kick passe avant le snare
-# et même l'attaque"): KIL held, then let go: the first kick back is never lowered, the next ones as before
+#: KIL held, then let go: the first kick back is never lowered, the next ones as before
 turn K4 -1 10
 wait 2000
 expect xbskip 0

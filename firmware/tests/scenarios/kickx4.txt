@@ -1,8 +1,8 @@
-# LOAF BREAKER (0.9.55, FLEXOR): two more black keys for the kicks: X4, a kick on every step of a bar that has
+# UPSTREAM (0.9.55, UPSTREAM): two more black keys for the kicks: X4, a kick on every step of a bar that has
 # kicks (four to the floor becomes sixteen), and TRI, the kicks in 8th-note triplets (three a beat, from the next beat,
 # the pattern's kicks out meanwhile). Each with its LATCH on K1 while held, on at first, as X2. Key 1 made X4 then TRI
 # (ARP › BLACK, CUSTOM); the kick on steps 1, 5, 9, 13 of its lane's four bars (as kickx2.txt).
-#   app/build/host/loaf-breaker_host tests/scenarios/kickx4.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/kickx4.txt app/build/scenarios
 wait 4200
 tap SEQ
 wait 200
@@ -121,7 +121,7 @@ wait 200
 turn K1 -1 10
 wait 200
 expect bk_pre 1
-# (0.9.55, FLEXOR) the same three as ARP effects, the last of the sixteen: KICK X2, X4, TRI on white keys 14-16 (LATCH on)
+# (0.9.55, UPSTREAM) the same three as ARP effects, the last of the sixteen: KICK X2, X4, TRI on white keys 14-16 (LATCH on)
 tap HOME
 wait 200
 tap ARP

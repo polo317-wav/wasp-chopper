@@ -120,11 +120,11 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
     svc_t c_dive, c_rise, c_radio;
     float org[2][OVL_CH];                /* (JET heard: the input of the samples taken, for its line) */
     own = (mask >> OV_JET & 1u) != 0u;   /* (the line JET's pass's; 0.9.55: WOBBLE gone, JET its only reader) */
-    {                                    /* (0.9.95, FLEXOR: RISE let go sweeps back down over RETURN, then fades) */
+    {                                    /* (0.9.95, UPSTREAM: RISE let go sweeps back down over RETURN, then fades) */
         uint32_t ret = p_ret > 6u ? 4u : p_ret;
         if (mask >> OV_RISE & 1u && !(on >> OV_RISE & 1u) && ret && env[OV_RISE] > 0.0f && rise_tr > 0.0f) {
             float rn = (ret > 4u ? (ret == 5u ? 0.25f : 0.5f) : (float)(1u << (ret - 1u))) * spb;   /* (1 Dec 2026,
-                                          * FLEXOR: "un cut possible plus bas, style 1/8 ou 1/16") */
+                                          * ) */
             rise_tr -= (float)n / (rn > 1.0f ? rn : 1.0f);
             if (rise_tr > 0.0f) {
                 on |= 1u << OV_RISE;     /* (still sounding: its level kept while it comes down) */

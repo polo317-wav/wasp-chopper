@@ -6,8 +6,7 @@
 #define brk_exp2f brk_exp2f_c
 #define brk_log2f brk_log2f_c
 
-/* (4 Dec 2026, FLEXOR: "un petit cran de sécurité qui dure quelques millisecondes pour que je puisse retourner à off
- * rapidement"; "tous les paramètres comme ça ... quand je reparte, ça me le mette à fond"): a setting with an OFF or
+/* (4 Dec 2026; "tous les paramètres comme ça ... quand je reparte, ça me le mette à fond"): a setting with an OFF or
  * CLEAN (DISTO, SCREAM, X FREQ, SUB DIRT, HARMONICS, MB DRIVE, GATE, CHAOS, ROLLS ... every knob function) stops there:
  * turned onto OFF, it stays OFF for OFF_GUARD_MS whatever comes, then a detent at a time as ever. (The back-from-OFF
  * recall of the same day, the value before OFF at the next detent, is gone: it jumped to the top.) Not DRUM FLT / BRK
@@ -47,19 +46,19 @@ static int off_turn(uint32_t key, uint32_t c, int i, int32_t d, off_tf turn, off
     return 1;
 }
 
-/* LOAF BREAKER: WAVE ZOOM (GLO MORE, PRESETS): how much of the past the screen's width holds, in twelfths of a bar
+/* UPSTREAM: WAVE ZOOM (GLO MORE, PRESETS): how much of the past the screen's width holds, in twelfths of a bar
  * (cdj.c; each pixel back is CDJ_Z / 12 of the render's columns): 1/2, 2/3, 5/6, 1 (as it was), 1 1/4, 1 1/2, 2 bars */
 #define CDJ_ZN 7u
 static const uint8_t CDJ_Z[CDJ_ZN] = {6u, 8u, 10u, 12u, 15u, 18u, 24u};
 static const char *const CDJ_ZNAME[CDJ_ZN] = {"1/2 BAR", "2/3 BAR", "5/6 BAR", "1 BAR", "1 1/4 BARS", "1 1/2 BARS",
                                              "2 BARS"};
-/* LOAF BREAKER: the screen's EFFECTS (GLO MORE K3), K1 their AMOUNT: every blit of the UI's goes through here and the
+/* UPSTREAM: the screen's EFFECTS (GLO MORE K3), K1 their AMOUNT: every blit of the UI's goes through here and the
  * canvas (a strip of at most 240 x 60, big-endian RGB565) is worked on before it goes out. CRT: every other row dimmed;
  * VHS: bands that slip sideways, more on a kick; GRAIN: specks that move; RGB: the red a few pixels off the rest;
  * SHAKE: the strip pushed aside on a kick, hard at the drop; STROBE: the colours turned over at the drop (and on the
  * kicks, past half); 8-BIT: fewer colours. The kick and the drop are seen through kick_hit_n and build_p (app.c) */
 enum { SFX_OFF, SFX_CRT, SFX_VHS, SFX_GRAIN, SFX_RGB, SFX_SHAKE, SFX_STROBE, SFX_8BIT, SFX_RAIN, SFX_N };
-static const char *const SFX_NAME[SFX_N] = {"OFF", "CRT", "VHS", "GRAIN", "RGB", "SHAKE", "STROBE", "8-BIT", "LOAF LORD"};
+static const char *const SFX_NAME[SFX_N] = {"OFF", "CRT", "VHS", "GRAIN", "RGB", "SHAKE", "STROBE", "8-BIT", "WASPS"};
 static uint32_t sfx_rand(void)
 {
     static uint32_t x = 0x9E3779B9u;
@@ -80,7 +79,7 @@ static void sfx_slide(uint16_t *p, uint32_t w, int32_t d)   /* a row moved d pix
     }
 }
 static uint32_t sfx_kick_t, sfx_drop_t;   /* the last kick, the last drop (plat_ms | 1; 0 none) */
-static uint8_t sfx_splash_d;            /* LOAF BREAKER: the splash's chromatic aberration (its red this far off; 0 none) */
+static uint8_t sfx_splash_d;            /* UPSTREAM: the splash's chromatic aberration (its red this far off; 0 none) */
 static uint32_t sfx_win(uint32_t ms)     /* a kick's or a drop's moment, by GLO EFFECTS' LENGTH (50: as given) */
 {
     return ms * (50u + (set.sfx_len > 100u ? 100u : set.sfx_len)) / 100u;
@@ -107,19 +106,13 @@ static int sfx_live(uint32_t now)       /* a kick's or a drop's moment of SHAKE,
     return ((SFX_ON(SFX_SHAKE) || SFX_ON(SFX_VHS)) && (km || dm)) ||
            (SFX_ON(SFX_STROBE) && ((set.sfx_drop && sd < sfx_win(160u)) || (set.sfx_kick > 50u && km)));
 }
-/* LOAF BREAKER (0.9.87, FLEXOR: "LOAF RAIN, une pluie de loaf lord pixélisés ... pleuvoir et rebondir ... tomberont en bas
- * de l'écran après leur premier rebond"; then "moins pixélisées": his choice C): SCREEN FX's eighth (LOAF LORD on the screen, FLEXOR), LOAF LORDS falling
- * from the top, bouncing once on the screen's bottom, then through it. Each the LOAF LORD's face (the VST's
- * loaflord_face.png, its shadows lifted, the whole face from the dome to the chin, the mouth
- * centred: FLEXOR, "il manque un bout du bas de son visage"; its outline the photo's own, the dome over the slice:
- * "moins droits, comme sur le dessin original"; under the
- * crust its right side the left's mirror, the dip under the cheek too: "exactement comme le coté gauche",
- * "mirror aussi le renfoncement", a pixel lower: "un tout petit peu plus bas"), 32 x 32 at the screen's own pixels, 4 bits a pixel (0 none, 1..15 a tone of
- * LOAF_PAL from near black to bone; LOAF_PX's rows of 16 bytes, the left pixel the low bits; 512 B), drawn over every
- * strip in crt_blit (under the other effects); main.c's rain_frame moves them and redraws the parts of the screen they
- * cross. AMOUNT a steady rain (0: none), ON A KICK a loaf a kick at that chance, AT THE DROP a burst. RAM only */
-static const uint16_t LOAF_PAL[15] = {0x1081u, 0x20E2u, 0x3164u, 0x41C5u, 0x5A47u, 0x6AC8u, 0x7B2Au, 0x8BABu, 0x9C2Du, 0xACB0u, 0xB532u, 0xC5B4u, 0xD636u, 0xE6B8u, 0xEF3Au};
-/* the pictures' range decoder (5 Dec 2026, FLEXOR: "grapiller un peu de mémoire partout"; tools/make_egg.py --ac,
+/* SCREEN FX's eighth, WASPS: wasps falling from the top, bouncing once on the screen's bottom, then through it. Each the
+ * wasp's head (wasp_icon.h, tools/make_wasp_icons.py), 32 x 32 at the screen's own pixels, 4 bits a pixel (0 none, 1..15
+ * a colour of WASP_PAL), drawn over every strip in crt_blit (under the other effects); main.c's rain_frame moves them and
+ * redraws the parts of the screen they cross. AMOUNT a steady rain (0: none), ON A KICK a wasp a kick at that chance, AT
+ * THE DROP a burst. RAM only */
+#include "../wasp_icon.h"
+/* the pictures' range decoder (5 Dec 2026; tools/make_egg.py --ac,
  * LZMA's binary coder): each pixel's grey (4 bits, MSB first, a 16-node tree) in one of 80 contexts, the grey on its
  * left x 5 + the step to the grey above clamped to -2..+2 (0 outside the picture); 12-bit probabilities adapting by
  * 1/16. The splash (screen.c grey_draw) and VINYL BREAK's face (pads.c vn_band) */
@@ -164,44 +157,10 @@ static uint32_t ac_grey(ac_t *a, uint16_t *pr, uint32_t left, uint32_t up)   /* 
         node = node * 2u + ac_bit(a, p + node);
     return node - 16u;
 }
-static const uint8_t LOAF_PX[512] = {
-    0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x11u, 0x11u, 0x11u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u,
-    0x00u, 0x00u, 0x00u, 0x00u, 0x10u, 0x11u, 0x54u, 0x55u, 0x55u, 0x11u, 0x11u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u,
-    0x00u, 0x00u, 0x00u, 0x10u, 0x71u, 0xA9u, 0xCBu, 0xCCu, 0xBCu, 0x9Au, 0x57u, 0x11u, 0x00u, 0x00u, 0x00u, 0x00u,
-    0x00u, 0x00u, 0x00u, 0x91u, 0xECu, 0xFFu, 0xEFu, 0xEEu, 0xEEu, 0xEEu, 0xCEu, 0x79u, 0x01u, 0x00u, 0x00u, 0x00u,
-    0x00u, 0x00u, 0x11u, 0xEDu, 0xEFu, 0xEEu, 0xDDu, 0xDDu, 0xDDu, 0xEEu, 0xFEu, 0xDEu, 0x1Bu, 0x01u, 0x00u, 0x00u,
-    0x00u, 0x10u, 0xEAu, 0xFFu, 0xDEu, 0xCDu, 0xCCu, 0xCCu, 0xCCu, 0xDCu, 0xEDu, 0xEEu, 0xEEu, 0x1Au, 0x00u, 0x00u,
-    0x00u, 0x91u, 0xFEu, 0xEEu, 0xCDu, 0xCCu, 0xBBu, 0xBBu, 0xBBu, 0xCBu, 0xCCu, 0xEDu, 0xFEu, 0xDEu, 0x01u, 0x00u,
-    0x00u, 0xD1u, 0xEFu, 0xDDu, 0xCCu, 0xBBu, 0xAAu, 0xAAu, 0xAAu, 0xAAu, 0xBBu, 0xCCu, 0xEDu, 0xDFu, 0x1Cu, 0x00u,
-    0x10u, 0xEAu, 0xDEu, 0xBCu, 0xBBu, 0xAAu, 0xAAu, 0x99u, 0x9Au, 0x9Au, 0xB9u, 0xBBu, 0xDCu, 0xEDu, 0xADu, 0x01u,
-    0x10u, 0xEDu, 0xCDu, 0xBBu, 0xABu, 0xAAu, 0x99u, 0x99u, 0x99u, 0x98u, 0x88u, 0xA8u, 0xCBu, 0xDCu, 0xBEu, 0x01u,
-    0x10u, 0xECu, 0xCDu, 0x7Au, 0x88u, 0x66u, 0x65u, 0x88u, 0x88u, 0x88u, 0x99u, 0x78u, 0xA8u, 0xCBu, 0xCEu, 0x01u,
-    0x10u, 0xCBu, 0xBBu, 0x8Au, 0x76u, 0x57u, 0x63u, 0x87u, 0x66u, 0x86u, 0xAAu, 0x9Au, 0x99u, 0xBAu, 0xBCu, 0x01u,
-    0x10u, 0xC9u, 0x7Au, 0x76u, 0x33u, 0x84u, 0x67u, 0xA9u, 0x37u, 0x76u, 0x76u, 0x89u, 0x99u, 0xA9u, 0xBBu, 0x01u,
-    0x10u, 0xA7u, 0x9Bu, 0x26u, 0x21u, 0x36u, 0x97u, 0x99u, 0x69u, 0x15u, 0x21u, 0x64u, 0x95u, 0xBAu, 0x8Au, 0x01u,
-    0x00u, 0xB1u, 0xCCu, 0x68u, 0x44u, 0x67u, 0x96u, 0x78u, 0x99u, 0x45u, 0x32u, 0x32u, 0x96u, 0xAAu, 0x19u, 0x00u,
-    0x00u, 0xB1u, 0xDEu, 0xACu, 0x99u, 0x98u, 0xAAu, 0x68u, 0x89u, 0x87u, 0x77u, 0x57u, 0xBAu, 0xBBu, 0x16u, 0x00u,
-    0x00u, 0xC1u, 0xEEu, 0xDEu, 0xBBu, 0xCCu, 0xACu, 0x89u, 0xA9u, 0x9Au, 0x68u, 0xB7u, 0xDDu, 0xACu, 0x14u, 0x00u,
-    0x00u, 0xB1u, 0xDDu, 0xCDu, 0xBCu, 0xABu, 0xBAu, 0xBBu, 0xBAu, 0xCCu, 0xBBu, 0xDBu, 0xCCu, 0xBCu, 0x16u, 0x00u,
-    0x00u, 0xA1u, 0xBBu, 0xABu, 0x78u, 0x97u, 0xBBu, 0xBBu, 0xBBu, 0xACu, 0xAAu, 0xBBu, 0xCCu, 0xBBu, 0x15u, 0x00u,
-    0x00u, 0x91u, 0x99u, 0x89u, 0x56u, 0x56u, 0x96u, 0xAAu, 0x8Au, 0x87u, 0x88u, 0xA9u, 0xBBu, 0xAAu, 0x16u, 0x00u,
-    0x00u, 0x41u, 0x54u, 0x66u, 0x35u, 0x41u, 0x9Au, 0x88u, 0xB9u, 0x37u, 0x97u, 0x99u, 0x99u, 0x99u, 0x01u, 0x00u,
-    0x00u, 0x10u, 0x22u, 0x22u, 0x11u, 0x51u, 0x34u, 0x33u, 0x34u, 0x14u, 0x52u, 0x87u, 0x77u, 0x77u, 0x01u, 0x00u,
-    0x00u, 0x10u, 0x23u, 0x22u, 0x52u, 0x58u, 0x11u, 0x11u, 0x11u, 0x74u, 0x12u, 0x53u, 0x66u, 0x56u, 0x01u, 0x00u,
-    0x00u, 0x10u, 0x45u, 0x33u, 0x72u, 0x8Au, 0x23u, 0x23u, 0x22u, 0xA7u, 0x38u, 0x32u, 0x44u, 0x44u, 0x01u, 0x00u,
-    0x00u, 0x10u, 0x98u, 0x25u, 0x62u, 0x89u, 0x34u, 0x33u, 0x43u, 0xA9u, 0x48u, 0x33u, 0x43u, 0x44u, 0x01u, 0x00u,
-    0x00u, 0x10u, 0xA9u, 0x47u, 0x34u, 0x75u, 0x35u, 0x44u, 0x53u, 0x67u, 0x34u, 0x33u, 0x44u, 0x44u, 0x01u, 0x00u,
-    0x00u, 0x10u, 0x99u, 0x99u, 0x79u, 0x45u, 0x34u, 0x44u, 0x33u, 0x34u, 0x44u, 0x54u, 0x55u, 0x56u, 0x01u, 0x00u,
-    0x00u, 0x10u, 0x99u, 0xABu, 0x89u, 0x76u, 0x57u, 0x54u, 0x76u, 0x88u, 0x88u, 0x8Au, 0x66u, 0x57u, 0x01u, 0x00u,
-    0x00u, 0x10u, 0xA9u, 0xABu, 0x8Au, 0x34u, 0x55u, 0x55u, 0x87u, 0x57u, 0xA9u, 0xAAu, 0x79u, 0x55u, 0x01u, 0x00u,
-    0x00u, 0x10u, 0x98u, 0xAAu, 0x99u, 0x57u, 0x44u, 0x44u, 0x44u, 0x74u, 0xAAu, 0xBBu, 0x8Au, 0x16u, 0x00u, 0x00u,
-    0x00u, 0x00u, 0x91u, 0x99u, 0x89u, 0x88u, 0x45u, 0x54u, 0x54u, 0x97u, 0xAAu, 0x99u, 0x78u, 0x15u, 0x00u, 0x00u,
-    0x00u, 0x00u, 0x10u, 0x11u, 0x11u, 0x11u, 0x11u, 0x11u, 0x11u, 0x11u, 0x11u, 0x11u, 0x11u, 0x01u, 0x00u, 0x00u,
-};
-#define RAIN_N 8u                        /* (loaves at once) */
-#define RAIN_PX 32                       /* (a loaf's size on the screen) */
+#define RAIN_N 8u                        /* (wasps at once) */
+#define RAIN_PX 32                       /* (a wasp's size on the screen) */
 static struct { float x, y, vx, vy; int16_t sx, sy; uint8_t on, hop; } rain[RAIN_N];
-static void rain_put(int32_t sx, int32_t sy, int32_t x0, int32_t y0)   /* a loaf at screen (sx, sy), into the strip
+static void rain_put(int32_t sx, int32_t sy, int32_t x0, int32_t y0)   /* a wasp at screen (sx, sy), into the strip
                                           * whose top left is screen (x0, y0) */
 {
     int32_t r, c, px, py;
@@ -210,19 +169,18 @@ static void rain_put(int32_t sx, int32_t sy, int32_t x0, int32_t y0)   /* a loaf
         if (py < 0 || py >= (int32_t)cv_h)
             continue;
         for (c = 0; c < RAIN_PX; c++) {
-            uint32_t k = (uint32_t)LOAF_PX[r * 16 + (c >> 1)] >> ((c & 1) * 4) & 15u;
+            uint32_t k = (uint32_t)WASP_PX[r * 16 + (c >> 1)] >> ((c & 1) * 4) & 15u;
             px = sx + c - x0;
             if (k && px >= 0 && px < (int32_t)cv_w)
-                cv_px[(uint32_t)py * cv_w + (uint32_t)px] = swap16(LOAF_PAL[k - 1u]);
+                cv_px[(uint32_t)py * cv_w + (uint32_t)px] = swap16(WASP_PAL[k - 1u]);
         }
     }
 }
-static uint32_t ui_blits;                /* LOAF BREAKER: the strips sent to the screen (GLO MORE's METER) */
-/* LOAF BREAKER: what each screen row shows, as a hash of its pixels (0: not known): a full-width strip sends only its
+static uint32_t ui_blits;                /* UPSTREAM: the strips sent to the screen (GLO MORE's METER) */
+/* UPSTREAM: what each screen row shows, as a hash of its pixels (0: not known): a full-width strip sends only its
  * rows that changed (none: nothing sent). A narrower strip, a fill, a page's whole redraw forget the rows they touch */
 #if defined(PLAT_HOST) && !defined(PLAT_WEB) && !LB_BIG
-/* The framing check (15 Dec 2026, FLEXOR: "que ce soit quelque chose que tu vérifies systématiquement pour que tout soit
- * bien cadré"): with LOAF_LAYOUT=FILE, every text drawn is noted (its lit box, from the glyphs' own boxes) and, as its
+/* The framing check (15 Dec 2026): with WASP_LAYOUT=FILE, every text drawn is noted (its lit box, from the glyphs' own boxes) and, as its
  * strip goes out, looked at in the pixels: the colour round it (its ground), then how far each side's first other pixel
  * is. TOUCH: something drawn against the letters (0 px). VCENTER: a box above and below within 8 px, 2 px or more
  * further one way than the other. CLIP: the letters past the strip or the screen. tools/layout_check.sh runs every
@@ -239,7 +197,7 @@ static uint32_t lc_seen[4096];
 static int lc_enabled(void)
 {
     if (lc_on == 2u) {
-        const char *e = getenv("LOAF_LAYOUT");
+        const char *e = getenv("WASP_LAYOUT");
         lc_on = e && *e ? 1u : 0u;
         if (lc_on)
             lc_f = fopen(e, "a");
@@ -297,8 +255,8 @@ static void lc_say(uint32_t sy, const lc_rec_t *r, const char *what, int32_t a, 
             return;
     if (i < 4096u)
         lc_seen[i] = h;
-    {                                    /* (LOAF_LAYOUT_CROPS=DIR: the place, 12 px round, as a PPM to look at) */
-        const char *cd = getenv("LOAF_LAYOUT_CROPS");
+    {                                    /* (WASP_LAYOUT_CROPS=DIR: the place, 12 px round, as a PPM to look at) */
+        const char *cd = getenv("WASP_LAYOUT_CROPS");
         if (cd && *cd) {
             char fn[512];
             FILE *o;
@@ -360,7 +318,7 @@ static void lc_check(uint32_t sy)        /* (the strip at screen row sy) */
         }
         if (x0 < 1 || y0 < 1 || x1 >= (int32_t)cv_w || y1 >= (int32_t)cv_h)
         {
-            if (getenv("LOAF_LAYOUT_ALL"))
+            if (getenv("WASP_LAYOUT_ALL"))
                 lc_say(sy, r, "EDGE", x0, y0);
             continue;                    /* (against the strip's own edge: the next strip says) */
         }
@@ -416,7 +374,7 @@ static void lc_check(uint32_t sy)        /* (the strip at screen row sy) */
             lc_say(sy, r, "VCENTER", d[0], d[1]);
         else if (!r->left && d[2] > 0 && d[3] > 0 && (d[2] - d[3] >= 3 || d[3] - d[2] >= 3))
             lc_say(sy, r, "HCENTER", d[2], d[3]);
-        else if (getenv("LOAF_LAYOUT_ALL"))
+        else if (getenv("WASP_LAYOUT_ALL"))
             lc_say(sy, r, "OK", d[0] * 100 + d[1], d[2] * 100 + d[3]);
     }
     lc_n = 0u;
@@ -507,7 +465,7 @@ static void rows_send(uint32_t x, uint32_t y)
         lcd_blit(x, y + r0, 240u, r1 - r0, cv_px + r0 * 240u);
     }
 }
-static void crt_blit(uint32_t x, uint32_t y)   /* (the effects on, in this order: LOAF RAIN, 8-BIT, GRAIN, CRT, RGB, VHS, SHAKE,
+static void crt_blit(uint32_t x, uint32_t y)   /* (the effects on, in this order: WASP RAIN, 8-BIT, GRAIN, CRT, RGB, VHS, SHAKE,
                                           * STROBE) */
 {
     uint32_t amt = set.scrfx > 100u ? 100u : set.scrfx, now = plat_ms(), r, i;
@@ -515,7 +473,7 @@ static void crt_blit(uint32_t x, uint32_t y)   /* (the effects on, in this order
     uint32_t ks = set.sfx_kick > 100u ? 100u : set.sfx_kick, ds = set.sfx_drop > 100u ? 100u : set.sfx_drop;
     int km = ks && sinc_kick < sfx_win(100u), dm = ds && sinc_drop < sfx_win(300u);
     LC_CHECK(y);                         /* (the framing check: the strip as drawn, before the effects) */
-    if (SFX_ON(SFX_RAIN))            /* (0.9.87: the LOAF LORDS falling, the effects after over them too) */
+    if (SFX_ON(SFX_RAIN))            /* (0.9.87: the WASPS falling, the effects after over them too) */
         for (i = 0; i < RAIN_N; i++)
             if (rain[i].on)
                 rain_put(rain[i].sx, rain[i].sy, (int32_t)x, (int32_t)y);
@@ -667,16 +625,16 @@ static void lb_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
 #endif
 
 /* ---------------------------------------------------------------- skins --- */
-/* GLOUPI BREAKS: the screen's colours, picked on GLOBAL's MORE page (K1) and saved (set.skin). fm1-base's palette
+/* UPSTREAM: the screen's colours, picked on GLOBAL's MORE page (K1) and saved (set.skin). fm1-base's palette
  * (gfx.c pal[]: rules, dim, labels, secondary, values) and the app's own (a block's ground, the block sounding, the
  * white, TAP TEMPO's unlit segments and metronome) from one table */
 #define NSKINS 24u
-/* LOAF BREAKER (FLEXOR, 11 Nov 2026, 0.237: the 1.0's skins, picked, ordered and named by him on listening-page style
+/* UPSTREAM (UPSTREAM, 11 Nov 2026, 0.237: the 1.0's skins, picked, ordered and named by him on listening-page style
  * checklists from 48 rendered on the simulator; two rows of twelve swatches on SETUP). Saved as SKIN_NEW | its place:
  * an older save's place in the 18 before is mapped (SKIN_OLD) to the nearest kept */
 #define SKIN_NEW 0x80u
-#define SKIN_DEFAULT 10u                 /* (WASP, in RED's place; RED LOAF BREAKER's own, 0.240) */
-static const char *const SKIN_NAME[NSKINS] = {"CHROME", "FIRE&ICE", "CHOPPAH", "GLOUPI", "TESS", "OUTRUN", "THUNDER", "CYBERPUNK", "MC SALO", "ACID", "WASP", "GARRY", "PIP-BOY", "NEON", "BLACKLIGHT", "PATINA", "SYNTHWAVE", "MIAMI", "ELECTRIC", "ARCTIC", "BREADCRUMBZ", "IRIS", "GLUCKSMAN", "MAXENCE"};
+#define SKIN_DEFAULT 10u                 /* (WASP, in RED's place; RED UPSTREAM's own, 0.240) */
+static const char *const SKIN_NAME[NSKINS] = {"CHROME", "FIRE&ICE", "AMBER", "CORAL", "TESS", "OUTRUN", "THUNDER", "CYBERPUNK", "MC SALO", "ACID", "WASP", "GARRY", "PIP-BOY", "NEON", "BLACKLIGHT", "PATINA", "SYNTHWAVE", "MIAMI", "ELECTRIC", "ARCTIC", "HONEY", "IRIS", "GLUCKSMAN", "MAXENCE"};
 static const uint8_t SKIN_OLD[18] = {10u, 2u, 19u, 12u, 21u, 23u, 15u, 20u, 0u, 23u, 16u, 17u, 11u, 17u, 3u, 6u, 3u, 9u};   /* (RED AMBER ICE-BLUE PIP-BOY IRIS
                                           * PINK MINT WHITE BLOOD MAXENCE SYNTHWAVE VAPOR TOXIC MIAMI LAVA GOLD BLAZE ACID) */
 /* each: line, dim, gray, mid (secondary), hi (values), block, white */
@@ -684,31 +642,31 @@ static const uint8_t SKIN_RGB[NSKINS][7][3] = {
     {{41, 41, 48}, {101, 101, 116}, {198, 198, 208}, {255, 40, 60}, {235, 240, 250}, {21, 21, 24}, {253, 254, 254}}   /* CHROME: chrome white and hot red on black */,
     {{36, 36, 48}, {89, 89, 116}, {191, 191, 208}, {255, 60, 40}, {130, 230, 255}, {18, 18, 24}, {242, 252, 255}}   /* FIRE&ICE: icy cyan against fire red */,
     {{34, 34, 40}, {74, 74, 82}, {150, 150, 158}, {232, 136, 30}, {255, 184, 70}, {24, 24, 30}, {255, 255, 255}}   /* CHOPPAH: AMBER until 0.236, CHOPPAH's own: orange */,
-    {{48, 24, 20}, {100, 56, 44}, {190, 160, 150}, {230, 30, 60}, {255, 140, 20}, {24, 10, 8}, {255, 240, 220}}   /* GLOUPI: LAVA until 0.236: molten orange over crimson */,
+    {{48, 24, 20}, {100, 56, 44}, {190, 160, 150}, {230, 30, 60}, {255, 140, 20}, {24, 10, 8}, {255, 240, 220}}   /* UPSTREAM: LAVA until 0.236: molten orange over crimson */,
     {{41, 14, 48}, {101, 39, 116}, {198, 159, 208}, {245, 60, 130}, {255, 196, 90}, {21, 7, 24}, {255, 249, 238}}   /* TESS: golden peach and magenta, a violet night */,
     {{21, 10, 48}, {54, 31, 116}, {169, 155, 208}, {180, 60, 255}, {255, 140, 40}, {10, 5, 24}, {255, 244, 234}}   /* OUTRUN: retro orange and violet on a blue night */,
     {{13, 17, 48}, {37, 47, 116}, {158, 165, 208}, {40, 120, 255}, {255, 240, 60}, {7, 9, 24}, {255, 254, 236}}   /* THUNDER: lightning yellow and electric blue */,
     {{10, 43, 48}, {30, 105, 116}, {154, 201, 208}, {0, 240, 255}, {255, 236, 40}, {5, 22, 24}, {255, 253, 234}}   /* CYBERPUNK: neon yellow and cyan on a teal night */,
     {{36, 48, 18}, {89, 116, 48}, {191, 208, 165}, {40, 255, 120}, {255, 225, 0}, {18, 24, 9}, {255, 252, 230}}   /* MC SALO: hazard yellow and radioactive green */,
     {{46, 42, 14}, {98, 92, 40}, {196, 190, 140}, {255, 64, 28}, {255, 234, 0}, {22, 20, 6}, {255, 255, 228}}   /* ACID: acid yellow, a red-orange beside it */,
-    {{44, 37, 6}, {110, 92, 16}, {214, 190, 100}, {255, 168, 0}, {255, 214, 0}, {12, 10, 2}, {255, 246, 200}}   /* WASP: the VOICE page's yellow on black (RED, LOAF BREAKER's default, before) */,
+    {{44, 37, 6}, {110, 92, 16}, {214, 190, 100}, {255, 168, 0}, {255, 214, 0}, {12, 10, 2}, {255, 246, 200}}   /* WASP: the VOICE page's yellow on black (RED, UPSTREAM's default, before) */,
     {{24, 40, 20}, {60, 90, 50}, {160, 190, 150}, {170, 60, 255}, {190, 255, 40}, {10, 18, 8}, {235, 255, 220}}   /* GARRY: TOXIC until 0.239: acid green, poison purple */,
     {{14, 44, 22}, {30, 100, 54}, {80, 180, 110}, {40, 220, 100}, {140, 255, 170}, {8, 28, 14}, {200, 255, 210}}   /* PIP-BOY: an old terminal's green */,
-    {{48, 48, 48}, {116, 116, 116}, {208, 208, 208}, {20, 180, 60}, {60, 255, 40}, {24, 24, 24}, {236, 255, 234}}   /* NEON: neon green on pure black (its pink gone, 0.9.83, FLEXOR: a deeper green) */,
+    {{48, 48, 48}, {116, 116, 116}, {208, 208, 208}, {20, 180, 60}, {60, 255, 40}, {24, 24, 24}, {236, 255, 234}}   /* NEON: neon green on pure black (its pink gone, 0.9.83, UPSTREAM: a deeper green) */,
     {{28, 12, 48}, {71, 35, 116}, {179, 157, 208}, {60, 255, 100}, {200, 100, 255}, {14, 6, 24}, {250, 240, 255}}   /* BLACKLIGHT: UV violet and fluorescent green */,
     {{48, 41, 34}, {116, 101, 85}, {208, 198, 188}, {225, 115, 55}, {60, 225, 195}, {24, 21, 17}, {236, 252, 249}}   /* PATINA: verdigris and copper */,
     {{44, 22, 82}, {96, 58, 150}, {186, 160, 226}, {255, 46, 170}, {40, 236, 255}, {20, 8, 44}, {255, 214, 236}}   /* SYNTHWAVE: neon cyan and hot magenta on indigo */,
     {{20, 40, 56}, {50, 90, 110}, {150, 190, 200}, {0, 210, 200}, {255, 110, 150}, {8, 22, 32}, {255, 240, 230}}   /* MIAMI: hot coral on deep teal, turquoise */,
     {{16, 16, 48}, {44, 44, 116}, {163, 163, 208}, {255, 40, 150}, {70, 170, 255}, {8, 8, 24}, {236, 246, 255}}   /* ELECTRIC: electric blue and hot pink */,
     {{13, 22, 48}, {37, 58, 116}, {158, 172, 208}, {60, 130, 255}, {190, 245, 255}, {6, 11, 24}, {248, 254, 255}}   /* ARCTIC: ice white and steel blue, a polar night */,
-    {{34, 34, 40}, {74, 74, 82}, {150, 150, 158}, {196, 196, 202}, {236, 236, 240}, {24, 24, 30}, {255, 255, 255}}   /* BREADCRUMBZ: WHITE until 0.236: white and greys */,
+    {{34, 34, 40}, {74, 74, 82}, {150, 150, 158}, {196, 196, 202}, {236, 236, 240}, {24, 24, 30}, {255, 255, 255}}   /* HONEY: WHITE until 0.236: white and greys */,
     {{34, 32, 44}, {76, 72, 90}, {152, 148, 166}, {150, 100, 240}, {196, 166, 255}, {24, 22, 34}, {255, 255, 255}}   /* IRIS: iris violet */,
     {{21, 11, 48}, {56, 32, 116}, {170, 155, 208}, {255, 90, 200}, {140, 90, 255}, {11, 5, 24}, {244, 238, 255}}   /* GLUCKSMAN: deep violet and UV pink */,
     {{60, 12, 48}, {130, 36, 110}, {240, 170, 225}, {255, 0, 170}, {255, 70, 215}, {44, 0, 34}, {255, 232, 250}}   /* MAXENCE: a very loud pink, neon on plum */};
 static uint32_t skin_idx(void) { return (set.skin & 0x7Fu) % NSKINS; }
 static uint32_t skin_old(uint32_t s) { return s < 18u ? SKIN_OLD[s] : SKIN_DEFAULT; }
 static uint16_t skin_block = RGB(24, 24, 30), skin_hi = RGB(255, 132, 112), skin_white = 0xFFFFu;
-/* LOAF BREAKER: SERATO's colours for a wave's column: its lows, mids and highs (0..255 each) as one hue, red (the lows)
+/* UPSTREAM: SERATO's colours for a wave's column: its lows, mids and highs (0..255 each) as one hue, red (the lows)
  * through yellow, green (the mids), cyan to blue (the highs), at full saturation, br bright (0..255) */
 static uint16_t serato_col(uint32_t lo, uint32_t mi, uint32_t hi, uint32_t br)
 {
@@ -737,7 +695,7 @@ static uint16_t serato_col(uint32_t lo, uint32_t mi, uint32_t hi, uint32_t br)
     }
     return RGB(r * br / 255u, g * br / 255u, bl * br / 255u);
 }
-/* LOAF BREAKER (0.9.70, FLEXOR: "rajoute aussi 3 band et blue aux waveform classiques"): WAVE TYPE (set.wstyle, SYSTEM ›
+/* UPSTREAM (0.9.70): WAVE TYPE (set.wstyle, SYSTEM ›
  * DISPLAY K2): RGB (rekordbox's, as ever; REKORDBOX until 0.9.69), SERATO, 3 BAND (rekordbox's: the lows blue behind, the
  * mids orange, the highs white in front), BLUE (rekordbox's classic: blue, lighter where there are highs). wave_col draws
  * one column of a coloured wave in it: the CDJ view, the kick's and the drums' pictures, the strip (strip_style) */
@@ -779,7 +737,7 @@ static void wave_col(int32_t x, int32_t mid, int32_t h, uint32_t lo, uint32_t mi
         cv_rect(x, mid - h, 1, 2 * h + 1, RGB(r * br / 255u, g * br / 255u, b * br / 255u));
     }
 }
-/* (0.9.70, FLEXOR: "la petite waveform grise ... stylisée") the strip over the master's wave (screen.c draw_wave): RGB
+/* (0.9.70) the strip over the master's wave (screen.c draw_wave): RGB
  * (the start), 3 BAND, BLUE, SERATO, or GREY (as it always was); SYSTEM › DISPLAY's PRESETS. In set.bta_codec (no
  * Bluetooth: its old byte), 0xC0 | it; untagged RGB */
 enum { SS_RGB, SS_3BAND, SS_BLUE, SS_SERATO, SS_GREY, SS_N };
@@ -790,8 +748,7 @@ static uint32_t strip_style(void)
     return (set.bta_codec & 0xF0u) == 0xC0u && (set.bta_codec & 15u) < SS_N ? set.bta_codec & 15u : SS_RGB;
 }
 static void strip_put(uint32_t s) { set.bta_codec = (uint8_t)(0xC0u | s % SS_N); }
-/* (2 Dec 2026, FLEXOR: "quand j'appuie sur les rolls des touches noires j'ai la waveform quand même ... une option pour
- * avoir la même vue du roll mais avec une waveform custom"): SYSTEM › SCREEN FX K3 ROLL VIEW, a roll key held (R8 R16
+/* (2 Dec 2026): SYSTEM › SCREEN FX K3 ROLL VIEW, a roll key held (R8 R16
  * R32): ROLL its grey picture (as ever), COLOR the same picture in WAVE TYPE's colours, WAVE no picture, the page as it
  * was (the break's wave and slices, the knobs still the roll's). set2.rollv */
 enum { RV_ROLL, RV_COLOR, RV_WAVE, RV_N };
@@ -814,16 +771,14 @@ static void skin_apply(uint32_t s)
 #undef C_WHITE                           /* (the app's white is the skin's: put back after the UI, app.c's end) */
 #define C_WHITE skin_white
 
-/* (30 Nov 2026, FLEXOR: "j'aimerais que PRESETS soit en blanc ou plus visible car là on dirait juste qu'il est marqué
- * presets core"; "fais pareil pour les K1 K2 K3 etc afin qu'ils se démarquent, dans tous les menus où c'est pertinent"):
+/* (30 Nov 2026; "fais pareil pour les K1 K2 K3 etc afin qu'ils se démarquent, dans tous les menus où c'est pertinent"):
  * in a page's words, the controls PRESETS, ALGORITHM and K1-K4 are drawn as keys, black on white, the words in
  * their places.
  * A word at its start or after a space, ( or ,; PRESETS before a space, : or the end, Kn before a space or : (so
  * "HOME K4", a tab, and "K1-K4", a range, stay plain) */
 static uint32_t key_tok(const char *q)   /* its length, 0: not one */
 {
-    /* PRESETS and (19 Dec 2026, FLEXOR: "que l'algorithme soit surligné en blanc comme preset, vu que c'est un
-     * knob") ALGORITHM, before a space, : or the end */
+    /* PRESETS and (19 Dec 2026) ALGORITHM, before a space, : or the end */
     static const char KT_W[] = "PRESETS\0ALGORITHM";
     uint32_t n;
     for (n = 0; n < 2u; n++) {
@@ -1019,11 +974,11 @@ static LC_NOINLINE int32_t cv_text_pr(int32_t x, int32_t y, const felucca_font_t
         if (!*q)
             break;
         memcpy(b, q, tl);                /* (the key: on white within its own letters' room, never past it, so the
-                                          * words keep their places as plain text: FLEXOR, "priorité à ce que le reste ne
+                                          * words keep their places as plain text: UPSTREAM, "priorité à ce que le reste ne
                                           * soit pas dénaturé ou tronqué") */
         b[tl] = 0;
         n = (uint32_t)text_w(f, b);
-        {                                /* (FLEXOR: "toutes les directions et surtout le bas et le haut": the box only
+        {                                /* (: the box only
                                           * as high as its letters' lit rows, a pixel round them, never past the line) */
             int32_t t0 = (int32_t)f->h, t1 = 0;
 #ifdef FONT_TRIM
@@ -1049,7 +1004,7 @@ static LC_NOINLINE int32_t cv_text_pr(int32_t x, int32_t y, const felucca_font_t
     return x;
 }
 #define cv_text cv_text_pr
-/* Text in a box (15 Dec 2026, FLEXOR: "que tout soit bien cadré ... une erreur qui ne se reproduise pas"): the letters'
+/* Text in a box (15 Dec 2026): the letters'
  * own lit box (the glyphs' trimmed boxes, not the font's line), so a word sits centred on its ink, a pixel at least from
  * every side. text_ink: that box from the pen (x0 .. x1, y0 .. y1, ends excluded); `sq` pixels taken off each advance. */
 static void text_ink(const felucca_font_t *f, const char *s, int32_t sq, int32_t *x0, int32_t *x1, int32_t *y0, int32_t *y1)
@@ -1144,24 +1099,22 @@ enum { PG_HOME, PG_GEN, PG_FX, PG_GLOBAL, PG_KICK, PG_MIX, PG_SEQ, PG_PERC, PG_T
 #endif   /* (8 Dec 2026: the old KICK EQ page, never the FM-1's own page: the
                                           * Studio's parts 11 / 12 pass through it headless; the VST's core) */
 #define HOME_PG(p) ((p) == PG_HOME || (p) == PG_GEN || (p) == PG_SPLIT || (p) == PG_CHAOS)   /* (0.9.75: CHAOS; BRK SEQ
-                                          * (chpg 3) PATTERN's on 3 Dec 2026, HOME's last tab again on 4 Dec, FLEXOR) */   /* (HOME's parts: PERFORM, GENERATOR, SPLIT) */
+                                          * (chpg 3) PATTERN's on 3 Dec 2026, HOME's last tab again on 4 Dec, UPSTREAM) */   /* (HOME's parts: PERFORM, GENERATOR, SPLIT) */
 #define PL_PAGE (ui.page == PG_CHAOS && ui.chpg == 3u)   /* (HOME's BRK SEQ: the wave 20 rows,
                                          * the grid to 205, the cards alone from 206 as SEQ's) */
 #define BK_PAGE (ui.page == PG_OVL && (ui.opage == 1u || ui.opage == 2u || ui.opage == 7u) && !NOVICE)   /* (4 Dec 2026,
-                                         * FLEXOR: the black keys' pages, BLACK, SEL BLK, REC BLK, laid out as BRK SEQ: the
+                                         * UPSTREAM: the black keys' pages, BLACK, SEL BLK, REC BLK, laid out as BRK SEQ: the
                                          * keys and every function at once) */
 #define TALL_PAGE (PL_PAGE || BK_PAGE)
-#define BMX_PAGE (ui.page == PG_MIX && ui.mpage == 5u)   /* (6 Dec 2026, FLEXOR: MIX › BRK MIX "parfaitement cadré ...
-                                          * la ligne en bas qui montre les touches noires pour l'enlever": its picture
+#define BMX_PAGE (ui.page == PG_MIX && ui.mpage == 5u)   /* (6 Dec 2026: its picture
                                           * 88..205, the cards alone from 206) */
-/* (3 Dec 2026, FLEXOR: "colore le séquenceur de l'onglet full comme ... bar, lane etc. pareil pour les couleurs du
- * séquenceur de break") the drums' colours (the VST's layers'): KICK red, SNARE amber, HAT cyan, CLAP violet; SEQ's
+/* (3 Dec 2026) the drums' colours (the VST's layers'): KICK red, SNARE amber, HAT cyan, CLAP violet; SEQ's
  * BAR, LANE and FULL, BRK SEQ's K S H alike */
 static const uint16_t DR_COL[4] = {RGB(255, 88, 72), RGB(255, 180, 56), RGB(80, 204, 236), RGB(184, 124, 255)};
-/* (LOAF BREAKER, 0.9.2, FLEXOR: PG_HSET, HOME's SETTINGS after PERFORM and GENERATOR) */
-                                         /* (LOAF BREAKER: PG_KEQ, HOME's third part, the KICK EQ; PG_TRACK, ENV's
+/* (UPSTREAM, 0.9.2, UPSTREAM: PG_HSET, HOME's SETTINGS after PERFORM and GENERATOR) */
+                                         /* (UPSTREAM: PG_KEQ, HOME's third part, the KICK EQ; PG_TRACK, ENV's
                                           * TRACKS, PLAY, DROP where TAP TEMPO was) */
-/* LOAF BREAKER (11 Nov 2026): the black keys' functions' names (app.c BKF_*), as the strip shows them */
+/* UPSTREAM (11 Nov 2026): the black keys' functions' names (app.c BKF_*), as the strip shows them */
 static const char *const BKF_NAME[BKF_N] = {"R8", "R16", "R32", "REV", "FRZ", "HLF", "VNL", "GAT", "RND", "FLT", "DUB",
                                             "ARP", "KIL", "DST", "SUB", "DRV", "X2", "X4", "TRI", "SDR", "KBR", "CHS", "SPL",
                                             "KCK", "SNR", "HAT", "CLP", "XSB", "MOT", "PEQ", "KDR", "KSN", "KHH", "KCP", "SHR", "SCH", "BSQ", "BTM",
@@ -1175,13 +1128,13 @@ static const char *const BKF_LONG[BKF_N] = {"ROLL 1/8", "ROLL 1/16", "ROLL 1/32"
                                             "SHRED SCHEME", "BRK SEQ", "BREAK TIME", "HARMONICS", "SCREAM",
                                             "SCREECH", "DISTO +", "WRECK", "MB DRIVE", "DRIVE ENV", "PUNCH LAYER",
                                             "GRIT LAYER", "CLICK LAYER", "BREAK MIX", "NOTE"};
-static const char *const BKP_NAME[BKP_N] = {"CHOPPAH", "FLEXOR LAYOUT", "CUSTOM"};
+static const char *const BKP_NAME[BKP_N] = {"CLASSIC", "WASP LAYOUT", "CUSTOM"};
 static const uint8_t WK[16] = PLAT_WHITE_KEYS, BK[11] = PLAT_BLACK_KEYS;
-/* LOAF BREAKER: what the TUTORIAL (tutor.c) watches, counted where it happens: white keys pressed, black keys pressed
+/* UPSTREAM: what the TUTORIAL (tutor.c) watches, counted where it happens: white keys pressed, black keys pressed
  * (a bit each), K1-K4 turned on the KICK menu, SEL + K4 turned, drum steps set on SEQ, SAVEs */
-/* LOAF BREAKER (0.216, FLEXOR): EDIT ZOOM, how much time EDIT's pictures show (SYSTEM › EFFECTS, PRESETS) */
+/* UPSTREAM (0.216, UPSTREAM): EDIT ZOOM, how much time EDIT's pictures show (SYSTEM › EFFECTS, PRESETS) */
 #define EZ_N 7u
-static const uint16_t EZ_MS[EZ_N] = {0u, 250u, 500u, 750u, 1000u, 1500u, 2000u};   /* (0.257, FLEXOR: 750 MS) */
+static const uint16_t EZ_MS[EZ_N] = {0u, 250u, 500u, 750u, 1000u, 1500u, 2000u};   /* (0.257, UPSTREAM: 750 MS) */
 static const char *const EZ_NAME[EZ_N] = {"AUTO", "250 MS", "500 MS", "750 MS", "1 S", "1.5 S", "2 S"};
 #define EZ_TAG 0x40u                     /* (set.ezoom: EZ_TAG | the index since 0.257; an older save's 0..5, 750 MS not
                                           * there yet: 3.. one further on) */
@@ -1194,13 +1147,13 @@ static uint32_t ez_idx(void)
     return v >= 3u ? v + 1u : v;
 }
 static uint32_t tut_wk, tut_pads, tut_padn, tut_kturn, tut_sk4, tut_lane, tut_saves, tut_home, tut_kpre, tut_ovl;
-static uint8_t tut_heard, tut_drs;   /* (LOAF BREAKER, 0.252: the drums played on keys 1-4 since the last knob turn; and
+static uint8_t tut_heard, tut_drs;   /* (UPSTREAM, 0.252: the drums played on keys 1-4 since the last knob turn; and
                                           * since the step's start) */
-/* LOAF BREAKER (11 Nov 2026): the keys of a function (BKF_*) in the layout in use (app.c bk_fn), a bit each (none:
+/* UPSTREAM (11 Nov 2026): the keys of a function (BKF_*) in the layout in use (app.c bk_fn), a bit each (none:
  * 0). The pads' code asks PAD_BIT(pad) */
 #define OCT_KBIT 27u                     /* (2 Dec 2026: SEL / REC + OCT- / OCT+ as two more black keys, bits 27 and 28 of
                                           * the keys: the FM-1 has 27 keys, 0..26) */
-/* (9 Dec 2026, FLEXOR: "quand le break change et que je lance un kick ça loupe l'input": input() asked bk_fn some
+/* (9 Dec 2026: input() asked bk_fn some
  * 13,000 times a frame through PAD_BIT) each key's function worked out once and kept while nothing it hangs on moved:
  * the frame (bkm_seq, bumped by input() and each encoder detent: a layout edited), SEL's and REC's keys down */
 static uint32_t bkm_seq, bkm_at = 0xFFFFFFFFu;
@@ -1231,7 +1184,7 @@ static uint32_t bkf_mask(uint32_t f)
     return m;
 }
 #define PAD_BIT(i) bkf_mask((uint32_t)(i))
-/* LOAF BREAKER (0.9.96): the KSN KHH KCP keys' drums in drum_mute (app.c), KDR all three */
+/* UPSTREAM (0.9.96): the KSN KHH KCP keys' drums in drum_mute (app.c), KDR all three */
 static const uint8_t KDR_BIT[3] = {1u << PV_SNARE, 1u << PV_HAT, 1u << PV_CLAP};
 #define KDR_ALL ((uint8_t)(1u << PV_SNARE | 1u << PV_HAT | 1u << PV_CLAP))
 #define KDR_LAT_OFF(n) (set2.ch[4] >> (2u + (n)) & 1u)   /* (1 Dec 2026: KDR KSN KHH KCP's K1 LATCH OFF, n 0..3:
@@ -1247,20 +1200,20 @@ static struct {
     uint32_t oct_t, oct_rep;             /* OCT- / OCT+ held: repeats that speed up */
     int32_t last_step, last_slice;
     uint32_t last_pads, last_keys, last_hdr;
-    uint32_t kick_t;                     /* LOAF BREAKER TEST: when the kick last hit (the header's flash) */
+    uint32_t kick_t;                     /* a TEST: when the kick last hit (the header's flash) */
     uint32_t kick_seen;
     uint32_t kscope_drawn;
-    uint32_t aud_t;                      /* LOAF BREAKER: a drum played on its key (the classic view, the drums' pages):
+    uint32_t aud_t;                      /* UPSTREAM: a drum played on its key (the classic view, the drums' pages):
                                           * when, which */
     uint8_t aud_d;
     uint8_t chpg;                        /* (0.9.95: HOME's CHAOS page: 0 CHAOS, 1 CHAOS+; 2 SHRED, 3 POLY: PATTERN's BRK SEQ) */
     uint8_t sppg, spgrid, spbar;         /* (8 Dec 2026: HOME's SPLIT: 0 SPLIT, 1 SPLIT+; SPLIT's PRESETS the GRID mode;
                                           * the grid's bar on the keys) */
     uint8_t plane;                       /* (30 Nov 2026: POLY's row ALGORITHM picks: 0 KICK, 1 SNARE, 2 HAT, 3 MIX) */
-    uint8_t opage, bk_sel;               /* LOAF BREAKER: the ARP page's tab (0 ARP EFFECTS, 1 BLACK KEYS, 2 MORE;
+    uint8_t opage, bk_sel;               /* UPSTREAM: the ARP page's tab (0 ARP EFFECTS, 1 BLACK KEYS, 2 MORE;
                                           * BEGINNER: the first only), the key BLACK KEYS edits (0..10) */
-    uint8_t pad_more;                    /* LOAF BREAKER: the ARP key's knobs: 0 MAIN, 1 MORE (FX while it is held) */
-    uint8_t pbig;                        /* LOAF BREAKER: the drums' page in its big view (SELECT from the KICK menu's big
+    uint8_t pad_more;                    /* UPSTREAM: the ARP key's knobs: 0 MAIN, 1 MORE (FX while it is held) */
+    uint8_t pbig;                        /* UPSTREAM: the drums' page in its big view (SELECT from the KICK menu's big
                                           * view); 0: the classic one (SEL + EDIT) */
     uint32_t intro_t0;                   /* the start screen: when it began (0: over) */
     uint8_t intro, intro_drawn;          /* showing it; blocks drawn so far */
@@ -1282,7 +1235,7 @@ static struct {
     uint8_t rec;                         /* REC: white keys and MIDI notes write into the pattern as it plays */
     uint8_t help;                        /* SEL pressed alone: the SEL combinations on the strip, until the next press */
     uint32_t help_t;                     /* when the card opened */
-    uint32_t sel_t;                      /* LOAF BREAKER (0.258): when SEL went down (held a moment: the foot its knobs) */
+    uint32_t sel_t;                      /* UPSTREAM (0.258): when SEL went down (held a moment: the foot its knobs) */
     uint8_t sel_foot;                    /* (the foot showing SEL + K1-K4's, drawn so) */
     uint8_t drawn_page;                  /* the page last drawn (TAP takes the whole screen: leaving it redraws all) */
     uint32_t lobo_t;                     /* RESET ALL done: the lobotomy screen, since then (0: not showing) */
@@ -1292,7 +1245,7 @@ static struct {
     uint8_t kk_edit;                     /* (18 Dec 2026: SEQ › KICK KEYS, the key edited, 0..15) */
     uint8_t hdisp;                       /* (18 Dec 2026: PG_HSET, SYSTEM's DISPLAY, as HOME's last tab of page 1) */
     uint8_t home_hold, home_combo;       /* HOME held on its page (up alone: its other part); PLAY pressed meanwhile */
-    uint8_t cdj, cdj_skip, blocks;       /* LOAF BREAKER: the CDJ view up (PERFORM / GENERATOR's default); this HOME
+    uint8_t cdj, cdj_skip, blocks;       /* UPSTREAM: the CDJ view up (PERFORM / GENERATOR's default); this HOME
                                           * press done with it; the slice blocks instead (HOME held: either) */
     uint32_t home_t;                     /* (when HOME went down) */
     uint8_t fx_hold, fx_turned;          /* FX held on the FX page (up alone: the slot's next part); a knob turned meanwhile */
@@ -1300,41 +1253,41 @@ static struct {
     float mb_hold[3];                    /* its bands' reduction peaks held (dB), and since when */
     uint32_t mb_hold_t[3];
     uint32_t reset_t;                    /* GLOBAL's RESET ALL: when it was last turned */
-    uint32_t drop_t, build_said;         /* LOAF BREAKER: the DROP's flash since (0: not); the build's last word */
+    uint32_t drop_t, build_said;         /* UPSTREAM: the DROP's flash since (0: not); the build's last word */
     uint8_t drop_seen;                   /* the drops shown (drop_n's) */
     uint8_t drop_pat;                    /* the pattern the drop moves to (0xFF: none) */
     uint8_t drop_early, drop_asked;      /* (crossbreed) the drop asked early; its break asked for */
     uint8_t note_key, note_turned;
     uint8_t fx_open;
     uint8_t keq_part;                    /* (the KICK EQ page: 0 its bands, 1 their shape) */                     /* (FX pressed off its page: the page at its release, if not held) */       /* (crossbreed) SEQ, a kick lane: the key held + 1 (0 none); K1 turned since */
-    uint8_t tpage;                       /* LOAF BREAKER: ENV's part: 0 TRACKS, 1 PLAY, 2 DROP, 3 KNOB */
-    float radio;                         /* LOAF BREAKER: ENV PLAY's dial: where its needle is (eased to the track) */
-    uint8_t kil_focus;                   /* LOAF BREAKER: KIL held (its K1: LATCH) */
+    uint8_t tpage;                       /* UPSTREAM: ENV's part: 0 TRACKS, 1 PLAY, 2 DROP, 3 KNOB */
+    float radio;                         /* UPSTREAM: ENV PLAY's dial: where its needle is (eased to the track) */
+    uint8_t kil_focus;                   /* UPSTREAM: KIL held (its K1: LATCH) */
     uint8_t x2_focus;                    /* (0.9.48: X2 held, its K1: LATCH; 0.9.55: 1 X2, 2 X4, 3 TRI) */
-    uint8_t seq_brk;                     /* LOAF BREAKER (0.234): EXPERT's SEQ on its BREAK entry (above the lanes): K4
+    uint8_t seq_brk;                     /* UPSTREAM (0.234): EXPERT's SEQ on its BREAK entry (above the lanes): K4
                                           * the break's rows shown (set.brkv); SEQ_BRK */
-    uint8_t seq_manual;                  /* LOAF BREAKER: SEQ's lane picked by hand while playing: the bar playing not
+    uint8_t seq_manual;                  /* UPSTREAM: SEQ's lane picked by hand while playing: the bar playing not
                                           * followed until the next stop */
     uint8_t seqv;                        /* (29 Nov 2026, a TEST) SEQ's view: 0 the grid (FULL / DRUMS, set.brkv), 1 BAR,
                                           * 2 LANE (seq.c SV_*); RAM only */
     uint8_t meter_on;                    /* (TEST) SYSTEM › MIDI K3 METER (EXPERT): the load, once a second in the header */
-    uint8_t ksect, kpos[9], kks;         /* (kks: KNOBS' K SET, the knob 0..3; LOAF BREAKER: six sections, LAB) */
-    uint8_t kview;                       /* (LOAF BREAKER: the KICK menu's picture: 0 RGB, 1 WAVE; EDIT held, then CLASSIC) */
+    uint8_t ksect, kpos[9], kks;         /* (kks: KNOBS' K SET, the knob 0..3; UPSTREAM: six sections, LAB) */
+    uint8_t kview;                       /* (UPSTREAM: the KICK menu's picture: 0 RGB, 1 WAVE; EDIT held, then CLASSIC) */
     uint8_t kclassic, edit_hold;         /* (EDIT held on the KICK menu: the view as it was, the drums' shapes; EDIT
                                           * down: when, and whether it has done its hold) */
-    uint32_t edit_t;              /* LOAF BREAKER: the KICK menu's section (SOUND SYNTH DIRT TONE), each one's part */
-    uint8_t env_hold;                    /* LOAF BREAKER: ENV down on TRACKS: 1 waiting (let go: the next part), 2 held
+    uint32_t edit_t;              /* UPSTREAM: the KICK menu's section (SOUND SYNTH DIRT TONE), each one's part */
+    uint8_t env_hold;                    /* UPSTREAM: ENV down on TRACKS: 1 waiting (let go: the next part), 2 held
                                           * (a gap made) */
     uint32_t env_t;
-    uint8_t rst_sel;                     /* LOAF BREAKER: ENV's RESET: what it resets (RST_*) */
+    uint8_t rst_sel;                     /* UPSTREAM: ENV's RESET: what it resets (RST_*) */
     uint32_t rst_arm;                    /* (the last click of K2-K4: when; RST_TURNS clicks, each within 2 s, the reset) */
     uint8_t rst_n;                       /* (the clicks so far) */
-    uint32_t rst_ask;                    /* (LOAF BREAKER, 0.239: the clicks done, GLO asked for: since when, |1; 0 none) */
-    uint32_t rst_done;                   /* (LOAF BREAKER: a reset done, when: the RESET page's knobs do nothing for
+    uint32_t rst_ask;                    /* (UPSTREAM, 0.239: the clicks done, GLO asked for: since when, |1; 0 none) */
+    uint32_t rst_done;                   /* (UPSTREAM: a reset done, when: the RESET page's knobs do nothing for
                                           * RST_COOL ms after, the clicks past the last one lost, DONE left to read) */
-    uint8_t lfo_hold;                    /* LOAF BREAKER: LFO down (1), a level turned with it (2): no page then */
-    uint8_t sfx_cur;                     /* LOAF BREAKER: GLO EFFECTS: the effect K1 points at (SFX_CRT..SFX_8BIT) */
-    uint8_t sel_lock, sel_raw;           /* LOAF BREAKER: SEL locked down (SEL x2; pressed again: free); SEL's
+    uint8_t lfo_hold;                    /* UPSTREAM: LFO down (1), a level turned with it (2): no page then */
+    uint8_t sfx_cur;                     /* UPSTREAM: GLO EFFECTS: the effect K1 points at (SFX_CRT..SFX_8BIT) */
+    uint8_t sel_lock, sel_raw;           /* UPSTREAM: SEL locked down (SEL x2; pressed again: free); SEL's
                                           * own state last frame */
     uint8_t knfn;                        /* KNOB's function: 0 DUCK (K1), 1 TERROR 2, 2 COMP, 3 TERROR (K4) */
     uint8_t fx_main, kfx_last;           /* (KICK FX: the FX page on slot 4 or 5; the chain's slot kept meanwhile, and
@@ -1346,7 +1299,7 @@ static struct {
     int16_t trk_prev;                    /* the step seen last (a wrap: a new loop) */
     uint8_t sel_clicks;                  /* SEL's clicks in a row (three: the build) */
     uint32_t sel_click_t;
-    uint8_t reset_n;                     /* GLOUPI BREAKS: its turns so far, each within 3 s of the last (it wants 15) */
+    uint8_t reset_n;                     /* UPSTREAM: its turns so far, each within 3 s of the last (it wants 15) */
     uint32_t mix_drawn;                  /* its faders' meters: when last drawn */
     int16_t meter_x;                     /* the header's level meter: where (0: not shown now, a message is) */
     uint32_t meter_drawn;
@@ -1362,8 +1315,7 @@ static void page_say(void);              /* the header: the page's button and pa
 #define SEQ_BRK (ui.seq_brk && !NOVICE)
 #if LB_BIG
 static uint8_t lb_ctl_slices;            /* (0.9.80, the VST: the FM-1 playing it, its white keys the slices on SEQ too,
-                                          * as on HOME, FLEXOR: "ne pas commander les pas du séquenceur de la VST en mode
-                                          * controleur avec les 16 white keys"; lbcore's lb_ctl_keys) */
+                                          * as on HOME; lbcore's lb_ctl_keys) */
 #define LB_SEQ_KEYS (!lb_ctl_slices)
 #else
 #define LB_SEQ_KEYS 1
@@ -1440,7 +1392,7 @@ static float knob_f(float v, int32_t d, float step, float lo, float hi)
 
 /* ------------------------------------------------------------- the FX chain --- */
 
-static void hz_text(float hz, char *t)   /* 340 -> "340HZ", 1234 -> "1.2KHZ" (LOAF BREAKER, 0.217: the unit always) */
+static void hz_text(float hz, char *t)   /* 340 -> "340HZ", 1234 -> "1.2KHZ" (UPSTREAM, 0.217: the unit always) */
 {
     t[0] = 0;
     if (hz >= 1000.0f) {
@@ -1506,8 +1458,7 @@ static void times_text(float v, char *t) /* 0.5 -> "x0.50" */
  * a 31-pixel font: that one costs 20 KB of flash, which Bluetooth audio needed */
 static int32_t text2_w(const felucca_font_t *f, const char *s) { return 2 * text_w(f, s); }
 static int32_t cv_textn(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c, uint32_t n);
-static void big_card(int32_t x, int32_t h, const char *name, const char *val, float norm)   /* (2 Dec 2026, FLEXOR:
-                                          * the foot's cards' look, "bandeau et contour", on the KICK menu's and the
+static void big_card(int32_t x, int32_t h, const char *name, const char *val, float norm)   /* (2 Dec 2026, on the KICK menu's and the
                                           * drums' larger cards: outlined, the name in a band, the value large and
                                           * centred, the bar at the foot) */
 {
@@ -1536,7 +1487,7 @@ static LC_NOINLINE int32_t cv_textn(int32_t x, int32_t y, const felucca_font_t *
     for (; *s; s++) {
         uint32_t gi = glyph(f, (uint8_t)*s), gx, gy, w = f->bw[gi], bpr = (w + 1u) / 2u;
         const uint8_t *gd = f->data + f->off[gi];
-#ifdef FONT_TRIM                         /* (LOAF BREAKER: the fonts stored trimmed, fm1.toml font_trim: the glyph its lit
+#ifdef FONT_TRIM                         /* (UPSTREAM: the fonts stored trimmed, fm1.toml font_trim: the glyph its lit
                                           * box, after its left, top and rows) */
         int32_t ox = gd[0], oy = gd[1];
         uint32_t rows = gd[2];
@@ -1545,7 +1496,7 @@ static LC_NOINLINE int32_t cv_textn(int32_t x, int32_t y, const felucca_font_t *
         int32_t ox = 0, oy = 0;
         uint32_t rows = f->h;
 #endif
-#ifdef FONT_PACK                         /* (14 Dec 2026, FLEXOR: "un espèce d'artefact bizarre ... pas le chiffre": since
+#ifdef FONT_PACK                         /* (14 Dec 2026: since
                                           * font_pack (9 Dec) the rows are Huffman-coded; read as nibbles they were noise.
                                           * Decoded as cv_text does: by gt_decode's tables, else in turn) */
 #ifdef GT_TEXT
@@ -1589,7 +1540,7 @@ static LC_NOINLINE int32_t cv_textn(int32_t x, int32_t y, const felucca_font_t *
     return x;
 }
 
-/* LOAF BREAKER (FLEXOR, 11 Nov 2026, 0.229): a knob BEGINNER leaves out (drawn blank), turned: said where it is */
+/* UPSTREAM (UPSTREAM, 11 Nov 2026, 0.229): a knob BEGINNER leaves out (drawn blank), turned: said where it is */
 static const char *knob_name(int i);
 static void easy_no(const char *what)   /* (BEGINNER: what is left out, by its name, and where it is: 5 Dec 2026, rather
                                           * than "EXPERT MODE" alone) */

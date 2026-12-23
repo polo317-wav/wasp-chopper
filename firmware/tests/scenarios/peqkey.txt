@@ -1,8 +1,7 @@
-# LOAF BREAKER (27 Nov 2026, 0.9.93, FLEXOR: "un setting touche noire on / off pour la totalité des eq pré disto (qui
-# ne modifie rien a l'allumage comme le setting touche noir xsub)"): PEQ, the last black-key function (ARP › BLACK K3,
+# UPSTREAM (27 Nov 2026, 0.9.93): PEQ, the last black-key function (ARP › BLACK K3,
 # left of R8): a press switches the kick's whole PRE EQ (PRE L, PRE M, PRE H) flat, its bands kept, the next brings it
 # back as it was; a band edited on KICK › DIST › PRE L / M / H switches it back on.
-#   app/build/host/loaf-breaker_host tests/scenarios/peqkey.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/peqkey.txt app/build/scenarios
 wait 4200
 layout_0961   # (written as CUSTOM on the 0.9.61-0.9.77 layout)
 tap ARP

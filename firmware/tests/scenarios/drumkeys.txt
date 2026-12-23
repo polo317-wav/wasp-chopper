@@ -1,7 +1,7 @@
-# LOAF BREAKER (0.9.81, FLEXOR, from a player's request: "map them to the Kick, Snare, Hi-Hat, and Clap ... to
+# UPSTREAM (0.9.81, UPSTREAM, from a player's request: "map them to the Kick, Snare, Hi-Hat, and Clap ... to
 # finger-drum and live-record"): KCK SNR HAT CLP, four black-key functions (ARP › BLACK K3, the last four): a press
 # plays the drum, on any page; with REC on and playing it is written into its lane, as MIDI notes 36 38 42 39.
-#   app/build/host/loaf-breaker_host tests/scenarios/drumkeys.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/drumkeys.txt app/build/scenarios
 wait 4200
 layout_0961   # (written as CUSTOM on the 0.9.61-0.9.77 layout)
 tap ARP

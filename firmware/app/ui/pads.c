@@ -5,12 +5,12 @@
 /* -------------------------------------------------- the pads' own settings --- */
 static void ovl_push(void);              /* (ovl.c) */
 static const char *const THRU_NAME[4] = {"BOTH", "BREAK", "KICK", "BOTH"};   /* VINYL's THRU */
-static const char *const ARP_THRU[4] = {"THRU", "BREAK", "KICK", "THRU"};   /* (0.9.29, FLEXOR: what the ARP's effects take,
+static const char *const ARP_THRU[4] = {"THRU", "BREAK", "KICK", "THRU"};   /* (0.9.29, UPSTREAM: what the ARP's effects take,
                                           * ovl_pad 6-7: 0 the whole mix, 1 the break, 2 the kick; also LFO's LEVELS K4, SENDS K3) */
-static void arp_thru_turn(uint32_t e, int32_t d)   /* BREAK, KICK, THRU in that order (FLEXOR); 0.9.50, FLEXOR: each
+static void arp_thru_turn(uint32_t e, int32_t d)   /* BREAK, KICK, THRU in that order (UPSTREAM); 0.9.50, UPSTREAM: each
                                           * effect its own (app.c arp_route), saved */
 {
-#if LB_NOKICK                             /* (LOAF BREAKER BREAK v2: no kick: BREAK, THRU) */
+#if LB_NOKICK                             /* (BREAK v2: no kick: BREAK, THRU) */
     uint32_t c = d > 0 ? 0u : 1u;
 #else
     static const uint8_t AT[3] = {1u, 2u, 0u}, POS[3] = {2u, 0u, 1u};
@@ -20,7 +20,7 @@ static void arp_thru_turn(uint32_t e, int32_t d)   /* BREAK, KICK, THRU in that 
     set_dirty = 1u;
     app_say(OVL_NAME[e & 15u], ARP_THRU[c]);
 }
-/* LOAF BREAKER (0.9.45, FLEXOR): every black key set to ARP is its own: its effect and its LATCH, several sounding at
+/* UPSTREAM (0.9.45, UPSTREAM): every black key set to ARP is its own: its effect and its LATCH, several sounding at
  * once (THRU, ON / OFF, RATE, SWEEP and each effect's amount shared). Kept in rsv2 (v0.52's fills' bytes), tagged
  * ARPK_TAG in rsv2[0]: rsv2[1..6] an effect a nibble, key j's at 1 + j / 2 (even j the low nibble), the LATCH bits of
  * keys 0-7 in rsv2[7], of keys 8-10 in rsv2[6]'s bits 4-6. Untagged (an older save, a reset): every key ovl_pad's
@@ -39,7 +39,7 @@ static uint32_t arpk_latch(uint32_t j)
 {
     j %= 11u;
     if (arpk_fx(j) == OV_RISE)
-        return 0u;                       /* (0.9.95, FLEXOR: RISE never latches: RETURN instead) */
+        return 0u;                       /* (0.9.95, UPSTREAM: RISE never latches: RETURN instead) */
     if (set.rsv2[0] != ARPK_TAG)
         return (uint32_t)(set.ovl_pad >> 4) & 1u;
     return j < 8u ? (uint32_t)(set.rsv2[7] >> j) & 1u : (uint32_t)(set.rsv2[6] >> (j - 4u)) & 1u;
@@ -95,9 +95,7 @@ static uint32_t arpk_focus(void)         /* (the ARP key touched last; none yet,
             }
     return arp_foc % 11u;
 }
-/* (8 Dec 2026, FLEXOR: "une touche noire qui me permette de changer la hauteur des notes pour jouer une autre note,
- * donc avec un latch ou pas, et avec des notes assignables ... plusieurs black keys avec ... plusieurs notes différentes.
- * Tout comme je peux mettre plusieurs harpes"): NTE, each key its own NOTE (-24..+24 semitones), TARGET (the kick's
+/* (8 Dec 2026): NTE, each key its own NOTE (-24..+24 semitones), TARGET (the kick's
  * hits, the breaks' PITCH, both) and LATCH (app.c ntk_*, set2.nte). Held: its note while held; LATCH: a press on, the
  * same key again off, another latched key takes over. Several at once: the one pressed last sounds (a key held over a
  * latched one, then the latched one again when let go) */
@@ -163,7 +161,7 @@ static void nte_poll(void)               /* (each frame: the key sounding, its n
 }
 static const char *const NT_NAME[NT_N] = {"KICK", "BREAK", "BOTH"};
 static int ovl_pad_on(void);
-/* LOAF BREAKER: the three roll pads' THRU (MIX › SENDS K4 since 0.9.40, FLEXOR: their K2 the break's filter, to roll
+/* UPSTREAM: the three roll pads' THRU (MIX › SENDS K4 since 0.9.40, UPSTREAM: their K2 the break's filter, to roll
  * and filter at once; K2 0.245-0.9.39; set.pads.rsv[0]): 0 BREAK (the roll as ever), 1 KICK (the kick rolled
  * at the pad's rate, the break left alone), 2 BOTH. kroll: the pad rolling the kick (app.c's render) */
 static const char *const ROLL_THRU_NAME[3] = {"BREAK", "KICK", "BOTH"};
@@ -202,8 +200,7 @@ static void roll_key(uint32_t pad, int down, int sel)   /* a roll pad down or up
         }
     }
 }
-/* (6 Dec 2026, FLEXOR: "un paramètre K2 sur les touches noires roll pour régler quand le roll s'active ... next grid (le
- * roll sera effectif sur le prochain step)") each roll key's START, its K2 (BRK FLT there 0.9.40-0.9.126): turned in
+/* (6 Dec 2026) each roll key's START, its K2 (BRK FLT there 0.9.40-0.9.126): turned in
  * RS_ORD's order NOW, NEXT GRID (the start: as ever), NEXT 1/8, NEXT BEAT; set.pads.rsv[1] (brk.h BRK_RS_*) */
 static const char *const RS_NAME[BRK_RS_N] = {"NEXT GRID", "NOW", "NEXT 1/8", "NEXT BEAT"};
 static const uint8_t RS_ORD[BRK_RS_N] = {BRK_RS_NOW, BRK_RS_GRID, BRK_RS_8TH, BRK_RS_BEAT};
@@ -231,7 +228,7 @@ static uint32_t bk_fn_shown(uint32_t j)
         return selb_fn(j) - 1u;
     return rec_mod() && recb_fn(j) ? recb_fn(j) - 1u : bk_fn(j);   /* (0.9.93: REC held or locked, its REC layer's) */
 }
-static uint8_t half_lat;                 /* LOAF BREAKER: HALF SPEED latched on (its LATCH: K3) */
+static uint8_t half_lat;                 /* UPSTREAM: HALF SPEED latched on (its LATCH: K3) */
 static uint16_t pad_latched;             /* (0.9.26: REVERSE, FREEZE, GATE, RANDOM latched on, bit by pad) */
 static const char *const FTHRU_NAME[3] = {"BREAK", "DRUMS", "BOTH"};
 /* what K1-K4 tune while a pad is held, by pad (brk.h PAD_*); 0: that knob does nothing for it */
@@ -252,28 +249,28 @@ static const char *const PK_NAME[PK_N] = {0, "RATE", "START", "DRUM FLT", "DECAY
                                           "BREAK TIME", "2ND", "3RD", "4TH", "5TH", "SCREAM", "SCREECH", "D+ DRIVE",
                                           "D+ TYPE", "D+ TAIL", "TYPE", "DEPTH", "LEVEL", "KICK", "SNARE", "HAT",
                                           "ACTIVE", "NOTE"};
-static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function, app.c BKF_*) */
+static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (UPSTREAM: by function, app.c BKF_*) */
     {PK_RATE, PK_START, PK_DRUM_FLT, PK_DECAY}, {PK_RATE, PK_START, PK_DRUM_FLT, PK_DECAY},
     {PK_RATE, PK_START, PK_DRUM_FLT, PK_DECAY},
     {PK_SPEED, PK__, PK__, PK_LATCH}, {PK_LENGTH, PK_PITCH, PK__, PK_LATCH}, {PK_SPEED, PK_M_TEMPO, PK__, PK_LATCH},
     {PK_THRU, PK_LATCH, PK_STOP, PK_SPIN_UP}, {PK_RATE, PK_LENGTH, PK__, PK_LATCH},
     {PK_AMOUNT, PK_PITCH, PK__, PK_LATCH},
-    {PK_TARGET, PK_RESO, PK_SPEED, PK_THRU},   /* (0.9.26, FLEXOR: K4 LATCH on the keys with a knob free; FILTER's K4
+    {PK_TARGET, PK_RESO, PK_SPEED, PK_THRU},   /* (0.9.26, UPSTREAM: K4 LATCH on the keys with a knob free; FILTER's K4
                                               * THRU: BREAK, DRUMS, BOTH) */
     {PK_TIME, PK_FEEDBACK, PK_TONE, PK_MIX},   /* (DUB: CHOPPAH's; a DELAY in the chain: its own, fx_param_name) */
     {PK_EFFECT, PK_AMOUNT, PK_TIME, PK_LATCH},   /* (the ARP key's; FX while held: MORE, pad_knob_name; K2 what goes
                                                 * through the ARP effects: the kick, the break, or both) */
-    /* (KIL: K2 MUTES KICKS / DRUMS / ALL, 0.9.85; 0.9.80, FLEXOR: "le kill n'a pas de latch": its K1 LATCH named, shown
+    /* (KIL: K2 MUTES KICKS / DRUMS / ALL, 0.9.85; 0.9.80: its K1 LATCH named, shown
      * and turned as the other keys', main.c's kil_focus the same) */
     {PK_LATCH, PK_MUTES, PK_LINK_FX, PK_LINK_TO},
-    /* (DST, SUB, DRV: a press each; 3 Dec 2026, FLEXOR: held, the setting they switch on K1: DISTO, DRIVE; bk_more_*,
+    /* (DST, SUB, DRV: a press each; 3 Dec 2026, UPSTREAM: held, the setting they switch on K1: DISTO, DRIVE; bk_more_*,
      * main.c) */
     {PK_DISTO, PK__, PK__, PK__}, {PK__, PK__, PK__, PK__}, {PK_DRIVE, PK__, PK__, PK__},
     {PK_LATCH, PK__, PK__, PK__}, {PK_LATCH, PK__, PK__, PK__},
     {PK_LATCH, PK__, PK__, PK__},              /* (X2, X4, TRI: their K1 LATCH, as KIL's) */
     {PK_SUB_DRIVE, PK__, PK__, PK__},          /* (SDR: a press each; held, K1 SUB DRIVE) */
     {PK_MODE, PK_TIME, PK_REVERB, PK_LATCH},   /* (0.9.58: KILL BREAK) */
-    /* (0.9.76: CHS, a press each; 0.9.95, FLEXOR: K1 LATCH (OFF: CHAOS while held), K2 SEED, another variation; 3 Dec
+    /* (0.9.76: CHS, a press each; 0.9.95, UPSTREAM: K1 LATCH (OFF: CHAOS while held), K2 SEED, another variation; 3 Dec
      * 2026, K3 CHAOS's AMOUNT, K4 ROLLS) */
     {PK_LATCH, PK_SEED, PK_CHAOS, PK_ROLLS},
     /* (0.9.78: SPL, a press each; 3 Dec 2026, held: HOME › SPLIT's B and bars) */
@@ -285,7 +282,7 @@ static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function, app
     {PK_PRE_LOW, PK_PRE_MID, PK__, PK_PRE_HIGH},   /* (0.9.93: PEQ, a press each; held, the three bands' DB) */
     {PK_LATCH, PK__, PK__, PK__}, {PK_LATCH, PK__, PK__, PK__}, {PK_LATCH, PK__, PK__, PK__},
     {PK_LATCH, PK__, PK__, PK__},
-    /* (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire de move de shred ... changer les moves de shred"): SHR
+    /* (3 Dec 2026): SHR
      * held, HOME › SHRED's MOVE and EVERY */
     {PK_MOVE, PK_EVERY, PK__, PK_WHERE},
     {PK_PATTERN, PK_PICK, PK_VARY, PK_GAPS}, {PK_PATTERN, PK_PICK, PK_VARY, PK_GAPS},
@@ -297,11 +294,11 @@ static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function, app
     {PK_TYPE, PK_AMOUNT, PK__, PK_MIX}, {PK__, PK__, PK__, PK__}, {PK_MODE, PK_DEPTH, PK__, PK_TIME},
     {PK_LEVEL, PK__, PK__, PK__}, {PK_LEVEL, PK__, PK__, PK__}, {PK_LEVEL, PK__, PK__, PK__},
     {PK_KICK, PK_SNARE, PK_HAT, PK_ACTIVE},
-    {PK_NOTE, PK_TARGET, PK__, PK_LATCH}};   /* (8 Dec 2026, FLEXOR: NTE held, its own NOTE, TARGET, LATCH; K3 the
+    {PK_NOTE, PK_TARGET, PK__, PK_LATCH}};   /* (8 Dec 2026, UPSTREAM: NTE held, its own NOTE, TARGET, LATCH; K3 the
                                             * page's) */
-/* (5 Dec 2026, FLEXOR: BMX held, MIX › BRK MIX's four) (4 Dec 2026: BTM held, K1 NORMAL / HALF / HALF FAST) (SCH, BSQ
+/* (5 Dec 2026, UPSTREAM: BMX held, MIX › BRK MIX's four) (4 Dec 2026: BTM held, K1 NORMAL / HALF / HALF FAST) (SCH, BSQ
  * held: BRK SEQ's pattern (BP1-BP16, its presets, round) and its MIX) (0.9.96: KDR KSN KHH KCP, a press each; 1 Dec
- * 2026, FLEXOR: K1 LATCH, OFF: off while held) (KIL, X2: their LATCH, main.c; DST, SUB, DRV: a press each) */
+ * 2026, UPSTREAM: K1 LATCH, OFF: off while held) (KIL, X2: their LATCH, main.c; DST, SUB, DRV: a press each) */
 static const char *const PAD_TITLE[BKF_N] = {"ROLL", "ROLL", "ROLL", "REVERSE", "FREEZE", "HALF SPEED",
                                               "VINYL BREAK", "GATE", "RANDOM", "FILTER", "DUB", "OVERLAY", "KICKS OFF",
                                               "DISTO", "SUB FX", "DRIVE", "KICKS X2", "KICKS X4", "KICK TRIPLETS",
@@ -313,7 +310,7 @@ static const char *const PAD_TITLE[BKF_N] = {"ROLL", "ROLL", "ROLL", "REVERSE", 
                                               "GRIT", "CLICK", "BREAK MIX", "NOTE"};
 static const char *const FRZ_LEN_NAME[4] = {"SLICE", "1/2", "1/4", "1/8"};
 
-/* LOAF BREAKER: the ARP key's knobs (the OVERLAY page gone, its settings here). MAIN: K1 EFFECT, K2 its AMOUNT, K3
+/* UPSTREAM: the ARP key's knobs (the OVERLAY page gone, its settings here). MAIN: K1 EFFECT, K2 its AMOUNT, K3
  * its TIME (RATE for CHOP, GATE, WAH, PAN; SWEEP for DIVE and RISE; none for the rest), K4 LATCH. MORE (FX pressed while
  * the key is held): K1 THRU (what goes through: the kick, the break, both), K2 ON / OFF (OFF: K1 browses silent), K3
  * RATE, K4 SWEEP. ui.pad_more */
@@ -321,11 +318,10 @@ static int ovl_time_kind(uint32_t e)     /* 1 RATE, 2 SWEEP, 0 none */
 {
     return e == OV_CHOP || e == OV_GATE || e == OV_PAN ? 1 : e == OV_DIVE || e == OV_RISE ? 2 : 0;
 }
-/* LOAF BREAKER (0.9.95, FLEXOR: "quand j'utilise le rise et que je le relâche je veux un fondu paramétrable sur le
- * retour, enlève le latch de rise et remplace le par un sweep dans l'autre sens"): RISE never latches; its K4 is
+/* UPSTREAM (0.9.95): RISE never latches; its K4 is
  * RETURN, the sweep back down once let go: CUT (as before, 5 ms) or 1/4 BAR .. 2 BARS, as SWEEP's. set.ovl_sweep
  * bits 0-1 the SWEEP, bits 4-6 RETURN (0 CUT: an older save's) */
-/* (1 Dec 2026, FLEXOR: "pour le sweep back, mettre un cut possible plus bas, style 1/8 ou 1/16"): codes 5 1/16 and 6
+/* (1 Dec 2026): codes 5 1/16 and 6
  * 1/8 (1..4 as saved before), turned in RET_ORD's order: CUT 1/16 1/8 1/4 BAR .. 2 BARS */
 static const uint8_t RET_ORD[7] = {0u, 5u, 6u, 1u, 2u, 3u, 4u};
 static uint32_t rise_ret(void) { uint32_t r = set.ovl_sweep >> 4 & 7u; return r > 6u ? 4u : r; }
@@ -346,7 +342,7 @@ static void sweep_turn(int32_t d)        /* (SWEEP alone: RETURN's bits kept) */
 {
     set.ovl_sweep = (uint8_t)((set.ovl_sweep & ~3u) | (uint32_t)clamp((int32_t)(set.ovl_sweep & 3u) + (d > 0 ? 1 : -1), 0, 3));
 }
-/* LOAF BREAKER (FLEXOR, 11 Nov 2026): BEGINNER's pads have their knobs as EXPERT's (0.232; 0.224-0.231 none but the
+/* UPSTREAM (UPSTREAM, 11 Nov 2026): BEGINNER's pads have their knobs as EXPERT's (0.232; 0.224-0.231 none but the
  * ARP key's K1, K2); the DST and SUB keys do nothing there (main.c) */
 static const char *pad_knob_name(int pad, int k)
 {
@@ -378,7 +374,7 @@ static void dj_text_k(float dj, char *t, uint32_t kind)
 }
 static void dj_text(float dj, char *t) { dj_text_k(dj, t, set2.bft % BRK_DFTS); }
 
-/* LOAF BREAKER: HOME's two filters, K2 the break's and K3 the drums' (SEQ's K2 and the roll pads' the same), work
+/* UPSTREAM: HOME's two filters, K2 the break's and K3 the drums' (SEQ's K2 and the roll pads' the same), work
  * alike: from OFF at the centre, left a low-pass, right a high-pass; away from OFF 2 % a detent, the first already heard; back towards OFF 4 % a detent (out faster
  * than in), OFF once past the first. Back at OFF it holds: turning on the same way stays OFF until the knob rests half a
  * second (no sliding into the other kind); the other way, at once. u: + right of OFF, - left; s_right, s_left: the
@@ -430,7 +426,7 @@ static void kick_flt_turn(int32_t d)
     if (kick_hold)
         kdj_quiet = 1u;
     if (dft_kind() == BRK_DFT_SMOOTH)
-        d *= 2;                          /* (0.9.68, FLEXOR: SMOOTH not reactive enough, a detent two) */
+        d *= 2;                          /* (0.9.68, UPSTREAM: SMOOTH not reactive enough, a detent two) */
     float v = flt_turn((float)set.kick_dj * 0.01f, d, 0.02f, 0.16f, &lock_drum);
     set.kick_dj = (int8_t)(int32_t)(v * 100.0f + (v < 0.0f ? -0.5f : 0.5f));
     changed();
@@ -438,8 +434,8 @@ static void kick_flt_turn(int32_t d)
     app_say("DRUM FILTER", t);
 }
 
-/* (0.9.50, FLEXOR: the kicks back on with KIL, the drums' filter OFF at once: never a drop filtered by mistake;
- * 0.9.64, FLEXOR: SYSTEM › EFFECTS K4 KICK SWITCH: SMART keeps it when it was turned while the kicks were quiet, the
+/* (0.9.50, UPSTREAM: the kicks back on with KIL, the drums' filter OFF at once: never a drop filtered by mistake;
+ * 0.9.64, UPSTREAM: SYSTEM › EFFECTS K4 KICK SWITCH: SMART keeps it when it was turned while the kicks were quiet, the
  * kicks brought back into it; FLT OFF as before; FLT KEEP never) */
 /* (0.9.85) KIL's K2 MUTES: KICKS, DRUMS, ALL, a detent a step, stopping at the ends */
 static void kil_what_turn(int32_t d)
@@ -451,10 +447,9 @@ static void kil_what_turn(int32_t d)
     app_say("KIL MUTES", KIL_NAME[w]);
     ui.redraw |= RG_FOOT;
 }
-/* (3 Dec 2026, FLEXOR: "link to fx1, 2, 3 ou 4 ... quand je coupe le kick ... ça coupe l'égaliseur qui était sur le
- * break, afin de ... avoir des basses sur les breaks"): KIL's K3 LINK TO, OFF / FX1-FX4: that slot of the chain bypassed
+/* (3 Dec 2026): KIL's K3 LINK TO, OFF / FX1-FX4: that slot of the chain bypassed
  * while KIL holds the kicks out (app.c fx_apply), back with them */
-static void kil_lfx_turn(int32_t d)      /* (5 Dec 2026, FLEXOR: "sur K3 ... link effect ... éteindre, allumer"): KIL's K3
+static void kil_lfx_turn(int32_t d)      /* (5 Dec 2026): KIL's K3
                                           * LINK FX: OFF the linked slot bypassed while the kicks are out (as before), ON
                                           * on while they are out and bypassed while they play */
 {
@@ -569,14 +564,14 @@ static void pad_knob_value(int pad, int k, char *t)
         break;
     }
     case PAD_REVERSE: if (k == 3) goto lat; times_text(p->rev_speed, t); break;
-    case PAD_HALF:                       /* (GLOUPI BREAKS: K2 its master tempo) */
+    case PAD_HALF:                       /* (UPSTREAM: K2 its master tempo) */
         if (k == 0) times_text(p->half_speed, t);
         else if (k == 1) text_cat(t, set.half_mt_off & 1u ? "OFF" : "ON");
-        else if (k == 3) text_cat(t, set.half_mt_off & 2u ? "ON" : "OFF");   /* (LOAF BREAKER: K4 LATCH; K3 until
-                                          * 3 Dec 2026, FLEXOR: K3 left to the page, HOME's DRUM FLT) */
+        else if (k == 3) text_cat(t, set.half_mt_off & 2u ? "ON" : "OFF");   /* (UPSTREAM: K4 LATCH; K3 until
+                                          * 3 Dec 2026, UPSTREAM: K3 left to the page, HOME's DRUM FLT) */
         break;
-    case PAD_TAPESTOP:                   /* (LOAF BREAKER: the VINYL BREAK; 0.9.45, FLEXOR: K1 THRU, K2 HOME's break
-                                          * filter (as the rolls') until 0.9.63, its LATCH since (FLEXOR), K3 STOP, K4
+    case PAD_TAPESTOP:                   /* (UPSTREAM: the VINYL BREAK; 0.9.45, UPSTREAM: K1 THRU, K2 HOME's break
+                                          * filter (as the rolls') until 0.9.63, its LATCH since (UPSTREAM), K3 STOP, K4
                                           * SPIN UP) */
         if (k == 0) { text_cat(t, THRU_NAME[set.vinyl & 3u]); break; }
         if (k == 1) goto lat;
@@ -599,7 +594,7 @@ static void pad_knob_value(int pad, int k, char *t)
         else if (k == 2) pct_text(f->flt_speed, t);
         else text_cat(t, FTHRU_NAME[bk_fthru()]);
         break;
-    case PAD_FREEZE:                     /* (LOAF BREAKER, 11 Nov 2026: CHOPPAH's, back) */
+    case PAD_FREEZE:                     /* (UPSTREAM, 11 Nov 2026: CHOPPAH's, back) */
         if (k == 3) goto lat;
         if (k == 0) text_cat(t, FRZ_LEN_NAME[p->frz_len & 3u]);
         else signed_tenths(p->frz_pitch, "ST", t);
@@ -697,7 +692,7 @@ static void pad_knob_turn(int pad, int k, int32_t d)
                 o++;
             p->roll_div[pad] = BRK_ROLL_ORDER[clamp(o + d, 0, BRK_ROLL_DIVS - 1)];
         }
-        else if (k == 1) {               /* (6 Dec 2026, FLEXOR: K2 START, when the roll begins) */
+        else if (k == 1) {               /* (6 Dec 2026, UPSTREAM: K2 START, when the roll begins) */
             roll_start_turn((uint32_t)pad, d);
         } else if (k == 2) {             /* K3 the drums' filter: HOME's (and SEQ's) */
             kick_flt_turn(d);
@@ -725,19 +720,19 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         if (k == 3) goto lat;
         p->rev_speed = knob_f(p->rev_speed, d, 0.05f, 0.5f, 2.0f);
         break;
-    case PAD_HALF:                       /* GLOUPI BREAKS: K2 MASTER TEMPO, right on (the pitch kept), left off */
+    case PAD_HALF:                       /* UPSTREAM: K2 MASTER TEMPO, right on (the pitch kept), left off */
         if (k == 0) p->half_speed = knob_f(p->half_speed, d, 0.05f, 0.25f, 0.75f);
         else if (k == 1) set.half_mt_off = (uint8_t)((set.half_mt_off & ~1u) | (d < 0 ? 1u : 0u));
-        else if (k == 3) {               /* LOAF BREAKER: K4 LATCH, right on (held now: it stays on), left off */
+        else if (k == 3) {               /* UPSTREAM: K4 LATCH, right on (held now: it stays on), left off */
             set.half_mt_off = (uint8_t)(d > 0 ? set.half_mt_off | 2u : set.half_mt_off & ~2u);
             half_lat = (uint8_t)(d > 0 && ui.pad_focus == PAD_HALF);
         }
         break;
-    case PAD_TAPESTOP:                   /* (0.9.45, FLEXOR: K1 THRU, K2 the break's filter (0.9.64, FLEXOR: its LATCH),
+    case PAD_TAPESTOP:                   /* (0.9.45, UPSTREAM: K1 THRU, K2 the break's filter (0.9.64, UPSTREAM: its LATCH),
                                           * K3 STOP, K4 SPIN UP) */
         if (k == 1)
             goto lat;
-        if (k == 2)                      /* (LOAF BREAKER: to 16 beats, a beat a detent past 4) */
+        if (k == 2)                      /* (UPSTREAM: to 16 beats, a beat a detent past 4) */
             p->stop_beats = knob_f(p->stop_beats, d, p->stop_beats > 4.0f || (p->stop_beats > 3.9f && d > 0) ? 1.0f
                                                                                                              : 0.25f,
                                    0.25f, 16.0f);
@@ -776,7 +771,7 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         else if (k == 2) f->dub_tone = knob_f(f->dub_tone, d, 0.02f, 0.0f, 1.0f);
         else f->dub_mix = knob_f(f->dub_mix, d, 0.02f, 0.0f, 1.0f);
         break;
-    case BKF_ARP:                        /* GLOUPI BREAKS: the ARP key. K1 which OVERLAY effect (the ARP page's
+    case BKF_ARP:                        /* UPSTREAM: the ARP key. K1 which OVERLAY effect (the ARP page's
                                           * settings: amount, rate, sweep), K2 THRU, K3 ON / OFF, K4 LATCH */
         {
             uint32_t e = arpk_fx(arpk_focus());  /* (0.9.45: the ARP key held last's own) */
@@ -855,7 +850,7 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         set_dirty = 1u;
         ui.redraw |= RG_FOOT;
         break;
-    case BKF_KDR: case BKF_KSN: case BKF_KHH: case BKF_KCP:   /* (1 Dec 2026, FLEXOR: "un latch contextuel": K1
+    case BKF_KDR: case BKF_KSN: case BKF_KHH: case BKF_KCP:   /* (1 Dec 2026: K1
                                           * LATCH right on (a press off, the next back), left off (off while held);
                                           * set2.ch[4] bits 2-5) */
         if (k == 0) {
@@ -916,7 +911,7 @@ static uint32_t fx_hash(uint32_t x)      /* a stable pseudo-random number from x
     return x ^ (x >> 16);
 }
 
-static void fx_disc(int32_t cx, int32_t cy, int32_t r, uint16_t c)   /* LOAF BREAKER: a filled disc */
+static void fx_disc(int32_t cx, int32_t cy, int32_t r, uint16_t c)   /* UPSTREAM: a filled disc */
 {
     int32_t dy, w = r;
     for (dy = 0; dy <= r; dy++) {
@@ -939,7 +934,7 @@ static void fx_slice(int32_t s, int32_t x, int32_t w, float h, uint16_t c)
     }
 }
 
-/* (2 Dec 2026, FLEXOR) fx_slice in colour: each column's bands from the strip's (wave_b, the break's 240 columns over
+/* (2 Dec 2026, UPSTREAM) fx_slice in colour: each column's bands from the strip's (wave_b, the break's 240 columns over
  * the slice's span), its height as fx_slice's; the hit playing full, the others darker */
 static void fx_slice_col(int32_t s, int32_t x, int32_t w, float h, int lit)
 {
@@ -975,7 +970,7 @@ static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t 
     cv_begin(240, FX_BAND, C_BLACK);
     cv_oy = -top;                        /* (this band's rows of the picture) */
     t[0] = 0;
-    if (pad <= PAD_ROLL32 && (roll_sel || set.pads.rsv[0] % 3u))   /* (LOAF BREAKER: THRU KICK or BOTH, or SEL) */
+    if (pad <= PAD_ROLL32 && (roll_sel || set.pads.rsv[0] % 3u))   /* (UPSTREAM: THRU KICK or BOTH, or SEL) */
         text_cat(t, roll_sel || set.pads.rsv[0] % 3u == 1u ? "KICK " : "ALL ");
     text_cat(t, PAD_TITLE[pad]);
     if (pad <= PAD_ROLL32) {
@@ -989,7 +984,7 @@ static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t 
         int32_t rs = st->roll_slice >= 0 ? st->roll_slice : s, cur = (int32_t)(st->roll_n % 8u);
         float g = (float)(p->roll_level ? p->roll_level : 100u) * 0.01f;
         for (i = 0; i < 8; i++) {
-            if (rv_mode() == RV_COLOR) { /* (2 Dec 2026, FLEXOR: ROLL VIEW COLOR, the slice in WAVE TYPE's colours, the
+            if (rv_mode() == RV_COLOR) { /* (2 Dec 2026, UPSTREAM: ROLL VIEW COLOR, the slice in WAVE TYPE's colours, the
                                           * hit playing marked under it) */
                 fx_slice_col(rs, 4 + i * 29, 27, g, i == cur);
                 if (i == cur)
@@ -1120,13 +1115,13 @@ static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t 
         }
         break;
     }
-    case BKF_ARP: {                      /* GLOUPI BREAKS: the ARP key: its effect, big, lit while on */
+    case BKF_ARP: {                      /* UPSTREAM: the ARP key: its effect, big, lit while on */
         uint32_t e = arpk_fx(arpk_focus());
         int on = arpk_on(arpk_focus());
         const char *n = OVL_NAME[e];
         cv_rect(6, 30, 228, 40, on ? C_HI : C_BLOCK);
         cv_text((240 - text_w(&FONT_B, n)) / 2, 38, &FONT_B, n, on ? C_BLACK : C_GRAY);
-        cv_rect(6, 72, 228, 3, C_BLOCK); /* (LOAF BREAKER: its amount) */
+        cv_rect(6, 72, 228, 3, C_BLOCK); /* (UPSTREAM: its amount) */
         cv_rect(6, 72, (int32_t)set.ovl_amt[e] * 228 / 100, 3, on ? C_HI : C_GRAY);
         cv_text(6, 78, &FONT_XS, set.ovl_pad & 32u ? "OFF (FX: MORE, K2): K1 BROWSES, SILENT"
                                  : arpk_latch(arpk_focus()) && e != OV_RISE ? "LATCH: EACH PRESS ON OR OFF" : "ON WHILE HELD", C_DIM);
@@ -1146,7 +1141,7 @@ static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t 
     cv_blit(0, FX_Y + (uint32_t)top);
 }
 
-/* LOAF BREAKER (0.9.30, FLEXOR: "le plateau géant décalé", the start-up picture's face on its label): VINYL BREAK held,
+/* UPSTREAM (0.9.30, the start-up picture's face on its label): VINYL BREAK held,
  * a Technics platter over the wave and the middle (screen rows 44-187), to the left, cut by the screen: its rim's four
  * rows of strobe dots (the 33's lit: still at full speed, the others creeping; all racing back as it slows), the record,
  * its grooves, the face turning with it; the speed and its semitones in a column on the right. main.c leaves the wave
@@ -1263,7 +1258,7 @@ static void draw_fx(int pad, const brk_status_t *st, uint32_t now)
     draw_fx_band(pad, st, now, FX_BAND);
 }
 
-/* GLOUPI BREAKS: the ARP black key (BKF_ARP; LOAF BREAKER, 11 Nov 2026: DUB back beside it): an OVERLAY effect, held
+/* UPSTREAM: the ARP black key (BKF_ARP; UPSTREAM, 11 Nov 2026: DUB back beside it): an OVERLAY effect, held
  * or switched on, over what the ARP page has on, with the ARP page's settings (ovl.c); 0.9.45: each ARP key its own
  * (arpk_*, above). On: any of them */
 static int ovl_pad_on(void)
@@ -1276,8 +1271,8 @@ static int ovl_pad_on(void)
 }
 
 
-/* LOAF BREAKER (11 Nov 2026): a black key's function lit: a pad on (or rolling the kick), the ARP key's effect on,
- * the kicks held quiet, the DISTO switch on, its SUB FX switch on (0.244's BEGINNER restrictions gone: FLEXOR) */
+/* UPSTREAM (11 Nov 2026): a black key's function lit: a pad on (or rolling the kick), the ARP key's effect on,
+ * the kicks held quiet, the DISTO switch on, its SUB FX switch on (0.244's BEGINNER restrictions gone: UPSTREAM) */
 static int mo_off(void);               /* (0.9.86: track.c, the MOT key) */
 static int bkf_lit(uint32_t f, const brk_status_t *st)
 {
@@ -1287,7 +1282,7 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
         return ovl_pad_on();
     if (f == BKF_KIL)
         return kick_hold != 0u;
-    if (f == BKF_DST)                    /* (the switch on, even with the DISTO at 0 %: 0.268, FLEXOR) */
+    if (f == BKF_DST)                    /* (the switch on, even with the DISTO at 0 %: 0.268, UPSTREAM) */
         return !terror_off;
     if (f == BKF_DRV)                    /* (0.9.43: the DRIVE switch on, even at 0 %) */
         return !drive_off;

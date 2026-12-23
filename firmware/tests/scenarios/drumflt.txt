@@ -1,7 +1,7 @@
-# LOAF BREAKER (0.9.67, FLEXOR: "plusieurs drum filter, des filtres moins agressifs, comme sur une DJM-A9"): MIX ›
+# UPSTREAM (0.9.67): MIX ›
 # FILTERS K2 DRUM FILTER (SYSTEM › EFFECTS K3 until 0.9.96), the drums' filter's kind: CLASSIC (as it always was, an older save's), SMOOTH (12 dB, flat, a
 # club mixer's slow start), SOFT (6 dB), RESO (a resonant peak); the filter itself still SEL + SELECT, HOME's K3.
-#   app/build/host/loaf-breaker_host tests/scenarios/drumflt.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/drumflt.txt app/build/scenarios
 wait 4200
 expect dft 0
 tap LFO
@@ -28,7 +28,7 @@ tap HOME
 wait 200
 tap PLAY
 wait 300
-# (0.9.68, FLEXOR: SMOOTH a detent two: 12 detents 48 %)
+# (0.9.68, UPSTREAM: SMOOTH a detent two: 12 detents 48 %)
 turn K3 12 10   # (HOME's DRUM FLT)
 wait 300
 expect kick_dj 48

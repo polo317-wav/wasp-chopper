@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""LOAF BREAKER: an endurance scenario for the host simulator: MINUTES of random play (pages, knobs, keys, pads, drops,
+"""WASP CHOPPER: an endurance scenario for the host simulator: MINUTES of random play (pages, knobs, keys, pads, drops,
 saves, SEL's combinations), the same for a SEED. The run fails if the simulator crashes or stops before the end, or if
-the FM-1 is silent once it has been put back to play at the end. CI runs it at every release (.github/workflows/loaf.yml):
+the FM-1 is silent once it has been put back to play at the end. CI runs it at every release (.github/workflows/firmware.yml):
     python3 tools/soak.py --minutes 30 --seed 7 > app/build/soak.txt
-    app/build/host/loaf-breaker_host app/build/soak.txt app/build/soak"""
+    app/build/host/wasp-chopper_host app/build/soak.txt app/build/soak"""
 import argparse
 import random
 
@@ -17,7 +17,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     a = ap.parse_args()
     r = random.Random(a.seed)
-    out = [f"# LOAF BREAKER: soak, {a.minutes:g} minutes, seed {a.seed} (tools/soak.py)", "wait 4200", "tap PLAY"]
+    out = [f"# UPSTREAM: soak, {a.minutes:g} minutes, seed {a.seed} (tools/soak.py)", "wait 4200", "tap PLAY"]
     t, end = 0, int(a.minutes * 60000)
     while t < end:
         x = r.random()

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* LOAF BREAKER (16 Dec 2026: "28-57 ms de silence 16 ms après le nouveau loop" in ~3 % of the gapless break changes): the
+/* UPSTREAM (16 Dec 2026: "28-57 ms de silence 16 ms après le nouveau loop" in ~3 % of the gapless break changes): the
  * app's glide as app.c does it (the next break centred in the same memory, its first bar written a frame at a time
  * beside the one playing, in at the loop's first step, its second bar written over the old one a frame at a time after
  * the swap, brk_guard as it goes), whatever calls a slice of the new break's second bar meanwhile: the generator's FILL,

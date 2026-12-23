@@ -1,9 +1,6 @@
-# LOAF BREAKER (27 Nov 2026, 0.9.93, FLEXOR: "une toute nouvelle section de touches noires grâce à la touche REC qui
-# fonctionnera comme SEL ... si je reste appuyé sur rec, et il se bloquera lui aussi si je double clique ... un onglet
-# REC dans la section ARP ... rec + K1 jusqu'à K4 avec une page d'assignation ... seulement si le mode rec est sur
-# black keys"): ARP › SEL BLK K4 REC MODE CLASSIC / BLACK KEYS; BLACK KEYS: the tabs REC BLK and REC ASN after SEL BLK,
+# UPSTREAM (27 Nov 2026, 0.9.93): ARP › SEL BLK K4 REC MODE CLASSIC / BLACK KEYS; BLACK KEYS: the tabs REC BLK and REC ASN after SEL BLK,
 # REC held or locked (REC x2) a second SEL: the black keys' REC functions, REC + K1-K4's; REC alone nothing.
-#   app/build/host/loaf-breaker_host tests/scenarios/reclayer.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/reclayer.txt app/build/scenarios
 wait 4200
 tap ARP
 wait 300
@@ -44,8 +41,7 @@ shot reclayer_knob.png
 release REC
 wait 100
 expect terror 8
-# (1 Dec 2026, FLEXOR: "ok pour rec plus algorithme"; BREAK TIME there on 4 Dec only, then back, FLEXOR: "plus de
-# raccourci qui me permet de changer de break pattern en live") REC + ALGORITHM, on any page: BRK SEQ's pattern
+# (1 Dec 2026; BREAK TIME there on 4 Dec only, then back) REC + ALGORITHM, on any page: BRK SEQ's pattern
 # (stopped: at once); REC + SELECT BREAK TIME, right HALF then HALF FAST, left NORMAL; the page's own ALGORITHM and
 # SELECT untouched (still HOME, PERFORM, the break and the tempo the same); their release no click (no lock)
 expect ppat 0
@@ -98,7 +94,7 @@ release REC
 wait 300
 expect bhalf 0
 expect reclock 0
-# (3 Dec 2026, FLEXOR: "sur mon pattern 1 le pattern de break jungle ... avec une combinaison"; "uniquement sur le BRK
+# (3 Dec 2026; "uniquement sur le BRK
 # SEQ") REC + PRESETS: on HOME's PERFORM nothing of BRK SEQ's (BP1 still empty); on BRK SEQ a preset written into the BP
 # pattern picked (BP1 here): one detent AMEN, three JUNGLE; left to the end, OWN: BP1 as it was; the pattern picked never
 # changes (BP1 empty: 32 steps, none on; AMEN's snare 9 steps, JUNGLE's snare 6, kick 5, hat 32)
@@ -159,7 +155,7 @@ expect pls 32000
 tap HOME   # (BRK SEQ HOME's last: HOME, PERFORM, round)
 wait 750
 expect page 0
-# REC + K1-K4 the same for every kick (FLEXOR: "généraux et ne dépendent pas d'un kick"; SEL + K1-K4 each kick's own):
+# REC + K1-K4 the same for every kick (; SEL + K1-K4 each kick's own):
 # another kick, REC + K1 still DISTO
 press SEL
 turn PRESET 1 10
@@ -207,7 +203,7 @@ tap REC
 wait 200
 expect reclock 0
 expect recording 0
-# (0.9.94, FLEXOR: one locked at a time) REC locked, then SEL x2: SEL locked, REC freed; REC x2: REC locked, SEL freed
+# (0.9.94, UPSTREAM: one locked at a time) REC locked, then SEL x2: SEL locked, REC freed; REC x2: REC locked, SEL freed
 tap REC
 wait 100
 tap REC
@@ -225,7 +221,7 @@ tap REC
 wait 200
 expect reclock 1
 expect sel_lock 0
-# (0.9.94, FLEXOR: "les deux ne peuvent pas se croiser") REC locked, SEL pressed once: REC freed
+# (0.9.94) REC locked, SEL pressed once: REC freed
 tap SEL
 wait 600
 expect reclock 0
@@ -266,7 +262,7 @@ wait 100
 tap REC
 wait 600
 expect reclock 0
-# CLASSIC again: REC as ever (here FLEXOR LAYOUT's VINYL BREAK), no REC layer, the REC tabs gone
+# CLASSIC again: REC as ever (here UPSTREAM LAYOUT's VINYL BREAK), no REC layer, the REC tabs gone
 tap ARP
 wait 300
 turn SELECT 2 10   # (ARP opens on its first tab)
@@ -288,7 +284,7 @@ expect bkfn0 0
 key b0 up
 release REC
 wait 300
-# (0.9.94, FLEXOR: "sur le séquenceur, pas sur le reste") SEL + REC clears on SEQ only: on HOME nothing
+# (0.9.94) SEL + REC clears on SEQ only: on HOME nothing
 tap SEQ
 wait 300
 turn SELECT -1 10   # (SEQ as left: STEP; FULL before it)

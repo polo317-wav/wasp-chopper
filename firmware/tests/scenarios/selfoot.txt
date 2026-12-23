@@ -1,6 +1,6 @@
-# LOAF BREAKER (0.258, FLEXOR): SEL held a moment, or locked (SEL x2): the foot shows SEL + K1-K4, the functions
+# UPSTREAM (0.258, UPSTREAM): SEL held a moment, or locked (SEL x2): the foot shows SEL + K1-K4, the functions
 # EDIT KICK › KNOBS gave them and their values; SEL + K4 turned, its value moves; let go (or SEL again), the page's.
-#   app/build/host/loaf-breaker_host tests/scenarios/selfoot.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/selfoot.txt app/build/scenarios
 wait 4200
 press SEL
 wait 600

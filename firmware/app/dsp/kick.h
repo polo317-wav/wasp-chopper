@@ -26,15 +26,15 @@ typedef struct {
     uint8_t rsv[3];
     float fa, fb, wet;                   /* the effect's two settings and its mix, 0..1 */
 } kick_layer_t;                          /* 32 bytes */
-/* LOAF BREAKER: TERROR, after INTENSITY: the kick's mids and highs driven hard into a wavefolder and a clip, the sub
+/* UPSTREAM: TERROR, after INTENSITY: the kick's mids and highs driven hard into a wavefolder and a clip, the sub
  * under them kept clean; 0 off .. 100. In the SUB layer's first spare byte (a kick saved before it: 0, off) */
 #define KICK_TERROR(k) ((k)->l[KL_SUB].rsv[0])
-/* LOAF BREAKER: TERROR 2, the violent one, after TERROR, 0 off .. 100: the whole kick driven up to ~80x through a
+/* UPSTREAM: TERROR 2, the violent one, after TERROR, 0 off .. 100: the whole kick driven up to ~80x through a
  * sine folder (it folds round and round: a screech), its mids pushed (~1-3 kHz, the scream), clipped hard; the sub
  * under ~110 Hz laid back under it, the folded part following the kick's level. In the PUNCH layer's first spare
  * byte (a kick saved before it: off) */
 #define KICK_TERROR2(k) ((k)->l[KL_PUNCH].rsv[0])
-/* LOAF BREAKER: their settings (ENV's KNOB), -50 .. +50 (int8; 0, a kick saved before them: as they always were),
+/* UPSTREAM: their settings (ENV's KNOB), -50 .. +50 (int8; 0, a kick saved before them: as they always were),
  * in the layers' other spare bytes. TERROR: SUB (the split kept clean, ~48..250 Hz), FIZZ (its top, darker ..
  * brighter), SUSTAIN (the fold following the kick down .. a wall). TERROR 2: SUB, SCREAM (the mids pushed, ~150 Hz ..
  * 2.4 kHz), PUSH (how hard) */
@@ -44,13 +44,13 @@ typedef struct {
 #define KICK_T2_SUB(k) ((k)->l[KL_PUNCH].rsv[1])
 #define KICK_T2_SCREAM(k) ((k)->l[KL_PUNCH].rsv[2])
 #define KICK_T2_PUSH(k) ((k)->l[KL_CLICK].rsv[1])
-/* LOAF BREAKER (TEST): TERROR's more: DRIVE (-50 .. +50, int8: the fold's gain apart from AMOUNT's mix), TYPE (0 FOLD,
+/* UPSTREAM (TEST): TERROR's more: DRIVE (-50 .. +50, int8: the fold's gain apart from AMOUNT's mix), TYPE (0 FOLD,
  * 1 CLIP: squared off, 2 CRUSH: folded then stepped, 3 RECT: rectified, an octave up and hollow, 4 TUBE: uneven,
  * warm and fat), SCREECH (0 off, 1..100: a resonant band after it, ~500 Hz ..
  * 5 kHz: the whistle), TAIL (-50 .. +50: the distortion dying with the kick faster .. hanging on) */
 #define KICK_T_DRIVE(k) ((k)->l[KL_GRIT].rsv[0])
 #define KICK_T_TYPE(k) ((k)->l[KL_GRIT].rsv[2])
-#define KICK_T_TYPES 9u                  /* (LOAF BREAKER: FOLD CLIP CRUSH RECT TUBE, 0.255 HALF SINE WRAP FUZZ) */
+#define KICK_T_TYPES 9u                  /* (UPSTREAM: FOLD CLIP CRUSH RECT TUBE, 0.255 HALF SINE WRAP FUZZ) */
 #define KICK_T_SCREECH(k) ((k)->l[KL_CLICK].rsv[0])
 #define KICK_T_TAIL(k) ((k)->l[KL_CLICK].rsv[2])
 
@@ -62,19 +62,19 @@ typedef struct {
 
 #define KICK_PRESETS 12u                /* (0.9.39: the table's; K1's round KICK_PRESET_ORD) */
 #define KICK_PRESETS_ON 11u
-#define KICK_PRESET_DISTORTO 5u          /* (0.9.39, FLEXOR: out of the round, kept for the kicks saved from it) */
+#define KICK_PRESET_DISTORTO 5u          /* (0.9.39, UPSTREAM: out of the round, kept for the kicks saved from it) */
 #define KICK_PRESET_ROTTERDAM 3u
-#define KICK_PRESET_TERROR 6u            /* (LOAF BREAKER, 0.9.32, FLEXOR: TERROR, his kick made a preset: ROTTERDAM, GRIT
+#define KICK_PRESET_TERROR 6u            /* (UPSTREAM, 0.9.32, UPSTREAM: TERROR, his kick made a preset: ROTTERDAM, GRIT
                                           * 0, DISTO 30 FOLD, DRIVE 69, SUB 1279 ms, SUB FX DRIVE 50; with the app's part,
                                           * ui/kick.c kpre_extra: SYNTH DROP +20, TIME 167 ms, SHAPE -50, TAIL + DRIVE 100,
                                           * EQ LOW +6.2 dB) */
-#define KICK_PRESET_SPINE 7u            /* (0.9.32, FLEXOR: SPINE, TERROR's variant: DRIVE 50, D+ TYPE RECT, SUB 766 ms) */
+#define KICK_PRESET_SPINE 7u            /* (0.9.32, UPSTREAM: SPINE, TERROR's variant: DRIVE 50, D+ TYPE RECT, SUB 766 ms) */
 #define KICK_PRESETS_MEM 6u              /* (a kick memory whose PRESET was never stored (kick_lab_t.pre 0): a save from
                                           * before TERROR, its memories begun as the first six, round; since, every memory
                                           * begins as the eight in order, its PRESET stored: kmem_extra) */
 extern const char *const KICK_PRESET_NAME[KICK_PRESETS];
 /* PRESET's round (K1, OUT K4) and the kick memories' first eleven, by table index: 909, 909 DRIVE, TECHNO, EARLY HC,
- * ROTTERDAM, INDUSTRIAL, TERROR, SPINE, GABBER, MILLENNIUM, DOOMCORE (0.9.39, FLEXOR) */
+ * ROTTERDAM, INDUSTRIAL, TERROR, SPINE, GABBER, MILLENNIUM, DOOMCORE (0.9.39, UPSTREAM) */
 extern const uint8_t KICK_PRESET_ORD[KICK_PRESETS_ON];
 void kick_preset(kick_t *k, uint32_t i);   /* the sound of a built-in kick (the volume kept) */
 void kick_defaults(kick_t *k);           /* ROTTERDAM, volume 0.8 */
@@ -84,12 +84,12 @@ float kick_decay_ms(uint32_t layer, float decay);   /* its decay knob in ms (to 
 float kick_fx_hz(uint32_t fx, float a);
 uint32_t kick_fx_bits(float a);
 
-/* LOAF BREAKER: the KICK LAB, each kick's own (all 0: as it always sounded) */
+/* UPSTREAM: the KICK LAB, each kick's own (all 0: as it always sounded) */
 typedef struct {
     uint8_t mode;                        /* TAIL MODE: 0 CLASSIC (as it always was), 1 CLEAN: the distortion before the
                                           * tail's fall (its timbre kept as it fades, the loudness as the clip made it),
                                           * PUNCH and GRIT on the SUB's octave, GRIT's FM harmonic, the RUMBLE's loop a
-                                          * whole number of the note's periods; 2 SPLIT (0.9.71, FLEXOR): the body as
+                                          * whole number of the note's periods; 2 SPLIT (0.9.71, UPSTREAM): the body as
                                           * CLASSIC, then the tail a clean sine on the SUB's note (from `amt`); 3 DIRTY:
                                           * the drive low on the hit, rising along the tail (over `amt`) */
     uint8_t note;                        /* NOTE: 0 FREE (the SUB's PITCH), 1..24 the SUB on A#0 .. A2 (MIDI 22 + n) */
@@ -113,12 +113,12 @@ typedef struct {
                                           * CLEAN: none */
 } kick_lab_t;                            /* 12 bytes */
 enum { KTM_CLASSIC, KTM_CLEAN, KTM_SPLIT, KTM_DIRTY, KTM_CHOP, KTM_N };   /* (CHOP: 0.9.80) */
-#define KICK_END_MAX 89u                 /* (0.9.70, FLEXOR: END to 3 s, "1000 ms ne suffit pas") */
+#define KICK_END_MAX 89u                 /* (0.9.70) */
 #define KICK_CHOP_MS 35u                 /* (0.9.80) TAIL MODE CHOP: its fall (END's cut is ~10 ms) */
 float kick_lab_ms(uint32_t what, uint32_t v);   /* KL_END, KL_CROSS, KL_FADE, KL_FTIME as ms; KL_FILT, KL_NOTE as Hz */
 enum { KLM_END, KLM_CROSS, KLM_FADE, KLM_FTIME, KLM_FILT, KLM_NOTE, KLM_SPLIT, KLM_RISE, KLM_CHOP };
 void kick_set_lab(const kick_lab_t *l);  /* main loop: the kick playing's */
-/* LOAF BREAKER (0.9.45, FLEXOR's Kick Lab 2: chosen by ear, HARD 909's dry attack and ROLL's chopped tail): TOK, a short
+/* UPSTREAM (0.9.45, UPSTREAM's Kick Lab 2: chosen by ear, HARD 909's dry attack and ROLL's chopped tail): TOK, a short
  * pitched attack in front of the layers, into the clip with them (the dirt takes it too); the TAIL GATE, the kick
  * chopped in time from its second 16th on. Each kick its own (the app keeps them apart from kick_lab_t); all 0: as the
  * kick always sounded */
@@ -136,8 +136,7 @@ typedef struct {
 #define KICK_TOK_TYPES 3u
 #define KICK_GATES 6u
 void kick_set_x2(const kick_x2_t *x);    /* main loop: the kick playing's */
-/* LOAF BREAKER (0.9.82, FLEXOR: "l'eq avant la disto (fonction très importante pour la variété des kicks) et le sub
- * séparé", heard on his Kick Lab 3): the PRE EQ, three bells on the layers' sum before INTENSITY and the DISTOs (what
+/* UPSTREAM (0.9.82, heard on his Kick Lab 3): the PRE EQ, three bells on the layers' sum before INTENSITY and the DISTOs (what
  * they bite into), and the SUB SPLIT, the kick's lows (below X FREQ) taken out before the drive and the DISTOs and put
  * back after them, clean or driven on their own, with their own fall. Each kick its own (kx2.px); all 0: as the kick
  * always sounded, bit for bit */
@@ -153,8 +152,7 @@ typedef struct {
     uint8_t xoff;                        /* (0.9.86, the XSB key: 1 the SUB SPLIT switched off, X FREQ kept; the app's
                                           * alone: kick_set_px is handed xo 0 then; 0.9.93, the PEQ key: 2 the PRE EQ
                                           * switched off, its bands kept: handed eq_g 0) */
-    int8_t eq_qe[2];                     /* (0.9.87, FLEXOR: "PRL PRM PRH ... DB, FREQ, et Q ... faire des pics comme je
-                                          * veux") LOW's and HIGH's Q: 0.8 x 2^(q / 4), -8 .. 12 (0: 0.8, as always; the
+    int8_t eq_qe[2];                     /* (0.9.87) LOW's and HIGH's Q: 0.8 x 2^(q / 4), -8 .. 12 (0: 0.8, as always; the
                                           * old rsv[0..1], 0 in every save) */
     uint8_t xoff2;                       /* (4 Dec 2026, the app's alone: the DEN key 1 DRIVE ENV off, PNC 2, GRT 4, CLK 8
                                           * the layers muted, their settings kept; the old rsv[0], 0 in every save) */
@@ -163,7 +161,7 @@ typedef struct {
 #define KICK_XO_N 53u
 #define KICK_PX_DB 18
 void kick_set_px(const kick_px_t *x);    /* main loop: the kick playing's */
-/* LOAF BREAKER (2 Dec 2026, FLEXOR: "ok pour les distos ... n'y a il pas d'autres types de drive"; the D+ TYPEs of 0.9.108
+/* UPSTREAM (2 Dec 2026; the D+ TYPEs of 0.9.108
  * changed nothing at his levels, D+ DRIVE at its bottom): WRECK, a stage of its own after the DISTOs (before the SUB
  * SPLIT's lows come back), its AMOUNT its own, heard whatever the drive: TYPE, AMOUNT, TONE (each type's colour), MIX.
  * type 0: off, the kick bit for bit as before */
@@ -173,7 +171,7 @@ typedef struct {
 enum { KICK_WR_OFF, KICK_WR_DECIM, KICK_WR_BITS, KICK_WR_SUBOCT, KICK_WR_RING, KICK_WR_STAGES, KICK_WR_BIAS,
        KICK_WR_TAPE, KICK_WR_DIODE, KICK_WR_TYPES };
 void kick_set_wr(const kick_wr_t *w);    /* main loop: the kick playing's */
-/* (9 Dec 2026, FLEXOR: "une wavetable de distorsion"; "dans la Wavetable ... tous les types de disto qu'il y a déjà
+/* (9 Dec 2026; "dans la Wavetable ... tous les types de disto qu'il y a déjà
  * dans Disto Plus ... remplacer complètement cet endroit"; "plusieurs [tables] sélectionnables qui soient pertinentes")
  * DISTO's shaper is a wavetable: four tables (kick_wt.h: CLASSIC, FAT, FOLD, DIGITAL) of nine curves, POSITION ten
  * steps a curve, read between two; CLASSIC is D+'s nine TYPEs in their order. Untagged (an older kick, a built-in
@@ -190,19 +188,19 @@ typedef struct {
 void kick_set_wv(const kick_wv_t *w);    /* main loop: the kick playing's */
 float kick_wt_at(uint32_t table, float pos, float h);   /* table's curves at a position (0..8) for a drive's input h:
                                           * the screen's */
-/* LOAF BREAKER (2 Dec 2026, FLEXOR: "let's go pour les 4"; the PRE EQ "game changer": shaping what goes into and out of
+/* UPSTREAM (2 Dec 2026; the PRE EQ "game changer": shaping what goes into and out of
  * the distortion): MB DRIVE, the kick split in three (at SPLIT and 5 x it),
  * each band driven on its own (0: clean); HARMONICS, the 2nd to the 5th harmonic of what goes into the drive (after the
  * PRE EQ, before the SUB SPLIT), each -100 .. 100 %; DRIVE ENV, the drive following time: ATTACK (dirtier on the hit,
  * cleaner after), TAIL (the other way), its DEPTH, TIME, and what it moves (ALL, the DRIVE, the DISTOs). All 0: the kick
  * bit for bit as before. (A POST EQ, three bells after it all, was in the first TEST only: the KICK EQ after the
- * distortion already, FLEXOR: "si ils eq tous les deux après la disto c'est la même chose non ?") */
+ * distortion already) */
 typedef struct {
     uint8_t co_tag, co[2];               /* (10 Dec 2026) KICK › MORE › CPU: the stages switched off there (the app's, not
                                           * the engine's: kick_send hands it the kick without them), a bit each from
                                           * KICK_CO_DISTO (bit 0); untagged (co_tag not the app's CO_TAG): none */
     uint8_t old[6];                      /* (the first TEST's POST EQ: unread) */
-    uint8_t mb[4];                       /* (MB DRIVE's LOW, MID, HIGH, SPLIT: out on 9 Dec 2026, FLEXOR; unread) */
+    uint8_t mb[4];                       /* (MB DRIVE's LOW, MID, HIGH, SPLIT: out on 9 Dec 2026, UPSTREAM; unread) */
     int8_t hm[4];                        /* HARMONICS: 2ND 3RD 4TH 5TH, -100 .. 100 */
     uint8_t de[4];                       /* DRIVE ENV: MODE (KICK_DE_*), DEPTH 0..100, TIME 0..100 (10 ms .. 1 s), TARGET
                                           * (0 ALL, 1 DRIVE, 2 DISTO) */
@@ -214,7 +212,7 @@ void kick_set_ps(const kick_ps_t *s);    /* main loop: the kick playing's */
 /* main loop: STACK's attack, its kick, SYNTH and LAB (its own STACK not heard); k 0: off */
 void kick_set_stack(const kick_t *k, const int8_t *syn, const kick_lab_t *l);
 void kick_set_solo(uint32_t s);          /* STACK's SOLO: 0 both, 1 the attack alone, 2 the tail alone */
-/* (10 Dec 2026, FLEXOR: "une page pour avoir des données sur le pourcentage et sur ce qui pèse vraiment sur le CPU")
+/* (10 Dec 2026)
  * KICK › MORE › CPU: the kick as the engine has it now, each stage's cost a sample (0: off), in host instructions as
  * measured on 10 Dec 2026 (callgrind, the kick's voice with every stage on, each taken out in turn): their weights
  * against one another, not the FM-1's microseconds. KICK_CO_VOICE the voice itself (its four layers, the drive's
@@ -253,7 +251,7 @@ void *kick_hear_room(uint32_t *bytes);
 
 void kick_init(void);
 void kick_set(const kick_t *k);          /* main loop: read at the next render */
-/* LOAF BREAKER: the kick's SYNTH settings (EDIT KICK's SYNTH and SYNTH +), -50 .. +50 each (0: as it always sounded):
+/* UPSTREAM: the kick's SYNTH settings (EDIT KICK's SYNTH and SYNTH +), -50 .. +50 each (0: as it always sounded):
  * KS_DROP the SUB's pitch drop (how far above it starts: x0.25 .. x4 of its octave and a half), KS_TIME how long the
  * drop takes (30 .. 480 ms), KS_SHAPE the SUB's wave (a clean sine .. squared off), KS_HOLD the SUB held at full before
  * it decays (to 250 ms; below 0: a faster decay), KS_RUMBLE a rumble under it (the kick low-passed into a feedback
@@ -261,34 +259,34 @@ void kick_set(const kick_t *k);          /* main loop: read at the next render *
  * harmonics, warmer and harder; 0 or below: none), KS_TUNE the whole kick, in semitones (-12 .. +12) */
 enum { KS_DROP, KS_TIME, KS_SHAPE, KS_HOLD, KS_RUMBLE, KS_RTIME, KS_ASYM, KS_TUNE, KS_N };
 void kick_set_synth(const int8_t *s);    /* main loop, KS_N of them */
-/* LOAF BREAKER: a hit of k drawn as its wave (the screen's KICK menu): n columns over ms, each the column's sample
+/* UPSTREAM: a hit of k drawn as its wave (the screen's KICK menu): n columns over ms, each the column's sample
  * furthest from 0 (signed, -height .. +height) */
 void kick_wave(const kick_t *k, int8_t *px, uint32_t n, uint32_t ms, uint32_t height);
 void kick_rumble_buf(int16_t *buf, uint32_t len);   /* boot: the rumble's line (the app's: in the pool) */
 void kick_hit(void);                     /* main loop (a MIDI note): a kick at the next render */
-/* LOAF BREAKER TEST: GLIDE, the kick's pitch sliding from the last hit's note to the next's over glide_ms (0: a jump);
+/* a TEST: GLIDE, the kick's pitch sliding from the last hit's note to the next's over glide_ms (0: a jump);
  * the REVERSE BASS, the kick's sub at its note swelling up between two kicks (rawstyle): its level 0..1, where in the
  * beat it starts (0..1: 1/8 .. 5/8 of a beat), its curve (0 slow .. 1 sharp, at the end); it goes through the kick's
  * drive and TERROR. Main loop */
 void kick_set_bass(float glide_ms, float rb_level, float rb_start, float rb_curve);
 void kick_set_beat(float spb);           /* render, each block: samples a beat (the REVERSE BASS's beat) */
-/* LOAF BREAKER: CLEAN SUB, 0..1: a pure sine at the SUB's note (its drop, its envelope) laid after all the
+/* UPSTREAM: CLEAN SUB, 0..1: a pure sine at the SUB's note (its drop, its envelope) laid after all the
  * distortion, the distorted kick's own lows (under ~90 Hz) taken out as much: round bass under the dirt. Main loop */
 void kick_set_clean_sub(float amount);
 /* render: n samples into out (overwritten); hits at the sample offsets at[0..nat-1] (rising) */
 void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat);
-/* LOAF BREAKER: the next render's speed, a sample each (0..1: the VINYL BREAK slowing the kick like a record), or 0
+/* UPSTREAM: the next render's speed, a sample each (0..1: the VINYL BREAK slowing the kick like a record), or 0
  * (as it is). Set from the render, before kick_render */
 void kick_speed(const float *sp);
-/* LOAF BREAKER (crossbreed): the next render's hits' pitches, a factor each (pm[k] for at[k]; 0: as set). Set from the
+/* UPSTREAM (crossbreed): the next render's hits' pitches, a factor each (pm[k] for at[k]; 0: as set). Set from the
  * render, before kick_render */
 void kick_pitches(const float *pm);
-/* LOAF BREAKER: a hit of k in rekordbox's RGB (the screen's KICK menu, RGB view): n columns over ms, each its lows
+/* UPSTREAM: a hit of k in rekordbox's RGB (the screen's KICK menu, RGB view): n columns over ms, each its lows
  * (under ~200 Hz), mids and highs (over ~2.5 kHz) and its peak, 0..255 each (the CDJ view's bands and weights) */
 void kick_rgb(const kick_t *k, uint8_t (*col)[4], uint32_t n, uint32_t ms);
 /* the kick's shape, for the screen: n peaks (0..1) of the first ms milliseconds, rendered offline (main loop) */
 void kick_shape(const kick_t *k, uint8_t *px, uint32_t n, uint32_t ms, uint32_t height);
-/* LOAF BREAKER (0.9.83): the same pictures a slice at a time (the main loop's frames short): begun with the kick's
+/* UPSTREAM (0.9.83): the same pictures a slice at a time (the main loop's frames short): begun with the kick's
  * settings now (rgb: kick_rgb's columns into col; else kick_shape's peaks into px and kick_wave's into wv, in one
  * pass), then so many ticks a call; 1 when done (or none begun) */
 void kick_pic_start(const kick_t *k, uint32_t rgb, uint8_t (*col)[4], uint8_t *px, int8_t *wv, uint32_t n, uint32_t ms,

@@ -1,7 +1,6 @@
-# LOAF BREAKER (17 Dec 2026, FLEXOR: "si subdk est mappé sur K4 sur la page home, il aille 2,5 fois plus vite dans un
-# sens comme de l'autre"; 18 Dec 2026: "2 fois plus rapide"): HOME's K4 on SUB DECAY (its start) 4 % a detent; SEL + K and
+# UPSTREAM (17 Dec 2026; 18 Dec 2026: "2 fois plus rapide"): HOME's K4 on SUB DECAY (its start) 4 % a detent; SEL + K and
 # EDIT's knob 2 % as ever.
-#   app/build/host/loaf-breaker_host tests/scenarios/subdkhome.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/subdkhome.txt app/build/scenarios
 wait 4200
 expect homek4 10
 kick_sub_decay 400
