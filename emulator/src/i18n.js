@@ -15,7 +15,6 @@ const EN = {
 "Jetzt du": "Your turn", "Direkt hier drunter läuft die echte Firmware im Browser.": "Right below, the real firmware runs in your browser.",
 /* news */
 "Nur noch eine Version:": "One version only:", "Die Version mit Tutorial gibt es nicht mehr. Wer sie hat, spielt einfach die aktuelle auf.": "The version with the tutorial is gone. If you have it, just install the current one.",
-"Emulator:": "Emulator:", "Auch ganz kurze Tipps auf Knöpfe und Tasten kommen jetzt sicher an.": "Even very short taps on buttons and keys now always register.",
 "Komplett eigenständig:": "Fully its own thing:", "Namen, Dateien und Bilder sind jetzt überall die von WASP CHOPPER. Dass er auf LOAF BREAKER basiert, steht weiter auf dem Startbildschirm.": "Names, files and pictures are now WASP CHOPPER's throughout. The start screen still says that it is based on LOAF BREAKER.",
 "Es regnet Wespen:": "It rains wasps:", "Der Bildschirm-Effekt WASPS (SYSTEM › SCREEN FX) lässt Wespenköpfe über das Display fallen. Eine Wespe dreht sich auch auf der Platte von VINYL BREAK.": "The screen effect WASPS (SYSTEM \u203a SCREEN FX) drops wasp heads across the display. A wasp also spins on VINYL BREAK's record.",
 "Neuer Update-Bildschirm:": "New update screen:", "Beim Aufspielen zeigt das FM-1 jetzt das WASP CHOPPER Graffiti.": "While installing, the FM-1 now shows the WASP CHOPPER graffiti.",
@@ -29,12 +28,8 @@ const EN = {
 "Neues Bootlogo:": "New boot logo:", "das WASP CHOPPER Graffiti, selbst gezeichnet von DJ Poloch 23, beim Einschalten groß mit Glitch und auf dem Startbildschirm.": "the WASP CHOPPER graffiti, drawn by DJ Poloch 23 himself, large with a glitch at power-on and on the start screen.",
 "Jede Stimme höchstens 2 Takte.": "Every voice 2 bars at most.",
 "Der Voice Chop auf dieser Seite schneidet längere Samples ab, das FM-1 auch bei älteren Stimmen. AUTOTUNE ist dadurch kurz und klingt besser (22 kHz statt 11 kHz).": "The Voice Chop on this page cuts longer samples, and the FM-1 does so with older voices too. That makes AUTOTUNE short and better sounding (22 kHz instead of 11 kHz).",
-"Webseite": "Website", "Komplett neu gestaltet:": "Completely redesigned:", "Oben dreht sich ein FM-1 in 3D und zeigt beim Scrollen die vier ersten Schritte. Direkt darunter kommt der Emulator.": "At the top an FM-1 turns in 3D and shows the first four steps as you scroll. The emulator follows right below.",
-"FX-Rack neu gebaut:": "FX rack rebuilt:", "Drehregler statt Schieber, und jedes Modul zeigt auf einem kleinen Bildschirm, was seine Einstellungen machen. Was an ist, leuchtet gelb.": "Knobs instead of sliders, and every module shows on a small screen what its settings do. Whatever is on turns yellow.",
-"Deutsch und Englisch:": "German and English:", "Der Schalter oben rechts wechselt die Sprache der ganzen Seite.": "The switch at the top right changes the language of the whole page.",
 "REV im Tempo:": "REV on tempo:", "Rückwärts wird die Stimme genauso aufs Tempo des Tracks gestreckt wie vorwärts, die Tonhöhe bleibt.": "Backwards, the voice is stretched to the track's tempo just as it is forwards, and the pitch stays.",
 "Effekte auf der Stimme:": "Effects on the voice:", "Auf der VOICE-Seite spielen die schwarzen Tasten ihre Effekte auf der Stimme statt auf dem Break: Rolls, REV, FRZ, HLF, VNL, GAT, RND, FLT und DUB. Der Break läuft unverändert weiter.": "On the VOICE page the black keys play their effects on the voice instead of the break: rolls, REV, FRZ, HLF, VNL, GAT, RND, FLT and DUB. The break runs on unchanged.",
-"Neue Gestaltung der Seite, eine überarbeitete Graffiti-Animation und der Flasher auf Deutsch.": "New page design, a reworked graffiti animation and the flasher in German.",
 /* features */
 "Was in WASP CHOPPER steckt": "What is inside WASP CHOPPER", "Gechoppte Breaks, Hardcore-Kicks, Drums, Sequencer, BRK SEQ, CHAOS, Songs und eine Effektkette. Und das hier:": "Chopped breaks, hardcore kicks, drums, sequencer, BRK SEQ, CHAOS, songs and an effects chain. And this:",
 "Eigene Vocals, im Takt gestreckt": "Your own vocals, stretched to the beat",
