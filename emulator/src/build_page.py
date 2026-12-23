@@ -130,7 +130,7 @@ out = once(out, '  if (type === "fold") return [0.106 + drive * 0.894, 1];\n',
            '  if (type === "fold") return [0.106 + drive * 0.894, 1];\n'
            '  if (type === "loud") { const g = dBlin(12 + drive * 44); return [g, 0.95]; }\n')
 # 5. the panel
-out = once(out, '</style>\n</head>', open(B + 'vox.css').read() + open(B + 'wasp_theme.css').read() + open(B + 'rack_look.css').read() + '</style>\n</head>')
+out = once(out, '</style>\n</head>', open(B + 'vox.css').read() + open(B + 'wasp_theme.css').read() + open(B + 'rack_look.css').read() + open(B + 'tasten.css').read() + '</style>\n</head>')
 import html as _h
 NM = 'stage/node_modules/@fontsource/'
 FONTS = (('F_DELA', NM + 'dela-gothic-one/files/dela-gothic-one-latin-400-normal.woff2'), ('F_H4', NM + 'hanken-grotesk/files/hanken-grotesk-latin-400-normal.woff2'), ('F_H5', NM + 'hanken-grotesk/files/hanken-grotesk-latin-600-normal.woff2'))
@@ -148,8 +148,12 @@ out = once(out, '<main>\n', '<main>\n' + _part('HERO'))
 out = once(out, '<header>\n', _part('NAV') + '<header>\n')
 out = once(out, '<h2 class="sr">The FM-1</h2>', '<section class="emu" id="emulator" aria-label="Emulator">\n<h2 class="sr">Emulator</h2>')
 out = once(out, 'document.title = FIRMWARES[FIRMWARE].name + " in the browser";', 'document.title = FIRMWARES[FIRMWARE].name + " im Browser";')
-out = once(out, '<section class="rack" id="rack"', '</section>\n' + _part('TAPE') + _part('VIDEO') + _part('NEWS') + _part('DIFF') + open(B + 'vox_section.html').read() + '\n' + _part('BANG') + '<section class="rack" id="rack"')
-out = once(out, '<details class="speak" id="speak">', _part('TUTV') + _part('FLASH') + _part('MELDEN') + _part('TRIBE') + _part('OUTRO') + _part('BETA') + '<details class="speak" id="speak">')
+out = once(out, '<section class="rack" id="rack"', '</section>\n' + _part('TAPE') + _part('TASTEN') + _part('DIFF') + open(B + 'vox_section.html').read() + '\n' + _part('BANG') + '<section class="rack" id="rack"')
+out = once(out, '<details class="speak" id="speak">', _part('TUTV') + _part('FLASH') + _part('VIDEO') + _part('NEWS') + _part('MELDEN') + _part('TRIBE') + _part('OUTRO') + _part('BETA') + '<details class="speak" id="speak">')
+# the screen reader's panel under the emulator it reads, not at the page's end
+_sp = re.search(r'<details class="speak" id="speak">.*?</details>\n', out, re.S).group(0)
+out = once(out, _sp, '')
+out = once(out, '</section>\n' + _part('TAPE'), _sp + '</section>\n' + _part('TAPE'))
 # fm1-base's backup protocol, from its page (between its markers), filled in for this firmware (app.h, fm1.toml)
 _base = '/home/claude/wasp-soundsystem-choppah-1/firmware/base/web/'
 _strip = lambda s: re.sub(r"^import .*?;\n", "", re.sub(r"^export\s+", "", s, flags=re.M), flags=re.M)
@@ -158,7 +162,7 @@ for k, v in (('NAME', 'WASP CHOPPER'), ('ID', 'FM-1_2317'), ('MAGIC', 'LBRK'), (
     PB = PB.replace('{{' + k + '}}', v)
 assert '{{' not in PB
 PB = 'const PB = (() => {\n' + PB.replace('const PB =', 'const PB_ =', 1) + '\nreturn PB_;\n})();\n'
-js = 'const VOX_PRESETS = ' + open(B + 'presets/presets.json').read().strip() + ';\n' + open(B + 'vox_core.js').read() + '\n' + open(B + 'vox_fx.js').read() + '\n' + open(B + 'vox_ui.js').read() + '\nVOXUI.init();\n' + PB + open(B + 'sichern.js').read() + 'SICH.init();\nMELDEN.init();\n'
+js = 'const VOX_PRESETS = ' + open(B + 'presets/presets.json').read().strip() + ';\n' + open(B + 'vox_core.js').read() + '\n' + open(B + 'vox_fx.js').read() + '\n' + open(B + 'vox_ui.js').read() + '\nconst TASTEN_B64 = "' + base64.b64encode(open(B + 'media_tasten.bin', 'rb').read()).decode() + '";\n' + open(B + 'tasten.js').read() + '\nVOXUI.init();\nTASTEN.init();\n' + PB + open(B + 'sichern.js').read() + 'SICH.init();\nMELDEN.init();\n'
 assert '</script' not in js
 out = once(out, 'FT_RACK.mount(document.getElementById("rack-root"));\n', 'FT_RACK.mount(document.getElementById("rack-root"));\n' + js)
 out = once(out, 'cpu.textContent = `BASEFW uses ${m.load}% of this computer\'s time`', 'cpu.textContent = `${FIRMWARES[FIRMWARE].name} uses ${m.load}% of this computer\'s time`')
@@ -183,6 +187,7 @@ def _cut_const(src, name, file):
     open(SITE + 'fw/' + file, 'wb').write(base64.b64decode(m.group(1)))
     return src[:m.start()] + 'const ' + name + ' = "";' + src[m.end():]
 site = _cut_const(site, 'WASM_FW_B64', 'wasp.wasm')
+site = _cut_const(site, 'TASTEN_B64', 'tasten.bin')
 site = once(site, 'function wasmBytes() { const b = atob(WASM_FW_B64), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }',
             'async function wasmBytes() { const f = "fw/wasp.wasm", r = await fetch(f); if (!r.ok) throw new Error(f + ": HTTP " + r.status); return await r.arrayBuffer(); }')
 site = once(site, '    const wasm = wasmBytes();', '    const wasm = await wasmBytes();')

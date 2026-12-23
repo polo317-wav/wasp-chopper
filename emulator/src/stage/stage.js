@@ -236,5 +236,5 @@ document.fonts?.ready.then(() => ScrollTrigger.refresh());
 new ResizeObserver(() => { clearTimeout(window.__rf); window.__rf = setTimeout(() => ScrollTrigger.refresh(), 250); }).observe($("main"));
 /* the bar on top: its link lit where you are */
 const nav = $$(".top a[href^='#']");
-for (const a of nav) { const t = $(a.getAttribute("href")); if (t) ScrollTrigger.create({ trigger: t, start: "top 40%", end: "bottom 40%", onToggle: (s) => a.toggleAttribute("aria-current", s.isActive) }); }
+for (const a of nav) { const t = $(a.getAttribute("href")); if (t) ScrollTrigger.create({ trigger: t, endTrigger: a.dataset.end || t, start: "top 40%", end: "bottom 40%", onToggle: (s) => a.toggleAttribute("aria-current", s.isActive) }); }
 const menu = $(".top details"); menu?.addEventListener("click", (e) => { if (e.target.closest("a")) menu.open = false; });

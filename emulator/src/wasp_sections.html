@@ -2,7 +2,7 @@
 <nav class="top" aria-label="Auf dieser Seite">
   <a class="top-name" href="#tour">WASP CHOPPER</a>
   <details><summary>Menü</summary><div class="top-links">
-    <a href="#emulator">Emulator</a><a href="#wasp-news">Update News</a><a href="#wasp-diff">Funktionen</a><a href="#vox">Voice Chop</a><a href="#rack">FX-Rack</a><a href="#melden">Fehler melden</a><a class="only-m" href="#wasp-flash">Aufs FM-1 spielen</a>
+    <a href="#emulator">Emulator</a><a href="#tasten" data-end="#wasp-diff">Funktionen</a><a href="#vox">Voice Chop</a><a href="#rack">FX-Rack</a><a href="#wasp-news">Update News</a><a href="#melden">Fehler melden</a><a class="only-m" href="#wasp-flash">Aufs FM-1 spielen</a>
   </div></details>
   <a class="top-flash" href="#wasp-flash">Aufs FM-1 spielen</a>
   <div class="lang" role="group" aria-label="Sprache / Language"><button type="button" value="de" lang="de" aria-label="Deutsch" aria-pressed="true">DE</button><button type="button" value="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div>
@@ -14,7 +14,7 @@
     <canvas id="fm3d" role="img" aria-label="Das FM-1 in 3D: Es setzt sich zusammen und dreht sich beim Scrollen durch die vier Schritte"></canvas>
     <div class="hero-copy">
       <h2 id="hero-h">Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals auf dem M-VAVE FM-1</h2>
-      <p><b class="beta">Beta 0.9.1.0</b> Eine Firmware von DJ Poloch 23, gebaut auf LOAF BREAKER von FLEXOR.</p>
+      <p><b class="beta">Beta 0.9.1.1</b> Eine Firmware von DJ Poloch 23, gebaut auf LOAF BREAKER von FLEXOR.</p>
       <div class="cta"><a class="btn1" href="#wasp-flash">Aufs FM-1 spielen</a><a class="btn2" href="#emulator">Im Browser ausprobieren</a></div>
     </div>
     <ol class="tour-steps" aria-label="So geht's">
@@ -34,7 +34,7 @@
     <p class="wasp-lead">Die Beta wird mit jeder Meldung besser. Schreib kurz, was du gemacht hast und was passiert ist.</p>
     <div class="me-form">
       <label>Wo?<select id="meWhere"><option>Auf dem FM-1</option><option>Im Emulator</option><option>Voice Chop oder FX-Rack</option><option>Beim Aufspielen oder Sichern</option><option>Webseite</option></select></label>
-      <label>Version auf dem Startbild (falls FM-1)<input type="text" id="meVer" placeholder="0.9.1.0 BETA" maxlength="40"></label>
+      <label>Version auf dem Startbild (falls FM-1)<input type="text" id="meVer" placeholder="0.9.1.1 BETA" maxlength="40"></label>
       <label class="wide">Was ist passiert?<textarea id="meWhat" rows="5" maxlength="4000" placeholder="Zum Beispiel: Auf VOICE FX den Filter VOWEL gewählt, REV gehalten, dann setzt der Ton aus."></textarea></label>
       <p class="wide me-facts">Das kommt automatisch dazu: <output id="meFacts"></output></p>
       <div class="wide cta"><a class="btn1" id="meGo" href="https://github.com/polo317-wav/wasp-chopper/issues/new" target="_blank" rel="noopener">Auf GitHub melden</a><button type="button" class="btn2" id="meCopy">Text kopieren</button></div>
@@ -60,6 +60,11 @@
 <div class="tape bang" aria-label="Bang corrupt music"><div class="tape-run"><span>BANG CORRUPT MUSIC <i></i></span></div></div>
 <!--OUTRO-->
 <div class="outro"><p><span>MAKE FIRMWARE</span><span>NOT WAR</span></p></div>
+<footer class="foot"><div class="in">
+  <p><b>WASP CHOPPER</b> ist von DJ Poloch 23 und baut auf der Arbeit anderer auf:</p>
+  <ul><li><a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> von FLEXOR</li><li><a href="https://github.com/profikid/fm1-break-choppah">CHOPPAH</a> von Laurens Profittlich</li><li><a href="https://github.com/charlesvestal/fm1-base">fm1-base</a> von Charles Vestal</li><li><a href="https://github.com/hugelton/felucca-bsp">felucca-bsp</a> von Leo Kuroshita</li></ul>
+  <p>MPL-2.0, ohne Gewähr. Nicht verbunden mit M-VAVE. <a href="https://github.com/polo317-wav/wasp-chopper">Quellcode auf GitHub</a></p>
+</div></footer>
 <!--VIDEO-->
 <section class="band black vid" id="video" aria-labelledby="vid-h">
   <div class="in">
@@ -75,14 +80,19 @@
   <p class="wasp-lead">WASP CHOPPER ist in der Beta. Der Knopf „WASP-Firmware laden (neueste)“ holt immer die aktuelle Version.</p>
   <div class="wasp-news">
     <article class="wasp-upd wasp-upd-new">
+      <header><b>0.9.1.1</b><span>Beta · 23. Dezember 2026</span></header>
+      <ul>
+        <li><b>REV läuft leichter:</b> Rückwärts braucht die Stimme nur noch einen Bruchteil der Rechenzeit. Das soll Aussetzer bei langen Samples verhindern. Der Klang ist derselbe.</li>
+      </ul>
+    </article>
+    <article class="wasp-upd">
       <header><b>0.9.1.0</b><span>Beta · 23. Dezember 2026</span></header>
       <ul>
         <li><b>Sicherer:</b> Die Seite VOICE berechnet ihre Wellenform jetzt anders. Eine mögliche Ursache für Abstürze ist damit weg.</li>
         <li><b>Mehr Luft im Speicher:</b> Jede Stimme hat fest 16 Slices, so viele wie weiße Tasten. Deine Samples klingen wie vorher.</li>
       </ul>
     </article>
-    <article class="wasp-upd wasp-rel">
-      <header><b>0.9.0.9</b><span>Beta · 23. Dezember 2026</span></header>
+    <details class="wasp-upd wasp-rel"><summary><b>0.9.0.9</b> <span>Beta · 23. Dezember 2026</span> <i>Das erste große Release</i></summary>
       <p class="rel-lead">Das erste große Release. Alles, was seit dem Start dazugekommen ist, in einer Version.</p>
       <div class="rel-groups">
         <section><h3>Deine Vocals</h3><ul>
@@ -110,10 +120,23 @@
         </ul></section>
         <section class="rel-beta"><h3>Was heißt Beta?</h3><p>Die Funktionen stehen, kleine Fehler kann es noch geben. Findest du einen, <a href="#melden">melde ihn hier</a>.</p></section>
       </div>
-    </article>
+    </details>
   </div>
 </div>
 </section>
+<!--TASTEN-->
+<section class="band orange" id="tasten" aria-labelledby="ta-h"><div class="in">
+  <div class="ta-top">
+    <div>
+      <h2 id="ta-h">Halt eine schwarze Taste</h2>
+      <p class="wasp-lead">So spielst du deine Stimme auf dem FM-1. REGGAE läuft über einem Amen-Break, aufgenommen aus der echten Firmware. Schwarz legt einen Effekt auf die Stimme, Weiß springt auf einen Slice. Lässt du los, läuft sie im Takt weiter.</p>
+      <button type="button" class="btn1" id="taPlay">Abspielen</button>
+    </div>
+    <div class="ta-lcd"><p aria-live="polite"><b id="taName">REGGAE</b><span id="taSay">188 BPM, gestreckt auf 170. Die Tonhöhe bleibt.</span></p>
+      <canvas id="taWave" role="img" aria-label="Wellenform der Stimme über zwei Takte, der Break grau dahinter"></canvas></div>
+  </div>
+  <div class="ta-keys" id="taKeys" role="group" aria-label="Die Tasten des FM-1: 11 schwarze mit Effekten, 16 weiße mit Slices"></div>
+</div></section>
 <!--DIFF-->
 <section class="band black" id="wasp-diff" aria-labelledby="diff-h"><div class="in">
   <h2 id="diff-h">Was in WASP CHOPPER steckt</h2>
@@ -122,7 +145,7 @@
     <img data-in="-2" src="{{VOICE}}" width="240" height="240" alt="Bildschirm: die VOICE-Seite mit 16 Slices">
     <div>
       <h3>Eigene Vocals, im Takt gestreckt</h3>
-      <p>Die VOICE-Seite kommt gleich nach PERFORM. Deine Samples liegen dort in 16 Slices, gechoppt wie die Amen-Breaks. Die Webseite erkennt das Tempo einer Stimme, das FM-1 streckt sie live auf das Tempo des Tracks, und die Tonhöhe bleibt gleich.</p>
+      <p>Die Webseite erkennt das Tempo deiner Stimme und schneidet sie an den Silben in 16 Slices. Das FM-1 streckt sie live auf das Tempo des Tracks, die Tonhöhe bleibt gleich.</p>
       <svg viewBox="0 0 240 150" role="img" aria-label="Schema: eine Stimme mit 150 BPM wird auf 170 BPM gestreckt; ihre Silben landen auf dem neuen Raster, die Tonhöhe bleibt">
         <g stroke="#3a3a34"><path d="M10 20v50M40 20v50M70 20v50M100 20v50M130 20v50M160 20v50M190 20v50M220 20v50"/><path d="M10 85v50M36.5 85v50M63 85v50M89.5 85v50M116 85v50M142.5 85v50M169 85v50M195.5 85v50M222 85v50"/></g>
         <text x="10" y="14" fill="#a9a8a1" font-size="10" font-family="'Hanken Grotesk', sans-serif">Stimme, 150 BPM</text>
@@ -131,13 +154,12 @@
         <path d="M10 110c3.5-18 7 18 10.5 0s7-14 10.5 0M63 110c3.5-20 7 20 10.5 0s7-14 10.5 0s5-10 9 0M116 110c3.5-18 7 18 10.5 0s7-12 10.5 0M169 110c3.5-20 7 20 10.5 0s5-12 9 0"/></g>
         <g stroke="#85847d" stroke-dasharray="3 3"><path d="M10 72L10 83M70 72L63 83M130 72L116 83M190 72L169 83"/></g>
       </svg>
-      <p>Weiße Taste halten: Der Slice kommt auf der nächsten 16tel und wiederholt sich. Loslassen: Die Stimme läuft an der richtigen Stelle weiter. Die schwarzen Tasten legen Rolls, Reverse, Freeze, Half Speed, Bandstopp, Gate, Random, Filter und Dub auf die Stimme, der Break läuft unverändert weiter.</p>
     </div>
   </div>
   <div class="f-row">
-    <article class="f-vfx"><img data-shot="voicefx" data-in="2" src="{{VFX}}" width="240" height="240" alt="Bildschirm: der Tab VOICE FX">
-      <h3>VOICE FX</h3><p>Ein eigener Tab neben VOICE mit Slicer, Delay, acht Filtern und Crush für die Stimme. Die Wellenform färbt sich nach der Lautstärke.</p></article>
-    <article class="f-hot"><img data-in="-2" src="{{HOT}}" width="240" height="240" alt="Bildschirm: HOT DRIVE im Effekt-Slot">
+    <article><img data-shot="voicefx" src="{{VFX}}" width="240" height="240" alt="Bildschirm: der Tab VOICE FX">
+      <div><h3>VOICE FX</h3><p>Ein eigener Tab neben VOICE mit Slicer, Delay, acht Filtern und Crush für die Stimme. Die Wellenform färbt sich nach der Lautstärke.</p></div></article>
+    <article><img src="{{HOT}}" width="240" height="240" alt="Bildschirm: HOT DRIVE im Effekt-Slot">
       <div><h3>HOT DRIVE und LOUD DIST</h3><p>HOT DRIVE: zwei warme, schiefe Stufen mit Schub in den Mitten, im Geist des Electribe 2. LOUD DIST: eine harte Wand mit viel Gain und hellem Biss.</p></div></article>
   </div>
   <div class="wasp-tablewrap">
@@ -189,7 +211,7 @@
     <p class="si-note">Neu und noch in der Testphase. Geht in Chrome und Edge am Computer.</p>
   </div>
   <iframe class="wasp-flasher" id="waspFlasher" title="Flasher" allow="midi" srcdoc="{{FLASHER}}"></iframe>
-  <script>(() => { const f = document.getElementById("waspFlasher"), fit = () => { try { const d = f.contentDocument, h = Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0); if (h > 100 && Math.abs(f.offsetHeight - h - 4) > 2) f.style.height = (h + 4) + "px"; } catch (e) {} }; f.addEventListener("load", () => { fit(); setInterval(fit, 700); try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (e) {} }); })();</script>
+  <script>(() => { const f = document.getElementById("waspFlasher"), fit = () => { try { const d = f.contentDocument, h = Math.ceil(d.body.getBoundingClientRect().height); if (h > 100 && Math.abs(f.offsetHeight - h - 4) > 2) f.style.height = (h + 4) + "px"; } catch (e) {} }; f.addEventListener("load", () => { fit(); setInterval(fit, 700); try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (e) {} }); })();</script>
 </div></section>
 <!--BETA-->
 <dialog class="ann" id="ann" aria-labelledby="ann-h" data-lenis-prevent>

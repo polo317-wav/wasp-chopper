@@ -1,13 +1,12 @@
 <section class="vox" id="vox" lang="de" aria-labelledby="vx-h">
-  <div class="vxhead"><h2 id="vx-h">Voice Chop</h2><span class="vxsub" style="margin:0">eigene Samples, gechoppt wie die Amen-Breaks</span></div>
-  <p class="vxsub">Ein Sample (Stimme, Shout, Vocal) wird an seinen Silben in 16 Stücke geschnitten und landet auf der VOICE-Seite des FM-1 (HOME, Tab VOICE gleich nach PERFORM). Dort läuft es wie der Break auf PERFORM: mit PLAY spielt es seine 16 Slices im Takt durch, eine weiße Taste gedrückt springt auf der nächsten 16tel auf ihren Slice und wiederholt ihn, losgelassen geht es an der richtigen Stelle weiter. Dafür wird vorher die BPM der Stimme bestimmt: das FM-1 streckt sie dann live auf das Tempo des Tracks (die Tonhöhe bleibt), jeder Slice kommt auf seiner eigenen 16tel.</p>
+  <div class="vxhead"><h2 id="vx-h">Voice Chop</h2><p class="vxsub">Nimm deine eigene Stimme, einen Shout oder ein Vocal. Die Seite findet Tempo und Silben, schneidet 16 Slices und lädt sie in den Emulator oder aufs FM-1.</p></div>
   <div class="vxboard" id="vxBoard">
     <div class="vxtop"><h3>Deine Vocals</h3>
       <div class="vxview" role="group" aria-label="Wo"><button type="button" id="vxView_emu" aria-pressed="true">Emulator</button><button type="button" id="vxView_usb" aria-pressed="false">FM-1</button></div></div>
     <div id="vxRows"></div>
     <div class="vxfoot" id="vxFoot"></div>
   </div>
-  <h3 class="vxh3">Sample schneiden</h3>
+  <h3 class="vxh3">Schneiden</h3>
   <div class="vxrow1">
     <button type="button" id="vxPick" class="go">Sample wählen</button>
     <input type="file" id="vxFile" accept="audio/*,.wav,.mp3,.ogg,.m4a,.aif,.aiff,.flac" hidden>
@@ -27,7 +26,7 @@
   <div class="vxpads" id="vxPads" role="group" aria-label="Die 16 Slices"></div>
   <div class="vxfx off" id="vxFx" role="group" aria-labelledby="vxFxH">
     <div class="vxtop"><h3 id="vxFxH">Effekte</h3><button type="button" id="vxDry" disabled>Original anhören</button></div>
-    <p class="vxsub">Wähl oben ein Sample und pepp es auf, bevor es aufs FM-1 geht. Antippen und hören, danach mit den Reglern feiner einstellen.</p>
+    <p class="vxsub">Pepp dein Sample auf, bevor es aufs FM-1 geht. Antippen und hören, danach mit den Reglern feiner einstellen.</p>
     <div class="vxfxpre" id="vxFxPre"></div>
     <div class="vxfxs">
       <label>Tonhöhe<span><input type="range" data-fx="pitch" min="-12" max="12" step="1" value="0"><output>0</output></span></label>
@@ -49,7 +48,7 @@
   </div>
   <div class="vxmeter" aria-hidden="true"><i id="vxBar"></i></div>
   <p id="vxStatus" role="status">Ein Sample wählen oder auf die schwarze Fläche ziehen.</p>
-  <p id="vxEmuNote"></p>
+  <p id="vxEmuNote">In den Emulator laden geht, sobald du ihn oben einschaltest.</p>
   <details>
     <summary>So funktioniert es</summary>
     <ul>
