@@ -675,7 +675,7 @@ static void lb_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
  * checklists from 48 rendered on the simulator; two rows of twelve swatches on SETUP). Saved as SKIN_NEW | its place:
  * an older save's place in the 18 before is mapped (SKIN_OLD) to the nearest kept */
 #define SKIN_NEW 0x80u
-#define SKIN_DEFAULT 10u                 /* (FREETEKNO VOX: WASP, in RED's place; RED LOAF BREAKER's own, 0.240) */
+#define SKIN_DEFAULT 10u                 /* (WASP, in RED's place; RED LOAF BREAKER's own, 0.240) */
 static const char *const SKIN_NAME[NSKINS] = {"CHROME", "FIRE&ICE", "CHOPPAH", "GLOUPI", "TESS", "OUTRUN", "THUNDER", "CYBERPUNK", "MC SALO", "ACID", "WASP", "GARRY", "PIP-BOY", "NEON", "BLACKLIGHT", "PATINA", "SYNTHWAVE", "MIAMI", "ELECTRIC", "ARCTIC", "BREADCRUMBZ", "IRIS", "GLUCKSMAN", "MAXENCE"};
 static const uint8_t SKIN_OLD[18] = {10u, 2u, 19u, 12u, 21u, 23u, 15u, 20u, 0u, 23u, 16u, 17u, 11u, 17u, 3u, 6u, 3u, 9u};   /* (RED AMBER ICE-BLUE PIP-BOY IRIS
                                           * PINK MINT WHITE BLOOD MAXENCE SYNTHWAVE VAPOR TOXIC MIAMI LAVA GOLD BLAZE ACID) */
@@ -691,7 +691,7 @@ static const uint8_t SKIN_RGB[NSKINS][7][3] = {
     {{10, 43, 48}, {30, 105, 116}, {154, 201, 208}, {0, 240, 255}, {255, 236, 40}, {5, 22, 24}, {255, 253, 234}}   /* CYBERPUNK: neon yellow and cyan on a teal night */,
     {{36, 48, 18}, {89, 116, 48}, {191, 208, 165}, {40, 255, 120}, {255, 225, 0}, {18, 24, 9}, {255, 252, 230}}   /* MC SALO: hazard yellow and radioactive green */,
     {{46, 42, 14}, {98, 92, 40}, {196, 190, 140}, {255, 64, 28}, {255, 234, 0}, {22, 20, 6}, {255, 255, 228}}   /* ACID: acid yellow, a red-orange beside it */,
-    {{44, 37, 6}, {110, 92, 16}, {214, 190, 100}, {255, 168, 0}, {255, 214, 0}, {12, 10, 2}, {255, 246, 200}}   /* WASP: FREETEKNO VOX's, the VOICE page's yellow on black (RED, LOAF BREAKER's default, before) */,
+    {{44, 37, 6}, {110, 92, 16}, {214, 190, 100}, {255, 168, 0}, {255, 214, 0}, {12, 10, 2}, {255, 246, 200}}   /* WASP: the VOICE page's yellow on black (RED, LOAF BREAKER's default, before) */,
     {{24, 40, 20}, {60, 90, 50}, {160, 190, 150}, {170, 60, 255}, {190, 255, 40}, {10, 18, 8}, {235, 255, 220}}   /* GARRY: TOXIC until 0.239: acid green, poison purple */,
     {{14, 44, 22}, {30, 100, 54}, {80, 180, 110}, {40, 220, 100}, {140, 255, 170}, {8, 28, 14}, {200, 255, 210}}   /* PIP-BOY: an old terminal's green */,
     {{48, 48, 48}, {116, 116, 116}, {208, 208, 208}, {20, 180, 60}, {60, 255, 40}, {24, 24, 24}, {236, 255, 234}}   /* NEON: neon green on pure black (its pink gone, 0.9.83, FLEXOR: a deeper green) */,
@@ -1287,7 +1287,7 @@ static struct {
     uint8_t drawn_page;                  /* the page last drawn (TAP takes the whole screen: leaving it redraws all) */
     uint32_t lobo_t;                     /* RESET ALL done: the lobotomy screen, since then (0: not showing) */
     uint8_t hkick;                       /* (18 Dec 2026, a TEST: HOME's KICKS tab, PG_HOME) */
-    uint8_t hvox;                        /* (FREETEKNO VOX: HOME's VOICE tab, PG_HOME; code 10) */
+    uint8_t hvox;                        /* (WASP: HOME's VOICE tab, PG_HOME; code 10) */
     int8_t vox_was;                      /* (its slice sounding when last drawn, -1 none) */
     uint8_t kk_edit;                     /* (18 Dec 2026: SEQ › KICK KEYS, the key edited, 0..15) */
     uint8_t hdisp;                       /* (18 Dec 2026: PG_HSET, SYSTEM's DISPLAY, as HOME's last tab of page 1) */

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* FREETEKNO VOX: the voice player (vox.h) */
+/* WASP: the voice player (vox.h) */
 #include "vox.h"
 #include "brk.h"
 #include "brk_math.h"

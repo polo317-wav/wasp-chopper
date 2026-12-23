@@ -640,7 +640,7 @@ typedef struct {
                                           * kfxm) */
     uint8_t news;                        /* (18 Dec 2026: the WHAT'S NEW screen seen, NEWS_V; 0 an older save's or a new
                                           * set2: shown once in EXPERT, unless the first start's question set it) */
-    uint8_t vox_lvl, vox_pit, vox_mode, vox_gate;   /* (FREETEKNO VOX) HOME › VOICE: LEVEL 1 + %, 0 80 %; PITCH + 25,
+    uint8_t vox_lvl, vox_pit, vox_mode, vox_gate;   /* (WASP) HOME › VOICE: LEVEL 1 + %, 0 80 %; PITCH + 25,
                                           * 0 none; MODE VOX_* (CHOP KEYS FREE); GATE 1 + %, 0 OFF (the whole slice). All 0:
                                           * as a new FM-1 */
     char vox_name[12];                   /* the voice picked (its slot's name; none: the first) */
@@ -3566,7 +3566,7 @@ static const bank_slot_t *bank_check(const uint8_t *bank, uint32_t size, uint32_
         return 0;
     s = (const bank_slot_t *)(bank + 16u + 168u * i);
     if (s->data_off > size || s->data_len > size - s->data_off ||   /* (no sum: it could wrap) */
-        (s->len > CH_PCM_MAX && !(s->rsv & BANK_VOICE)) ||   /* (FREETEKNO VOX: a voice plays from the flash: no buffer
+        (s->len > CH_PCM_MAX && !(s->rsv & BANK_VOICE)) ||   /* (WASP: a voice plays from the flash: no buffer
                                           * to fit) */
         s->data_len < (BANK_PCM16(s) ? s->len * 2u : bank_huf(bank, s) ? s->len / 8u + 1u : (s->len + 1u) / 2u) ||
         !s->nslices || s->nslices > BANK_SLICES || !s->bars || s->slice[s->nslices] != s->len || !s->bpm_x100)
@@ -3591,7 +3591,7 @@ static const uint32_t CU_ZS[CU_NZ] = {35u, 23u};               /* and its sector
 #define CU_CAP(z) (CU_ZS[z] * 4096u)
 static uint32_t n_user, n_bank;          /* the player's breaks (each zone checked whole: cu_scan); the bank's */
 static uint32_t n_uz[CU_NZ], cu_at[CU_NZ], cu_cap[CU_NZ];
-static uint32_t nb_uz[CU_NZ];             /* (FREETEKNO VOX: each zone's breaks, its voices left out: HOME › VOICE's) */   /* each zone's breaks, where its bank is read, its room */
+static uint32_t nb_uz[CU_NZ];             /* (WASP: each zone's breaks, its voices left out: HOME › VOICE's) */   /* each zone's breaks, where its bank is read, its room */
 static uint32_t crc32_of(const uint8_t *p, uint32_t n)   /* zlib's */
 {
     uint32_t c = ~0u, k;
@@ -3636,7 +3636,7 @@ static void cu_scan(void)
             cu_at[z] = CU_OLD;
             cu_cap[z] = 31u * 4096u;
         }
-        {                                /* (FREETEKNO VOX: the voices are HOME › VOICE's, not breaks) */
+        {                                /* (WASP: the voices are HOME › VOICE's, not breaks) */
             const uint8_t *bk = plat_data(cu_at[z]);
             uint32_t k;
             nb_uz[z] = 0u;
@@ -3648,7 +3648,7 @@ static void cu_scan(void)
         }
         n_user += nb_uz[z];
     }
-    vox_refresh();                       /* (FREETEKNO VOX: the voices may have moved) */
+    vox_refresh();                       /* (WASP: the voices may have moved) */
 }
 /* bytes 0xF06..0xF07 of the sectors [at, at + n) that lie in an XDATA window: none "AT" (an update record's mark) */
 static int cu_at_ok(uint32_t at, uint32_t n)
@@ -3735,7 +3735,7 @@ static const bank_slot_t *slot_of(uint32_t i, const uint8_t **bank)
         }
     return 0;
 }
-/* FREETEKNO VOX: HOME › VOICE's voices, the player's slots with BANK_VOICE (zone 0's, then zone 1's), each played where
+/* WASP: HOME › VOICE's voices, the player's slots with BANK_VOICE (zone 0's, then zone 1's), each played where
  * it lies (dsp vox.c); the one picked by name (set2.vox_name), so a voice sent again keeps being the one */
 static int32_t vox_i = -1;               /* the voice loaded, among them; -1 none */
 static const char *const VOX_MODE[VOX_MODES] = {"CHOP", "KEYS", "FREE"};
@@ -4073,7 +4073,7 @@ static const brk_break_t *split_head(uint32_t a, uint32_t b, brk_break_t *d, int
     d->len = la + m;
     d->rate = sa->rate;
     d->bpm_x100 = sa->bpm_x100;          /* (two bars of a's: its tempo) */
-    d->voice = 0u;                       /* (FREETEKNO VOX: a split follows the tempo) */
+    d->voice = 0u;                       /* (WASP: a split follows the tempo) */
     d->bars = 2u;
     d->nslices = na + nb;
     d->slice[na + nb] = la + m;
@@ -4172,7 +4172,7 @@ static void break_hdr(brk_break_t *d, const bank_slot_t *s)   /* (a bank slot's 
     d->len = s->len;
     d->rate = s->rate;
     d->bpm_x100 = s->bpm_x100;
-    d->voice = (uint8_t)((s->rsv & BANK_VOICE) != 0u);   /* (FREETEKNO VOX) */
+    d->voice = (uint8_t)((s->rsv & BANK_VOICE) != 0u);   /* (WASP) */
     d->bars = s->bars;
     d->nslices = s->nslices;
     d->split = 0u;
@@ -4629,7 +4629,7 @@ void app_init(void)
     ovl_order_fix();                     /* (0.9.55: an older save's ARP effects in their new places) */
     brk_set_break(break_load(set.brk));  /* boot: the audio isn't running yet */
     settings_apply();
-    vox_refresh();                       /* (FREETEKNO VOX: the voice picked, its settings, now set2 is read) */
+    vox_refresh();                       /* (WASP: the voice picked, its settings, now set2 is read) */
     pat_apply();
 #if CPU2_ON
     if (!set2.cpu1)                      /* (30 Nov 2026, FLEXOR: "ok pour les deux coeurs et le mode de secours"): the
@@ -5077,7 +5077,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 #endif
         SOAK_CHK(SK_BRK, mono, m);
         brk_status(&st);
-        {                                /* (FREETEKNO VOX: HOME › VOICE's voice over the break, through its effects, on
+        {                                /* (WASP: HOME › VOICE's voice over the break, through its effects, on
                                           * the tempo's 16ths as the break) */
             float bpm = brk_get_tempo();
             vox_render(mono, echo, m, st.playing && st.bar64 >= 0, st.play_pos, st.phase16,

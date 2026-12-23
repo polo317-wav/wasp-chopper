@@ -18,7 +18,7 @@ gsap.ticker.lagSmoothing(0);
 /* ---- the tape: runs with the page, faster and leaning as you scroll; still while nothing scrolls */
 for (const tape of $$(".tape")) {
   const run = $(".tape-run", tape), one = run.firstElementChild;
-  while (run.children.length < 6) { const c = one.cloneNode(true); c.setAttribute("aria-hidden", "true"); run.append(c); }
+  while (run.children.length < 10) { const c = one.cloneNode(true); c.setAttribute("aria-hidden", "true"); run.append(c); }
   let w = 1, x = 0, skew = 0, seen = false;
   new ResizeObserver(() => { w = one.offsetWidth || 1; }).observe(one);
   new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(tape);

@@ -24,10 +24,36 @@ out = '\n'.join(lines)
 # 3. the firmware: LOAF BREAKER VOX by default
 out = once(out, 'loaf: { name: "LOAF BREAKER", store: "loafbreaker-emu-store",\n                            credit: "LOAF BREAKER 0.9.137 by FLEXOR, built on CHOPPAH. MPL-2.0, source on GitHub: FLEXOR-R/loaf-breaker." } };',
            'loaf: { name: "WASP CHOPPER", store: "loafbreaker-emu-store",\n                            credit: "von DJ Poloch 23 · basiert auf LOAF BREAKER 0.9.137 von FLEXOR, das auf CHOPPAH aufbaut (MPL-2.0, Quelle: github.com/FLEXOR-R/loaf-breaker)." } };')
-out = once(out, 'FIRMWARES[prefs.firmware] ? prefs.firmware : "freetekno"; })();', 'FIRMWARES[prefs.firmware] ? prefs.firmware : "loaf"; })();')
-out = once(out, '<option value="freetekno">FREETEKNO</option><option value="loaf">LOAF BREAKER 0.9.137</option>',
-           '<option value="loaf">WASP CHOPPER</option><option value="freetekno">FREETEKNO</option>')
-out = once(out, '<title>FREETEKNO in the browser</title>', '<title>WASP CHOPPER im Browser</title>\n<meta name="theme-color" content="#000000">\n<script>document.documentElement.classList.add("has3d")</script>')
+# (23 Dec 2026, DJ Poloch 23: WASP CHOPPER alone in the emulator, no list to pick from)
+m = re.search(r'const FIRMWARE = \(\(\) => \{.*?\}\)\(\);', out); out = out.replace(m.group(0), 'const FIRMWARE = "loaf";')
+out = once(out, '{ basefw: { name: "BASEFW", store: "wasp-emu-store" },', '{')
+m = re.search(r'\{\n  const fw = document\.getElementById\("firmware"\);.*?\n\}\n', out, re.S); out = out.replace(m.group(0), '')
+m = re.search(r'// the buttons the drum firmware leaves unused.*?\n\}\n', out, re.S); out = out.replace(m.group(0), '')
+m = re.search(r'const WASM_B64 = "[^"]*";', out); out = out.replace(m.group(0), '')
+out = once(out, 'atob(FIRMWARE === "loaf" ? WASM_LOAF_B64 : WASM_B64)', 'atob(WASM_LOAF_B64)')
+out = once(out, '# BASEFW emulator session', '# WASP CHOPPER emulator session')
+out = once(out, '  <h1>BASEFW</h1>', '  <h1>WASP CHOPPER</h1>')
+m = re.search(r'<meta name="description" content="[^"]*">', out); out = out.replace(m.group(0), '<meta name="description" content="WASP CHOPPER von DJ Poloch 23: Firmware für das M-VAVE FM-1. Im Browser ausprobieren, eigene Vocals choppen, aufs Gerät spielen.">')
+out = once(out, '<label class="keys">Firmware <select id="firmware"><option value="basefw">BASEFW</option><option value="loaf">LOAF BREAKER 0.9.137</option></select></label>', '')
+# the rack's look (rack_look.js, rack_look.css)
+out = once(out, 'function buildRackUI(root, state, hooks) {', open(B + 'rack_look.js').read() + '\nfunction buildRackUI(root, state, hooks) {')
+out = once(out, '    input.addEventListener("dblclick", () => state.set(key, c.def));', '    input.addEventListener("dblclick", () => state.set(key, c.def));\n    const knob = rackKnob(input, c);')
+out = once(out, 'if (Math.abs(+input.value - p) > 0.5) input.value = p;', 'if (Math.abs(+input.value - p) > 0.5) input.value = p;\n      knob.draw();')
+out = once(out, 'c.label), input, out);', 'c.label), knob, out);')
+out = once(out, 'const card = h("section", { class: "mod", ', 'const card = h("section", { class: m.on === null ? "mod always" : "mod", "data-m": m.id, ')
+out = once(out, 'card.append(head, h("p", { class: "sub" }, m.sub), grid);', 'const pic = rackScreen(m.id, get);\n    if (pic) pics[m.id] = pic;\n    card.append(head, h("p", { class: "sub" }, m.sub), ...(pic ? [pic] : []), grid);')
+out = once(out, '  const byKey = {}, whens = [];', '  const byKey = {}, whens = [], pics = {};')
+out = once(out, '(byKey[k] || []).forEach((f) => f(v)); whens.forEach((f) => f()); });', '(byKey[k] || []).forEach((f) => f(v)); whens.forEach((f) => f()); pics[k.split(".")[0]]?.draw(); if (k.endsWith(".on")) tabLeds(); });\n  const tabLeds = () => { for (const t of TABS) tabBtns[t.id].classList.toggle("has-on", t.modules.some((m) => m.on !== null && get(m.id + ".on"))); };\n  tabLeds();')
+out = once(out, '"Reset rack")', '"Zurücksetzen")')
+out = once(out, '"Presets…")', '"Preset wählen")')
+out = once(out, '"Follow the synth\'s tempo")', '"Folgt dem Tempo des FM-1")')
+out = once(out, '"Bypass rack")', '"Bypass")')
+out = once(out, 'h("div", { class: "grp" }, h("label", { for: "rk-bpm" }, "Tempo"), bpmIn, h("span", null, "BPM"), tapBtn,', 'h("div", { class: "grp bpm" }, h("label", { class: "sr", for: "rk-bpm" }, "Tempo"), bpmIn, h("span", null, "BPM"), tapBtn,')
+m = re.search(r'"Das Rack sitzt hinter der Firmware[^"]*"', out); out = out.replace(m.group(0), '"Das Rack sitzt hinter der Firmware und bearbeitet ihren fertigen Mix. Es läuft nur hier im Browser, nicht auf dem FM-1. Gelbe Module sind an, graue aus, cremefarbene arbeiten immer mit."')
+out = once(out, '"Doppelklick auf einen Schieber setzt ihn auf den Startwert zurück.', '"Regler: mit der Maus hoch und runter ziehen (mit Umschalttaste feiner), mit dem Finger nach links und rechts. Doppelklick setzt auf den Startwert zurück.')
+out = once(out, 'nicht auf Off steht', 'nicht auf „Aus“ steht')
+out = once(out, '<h2 id="rack-h">FX Rack: Filter, Envelopes und Effekte</h2>', '<h2 id="rack-h">FX-Rack</h2>\n  <p class="rack-lead">Filter, Envelopes und Effekte hinter dem Emulator. Erst oben „Einschalten“ drücken und PLAY, dann hier drehen.</p>')
+out = once(out, '<title>BASEFW in the browser</title>', '<title>WASP CHOPPER im Browser</title>\n<meta name="theme-color" content="#000000">\n<script>document.documentElement.classList.add("has3d")</script>')
 # 4. the flash kept in IndexedDB, the SysEx both ways, the voice panel told
 out = once(out, 'let appPart = null;', '''let appPart = null;
 /* the emulator's data area (its flash: your breaks and voices) kept in this browser, one record a firmware */
@@ -64,7 +90,7 @@ out = once(out, '  if (type === "fold") return [0.106 + drive * 0.894, 1];\n',
            '  if (type === "fold") return [0.106 + drive * 0.894, 1];\n'
            '  if (type === "loud") { const g = dBlin(12 + drive * 44); return [g, 0.95]; }\n')
 # 5. the panel
-out = once(out, '</style>\n</head>', open(B + 'vox.css').read() + open(B + 'wasp_theme.css').read() + '</style>\n</head>')
+out = once(out, '</style>\n</head>', open(B + 'vox.css').read() + open(B + 'wasp_theme.css').read() + open(B + 'rack_look.css').read() + '</style>\n</head>')
 import html as _h
 NM = 'stage/node_modules/@fontsource/'
 FONTS = (('F_DELA', NM + 'dela-gothic-one/files/dela-gothic-one-latin-400-normal.woff2'), ('F_H4', NM + 'hanken-grotesk/files/hanken-grotesk-latin-400-normal.woff2'), ('F_H5', NM + 'hanken-grotesk/files/hanken-grotesk-latin-600-normal.woff2'))
@@ -82,12 +108,15 @@ out = once(out, '<main>\n', '<main>\n' + _part('HERO'))
 out = once(out, '<header>\n', _part('NAV') + '<header>\n')
 out = once(out, '<h2 class="sr">The FM-1</h2>', '<section class="emu" id="emulator" aria-label="Emulator">\n<h2 class="sr">Emulator</h2>')
 out = once(out, 'document.title = FIRMWARES[FIRMWARE].name + " in the browser";', 'document.title = FIRMWARES[FIRMWARE].name + " im Browser";')
-out = once(out, '<section class="rack" id="rack"', '</section>\n' + _part('TAPE') + _part('NEWS') + _part('DIFF') + open(B + 'vox_section.html').read() + '\n<section class="rack" id="rack"')
-out = once(out, '<details class="speak" id="speak">', _part('TUTV') + _part('FLASH') + '<details class="speak" id="speak">')
+out = once(out, '<section class="rack" id="rack"', '</section>\n' + _part('TAPE') + _part('NEWS') + _part('DIFF') + open(B + 'vox_section.html').read() + '\n' + _part('BANG') + '<section class="rack" id="rack"')
+out = once(out, '<details class="speak" id="speak">', _part('TUTV') + _part('FLASH') + _part('OUTRO') + '<details class="speak" id="speak">')
 js = 'const VOX_PRESETS = ' + open(B + 'presets/presets.json').read().strip() + ';\n' + open(B + 'vox_core.js').read() + '\n' + open(B + 'vox_ui.js').read() + '\nVOXUI.init();\n'
 assert '</script' not in js
 out = once(out, 'FT_RACK.mount(document.getElementById("rack-root"));\n', 'FT_RACK.mount(document.getElementById("rack-root"));\n' + js)
-out = once(out, 'cpu.textContent = `FREETEKNO uses ${m.load}% of this computer\'s time`', 'cpu.textContent = `${FIRMWARES[FIRMWARE].name} uses ${m.load}% of this computer\'s time`')
+out = once(out, 'cpu.textContent = `BASEFW uses ${m.load}% of this computer\'s time`', 'cpu.textContent = `${FIRMWARES[FIRMWARE].name} uses ${m.load}% of this computer\'s time`')
+I18N = open(B + 'i18n.js', encoding='utf-8').read()
+assert '</script' not in I18N
+i = out.rindex('</body>'); out = out[:i] + '<script>\n' + I18N + '</script>\n' + out[i:]
 STAGE = '<script>' + open(B + 'stage/stage.min.js', encoding='utf-8').read().replace('</script', '<\\/script') + '</script>\n'
 i = out.rindex('</body>'); out = out[:i] + STAGE + out[i:]
 open(B + 'out.html', 'w', encoding='utf-8').write(out)
@@ -106,9 +135,8 @@ def _cut_const(src, name, file):
     open(SITE + 'fw/' + file, 'wb').write(base64.b64decode(m.group(1)))
     return src[:m.start()] + 'const ' + name + ' = "";' + src[m.end():]
 site = _cut_const(site, 'WASM_LOAF_B64', 'wasp.wasm')
-site = _cut_const(site, 'WASM_B64', 'freetekno.wasm')
-site = once(site, 'function wasmBytes() { const b = atob(FIRMWARE === "loaf" ? WASM_LOAF_B64 : WASM_B64), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }',
-            'async function wasmBytes() { const f = FIRMWARE === "loaf" ? "fw/wasp.wasm" : "fw/freetekno.wasm", r = await fetch(f); if (!r.ok) throw new Error(f + ": HTTP " + r.status); return await r.arrayBuffer(); }')
+site = once(site, 'function wasmBytes() { const b = atob(WASM_LOAF_B64), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }',
+            'async function wasmBytes() { const f = "fw/wasp.wasm", r = await fetch(f); if (!r.ok) throw new Error(f + ": HTTP " + r.status); return await r.arrayBuffer(); }')
 site = once(site, '    const wasm = wasmBytes();', '    const wasm = await wasmBytes();')
 for k, f, m in (('LOGO', 'assets/shot_logo.png', 'image/png'), ('PERFORM', 'assets/shot_perform.png', 'image/png'),
                 ('VOICE', 'assets/shot_voice.png', 'image/png'), ('HOT', 'assets/shot_hot.png', 'image/png'),

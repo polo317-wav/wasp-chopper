@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * FREETEKNO VOX: a vocal sample made into a LOAF BREAKER break slot, cut into 16 slices at its syllables.
+ * WASP CHOPPER: a vocal sample made into a LOAF BREAKER break slot, cut into 16 slices at its syllables.
  * The bank functions (IMA ADPCM, the slot, the merge, the AT fix, 7-bit SysEx) are LOAF BREAKER's BREAKS page's
  * (app/site/breaks.html, FLEXOR, on CHOPPAH by Laurens Profittlich), as the FM-1 reads them (app/dsp/brk_bank.h).
  * A voice slot has rsv bit 2 (BANK_VOICE): the modified firmware plays it at its own pitch whatever the tempo. */
