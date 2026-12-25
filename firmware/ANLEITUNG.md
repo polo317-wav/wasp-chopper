@@ -1,7 +1,7 @@
 # WASP CHOPPER
 
 von DJ Poloch 23. Hier steht, was es mit den Vocals und den neuen Effekten auf sich hat; alle übrigen Seiten erklärt das
-[Handbuch](MANUAL.md) (auf Englisch). Basiert auf LOAF BREAKER von FLEXOR (siehe [NOTICE.md](NOTICE.md)).
+[Handbuch](HANDBUCH.md). ([English](GUIDE.md)) Basiert auf LOAF BREAKER von FLEXOR (siehe [NOTICE.md](NOTICE.md)).
 
 ## Neue Effekte: HOT DRIVE und LOUD DIST
 
@@ -58,8 +58,6 @@ Original-Firmware von M-VAVE zurück. Gebaut wird die .fwsc bei jeder Änderung 
 - **K4 LEVEL:** Lautstärke der Stimme. Alle Stimmen werden beim Laden auf eine ähnliche Lautheit gebracht.
 - **Effekte:** Die Stimme läuft durch dieselben Filter und Effekte wie der Break.
 - **Speichern:** Die Einstellungen werden mit SAVE gespeichert.
-
-Stimmen erscheinen nur auf der VOICE-Seite, nicht in der Break-Liste.
 - **Slices am Gerät schneiden:** Im Stopp auf VOICE eine weiße Taste **gedrückt halten** und drehen: **K1 START**, **K2 END**
   (je 5 ms), **K3 FINE** (Start in 0,5-ms-Schritten), **K4 BACK** (wie zuletzt gespeichert). Der Slice klingt bei jeder Drehung
   neu. Das Ende eines Slices ist der Anfang des nächsten. Nach dem Loslassen speichert das FM-1 den Schnitt von selbst in
@@ -73,6 +71,8 @@ Stimmen erscheinen nur auf der VOICE-Seite, nicht in der Break-Liste.
   SEL + SEQ kopiert sie mit dem Pattern. SAVE speichert alles.
 - **Nicht aufgenommen** werden die schwarzen Tasten und die Regler (GATE, PITCH, MODE, LEVEL, VOICE FX). In FREE
   spielen die Tasten während der Aufnahme und in Patterns mit Stimme auf den 16teln.
+
+Stimmen erscheinen nur auf der VOICE-Seite, nicht in der Break-Liste.
 
 ## VOICE FX: Effekte und Filter für die Stimme
 

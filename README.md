@@ -1,7 +1,7 @@
 <p align="center"><img src="emulator/media/wasp_chopper_graffiti.gif" alt="Das WASP CHOPPER Graffiti von DJ Poloch 23" width="520"></p>
 
 <h1 align="center">WASP CHOPPER</h1>
-<p align="center"><b>Firmware für das M-VAVE FM-1 von DJ Poloch 23 · Beta Release 0.9.2.0</b><br>
+<p align="center"><b>Firmware für das M-VAVE FM-1 von DJ Poloch 23 · Beta Release 0.9.3.0</b><br>
 Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals im Takt.<br>
 <b>Bang Corrupt Music. Make Firmware Not War.</b><br>
 Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> von FLEXOR.</p>
@@ -11,7 +11,8 @@ Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> 
 <a href="https://polo317-wav.github.io/wasp-chopper/emulator/#video"><b>Video ansehen</b></a> ·
 <a href="https://polo317-wav.github.io/wasp-chopper/emulator/#wasp-flash"><b>Aufs FM-1 spielen</b></a> ·
 <a href="https://github.com/polo317-wav/wasp-chopper/releases/latest/download/wasp-chopper.fwsc"><b>Firmware herunterladen</b></a> ·
-<a href="firmware/ANLEITUNG.md">Anleitung</a>
+<a href="firmware/ANLEITUNG.md">Anleitung</a> ·
+<a href="README.en.md">English</a>
 </p>
 
 <p align="center">
@@ -42,6 +43,13 @@ Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> 
 ## Update News
 
 WASP CHOPPER ist in der **Beta**. Der Knopf „WASP-Firmware laden (neueste)“ im Flasher holt immer die aktuelle Version.
+
+### 0.9.3.0 Beta (25. Dezember 2026)
+
+- **Slices am Gerät schneiden:** Im Stopp auf VOICE eine weiße Taste halten und K1 START oder K2 END drehen. Du hörst den Slice sofort, das FM-1 speichert den Schnitt von selbst.
+- **KICKS und KICK KEYS sind fertig:** Sie sind kein Test mehr.
+- **Repariert (von LOAF BREAKER übernommen):** Chains starten nach einem Stopp wieder im Takt, Drops in Chains landen auf ihrem Platz, KICK TONE setzt auch den PRE EQ zurück, ein eingebauter Kick klingt immer wie er selbst, auch nach einem kopierten.
+- **Das Handbuch gibt es jetzt auf Deutsch,** die README und die Anleitung auch auf Englisch.
 
 ### 0.9.2.0 Beta (25. Dezember 2026)
 
@@ -229,13 +237,15 @@ K4 LEVEL. Mit PLAY läuft die Stimme im Takt mit. Eine gehaltene Taste wiederhol
 spielen hier ihre Effekte auf der Stimme statt auf dem Break: Rolls (R8, R16, R32), REV, FRZ, HLF, VNL (Bandstopp),
 GAT, RND, FLT und DUB. Der Break läuft dabei unverändert weiter.
 
+**Slices schneiden:** im Stopp eine weiße Taste halten, K1 START, K2 END, K3 FINE, K4 BACK.
+
 **Chops aufnehmen:** auf VOICE REC, dann PLAY, und spielen. SEL halten + REC löscht die Stimme aus dem Pattern.
 
 **Auf der Seite VOICE FX:** K1 SLICER, K2 DELAY, K3 FILTER, K4 CRUSH. ALGORITHM wählt den Filter: SWEEP, LOW CUT, BODY,
 CLEAR, DE-ESS, PHONE, MEGA oder VOWEL.
 
 Alles Weitere steht in der ausführlichen [Anleitung](firmware/ANLEITUNG.md). Alle übrigen
-Seiten, Regler und Tastenkürzel erklärt das [Handbuch](firmware/MANUAL.md) (auf Englisch).
+Seiten, Regler und Tastenkürzel erklärt das [Handbuch](firmware/HANDBUCH.md) (auch [auf Englisch](firmware/MANUAL.md)).
 
 ### Eigene Vocals aufs FM-1
 
@@ -252,6 +262,7 @@ zwischen Emulator und FM-1. Die mitgelieferten holst du jederzeit zurück.
 |---|---|---|
 | Eigene Vocals im Takt (VOICE) | – | 16 Slices, Time-Stretch, Tonhöhe bleibt |
 | Stimme im Pattern | – | Chops mit REC aufnehmen, eigene Stimme pro Pattern |
+| Slices am Gerät schneiden | – | Taste halten, K1 bis K4 |
 | Effekte auf der Stimme | – | Die schwarzen Tasten wirken auf VOICE auf die Stimme |
 | VOICE FX | – | Eigener Tab: Slicer, Delay, acht Filter, Crush |
 | Mitgelieferte Vocals | – | REGGAE, AUTOTUNE, DANCING |
@@ -266,7 +277,7 @@ zwischen Emulator und FM-1. Die mitgelieferten holst du jederzeit zurück.
 
 ```
 wasp-chopper/
-├── README.md          diese Seite
+├── README.md          diese Seite (README.en.md: Englisch)
 ├── fmhub.json         die Karte für The Firmware Hub
 ├── firmware.json      die Beschreibung der Firmware (für Hubs und Apps)
 ├── index.html         leitet zur Webseite weiter
@@ -282,8 +293,8 @@ wasp-chopper/
 │   ├── base/          fm1-base und felucca-bsp (die Plattform)
 │   ├── breaks/        die Breaks
 │   ├── tools/, tests/, scripts/
-│   ├── ANLEITUNG.md   die ausführliche Anleitung
-│   ├── MANUAL.md      das Handbuch (Englisch)
+│   ├── ANLEITUNG.md   die ausführliche Anleitung (GUIDE.md: Englisch)
+│   ├── HANDBUCH.md    das Handbuch (MANUAL.md: Englisch)
 │   └── NOTICE.md      die Herkunft des Codes
 └── .github/workflows/
     └── firmware.yml   baut bei jeder Änderung in firmware/ automatisch die Firmware
@@ -315,7 +326,7 @@ Die Webseite baut `emulator/src/build_page.py`.
 ## Auch von DJ Poloch 23
 
 [**Wasptribe**](https://github.com/polo317-wav/wasp-Tribe-): Firmware für die Korg Electribe 2 Sampler, aktuell
-Version 0.3.0.5. Gerade in der Alpha: Sie startet im Emulator, lief aber noch auf keinem Gerät.
+Version 0.3.1.2 (Testversion), stabil ist 0.3.0.9.
 
 ## Lizenz und Dank
 

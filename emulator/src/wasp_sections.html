@@ -14,7 +14,7 @@
     <canvas id="fm3d" role="img" aria-label="Das FM-1 in 3D: Es setzt sich zusammen und dreht sich beim Scrollen durch die vier Schritte"></canvas>
     <div class="hero-copy">
       <h2 id="hero-h">Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals auf dem M-VAVE FM-1</h2>
-      <p><b class="beta">Beta Release 0.9.2.0</b> Eine Firmware von DJ Poloch 23, gebaut auf LOAF BREAKER von FLEXOR.</p>
+      <p><b class="beta">Beta Release 0.9.3.0</b> Eine Firmware von DJ Poloch 23, gebaut auf LOAF BREAKER von FLEXOR.</p>
       <div class="cta"><a class="btn1" href="#wasp-flash">Aufs FM-1 spielen</a><a class="btn2" href="#emulator">Im Browser ausprobieren</a></div>
     </div>
     <ol class="tour-steps" aria-label="So geht's">
@@ -34,7 +34,7 @@
     <p class="wasp-lead">Die Beta wird mit jeder Meldung besser. Schreib kurz, was du gemacht hast und was passiert ist.</p>
     <div class="me-form">
       <label>Wo?<select id="meWhere"><option>Auf dem FM-1</option><option>Im Emulator</option><option>Voice Chop oder FX-Rack</option><option>Beim Aufspielen oder Sichern</option><option>Webseite</option></select></label>
-      <label>Version auf dem Startbild (falls FM-1)<input type="text" id="meVer" placeholder="0.9.2.0 BETA" maxlength="40"></label>
+      <label>Version auf dem Startbild (falls FM-1)<input type="text" id="meVer" placeholder="0.9.3.0 BETA" maxlength="40"></label>
       <label class="wide">Was ist passiert?<textarea id="meWhat" rows="5" maxlength="4000" placeholder="Zum Beispiel: Auf VOICE FX den Filter VOWEL gewählt, REV gehalten, dann setzt der Ton aus."></textarea></label>
       <p class="wide me-facts">Das kommt automatisch dazu: <output id="meFacts"></output></p>
       <div class="wide cta"><a class="btn1" id="meGo" href="https://github.com/polo317-wav/wasp-chopper/issues/new" target="_blank" rel="noopener">Auf GitHub melden</a><button type="button" class="btn2" id="meCopy">Text kopieren</button></div>
@@ -87,6 +87,15 @@
   <p class="wasp-lead">WASP CHOPPER ist in der Beta. Der Knopf „WASP-Firmware laden (neueste)“ holt immer die aktuelle Version.</p>
   <div class="wasp-news">
     <article class="wasp-upd wasp-upd-new">
+      <header><b>0.9.3.0</b><span>Beta · 25. Dezember 2026</span></header>
+      <ul>
+        <li><b>Slices am Gerät schneiden:</b> Im Stopp auf VOICE eine weiße Taste halten und K1 START oder K2 END drehen. Du hörst den Slice sofort, das FM-1 speichert den Schnitt von selbst.</li>
+        <li><b>KICKS und KICK KEYS sind fertig:</b> Sie sind kein Test mehr.</li>
+        <li><b>Repariert (von LOAF BREAKER übernommen):</b> Chains starten nach einem Stopp wieder im Takt, Drops in Chains landen auf ihrem Platz, KICK TONE setzt auch den PRE EQ zurück, ein eingebauter Kick klingt immer wie er selbst, auch nach einem kopierten.</li>
+        <li><b>Neue Anleitungen:</b> Das Handbuch gibt es jetzt auf Deutsch, die README und die Anleitung auch auf Englisch.</li>
+      </ul>
+    </article>
+    <article class="wasp-upd">
       <header><b>0.9.2.0</b><span>Beta · 25. Dezember 2026</span></header>
       <ul>
         <li><b>Chops ins Pattern aufnehmen:</b> Auf VOICE REC drücken, dann PLAY, und auf den weißen Tasten spielen. Das Pattern merkt sich deine Chops über 2 Takte.</li>
@@ -187,6 +196,7 @@
       <tr><th scope="row">Eigene Vocals</th><td>–</td><td>VOICE-Seite, bis 8 Stimmen, je 16 Slices, höchstens 2 Takte</td></tr>
       <tr><th scope="row">Tempo der Stimme</th><td>–</td><td>Tempo-Erkennung, live auf das Track-Tempo gestreckt, Tonhöhe bleibt</td></tr>
       <tr><th scope="row">Stimme im Pattern</th><td>–</td><td>Chops mit REC aufnehmen, 2 Takte, eigene Stimme pro Pattern</td></tr>
+      <tr><th scope="row">Slices am Gerät schneiden</th><td>–</td><td>Taste halten, Anfang und Ende drehen</td></tr>
       <tr><th scope="row">Effekte auf der Stimme</th><td>–</td><td>die schwarzen Tasten auf der VOICE-Seite</td></tr>
       <tr><th scope="row">VOICE FX</th><td>–</td><td>eigener Tab: Slicer, Delay, acht Filter, Crush</td></tr>
       <tr><th scope="row">Mitgelieferte Vocals</th><td>–</td><td>REGGAE (188 BPM), AUTOTUNE und DANCING (160 BPM)</td></tr>

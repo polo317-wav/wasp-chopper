@@ -1,8 +1,8 @@
 # WASP CHOPPER: the manual
 
 WASP CHOPPER by DJ Poloch 23 turns the M-VAVE FM-1 into a hardcore break machine with your own vocals on the beat. This
-manual covers every page, knob and shortcut. The VOICE and VOICE FX pages, HOT DRIVE and LOUD DIST have their own guide, in
-German: [ANLEITUNG.md](ANLEITUNG.md). It is free firmware, based on LOAF BREAKER by FLEXOR ([NOTICE.md](NOTICE.md)).
+manual covers every page, knob and shortcut. The VOICE and VOICE FX pages, HOT DRIVE and LOUD DIST have their own guide:
+[GUIDE.md](GUIDE.md) (German: [ANLEITUNG.md](ANLEITUNG.md), this manual: [HANDBUCH.md](HANDBUCH.md)). It is free firmware, based on LOAF BREAKER by FLEXOR ([NOTICE.md](NOTICE.md)).
 
 The break is a drum kit: the firmware hears each slice as a kick, a snare or a hat (the Slice Map, §4).
 
@@ -1415,7 +1415,7 @@ knobs rest for 3 seconds.
 | DROP, BUILD | The drop's and the build's settings (BUILD BRK too) |
 | KNOB | The kick playing's SEL + K1–K4 functions |
 | KICK | The kick selected: ROTTERDAM, its volume kept |
-| KICK TONE | Its EQ flat, its two FX slots empty |
+| KICK TONE | Its EQs flat (KICK EQ and PRE EQ), its two FX slots empty |
 | ALL KICKS | KICK 1–20 as they came |
 | DRUMS | The snare's, hat's and clap's memory playing |
 | MIX | The mixer: levels, FX fader, swing, COMP and DUCK off, MAX OUT −3 dB |

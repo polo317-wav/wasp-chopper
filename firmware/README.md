@@ -2,8 +2,8 @@
 
 Der Quellcode von WASP CHOPPER.
 
-- **Anleitung (Deutsch):** [ANLEITUNG.md](ANLEITUNG.md), alles zu VOICE, VOICE FX und den Verzerrern
-- **Handbuch (Englisch):** [MANUAL.md](MANUAL.md), alle übrigen Seiten, Regler und Tastenkürzel
+- **Anleitung:** [ANLEITUNG.md](ANLEITUNG.md) (Englisch: [GUIDE.md](GUIDE.md)), alles zu VOICE, VOICE FX und den Verzerrern
+- **Handbuch:** [HANDBUCH.md](HANDBUCH.md) (Englisch: [MANUAL.md](MANUAL.md)), alle übrigen Seiten, Regler und Tastenkürzel
 - **Bauen:** `scripts/bootstrap.sh`, dann `./build.sh` (siehe die README im Hauptordner)
 
 | Ordner | Inhalt |
