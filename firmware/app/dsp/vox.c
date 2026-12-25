@@ -264,6 +264,36 @@ BRK_COLD void vox_set(const uint8_t *adpcm, uint32_t len, uint32_t rate, const u
     v_ok = 1u;
 }
 float vox_bpm(void) { return v_bpm; }
+uint32_t vox_sl(uint32_t k) { return k < v_ns ? v_sl[k] : v_len; }
+uint32_t vox_st(uint32_t k) { return v_bpm > 0.0f && k < v_ns ? v_st[k] : 255u; }
+BRK_COLD uint32_t vox_move(uint32_t k, int32_t d)
+{
+    int32_t gap = (int32_t)(v_rate / 100u), p, lo, hi, pred, idx, st;   /* (10 ms, the shortest slice) */
+    if (!v_ok || k >= v_ns)
+        return 0u;
+    lo = k ? (int32_t)v_sl[k - 1u] + gap : 0;
+    hi = (int32_t)v_sl[k + 1u] - gap;
+    p = (int32_t)v_sl[k] + d;
+    p = p > hi ? hi : p < lo ? lo : p;
+    if (lo > hi || p == (int32_t)v_sl[k])
+        return v_sl[k];
+    v_state_at((uint32_t)p, &pred, &idx);
+    v_ok = 0u;                           /* (the render, an interrupt: never half of it) */
+    v_sl[k] = (uint32_t)p;
+    v_pred[k] = (int16_t)pred;
+    v_idx[k] = (uint8_t)idx;
+    if (v_bpm > 0.0f && k && v_st[k] != 255u) {
+        st = (int32_t)((float)p * v_bpm / (15.0f * (float)v_rate) + 0.5f);
+        lo = (int32_t)v_st[k - 1u] + 1;
+        hi = (int32_t)v_st[k] + v_p16[k] - 1;
+        st = st > hi ? hi : st < lo ? lo : st;
+        v_p16[k] = (uint8_t)(hi + 1 - st);
+        v_p16[k - 1u] = (uint8_t)(st - lo + 1);
+        v_st[k] = (uint8_t)st;
+    }
+    v_ok = 1u;
+    return (uint32_t)p;
+}
 
 void vox_key(int32_t k, int on)
 {

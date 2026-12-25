@@ -303,6 +303,53 @@ static void test_lane(void)
     vox_lane(0);
     vox_rec(0);
 }
+/* the slice editor: every slice's decoder state right where it was moved, in order, any move, any time */
+static void test_move(void)
+{
+    uint32_t t, k, n = 0u;
+    fresh();
+    playing = 1;
+    bad = 0u;
+    for (t = 0; t < 3000u; t++) {
+        int32_t d = (int32_t)rnd(4000u) - 2000;
+        k = rnd(17u);
+        (void)vox_move(k, t % 7u ? d : d * 1000);
+        if (!(t % 3u))
+            vox_key((int32_t)rnd(16u), (int)rnd(2u));
+        render(rnd(4u));
+        for (k = 0; k < 16u; k++)
+            n += vox_sl(k) >= vox_sl(k + 1u) || (k && vox_st(k) <= vox_st(k - 1u)) || vox_st(k) > 31u;
+    }
+    CHECK(!n, "slices and their 16ths in order: %u not", n);
+    CHECK(!bad, "moved while playing: %u bad samples", bad);
+    CHECK(vox_sl(16u) == LEN && vox_sl(99u) == LEN, "the end stays");
+    CHECK(vox_move(16u, 5) == 0u, "no slice 17");
+    /* one slice moved on by a quarter: it sounds as a voice cut there from the start */
+    {
+        static float a[40];
+        uint32_t cut[17], i;
+        for (i = 0; i < 17u; i++)
+            cut[i] = slice[i];
+        cut[5] += LEN / 64u;
+        fresh();
+        (void)vox_move(5u, (int32_t)(LEN / 64u));
+        vox_key(5, 1);
+        for (i = 0; i < 40u; i++) {
+            render(1u);
+            a[i] = peak;
+        }
+        fresh();
+        vox_set(adpcm, LEN, RATE, cut, 16u, 2u, (uint32_t)(BPM * 100.0f), steps);
+        vox_params(1.0f, 0.0f, VOX_CHOP, 1.0f);
+        render(400u);
+        vox_key(5, 1);
+        for (i = n = 0; i < 40u; i++) {
+            render(1u);
+            n += fabsf(a[i] - peak) > 1e-6f;
+        }
+        CHECK(!n, "moved as cut there: %u blocks differ", n);
+    }
+}
 int main(void)
 {
     make();
@@ -312,6 +359,7 @@ int main(void)
     test_refused();
     test_peaks();
     test_lane();
+    test_move();
     test_random();
     printf("%d of %d checks passed\n", checks - fails, checks);
     return fails ? 1 : 0;

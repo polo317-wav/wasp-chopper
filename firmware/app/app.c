@@ -3545,16 +3545,17 @@ static const uint32_t CU_ZS[CU_NZ] = {35u, 23u};               /* and its sector
 static uint32_t n_user, n_bank;          /* the player's breaks (each zone checked whole: cu_scan); the bank's */
 static uint32_t n_uz[CU_NZ], cu_at[CU_NZ], cu_cap[CU_NZ];
 static uint32_t nb_uz[CU_NZ];             /* (WASP: each zone's breaks, its voices left out: HOME › VOICE's) */   /* each zone's breaks, where its bank is read, its room */
-static uint32_t crc32_of(const uint8_t *p, uint32_t n)   /* zlib's */
+static uint32_t crc32_run(uint32_t c, const uint8_t *p, uint32_t n)   /* zlib's, on from c (~0 at the start; ~ at the end) */
 {
-    uint32_t c = ~0u, k;
+    uint32_t k;
     while (n--) {
         c ^= *p++;
         for (k = 0; k < 8u; k++)
             c = c >> 1 ^ (0xEDB88320u & (0u - (c & 1u)));
     }
-    return ~c;
+    return c;
 }
+static uint32_t crc32_of(const uint8_t *p, uint32_t n) { return ~crc32_run(~0u, p, n); }
 static uint32_t cu_check(uint32_t at, uint32_t cap)   /* the breaks of a bank at at, every one sane, or 0 */
 {
     const uint8_t *p = plat_data(at);
@@ -3718,6 +3719,7 @@ static uint32_t vox_count(void)
 static uint32_t vox_lvl(void) { return set2.vox_lvl ? set2.vox_lvl - 1u : 80u; }
 static int32_t vox_pit(void) { return set2.vox_pit ? (int32_t)set2.vox_pit - 25 : 0; }
 static uint32_t vox_gate(void) { return set2.vox_gate && set2.vox_gate <= 100u ? set2.vox_gate - 1u : 100u; }   /* (100: OFF) */
+static int park_save(void);
 static void vox_send(void) { vox_params((float)vox_lvl() * 0.01f, (float)vox_pit(), set2.vox_mode % VOX_MODES, (float)vox_gate() * 0.01f); }
 /* WASP (22 Dec 2026, DJ Poloch 23): the black keys' pads on HOME › VOICE play on the voice (dsp vox.c): pressed there,
  * held (vx_pad) or latched (vx_lat, their LATCH as on PERFORM), let go wherever; the break's pads untouched meanwhile */
@@ -3746,11 +3748,51 @@ static void vox_pad_frame(void)          /* (each frame: what is held, their set
     vox_padcfg(&set.pads, set.fx.flt_target, set.fx.flt_res, set.fx.flt_speed, !(set.half_mt_off & 1u));
     vox_pads((uint32_t)(vx_pad | vx_lat));
 }
+/* WASP (25 Dec 2026, DJ Poloch 23): the slice editor (ui/main.c ve_*): the voice's slices as moved, into its own slot in the
+ * flash, so that the site reads them back and no save needs room for them: its bank's first sector read, changed, the
+ * bank's CRC made again, written. A write stops the sound: once the voice is out, stopped (ve_poll), or as another comes
+ * in */
+static uint8_t ve_dirty;                 /* (moved, not written yet) */
+static void ve_save(void)
+{
+    const uint8_t *bk;
+    const bank_slot_t *s = vox_i >= 0 ? vox_slot((uint32_t)vox_i, &bk) : 0;
+    bank_header_t *h = (bank_header_t *)(void *)lb_bu_buf;
+    bank_slot_t *e;
+    uint32_t z, k, c, n, t;
+    _Static_assert(sizeof lb_bu_buf >= 4096u && 16u + CU_MAX * 168u <= 4096u, "a bank's slots in its first sector");
+    if (!ve_dirty)
+        return;
+    lu_free_bu();
+    if (!s || !park_save())
+        return;
+    ve_dirty = 0u;
+    for (z = 0; z + 1u < CU_NZ && plat_data(cu_at[z]) != bk; z++)
+        ;
+    memcpy(lb_bu_buf, bk, 4096u);
+    e = (bank_slot_t *)(void *)(lb_bu_buf + ((const uint8_t *)s - bk));
+    for (k = 0; k < s->nslices && vox_sl(k) < vox_sl(k + 1u); k++) {
+        e->slice[k] = vox_sl(k);
+        if (s->rsv & BANK_VTEMPO && s->nslices <= 16u && vox_st(k) != 255u)
+            e->slice[17u + k] = vox_st(k);
+    }
+    n = h->data_size + 16u;
+    c = crc32_run(~0u, lb_bu_buf + 16, (n < 4096u ? n : 4096u) - 16u);
+    if (n > 4096u)
+        c = crc32_run(c, bk + 4096, n - 4096u);
+    h->crc32 = ~c;
+    vox_stop();
+    for (t = 0; t < 2u; t++)
+        if (!plat_data_erase(cu_at[z]) && !plat_data_write(cu_at[z], lb_bu_buf, 4096u) && !memcmp(bk, lb_bu_buf, 4096u))
+            return;
+    app_say("SLICES", "NOT SAVED: LOAD THE VOICE AGAIN");
+}
 static void vox_load(int32_t j)          /* voice j in (its name kept); none: silence */
 {
     const uint8_t *bk;
     const bank_slot_t *s = j >= 0 ? vox_slot((uint32_t)j, &bk) : 0;
     uint32_t k;
+    ve_save();                           /* (the one before: its slices as moved) */
     if (!s) {
         vox_set(0, 0u, 0u, 0, 0u, 0u, 0u, 0);
         vox_i = -1;

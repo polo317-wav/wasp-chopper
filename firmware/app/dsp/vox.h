@@ -20,6 +20,12 @@ enum { VOX_CHOP, VOX_KEYS, VOX_FREE, VOX_MODES };
  * its bars, read at its pitch whatever the tempo */
 void vox_set(const uint8_t *adpcm, uint32_t len, uint32_t rate, const uint32_t *slice, uint32_t nslices, uint32_t bars,
              uint32_t bpm_x100, const uint32_t *steps);
+/* main loop (25 Dec 2026, DJ Poloch 23: the slice editor): slice k's start moved by d samples, never past its neighbours, its
+ * 16th from where it now is, as the page's; its start. vox_sl: slice k's start (past the last: the voice's end), vox_st its
+ * 16th (255: none) */
+uint32_t vox_move(uint32_t k, int32_t d);
+uint32_t vox_sl(uint32_t k);
+uint32_t vox_st(uint32_t k);
 /* the voice's own tempo (0: not measured) */
 float vox_bpm(void);
 /* main loop: a white key down (on 1) or up (on 0) on slice k */

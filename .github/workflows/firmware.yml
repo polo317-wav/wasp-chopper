@@ -122,7 +122,7 @@ jobs:
           WASP_ASK=1 "$H" tests/scenarios/firstboot.txt screens || bad="$bad firstboot"      # (the first start's question)
           WASP_ASK=1 "$H" tests/scenarios/resetask.txt screens || bad="$bad resetask"   # (RESET ALL: as a first start)
           tools/layout_check.sh app/build/layout || bad="$bad layout"      # (every text in its box)
-          for t in glide_holes custom_break break_order editor_link drum_kit voice_pattern; do sh tests/$t.sh || bad="$bad $t"; done
+          for t in glide_holes custom_break break_order editor_link drum_kit voice_pattern slice_edit; do sh tests/$t.sh || bad="$bad $t"; done
           # the update loader's screen, its drawing on a stand-in panel
           cc -std=c99 -Wall -I tests/loader/src tests/loader/src/preview.c -o app/build/ldr_preview \
             && (cd screens && ../app/build/ldr_preview) \

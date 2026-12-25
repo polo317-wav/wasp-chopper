@@ -896,8 +896,69 @@ static int kick_keys_page(void) { return ui.page == PG_HOME && ui.hkick && kk_mo
  * the white keys, over the break; ALGORITHM the voice, K1 LEVEL, K2 PITCH, K3 MODE, K4 POLY (app.c vox_*, set2.vox_*) */
 static int vox_page(void) { return ui.page == PG_HOME && ui.hvox; }
 static const char *const VOX_KN[4] = {"GATE", "PITCH", "MODE", "LEVEL"};
+/* WASP (25 Dec 2026, DJ Poloch 23): the slice editor: on VOICE, stopped, a white key held: K1 its slice's START, K2 its END (the
+ * next one's start), 5 ms a detent, K3 FINE, the start by 0.5 ms, K4 BACK, both as saved; heard again at each turn. Let go
+ * and the voice out, written into the voice itself (app.c ve_save) */
+static const char *const VE_KN[4] = {"START", "END", "FINE", "BACK"};
+static int8_t ve_last = -1;              /* (the white key pressed last on VOICE) */
+static int ve_key(void)                  /* the slice in hand, -1 none */
+{
+    return vox_page() && ui.hvox == 1u && ve_last >= 0 && vx_kdn >> ve_last & 1u && vox_i >= 0 && !playing_now() &&
+           vox_sl((uint32_t)ve_last) < vox_sl((uint32_t)ve_last + 1u) ? ve_last : -1;
+}
+static uint32_t ve_ms(uint32_t k)
+{
+    const uint8_t *bk;
+    const bank_slot_t *s = vox_slot((uint32_t)vox_i, &bk);
+    return s ? vox_sl(k) * 100u / (s->rate / 10u) : 0u;
+}
+static void ve_poll(void)
+{
+    if (ve_dirty && ve_key() < 0 && !playing_now() && vox_slice() < 0) {
+        ve_save();
+        app_say("SLICES", "SAVED");
+    }
+}
+static void ve_turn(uint32_t k, int i, int32_t d)
+{
+    const uint8_t *bk;
+    const bank_slot_t *s = vox_slot((uint32_t)vox_i, &bk);
+    char t[16] = "SLICE ", u[12];
+    uint32_t b = i == 1 ? k + 1u : k, was = vox_sl(b);
+    if (!s)
+        return;
+    if (i == 1 && vox_sl(b + 1u) == was) {
+        app_say("END", "THE VOICE ENDS HERE");
+        return;
+    }
+    if (i == 3) {
+        was = vox_sl(k) ^ vox_sl(k + 1u) << 1;
+        (void)vox_move(k, (int32_t)(s->slice[k] - vox_sl(k)));
+        if (k + 1u < s->nslices)
+            (void)vox_move(k + 1u, (int32_t)(s->slice[k + 1u] - vox_sl(k + 1u)));
+        (void)vox_move(k, (int32_t)(s->slice[k] - vox_sl(k)));   /* (again: the other was in its way) */
+        if (was != (vox_sl(k) ^ vox_sl(k + 1u) << 1))
+            ve_dirty = 1u;
+    } else if (vox_move(b, d * (int32_t)(i == 2 ? s->rate / 2000u : s->rate / 200u)) != was)
+        ve_dirty = 1u;
+    int_text((int32_t)k + 1, t + 6);
+    text_cat(t, " ");
+    text_cat(t, VE_KN[i]);
+    int_text((int32_t)ve_ms(b), u);
+    text_cat(u, " MS");
+    app_say(t, u);
+    vox_key((int32_t)k, 1);              /* (heard) */
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
 static void vox_value(int i, char *t)
 {
+    if (ve_key() >= 0) {
+        if (i != 3) {
+            int_text((int32_t)ve_ms((uint32_t)ve_key() + (i == 1)), t);
+            text_cat(t, " MS");
+        }
+        return;
+    }
     if (i == 3) {
         int_text((int32_t)vox_lvl(), t);
         text_cat(t, "%");
@@ -920,6 +981,10 @@ static void vox_value(int i, char *t)
 static void vox_knob(int k, int32_t d)
 {
     char t[16] = "";
+    if (ve_key() >= 0) {
+        ve_turn((uint32_t)ve_key(), k - EN_K1, d);
+        return;
+    }
     if (k == EN_K4)
         set2.vox_lvl = (uint8_t)(1 + clamp((int32_t)vox_lvl() + 2 * d, 0, 100));
     else if (k == EN_K1)                 /* (GATE as PERFORM's: 5 % a detent, OFF at the top) */
@@ -2309,6 +2374,7 @@ static void input(void)
                                           * its slice went on for good once the page was left with it held) */
             vx_kdn &= (uint16_t)~(1u << i);
             vox_key((int32_t)i, 0);
+            ui.redraw |= RG_FOOT;
             continue;
         }
         if (ui.page == PG_OVL)
@@ -2317,6 +2383,8 @@ static void input(void)
             if (kdn >> WK[i] & 1u) {
                 vox_key((int32_t)i, 1);
                 vx_kdn |= (uint16_t)(1u << i);
+                ve_last = (int8_t)i;
+                ui.redraw |= RG_FOOT;
                 tut_vk++;
                 ui.redraw |= RG_BLOCKS;
             }
@@ -2570,6 +2638,7 @@ static void input(void)
             brk_pad((int)i, 0);
     }
     vlane_poll();
+    ve_poll();
     vox_pad_frame();                     /* (WASP: the black keys on the voice) */
     for (i = 0; i < 11u; i++) {          /* UPSTREAM: the ARP key, an OVERLAY effect (ovl.c); 0.9.45, UPSTREAM:
                                           * each ARP key its own, several at once */
@@ -4236,7 +4305,7 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
             return i == 0 ? -1.0f : i == 2 && VFT_2 >> vfx_kind() & 1u ?
                    (foot_bip = 1u, (float)(vfx_flt() + 100) / 200.0f) : i == 2 ? (float)vfx_flt() * 0.01f : (float)set2.vfx[i] * 0.01f;
         if (ui.hvox)                     /* (WASP: LEVEL, PITCH from the middle) */
-            return i == 0 ? (float)vox_gate() * 0.01f : i == 3 ? (float)vox_lvl() * 0.01f :
+            return ve_key() >= 0 ? -1.0f : i == 0 ? (float)vox_gate() * 0.01f : i == 3 ? (float)vox_lvl() * 0.01f :
                    i == 1 ? (foot_bip = 1u, (float)(vox_pit() + 12) / 24.0f) : -1.0f;
         if (i == 0)
             return set.gate && set.gate < 100u ? (float)set.gate * 0.01f : 1.0f;   /* (OFF: all of each slice, at the
@@ -4353,7 +4422,7 @@ static const char *knob_name(int i)
     if (ui.page == PG_HOME && i <= 1 && ui.hkick)
         name = i ? "KICK KEYS" : "LATCH";
     if (ui.page == PG_HOME && ui.hvox)
-        name = ui.hvox == 2u ? ((i & 3) == 2 && vfx_kind() ? VFT_NAME[vfx_kind()] : VFX_KN[i & 3]) : VOX_KN[i & 3];            /* (WASP) */   /* (18 Dec 2026, a TEST: HOME › KICKS) */
+        name = ui.hvox == 2u ? ((i & 3) == 2 && vfx_kind() ? VFT_NAME[vfx_kind()] : VFX_KN[i & 3]) : ve_key() >= 0 ? VE_KN[i & 3] : VOX_KN[i & 3];            /* (WASP) */   /* (18 Dec 2026, a TEST: HOME › KICKS) */
     if (ui.page == PG_OVL && ui.opage == 1u && i == 3 && bk_fn(ui.bk_sel) == BKF_ARP)
         name = "ARP FX";                 /* (0.9.45: BLACK KEYS, an ARP key's own effect) */
     if (!LB_CUSTOM && ui.page == PG_TRACK && !ui.tpage && !RST_ON && i >= 2 && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP)
@@ -7385,8 +7454,8 @@ int app_expect(const char *what, int *got)
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
                                     "mb_solo", "mb_thr_low", "mb_slot2_thr_low", "trk_on", "trk_pos", "fx_p1", "kfx_fa", "kfx", "knotes", "comp", "knfn", "half_on", "intensity", "kpage", "t_type", "t_screech", "drop_style", "selk1", "selk3_fn", "khits", "trk_cur", "trk_it", "fx_type", "mb_kick", "mb_pre", "fill", "kbass1", "accel", "trk_from", "arp_fx", "arp_amt", "arp_more", "arp_thru", "ovl_rate", "kpreset", "aud_d", "kslot", "dirty", "brk_lvl", "kick_vol", "sfx_on", "sel_lock", "kick_dj", "csub", "kmorph", "kmorph_to", "ktune", "pbig", "playing", "kbar1", "kbar2", "kbar3", "selk1_fn", "selk4_fn", "kdrop", "ter_off", "terror", "mpage", "pgrp", "grp_dirty", "piano", "pcur", "hvn1", "hvn2", "hvn3", "minst", "mel_vol", "einst", "kpre", "kl_mode", "kl_note", "kl_src", "kl_end", "ab", "kview", "ksect", "wstyle", "kfocus", "rst_cool", "tut", "ezoom", "kv_ms", "beat", "lane_mask", "swing", "drop_bars", "ppre", "pfx", "pdirt", "proom", "lane_steps", "fx_scene", "keasy", "subdrv", "seq_brk", "brkview", "bk_pre", "bk_fn", "bk_key", "frz_len", "opage", "auto_save", "bhalf", "wiped", "skin", "bstut", "bgapm", "pads", "padlat", "fthru", "key", "key_n", "klen0", "rdiv0", "n_user", "n_breaks", "brk_dj", "rthru", "drv_off", "sub_off", "tok", "gate", "arp_bits", "bk_arpfx", "kit", "psmp", "kx2on", "selk", "swcat", "swval", "swfx", "building", "wslayer", "klen15", "kdec15", "broll", "stut", "fxwet", "tempo10", "kitsel", "kit0kick", "vthru", "dafter",
-                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx", "dppick", "rollv", "shown", "plpick", "fctx", "wrtype", "wramt", "psq0", "psmb2", "psh0", "psde0", "psany", "keqlo", "clkerr", "extrun", "alien", "lgrp", "ltok", "killink", "kilfx", "clkin", "pbp", "hblocks", "sculpt", "sculit", "bcev", "fxtype", "bmkick", "bmsnare", "bmhat", "bclw", "bmact", "octsel", "octrec", "xbamt", "xbhits", "dspare", "xbskip", "rstart", "plv16", "ntcur", "ntkf", "ntbs", "ntfoc", "chrun", "chpos", "bchrun", "bchpos", "plcur", "spd", "sppg", "spgrid", "spmask", "spl", "spc", "spv", "brklen", "spown", "bpick", "wvpos", "wvtab", "notesch", "comask", "cosel", "codisto", "cotot", "chdrop", "chland", "pposn", "subdk", "klu", "klu1", "klutrim", "klutgt", "kluall", "luon", "lubegun", "kabsig", "luclash", "luneed", "lufreed", "kkref", "kkact", "hpos", "kkoff", "k16", "k16dn", "pbs", "news", "kksel", "kkedit", "kkm", "kktri", "kkmode", "kkchain", "kkview", "vlane", "vslice", "voxi"};
-    int v[403];
+                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx", "dppick", "rollv", "shown", "plpick", "fctx", "wrtype", "wramt", "psq0", "psmb2", "psh0", "psde0", "psany", "keqlo", "clkerr", "extrun", "alien", "lgrp", "ltok", "killink", "kilfx", "clkin", "pbp", "hblocks", "sculpt", "sculit", "bcev", "fxtype", "bmkick", "bmsnare", "bmhat", "bclw", "bmact", "octsel", "octrec", "xbamt", "xbhits", "dspare", "xbskip", "rstart", "plv16", "ntcur", "ntkf", "ntbs", "ntfoc", "chrun", "chpos", "bchrun", "bchpos", "plcur", "spd", "sppg", "spgrid", "spmask", "spl", "spc", "spv", "brklen", "spown", "bpick", "wvpos", "wvtab", "notesch", "comask", "cosel", "codisto", "cotot", "chdrop", "chland", "pposn", "subdk", "klu", "klu1", "klutrim", "klutgt", "kluall", "luon", "lubegun", "kabsig", "luclash", "luneed", "lufreed", "kkref", "kkact", "hpos", "kkoff", "k16", "k16dn", "pbs", "news", "kksel", "kkedit", "kkm", "kktri", "kkmode", "kkchain", "kkview", "vlane", "vslice", "voxi", "vsl4", "vsl5", "vdirty"};
+    int v[406];
     uint32_t i;
     v[0] = ui.page;
     v[1] = ui.gpage;
@@ -7582,6 +7651,9 @@ int app_expect(const char *what, int *got)
     v[182] = ui.rec;
     v[401] = (int)vox_slice();
     v[402] = (int)vox_i;
+    v[403] = (int)vox_sl(4u);
+    v[404] = (int)vox_sl(5u);
+    v[405] = ve_dirty;
     v[400] = 0;                          /* (WASP: the voice's keys in the pattern) */
     for (i = 0; i < PAT_STEPS; i++)
         v[400] += PAT_VOX(set.pattern) && pat_now()->st[i][2] >> 3 && pat_now()->st[i][2] >> 3 != VOX_OFF;

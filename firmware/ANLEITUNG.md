@@ -60,6 +60,10 @@ Original-Firmware von M-VAVE zurück. Gebaut wird die .fwsc bei jeder Änderung 
 - **Speichern:** Die Einstellungen werden mit SAVE gespeichert.
 
 Stimmen erscheinen nur auf der VOICE-Seite, nicht in der Break-Liste.
+- **Slices am Gerät schneiden:** Im Stopp auf VOICE eine weiße Taste **gedrückt halten** und drehen: **K1 START**, **K2 END**
+  (je 5 ms), **K3 FINE** (Start in 0,5-ms-Schritten), **K4 BACK** (wie zuletzt gespeichert). Der Slice klingt bei jeder Drehung
+  neu. Das Ende eines Slices ist der Anfang des nächsten. Nach dem Loslassen speichert das FM-1 den Schnitt von selbst in
+  der Stimme. Währenddessen das FM-1 nicht ausschalten. Beim Spielen bleiben die Regler GATE, PITCH, MODE und LEVEL.
 - **Chops ins Pattern aufnehmen:** Auf VOICE **REC** drücken, dann **PLAY**, und auf den weißen Tasten spielen. Jeder Slice
   landet auf seinem 16tel, auch wie lange du die Taste hältst. Ein Pattern merkt sich 2 Takte. Neues Spielen legt sich
   über das alte; eine gehaltene Taste ersetzt, was darunter lag. Kleine weiße Striche unter der Wellenform zeigen die Aufnahme.

@@ -567,7 +567,6 @@ static void draw_voice_rows(const brk_status_t *st, uint32_t keys)   /* (its 104
     uint32_t n = sl ? sl->len : 0u, ns = sl ? sl->nslices : 0u;
     char t[24];                          /* (32 bits do for a place in it * 240: a voice fits a zone, under 2^19 samples; 64-bit
                                           * multiplies beside loads may corrupt a register, base/bsp/docs/CPU.md) */
-    (void)st;
     for (k = 1; k < 4; k++)              /* the grid */
         cv_rect(0, y0 + h * k / 4, 240, 1, VX_GRID);
     for (k = 1; k < 8; k++)
@@ -578,7 +577,7 @@ static void draw_voice_rows(const brk_status_t *st, uint32_t keys)   /* (its 104
     }
     vx_cols();
     if (cur >= 0 && (uint32_t)cur < ns) {   /* the slice sounding, lit */
-        int32_t a = (int32_t)(sl->slice[cur] * 240u / n), b = (int32_t)(sl->slice[cur + 1] * 240u / n);
+        int32_t a = (int32_t)(vox_sl((uint32_t)cur) * 240u / n), b = (int32_t)(vox_sl((uint32_t)cur + 1u) * 240u / n);
         cv_rect(a, y0, b - a > 1 ? b - a : 1, h, VX_LIT);
     }
     for (x = 0; x < 240; x++) {          /* the trace, coloured by its level as an XDJ's (WASP, 22 Dec 2026, DJ Poloch
@@ -600,7 +599,7 @@ static void draw_voice_rows(const brk_status_t *st, uint32_t keys)   /* (its 104
         cv_rect(x, mid - hi, 1, hi - lo + 1, (uint16_t)RGB(255, g, bl));
     }
     for (k = 0; k < (int32_t)ns && k < 16; k++) {   /* the slices: dashed lines, numbers, keys held */
-        int32_t a = (int32_t)(sl->slice[k] * 240u / n), b = (int32_t)(sl->slice[k + 1] * 240u / n), yy;
+        int32_t a = (int32_t)(vox_sl((uint32_t)k) * 240u / n), b = (int32_t)(vox_sl((uint32_t)k + 1u) * 240u / n), yy;
         uint16_t lc = k == cur ? C_WHITE : C_GRAY;
         if (k)
             for (yy = y0 - 2; yy < y0 + h; yy += 4)
@@ -625,7 +624,7 @@ static void draw_voice_rows(const brk_status_t *st, uint32_t keys)   /* (its 104
                 cv_rect(k * 15 / 2, y0 + h, 6, 3, C_WHITE);
         }
     if (cur >= 0 && (uint32_t)cur < ns) {
-        uint32_t ms = (sl->slice[cur + 1] - sl->slice[cur]) * 1000u / sl->rate;
+        uint32_t ms = (vox_sl((uint32_t)cur + 1u) - vox_sl((uint32_t)cur)) * 1000u / sl->rate;
         t[0] = 0;
         text_cat(t, "SLICE ");
         int_text(cur + 1, t + vx_slen(t));
@@ -634,7 +633,7 @@ static void draw_voice_rows(const brk_status_t *st, uint32_t keys)   /* (its 104
         text_cat(t, " MS");
         text_in(4, y0 + h + 3, 150, 14, t, VX_ACID, 0, 1);
     } else
-        text_in(4, y0 + h + 3, 150, 14, "KEYS 1-16: THE SLICES", VX_DIM, 0, 1);
+        text_in(4, y0 + h + 3, 150, 14, st->playing ? "KEYS 1-16: THE SLICES" : "HOLD A KEY: K1-K4 CUT", VX_DIM, 0, 1);
     text_in(150, y0 + h + 3, 86, 14, ui.hvox == 2u ? "ALGO: FILTER" : "ALGO: VOICE", VX_DIM, 0, 0);
 }
 static void draw_voice(const brk_status_t *st, uint32_t keys)
