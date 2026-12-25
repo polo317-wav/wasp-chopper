@@ -227,8 +227,7 @@ void app_splash(void)
 #define INTRO_WY ((uint32_t)START_H + 1u)
 _Static_assert(START_W == 240 && START_H + 1 + 2 * INTRO_WB <= 198, "the graffiti, the wave and the words, one screen");
 #else
-#define INTRO_WB 36
-#define INTRO_WY 38u
+#error "pp_wave.h's heights are for the graffiti's wave: tools/make_pp_wave.py"
 #endif
 static void intro_draw(uint32_t now)
 {
@@ -248,13 +247,9 @@ static void intro_draw(uint32_t now)
             cv_begin(240, INTRO_WB, C_BLACK);
             for (x = 0; x < shown * 15u && x < 240u; x++) {
                 const uint8_t *v = PP_WAVE[x];
-                uint32_t m = v[0] > v[1] ? v[0] : v[1], br = 110u + (uint32_t)v[3] * 145u / 255u;
-                int32_t h = (int32_t)((uint32_t)v[3] * (uint32_t)(INTRO_WB - (WASP_BOOT ? 1 : 4)) / 255u);
-                if (v[2] > m)
-                    m = v[2];
-                if (m && h)
-                    cv_rect((int32_t)x, INTRO_WB - (int32_t)band * INTRO_WB - h, 1, 2 * h + 1,
-                            RGB(v[0] * 255u / m * br / 255u, v[1] * 255u / m * br / 255u, v[2] * 255u / m * br / 255u));
+                int32_t h = v[2];
+                if (h)
+                    cv_rect((int32_t)x, INTRO_WB - (int32_t)band * INTRO_WB - h, 1, 2 * h + 1, (uint16_t)(v[0] << 8 | v[1]));
             }
             sfx_splash_d = 255u;         /* (no screen effect on it: its colours clean) */
             cv_blit(0, INTRO_WY + band * (uint32_t)INTRO_WB);

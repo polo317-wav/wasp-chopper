@@ -99,7 +99,7 @@ BRK_COLD float perc_sample_ms(float d)
     return d >= 0.99f ? 0.0f : 30.0f + 1500.0f * d * d;
 }
 static volatile uint8_t p_x[PERC_VOICES][PX_N];   /* (UPSTREAM: the extras, perc_set_x) */
-void perc_set_x(uint32_t voice, const uint8_t *x)
+BRK_COLD void perc_set_x(uint32_t voice, const uint8_t *x)
 {
     uint32_t j;
     for (j = 0; j < PX_N; j++)
@@ -167,7 +167,7 @@ BRK_INL float noise(void)
     return (float)(int32_t)rng * (1.0f / 2147483648.0f);
 }
 
-static uint8_t lab_any(const volatile uint8_t *l)
+static BRK_COLD uint8_t lab_any(const volatile uint8_t *l)
 {
     uint32_t j;
     uint8_t a = 0u;
@@ -923,7 +923,7 @@ static void (*volatile voice_run_p)(uint32_t, pv_t *, const pc_t *, const pc_t *
                                     const uint16_t *, const uint8_t *, uint32_t, const uint32_t *) = voice_run_ram;
 /* one voice's samples for the pictures (perc_shape, perc_wave, perc_rgb, perc_pic_*): no hit, its saturation SOFT, no
  * LIFT (pic_c), as they always drew it */
-static void pic_run(uint32_t k, pv_t *v, const pc_t *c, float *x, uint32_t n)
+static BRK_COLD void pic_run(uint32_t k, pv_t *v, const pc_t *c, float *x, uint32_t n)
 {
     static const uint32_t ALL[1] = {0xFFFFFFFFu};
     uint32_t i;

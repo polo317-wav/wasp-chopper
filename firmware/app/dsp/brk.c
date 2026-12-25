@@ -2377,7 +2377,7 @@ void brk_status(brk_status_t *st) { *st = status; }
 uint32_t brk_play_n(void) { return steps_total ? steps_total - 1u : 0xFFFFFFFFu; }
 uint32_t brk_renders(void) { return n_renders; }
 
-uint32_t brk_clock_ticks(uint16_t *off, uint32_t max)
+BRK_COLD uint32_t brk_clock_ticks(uint16_t *off, uint32_t max)
 {
     uint32_t i, n = clk_cnt < max ? clk_cnt : max;
     for (i = 0; i < n; i++)
@@ -2385,7 +2385,7 @@ uint32_t brk_clock_ticks(uint16_t *off, uint32_t max)
     return n;
 }
 
-uint32_t brk_step_events(uint16_t *off, uint8_t *idx, uint32_t max)
+BRK_COLD uint32_t brk_step_events(uint16_t *off, uint8_t *idx, uint32_t max)
 {
     uint32_t i, n = ev_cnt < max ? ev_cnt : max;
     for (i = 0; i < n; i++) {
@@ -2400,7 +2400,7 @@ uint16_t brk_step_abs(uint32_t i)       /* (15 Dec 2026: the render's steps are 
     return (uint16_t)(steps_total - ev_cnt + i);
 }
 
-uint32_t brk_hit_events(uint16_t *off, uint8_t *role, uint32_t max)
+BRK_COLD uint32_t brk_hit_events(uint16_t *off, uint8_t *role, uint32_t max)
 {
     uint32_t i, n = hs_cnt < max ? hs_cnt : max;
     for (i = 0; i < n; i++) {
@@ -2439,4 +2439,4 @@ BRK_COLD void brk_sync(uint32_t n16, float age)
     if (to_next < 1.0f)
         to_next = 1.0f;
 }
-uint32_t brk_step_len_samples(void) { return (uint32_t)step_len(); }
+BRK_COLD uint32_t brk_step_len_samples(void) { return (uint32_t)step_len(); }

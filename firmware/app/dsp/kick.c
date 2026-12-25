@@ -288,7 +288,7 @@ void kick_set_synth(const int8_t *s)
     for (i = 0; i < KS_N; i++)
         p_syn[i] = s[i];
 }
-void kick_rumble_buf(int16_t *buf, uint32_t len)
+BRK_COLD void kick_rumble_buf(int16_t *buf, uint32_t len)
 {
     uint32_t i;
     for (i = 0; i < len; i++)

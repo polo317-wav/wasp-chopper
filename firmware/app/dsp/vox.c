@@ -154,7 +154,7 @@ static int32_t vdec(int32_t *pred, int32_t *idx, uint32_t i)   /* sample i's nib
     return *pred;
 }
 /* the nearest sample up to p whose decoder state is known (a slice's start too), and that state */
-static uint32_t cp_near(uint32_t p, int32_t *pred, int32_t *idx)
+static BRK_COLD uint32_t cp_near(uint32_t p, int32_t *pred, int32_t *idx)
 {
     uint32_t c = p / cp_i, k;
     if (c >= VOX_CP)
