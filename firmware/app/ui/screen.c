@@ -85,20 +85,14 @@ static int32_t gl_shift(int32_t row)     /* a band of rows: shifted, or not (a t
 #else
 #define SPLASH_LOGO_ROW 164           /* (the splash's first row of its lettering, UPSTREAM, under the face) */
 #endif
-#if WASP_TUT && WASP_BOOT                /* (the version with the TUTORIAL: no room for two pictures, the start screen's at
-                                          * power-on too) */
-#define BOOT_AC START_AC
-#define BOOT_W START_W
-#define BOOT_H START_H
-#define BOOT_Y ((240 - START_H) / 2)
-#else
 #define BOOT_AC SPLASH_AC
 #define BOOT_W SPLASH_W
 #define BOOT_H SPLASH_H
 #define BOOT_Y (240 - SPLASH_H)
-#endif
 static const uint8_t *gd_ac = BOOT_AC;  /* (WASP CHOPPER: the picture grey_draw decodes: the splash, or START_AC, the
-                                          * start screen's) */
+                                          * start screen's small CHOPPER; the WASP over it is the splash's own
+                                          * rows, START_CX: its big CHOPPER's tops cut off them) */
+static int32_t gd_cx;
 static uint32_t gd_n = sizeof BOOT_AC;
 static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
                       int32_t y0, int32_t r0)   /* (rows r0.. at y0: 29 Nov 2026, the start screen's lettering the
@@ -113,7 +107,7 @@ static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
     ac_open(&a, pr, gd_ac, gd_n);
     for (r = r0; r < h; r += sh) {
         sh = h - r < 60 ? h - r : 60;
-        cv_begin(240, (uint32_t)sh, C_BLACK);
+        cv_begin((uint32_t)w, (uint32_t)sh, C_BLACK);
         for (; y < r + sh; y++) {
             uint8_t *cur = rw[y & 1], *up = rw[(y & 1) ^ 1];
             int32_t x, x1;
@@ -122,13 +116,13 @@ static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
                 cur[x] = (uint8_t)(left = ac_grey(&a, pr, left, y ? up[x] : 0u));
             if (y < r)
                 continue;
-            for (x = 0; x < w; x = x1) {     /* (drawn as runs of one grey) */
+            for (x = y < START_CY ? 0 : gd_cx; x < w; x = x1) {   /* (drawn as runs of one grey) */
                 uint32_t c = cur[x];
                 for (x1 = x + 1; x1 < w && cur[x1] == c; x1++)
                     ;
                 if (c) {
                     int32_t g = gl_shift(y);   /* (the glitch: the band shifted, its light greyed) */
-                    cv_rect(x0 + x + g, y - r, x1 - x, 1, g ? (g & 1 ? RGB(150, 150, 156) : pal[c]) : pal[c]);
+                    cv_rect(x + g, y - r, x1 - x, 1, g ? (g & 1 ? RGB(150, 150, 156) : pal[c]) : pal[c]);
                 }
             }
         }
@@ -147,7 +141,7 @@ static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
                 }
             }
         }
-        cv_blit(0, (uint32_t)(y0 + r - r0));
+        cv_blit((uint32_t)x0, (uint32_t)(y0 + r - r0));
     }
 }
 #endif
@@ -225,7 +219,7 @@ void app_splash(void)
 #if WASP_BOOT
 #define INTRO_WB 14                      /* (the wave's two bands' rows, where they start: under the graffiti) */
 #define INTRO_WY ((uint32_t)START_H + 1u)
-_Static_assert(START_W == 240 && START_H + 1 + 2 * INTRO_WB <= 198, "the graffiti, the wave and the words, one screen");
+_Static_assert(SPLASH_W == 240 && START_TX + START_TW == 240 && START_H + 1 + 2 * INTRO_WB <= 198, "the graffiti, the wave and the words, one screen");
 #else
 #error "pp_wave.h's heights are for the graffiti's wave: tools/make_pp_wave.py"
 #endif
@@ -261,9 +255,12 @@ static void intro_draw(uint32_t now)
 #if WASP_BOOT                            /* WASP CHOPPER (23 Dec 2026, DJ Poloch 23): the graffiti from side to side at
                                           * the top, the wave under it, its words */
         (void)b;
+        gd_cx = START_CX;
+        grey_draw(SPLASH_PAL, SPLASH_W, START_R0 + START_ROWS, 0, 0, START_R0);
+        gd_cx = 0;
         gd_ac = START_AC;
         gd_n = sizeof START_AC;
-        grey_draw(SPLASH_PAL, START_W, START_H, 0, 0, 0);
+        grey_draw(SPLASH_PAL, START_TW, START_TH, START_TX, START_TY, 0);
         gd_ac = BOOT_AC;
         gd_n = sizeof BOOT_AC;
         cv_begin(240, 42, C_BLACK);

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
 """WASP CHOPPER: DJ Poloch 23's own graffiti (art/wasp_chopper.jpg) as the start-up picture and, small: 16 colours of its own, both range coded as UPSTREAM's splash (make_egg.py --ac).
+The start screen's WASP is the start-up picture's own rows (25 Dec 2026, for room: it was kept twice, 3.9 KB): only its
+small CHOPPER, a corner, is kept beside it.
 
   python3 tools/make_wasp_logo.py art/wasp_chopper.jpg app/splash_data.h app/start_data.h [PREVIEW.png]"""
 import sys
@@ -15,6 +17,9 @@ import make_egg  # noqa: E402
 W, H = 240, 228
 SPLIT, TOP = 632, 14                     # (WASP above, the sprayed CHOPPER under; the first row used)
 KEY = np.array([(0, 0, 0), (174, 144, 0), (251, 210, 0), (255, 115, 50), (255, 247, 215)], np.float32)
+R0, ROWS, CUT = 7, 144, (62, 145)      # the start screen: the start-up picture's rows from R0, ROWS of them; CUT: left of its
+                                         # x, from its y, the big CHOPPER's tops, black there
+TX, TY = 136, 125                        # the small CHOPPER's corner, down to the right
 TAG = 0.56                               # the start screen: CHOPPER this much smaller, under WASP on the right
 
 
@@ -64,7 +69,13 @@ def main(src, splash_h, start_h, look=None):
     y0, x0 = (H - b.shape[0]) // 2, (W - b.shape[1]) // 2
     pic[y0:y0 + b.shape[0], x0:x0 + b.shape[1]] = b
     s = idx(small2)
-    for name, q, f in (("SPLASH", pic, splash_h), ("START", s, start_h)):
+    st = np.zeros_like(s)                                                     # (as the FM-1 puts it together)
+    st[:ROWS] = pic[R0:R0 + ROWS]
+    st[CUT[1] - R0:, :CUT[0]] = 0
+    st[TY:, TX:] = s[TY:, TX:]
+    sh = s.shape[0]
+    s = st
+    for name, q, f in (("SPLASH", pic, splash_h), ("START", s[TY:, TX:], start_h)):
         h, w = q.shape
         flat = [int(v) for v in q.flatten()]
         buf = make_egg.ac_pack(flat, w, h)
@@ -73,7 +84,13 @@ def main(src, splash_h, start_h, look=None):
         o = ["/* SPDX-License-Identifier: MPL-2.0 */",
              f"/* WASP CHOPPER: {name}, DJ Poloch 23's graffiti, made by tools/make_wasp_logo.py from art/wasp_chopper.jpg:",
              f" * {w} x {h}, 16 colours, range coded in {len(buf)} bytes. Regenerate it, don't edit it */",
-             "#pragma once", "#include <stdint.h>", f"#define {name}_W {w}", f"#define {name}_H {h}"]
+             "#pragma once", "#include <stdint.h>"]
+        if name == "START":
+            o += [f"#define START_H {sh}", f"#define START_R0 {R0}", f"#define START_ROWS {ROWS}", f"#define START_CX {CUT[0]}",
+                  f"#define START_CY {CUT[1]}", f"#define START_TX {TX}", f"#define START_TY {TY}", f"#define START_TW {w}",
+                  f"#define START_TH {h}"]
+        else:
+            o += [f"#define SPLASH_W {w}", f"#define SPLASH_H {h}"]
         if name == "SPLASH":
             o.append(f"static const uint16_t SPLASH_PAL[16] = {{{', '.join(pal)}}};")
         o.append(f"static const uint8_t {name}_AC[{len(buf)}] = {{{body}\n}};")
