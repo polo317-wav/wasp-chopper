@@ -111,15 +111,12 @@ jobs:
             | tee app/build/size.txt
           { echo '```'; head -60 app/build/size.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: The symbols, for a build too big
+      - name: Every symbol in the flash, for a build too big
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: sizes
-          path: |
-            firmware/app/build/symbols.txt
-            firmware/app/build/sections.txt
-          if-no-files-found: ignore
+        continue-on-error: true
+        run: |
+          cat app/build/sections.txt
+          awk '$(NF-2)==".text" && $(NF-1)!="00000000" {print $1, $(NF-1), $NF}' app/build/symbols.txt | sort | paste -sd' ' | fold -s -w 180
 
       - name: Every scenario in the simulator   # (one failing fails the run: no release of a build that crashes)
         env:
