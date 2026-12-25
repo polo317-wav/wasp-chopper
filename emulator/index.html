@@ -675,13 +675,13 @@ html:has(.ann[open]) { overflow: hidden; }
     <canvas id="fm3d" role="img" aria-label="Das FM-1 in 3D: Es setzt sich zusammen und dreht sich beim Scrollen durch die vier Schritte"></canvas>
     <div class="hero-copy">
       <h2 id="hero-h">Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals auf dem M-VAVE FM-1</h2>
-      <p><b class="beta">Beta Release 0.9.1.1</b> Eine Firmware von DJ Poloch 23, gebaut auf LOAF BREAKER von FLEXOR.</p>
+      <p><b class="beta">Beta Release 0.9.2.0</b> Eine Firmware von DJ Poloch 23, gebaut auf LOAF BREAKER von FLEXOR.</p>
       <div class="cta"><a class="btn1" href="#wasp-flash">Aufs FM-1 spielen</a><a class="btn2" href="#emulator">Im Browser ausprobieren</a></div>
     </div>
     <ol class="tour-steps" aria-label="So geht's">
       <li class="tour-step"><img data-shot="logo" src="media/shot_logo.png" width="240" height="240" alt="Bildschirm des FM-1: das WASP CHOPPER Graffiti"><h3>Einschalten</h3><p>Das Graffiti glitcht ins Bild. Die Vocals REGGAE, AUTOTUNE und DANCING sind schon geladen.</p></li>
       <li class="tour-step"><img data-shot="perform" src="media/shot_perform.png" width="240" height="240" alt="Bildschirm: PERFORM mit dem Break und seinen Slices"><h3>PLAY drücken</h3><p>Der Break läuft. Die 16 weißen Tasten spielen seine Slices, die schwarzen Rolls und Effekte.</p></li>
-      <li class="tour-step"><img data-shot="voice" src="media/shot_voice.png" width="240" height="240" alt="Bildschirm: VOICE-Seite mit Wellenform und 16 Slices"><h3>HOME bis VOICE</h3><p>Die Stimme läuft im Takt mit. Eine weiße Taste springt auf ihren Slice.</p></li>
+      <li class="tour-step"><img data-shot="voice" src="media/shot_voice.png" width="240" height="240" alt="Bildschirm: VOICE-Seite mit Wellenform und 16 Slices"><h3>HOME bis VOICE</h3><p>Die Stimme läuft im Takt mit. Eine weiße Taste springt auf ihren Slice. Mit REC landet dein Spiel im Pattern.</p></li>
       <li class="tour-step"><img data-shot="hot" src="media/shot_hot.png" width="240" height="240" alt="Bildschirm: Effekt-Slot mit HOT DRIVE und seiner Kurve"><h3>FX, dann PRESETS</h3><p>Hinter CLIP kommen die beiden neuen Verzerrer HOT DRIVE und LOUD DIST.</p></li>
       <li class="tour-step tour-end"><h3>Jetzt du</h3><p>Direkt hier drunter läuft die echte Firmware im Browser.</p></li>
     </ol>
@@ -765,6 +765,7 @@ html:has(.ann[open]) { overflow: hidden; }
     <div>
       <h3>Eigene Vocals, im Takt gestreckt</h3>
       <p>Die Webseite erkennt das Tempo deiner Stimme und schneidet sie an den Silben in 16 Slices. Das FM-1 streckt sie live auf das Tempo des Tracks, die Tonhöhe bleibt gleich.</p>
+      <p>Mit REC nimmst du deine Chops ins Pattern auf. Jedes Pattern kann seine eigene Stimme haben.</p>
       <svg viewBox="0 0 240 150" role="img" aria-label="Schema: eine Stimme mit 150 BPM wird auf 170 BPM gestreckt; ihre Silben landen auf dem neuen Raster, die Tonhöhe bleibt">
         <g stroke="#3a3a34"><path d="M10 20v50M40 20v50M70 20v50M100 20v50M130 20v50M160 20v50M190 20v50M220 20v50"/><path d="M10 85v50M36.5 85v50M63 85v50M89.5 85v50M116 85v50M142.5 85v50M169 85v50M195.5 85v50M222 85v50"/></g>
         <text x="10" y="14" fill="#a9a8a1" font-size="10" font-family="'Hanken Grotesk', sans-serif">Stimme, 150 BPM</text>
@@ -788,6 +789,7 @@ html:has(.ann[open]) { overflow: hidden; }
     <tbody>
       <tr><th scope="row">Eigene Vocals</th><td>–</td><td>VOICE-Seite, bis 8 Stimmen, je 16 Slices, höchstens 2 Takte</td></tr>
       <tr><th scope="row">Tempo der Stimme</th><td>–</td><td>Tempo-Erkennung, live auf das Track-Tempo gestreckt, Tonhöhe bleibt</td></tr>
+      <tr><th scope="row">Stimme im Pattern</th><td>–</td><td>Chops mit REC aufnehmen, 2 Takte, eigene Stimme pro Pattern</td></tr>
       <tr><th scope="row">Effekte auf der Stimme</th><td>–</td><td>die schwarzen Tasten auf der VOICE-Seite</td></tr>
       <tr><th scope="row">VOICE FX</th><td>–</td><td>eigener Tab: Slicer, Delay, acht Filter, Crush</td></tr>
       <tr><th scope="row">Mitgelieferte Vocals</th><td>–</td><td>REGGAE (188 BPM), AUTOTUNE und DANCING (160 BPM)</td></tr>
@@ -2369,6 +2371,15 @@ $(&quot;reportcopy&quot;).addEventListener(&quot;click&quot;, async () =&gt; {
   <p class="wasp-lead">WASP CHOPPER ist in der Beta. Der Knopf „WASP-Firmware laden (neueste)“ holt immer die aktuelle Version.</p>
   <div class="wasp-news">
     <article class="wasp-upd wasp-upd-new">
+      <header><b>0.9.2.0</b><span>Beta · 25. Dezember 2026</span></header>
+      <ul>
+        <li><b>Chops ins Pattern aufnehmen:</b> Auf VOICE REC drücken, dann PLAY, und auf den weißen Tasten spielen. Das Pattern merkt sich deine Chops über 2 Takte.</li>
+        <li><b>Jedes Pattern mit eigener Stimme:</b> Wechselt das Pattern, wechselt die Stimme mit. Kopieren, Rückgängig und SAVE gehen wie gewohnt.</li>
+        <li><b>Wieder löschen:</b> SEL halten und REC drücken nimmt die Stimme aus dem Pattern.</li>
+        <li><b>Behoben:</b> Den ganzen Break in SEQ um einen Schritt verschieben bringt Kick und Drums nicht mehr durcheinander.</li>
+      </ul>
+    </article>
+    <article class="wasp-upd">
       <header><b>0.9.1.1</b><span>Beta · 23. Dezember 2026</span></header>
       <ul>
         <li><b>REV läuft leichter:</b> Rückwärts braucht die Stimme nur noch einen Bruchteil der Rechenzeit. Das soll Aussetzer bei langen Samples verhindern. Der Klang ist derselbe.</li>
@@ -2420,7 +2431,7 @@ $(&quot;reportcopy&quot;).addEventListener(&quot;click&quot;, async () =&gt; {
     <p class="wasp-lead">Die Beta wird mit jeder Meldung besser. Schreib kurz, was du gemacht hast und was passiert ist.</p>
     <div class="me-form">
       <label>Wo?<select id="meWhere"><option>Auf dem FM-1</option><option>Im Emulator</option><option>Voice Chop oder FX-Rack</option><option>Beim Aufspielen oder Sichern</option><option>Webseite</option></select></label>
-      <label>Version auf dem Startbild (falls FM-1)<input type="text" id="meVer" placeholder="0.9.1.1 BETA" maxlength="40"></label>
+      <label>Version auf dem Startbild (falls FM-1)<input type="text" id="meVer" placeholder="0.9.2.0 BETA" maxlength="40"></label>
       <label class="wide">Was ist passiert?<textarea id="meWhat" rows="5" maxlength="4000" placeholder="Zum Beispiel: Auf VOICE FX den Filter VOWEL gewählt, REV gehalten, dann setzt der Ton aus."></textarea></label>
       <p class="wide me-facts">Das kommt automatisch dazu: <output id="meFacts"></output></p>
       <div class="wide cta"><a class="btn1" id="meGo" href="https://github.com/polo317-wav/wasp-chopper/issues/new" target="_blank" rel="noopener">Auf GitHub melden</a><button type="button" class="btn2" id="meCopy">Text kopieren</button></div>
@@ -6334,7 +6345,7 @@ const EN = {
 "Im Browser ausprobieren": "Try it in the browser", "Einschalten": "Switch on",
 "Das Graffiti glitcht ins Bild. Die Vocals REGGAE, AUTOTUNE und DANCING sind schon geladen.": "The graffiti glitches onto the screen. The vocals REGGAE, AUTOTUNE and DANCING are already loaded.",
 "PLAY drücken": "Press PLAY", "Der Break läuft. Die 16 weißen Tasten spielen seine Slices, die schwarzen Rolls und Effekte.": "The break runs. The 16 white keys play its slices, the black ones rolls and effects.",
-"HOME bis VOICE": "HOME until VOICE", "Die Stimme läuft im Takt mit. Eine weiße Taste springt auf ihren Slice.": "The voice runs along on the beat. A white key jumps to its slice.",
+"HOME bis VOICE": "HOME until VOICE", "Die Stimme läuft im Takt mit. Eine weiße Taste springt auf ihren Slice. Mit REC landet dein Spiel im Pattern.": "The voice runs along on the beat. A white key jumps to its slice. With REC, what you play goes into the pattern.",
 "FX, dann PRESETS": "FX, then PRESETS", "Hinter CLIP kommen die beiden neuen Verzerrer HOT DRIVE und LOUD DIST.": "After CLIP come the two new distortions, HOT DRIVE and LOUD DIST.",
 "Jetzt du": "Your turn", "Der Boxenturm": "The stack", "Zieh ihn herum und schau ihn dir von allen Seiten an.": "Drag it around and look at it from every side.", "3D-Modell des Boxenturms: zwei Subwoofer, darauf ein Basshorn mit drei gelben Stegen, oben ein Topteil mit gelbem Horn. Mit den Pfeiltasten drehen": "3D model of the speaker stack: two subwoofers, a bass horn with three yellow fins on them, on top a cabinet with a yellow horn. Turn it with the arrow keys", "Direkt hier drunter läuft die echte Firmware im Browser.": "Right below, the real firmware runs in your browser.",
 /* the keys to play, the end, Voice Chop's head */
@@ -6362,6 +6373,16 @@ const EN = {
 "Keine Verbindung": "No connection",
 "Die Klänge sind nicht geladen. Noch einmal drücken.": "The sounds did not load. Press again.",
 "Die Webseite erkennt das Tempo deiner Stimme und schneidet sie an den Silben in 16 Slices. Das FM-1 streckt sie live auf das Tempo des Tracks, die Tonhöhe bleibt gleich.": "The website detects your voice's tempo and cuts it into 16 slices at the syllables. The FM-1 stretches it live to the track's tempo, the pitch stays the same.",
+"Chops ins Pattern aufnehmen:": "Record chops into the pattern:",
+"Auf VOICE REC drücken, dann PLAY, und auf den weißen Tasten spielen. Das Pattern merkt sich deine Chops über 2 Takte.": "On VOICE press REC, then PLAY, and play the white keys. The pattern keeps your chops over 2 bars.",
+"Jedes Pattern mit eigener Stimme:": "Each pattern with its own voice:",
+"Wechselt das Pattern, wechselt die Stimme mit. Kopieren, Rückgängig und SAVE gehen wie gewohnt.": "When the pattern changes, the voice changes with it. Copy, undo and SAVE work as usual.",
+"Wieder löschen:": "Clear it again:",
+"SEL halten und REC drücken nimmt die Stimme aus dem Pattern.": "Hold SEL and press REC to take the voice out of the pattern.",
+"Behoben:": "Fixed:",
+"Den ganzen Break in SEQ um einen Schritt verschieben bringt Kick und Drums nicht mehr durcheinander.": "Shifting the whole break by a step in SEQ no longer scrambles the kick and drums.",
+"Mit REC nimmst du deine Chops ins Pattern auf. Jedes Pattern kann seine eigene Stimme haben.": "REC records your chops into the pattern. Each pattern can have its own voice.",
+"Stimme im Pattern": "Voice in the pattern", "Chops mit REC aufnehmen, 2 Takte, eigene Stimme pro Pattern": "record chops with REC, 2 bars, a voice per pattern",
 "REV läuft leichter:": "REV runs lighter:",
 "Rückwärts braucht die Stimme nur noch einen Bruchteil der Rechenzeit. Das soll Aussetzer bei langen Samples verhindern. Der Klang ist derselbe.": "Backwards, the voice needs only a fraction of the computing time. This should prevent dropouts with long samples. The sound is the same.",
 "Das erste große Release": "The first big release",

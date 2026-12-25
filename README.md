@@ -1,7 +1,7 @@
 <p align="center"><img src="emulator/media/wasp_chopper_graffiti.gif" alt="Das WASP CHOPPER Graffiti von DJ Poloch 23" width="520"></p>
 
 <h1 align="center">WASP CHOPPER</h1>
-<p align="center"><b>Firmware für das M-VAVE FM-1 von DJ Poloch 23 · Beta Release 0.9.1.1</b><br>
+<p align="center"><b>Firmware für das M-VAVE FM-1 von DJ Poloch 23 · Beta Release 0.9.2.0</b><br>
 Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals im Takt.<br>
 <b>Bang Corrupt Music. Make Firmware Not War.</b><br>
 Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> von FLEXOR.</p>
@@ -42,6 +42,13 @@ Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> 
 ## Update News
 
 WASP CHOPPER ist in der **Beta**. Der Knopf „WASP-Firmware laden (neueste)“ im Flasher holt immer die aktuelle Version.
+
+### 0.9.2.0 Beta (25. Dezember 2026)
+
+- **Chops ins Pattern aufnehmen:** Auf VOICE REC drücken, dann PLAY, und auf den weißen Tasten spielen. Das Pattern merkt sich deine Chops über 2 Takte.
+- **Jedes Pattern mit eigener Stimme:** Wechselt das Pattern, wechselt die Stimme mit. Kopieren, Rückgängig und SAVE gehen wie gewohnt.
+- **Wieder löschen:** SEL halten und REC drücken nimmt die Stimme aus dem Pattern.
+- **Behoben:** Den ganzen Break in SEQ um einen Schritt verschieben bringt Kick und Drums nicht mehr durcheinander.
 
 ### 0.9.1.1 Beta (23. Dezember 2026)
 
@@ -222,6 +229,8 @@ K4 LEVEL. Mit PLAY läuft die Stimme im Takt mit. Eine gehaltene Taste wiederhol
 spielen hier ihre Effekte auf der Stimme statt auf dem Break: Rolls (R8, R16, R32), REV, FRZ, HLF, VNL (Bandstopp),
 GAT, RND, FLT und DUB. Der Break läuft dabei unverändert weiter.
 
+**Chops aufnehmen:** auf VOICE REC, dann PLAY, und spielen. SEL halten + REC löscht die Stimme aus dem Pattern.
+
 **Auf der Seite VOICE FX:** K1 SLICER, K2 DELAY, K3 FILTER, K4 CRUSH. ALGORITHM wählt den Filter: SWEEP, LOW CUT, BODY,
 CLEAR, DE-ESS, PHONE, MEGA oder VOWEL.
 
@@ -242,6 +251,7 @@ zwischen Emulator und FM-1. Die mitgelieferten holst du jederzeit zurück.
 | | LOAF BREAKER | WASP CHOPPER |
 |---|---|---|
 | Eigene Vocals im Takt (VOICE) | – | 16 Slices, Time-Stretch, Tonhöhe bleibt |
+| Stimme im Pattern | – | Chops mit REC aufnehmen, eigene Stimme pro Pattern |
 | Effekte auf der Stimme | – | Die schwarzen Tasten wirken auf VOICE auf die Stimme |
 | VOICE FX | – | Eigener Tab: Slicer, Delay, acht Filter, Crush |
 | Mitgelieferte Vocals | – | REGGAE, AUTOTUNE, DANCING |

@@ -143,11 +143,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mv "app/build/wasp-chopper-$PKG.fwsc" "app/build/wasp-chopper-$VERSION.fwsc"
+          ./build.sh --web --release "$PKG"      # (the website's emulator, to try before a release)
+          cp app/build/emu/app.wasm app/build/wasp-chopper.wasm
           gh api --paginate "repos/$GITHUB_REPOSITORY/releases" -q '.[] | select(.draft and (.name | startswith("WASP CHOPPER TEST ("))) | .id' \
             | while read -r id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"; done
           gh release create wasp-test --draft --target "$GITHUB_SHA" --title "WASP CHOPPER TEST ($VERSION)" \
             --notes "A test build ($(git rev-parse --short HEAD)), a draft only the owner sees. Pick wasp-chopper-$VERSION.fwsc in the website's flasher." \
-            "app/build/wasp-chopper-$VERSION.fwsc"
+            "app/build/wasp-chopper-$VERSION.fwsc" app/build/wasp-chopper.wasm
 
       - name: Release (for everyone, and the branch the flasher reads)
         if: github.ref_name != 'dev'
