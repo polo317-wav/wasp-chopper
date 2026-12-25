@@ -60,6 +60,15 @@ Original-Firmware von M-VAVE zurück. Gebaut wird die .fwsc bei jeder Änderung 
 - **Speichern:** Die Einstellungen werden mit SAVE gespeichert.
 
 Stimmen erscheinen nur auf der VOICE-Seite, nicht in der Break-Liste.
+- **Chops ins Pattern aufnehmen:** Auf VOICE **REC** drücken, dann **PLAY**, und auf den weißen Tasten spielen. Jeder Slice
+  landet auf seinem 16tel, auch wie lange du die Taste hältst. Ein Pattern merkt sich 2 Takte. Neues Spielen legt sich
+  über das alte; eine gehaltene Taste ersetzt, was darunter lag. Kleine weiße Striche unter der Wellenform zeigen die Aufnahme.
+- **Jedes Pattern hat seine eigene Stimme:** Mit dem Pattern kommt die Stimme, mit der du aufgenommen hast, auch in SONG
+  und CHAIN. ALGORITHM gibt dem Pattern eine andere.
+- **Löschen:** **SEL halten + REC** auf VOICE nimmt die Stimme aus dem Pattern, **SEL halten + SAVE** holt sie zurück.
+  SEL + SEQ kopiert sie mit dem Pattern. SAVE speichert alles.
+- **Nicht aufgenommen** werden die schwarzen Tasten und die Regler (GATE, PITCH, MODE, LEVEL, VOICE FX). In FREE
+  spielen die Tasten während der Aufnahme und in Patterns mit Stimme auf den 16teln.
 
 ## VOICE FX: Effekte und Filter für die Stimme
 

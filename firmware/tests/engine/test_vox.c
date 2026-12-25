@@ -217,6 +217,92 @@ static void test_random(void)            /* every knob, pad and key at random, v
     CHECK(!bad, "60000 blocks at random: %d samples off the scale", bad);
 }
 
+/* the keys recorded into the pattern, and heard again from it (25 Dec 2026) */
+static uint8_t lane[32][4];
+static void lrender(uint32_t blocks)     /* (as the app: the pattern's place, what was played written) */
+{
+    uint32_t a, v;
+    while (blocks--) {
+        vox_pat((uint32_t)(pos + (double)N / (44100.0 * 15.0 / bpm)));
+        render(1u);
+        while (vox_rec_get(&a, &v))
+            lane[a][2] = (uint8_t)((lane[a][2] & 7u) | v << 3);
+    }
+}
+static void to16(double p)               /* (on to the 16th p) */
+{
+    while (pos < p)
+        lrender(1u);
+}
+static void test_lane(void)
+{
+    uint32_t m, k, n;
+    for (m = 0; m < 3u; m++) {           /* CHOP, KEYS, FREE */
+        memset(lane, 0, sizeof lane);
+        for (k = 0; k < 32u; k++)
+            lane[k][2] = 5u;             /* (the step's own bits: kept) */
+        fresh();
+        vox_params(1.0f, 0.0f, m, 1.0f);
+        vox_lane(&lane[0][2]);
+        vox_rec(1);
+        playing = 1;
+        to16(3.5);
+        vox_key(6, 1);
+        to16(7.5);
+        vox_key(6, 0);
+        to16(11.5);
+        vox_key(9, 1);
+        lrender(1u);
+        vox_key(9, 0);
+        to16(20.0);
+        vox_rec(0);
+        CHECK(lane[4][2] >> 3 == 7u && lane[8][2] >> 3 == VOX_OFF && lane[12][2] >> 3 == 10u, "mode %u: written %u %u %u", m,
+              lane[4][2] >> 3, lane[8][2] >> 3, lane[12][2] >> 3);
+        for (k = n = 0; k < 32u; k++)
+            n += (lane[k][2] & 7u) == 5u;
+        CHECK(n == 32u, "mode %u: the steps' own bits kept", m);
+        for (k = 1; k < 3u; k++) {       /* two rounds: heard where they were played */
+            to16(32.0 * k + 5.0);
+            CHECK(vox_slice() == 6, "mode %u round %u: key 7 (%d)", m, k, (int)vox_slice());
+            to16(32.0 * k + 12.5);
+            CHECK(vox_slice() == 9, "mode %u round %u: key 10 (%d)", m, k, (int)vox_slice());
+            to16(32.0 * k + 18.0);
+            CHECK(m ? vox_slice() < 0 : vox_slice() == 8 || vox_slice() == 9, "mode %u round %u: then %d", m, k, (int)vox_slice());
+        }
+        if (m == 1u) {                   /* a key held all the way over what is there: taken out */
+            vox_rec(1);
+            to16(99.5);
+            vox_key(1, 1);
+            to16(110.5);
+            vox_key(1, 0);
+            to16(113.0);
+            vox_rec(0);
+            for (k = n = 0; k < 32u; k++)
+                n += lane[k][2] >> 3 && lane[k][2] >> 3 != VOX_OFF;
+            CHECK(n == 1u && lane[4][2] >> 3 == 2u && lane[15][2] >> 3 == VOX_OFF, "over the old keys: %u", n);
+        }
+        vox_lane(0);
+        to16(pos + 10.0);
+        CHECK(m == 0u || vox_slice() < 0, "mode %u: no lane, no key", m);
+    }
+    /* anything in the lane, any key, any time: no NaN, nothing written outside */
+    bad = 0u;
+    fresh();
+    playing = 1;
+    vox_lane(&lane[0][2]);
+    for (k = 0; k < 4000u; k++) {
+        lane[rnd(32u)][2] = (uint8_t)rnd(256u);
+        vox_rec(rnd(3u) != 0u);
+        vox_params(1.0f, 0.0f, rnd(3u), 1.0f);
+        vox_pads(rnd(4u) ? 0u : 1u << rnd(11u));
+        vox_key((int32_t)rnd(16u), rnd(2u) != 0u);
+        playing = rnd(20u) != 0u;
+        lrender(1u + rnd(12u));
+    }
+    CHECK(!bad, "random lanes: %u bad samples", bad);
+    vox_lane(0);
+    vox_rec(0);
+}
 int main(void)
 {
     make();
@@ -225,6 +311,7 @@ int main(void)
     test_filters();
     test_refused();
     test_peaks();
+    test_lane();
     test_random();
     printf("%d of %d checks passed\n", checks - fails, checks);
     return fails ? 1 : 0;

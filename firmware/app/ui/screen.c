@@ -618,6 +618,12 @@ static void draw_voice_rows(const brk_status_t *st, uint32_t keys)   /* (its 104
             cv_rect(px, y0, 1, h, C_WHITE);
     }
     cv_rect(0, y0 + h + 1, 240, 1, VX_GRID);
+    if (PAT_VOX(set.pattern))            /* (the keys in the pattern: a mark on each one's 16th of 32) */
+        for (k = 0; k < (int32_t)PAT_STEPS; k++) {
+            uint32_t v = (uint32_t)pat_now()->st[k][2] >> 3;
+            if (v && v != VOX_OFF)
+                cv_rect(k * 15 / 2, y0 + h, 6, 3, C_WHITE);
+        }
     if (cur >= 0 && (uint32_t)cur < ns) {
         uint32_t ms = (sl->slice[cur + 1] - sl->slice[cur]) * 1000u / sl->rate;
         t[0] = 0;

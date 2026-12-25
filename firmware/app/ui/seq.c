@@ -204,7 +204,7 @@ static pat_t undo_pat;
 static uint8_t undo_kn[13];              /* (UPSTREAM: its kick notes kept apart, pats.kn; its drums' HITS) */
 static uint8_t undo_steps[STEPB_N];
 static uint16_t undo_dx[6];              /* (0.9.30: its drums' bars 3 and 4) */
-static uint8_t undo_idx = 0xFFu, undo_what;
+static uint8_t undo_idx = 0xFFu, undo_what, undo_vox;   /* (undo_vox: WASP, its voice) */
 static uint32_t undo_t;
 static void undo_mark(uint32_t what)     /* what: which change (UNDO_*), a burst of the same one is one */
 {
@@ -213,6 +213,7 @@ static void undo_mark(uint32_t what)     /* what: which change (UNDO_*), a burst
         undo_what = (uint8_t)what;
         undo_pat = *pat_now();
         undo_idx = (uint8_t)(set.pattern % NPAT);
+        undo_vox = PAT_VOX(undo_idx);
         for (k = 0; k < 13u; k++)
             undo_kn[k] = pats.kn[undo_idx][k];
         for (k = 0; k < STEPB_N; k++)
@@ -235,6 +236,9 @@ static void undo_swap(void)
     undo_pat = t;
     {
         uint32_t k;
+        uint8_t v = PAT_VOX(undo_idx);
+        PAT_VOX(undo_idx) = undo_vox;
+        undo_vox = v;
         for (k = 0; k < 13u; k++) {
             uint8_t b = pats.kn[undo_idx][k];
             pats.kn[undo_idx][k] = undo_kn[k];
@@ -265,6 +269,7 @@ static pat_t clip_pat;
 static uint8_t clip_kn[13], clip_steps[STEPB_N];
 static uint16_t clip_dx[6];
 static int8_t clip_from = -1;            /* the pattern copied, -1 none */
+static uint8_t clip_vox;                 /* (WASP: its voice) */
 static uint8_t clip_pbp;                 /* (the copied pattern's BRK SEQ pattern, set2.pbp) */
 static void pat_copy_paste(void)
 {
@@ -272,6 +277,7 @@ static void pat_copy_paste(void)
     uint32_t cur = set.pattern % NPAT, all = pat_cur(), k;   /* (its slot in the group; its number in all 64) */
     if (clip_from < 0 || (uint32_t)clip_from == all) {
         clip_pat = pats.p[cur];
+        clip_vox = PAT_VOX(cur);
         for (k = 0; k < 13u; k++)
             clip_kn[k] = pats.kn[cur][k];
         for (k = 0; k < STEPB_N; k++)
@@ -286,6 +292,7 @@ static void pat_copy_paste(void)
     }
     undo_mark(UNDO_CLEAR);
     pats.p[cur] = clip_pat;
+    PAT_VOX(cur) = clip_vox;
     for (k = 0; k < 13u; k++)
         pats.kn[cur][k] = clip_kn[k];
     for (k = 0; k < STEPB_N; k++)
@@ -754,8 +761,10 @@ static void seq_rotate(int32_t d)
     for (s = 0; s < n; s++) {            /* (each step takes the one before it, or after it) */
         uint32_t f = (s + (d > 0 ? n - 1u : 1u)) % n;
         if (sl < SL_KICK) {
-            for (k = 0; k < 4u; k++)
+            for (k = 0; k < 2u; k++)
                 p->st[s][k] = br[f][k];
+            p->st[s][2] = (uint8_t)((br[s][2] & 0xF8u) | (br[f][2] & 7u));   /* (WASP: the voice's lane stays, and
+                                          * the drums' bits in st[..][3]) */
             pat_step_out(s);
             continue;
         }
@@ -823,6 +832,7 @@ static void seq_clear(int mode)
             sl_set(p, k, 0u);
         for (k = 0; k < PAT_STEPS; k++)  /* (UPSTREAM: the old MELODY's bits too, and the kick's notes) */
             p->st[k][2] &= 0x07u;
+        PAT_VOX(set.pattern) = 0u;       /* (WASP: the voice's lane, those bits) */
         for (k = 0; k < 64u; k++)
             kick_note_set(p, k, 0);
         for (k = 0; k < STEPB_N; k++)    /* (and every drum step's own settings) */
@@ -834,6 +844,56 @@ static void seq_clear(int mode)
     set_dirty = 1u;
     app_say("CLEARED", mode == 1 ? SEQ_LANE_NAME[ui.seq_lane] : mode ? "BREAK 1-32" : "PATTERN");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
+/* WASP (25 Dec 2026): HOME › VOICE with REC on: what the keys play, into the pattern (app.c PAT_VOX); each frame. One take
+ * is one undo; SEL + REC there clears it */
+#define UNDO_VOX 13u
+static uint8_t vl_take = 0xFFu;          /* (the pattern this take has been marked in) */
+static void vlane_wipe(void)
+{
+    uint32_t k;
+    for (k = 0; k < PAT_STEPS; k++)
+        pat_now()->st[k][2] &= 7u;
+    PAT_VOX(set.pattern) = 0u;
+}
+static void vlane_poll(void)
+{
+    uint32_t at, v;
+    vox_rec(ui.rec && ui.page == PG_HOME && ui.hvox && vox_i >= 0);
+    if (!ui.rec)
+        vl_take = 0xFFu;
+    while (vox_rec_get(&at, &v)) {
+        uint8_t *b = &pat_now()->st[at][2];
+        if (vl_take != pat_cur()) {
+            undo_t = plat_ms() - 2000u;
+            undo_mark(UNDO_VOX);
+            vl_take = (uint8_t)pat_cur();
+        }
+        if (!PAT_VOX(set.pattern)) {
+            if (!v || v == VOX_OFF)
+                continue;
+            vlane_wipe();
+            PAT_VOX(set.pattern) = (uint8_t)vox_id(set2.vox_name);
+            vlane_out();
+        }
+        *b = (uint8_t)((*b & 7u) | v << 3);
+        set_dirty = 1u;
+        ui.redraw |= RG_BLOCKS;
+    }
+}
+static void vlane_clear(void)
+{
+    if (!PAT_VOX(set.pattern)) {
+        app_say("VOICE", "NOT IN THIS PATTERN");
+        return;
+    }
+    undo_t = plat_ms() - 2000u;
+    undo_mark(UNDO_VOX);
+    vlane_wipe();
+    vlane_out();
+    set_dirty = 1u;
+    app_say("VOICE", "OUT OF THE PATTERN");
+    ui.redraw |= RG_BLOCKS;
 }
 /* a note's name: "C3", "F#4" (0: C3; kick.c's KICK LAB NOTE) */
 static void note_name(int32_t n, char *t)   /* "C3", "F#4" (0: C3) */

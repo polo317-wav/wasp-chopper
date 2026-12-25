@@ -3333,12 +3333,18 @@ static void novice_lengths(void)
     }
     pat_lanes_out();                     /* (the black keys: their layout kept, 0.9.23, UPSTREAM) */
 }
+/* WASP (25 Dec 2026, DJ Poloch 23): the voice in the pattern: what is played on HOME › VOICE with REC on, 32 16ths, a value
+ * each (vox.h vox_lane) in bits 3-7 of the step's flags (st[k][2]), its voice (vox_id) in the fifth of the pattern's hits: both
+ * the MELODY's until 0.208, unused since. No byte more in RAM or in a save; copied, parked, saved as the pattern */
+#define PAT_VOX(pi) (pats.hits[(pi) % NPAT][4])
+static void vlane_out(void);
 static void pat_apply(void)              /* the pattern playing, all of it to the engine */
 {
     uint32_t k;
     for (k = 0; k < PAT_STEPS; k++)
         pat_step_out(k);
     pat_lanes_out();
+    vlane_out();
 }
 static void pat_read_back(void)          /* the engine's steps into the pattern playing (after RANDOMIZE) */
 {
@@ -3773,6 +3779,28 @@ static void vox_refresh(void)            /* the voice picked found again (by nam
         }
     }
     vox_load(at);
+}
+static uint32_t vox_id(const char *n)    /* (a voice's name in a byte, 1..255) */
+{
+    uint32_t h = 0u, k;
+    for (k = 0; k < 12u && n[k]; k++)
+        h = h * 31u + (uint8_t)n[k];
+    return 1u + h % 255u;
+}
+static void vlane_out(void)              /* the pattern's voice lane to the engine, its voice in (gone from the FM-1: the
+                                          * one playing) */
+{
+    uint32_t id = PAT_VOX(set.pattern), j;
+    const bank_slot_t *s;
+    const uint8_t *bk;
+    vox_lane(id ? &pats.p[set.pattern % NPAT].st[0][2] : 0);
+    if (!id || id == vox_id(set2.vox_name))
+        return;
+    for (j = 0; (s = vox_slot(j, &bk)) != 0; j++)
+        if (vox_id(s->name) == id) {
+            vox_load((int32_t)j);
+            return;
+        }
 }
 static void breaks_count(void)
 {
@@ -5034,6 +5062,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         {                                /* (WASP: HOME › VOICE's voice over the break, through its effects, on
                                           * the tempo's 16ths as the break) */
             float bpm = brk_get_tempo();
+            if (st.playing && st.bar64 >= 0)
+                vox_pat(st.pat_pos);
             vox_render(mono, echo, l, m, st.playing && st.bar64 >= 0, st.play_pos, st.phase16,
                        (float)BRK_SR * 15.0f / (bpm > 40.0f ? bpm : 40.0f));
         }

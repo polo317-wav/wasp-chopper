@@ -25,6 +25,18 @@ float vox_bpm(void);
 /* main loop: a white key down (on 1) or up (on 0) on slice k */
 void vox_key(int32_t k, int on);
 void vox_stop(void);
+/* WASP (25 Dec 2026, DJ Poloch 23): the keys recorded into the pattern. main loop: the pattern's lane, 32 16ths, one each
+ * 4 bytes from st, in bits 3-7: 0 nothing, 1..16 slice n's key down, VOX_OFF up; read as it plays, so a change is heard at
+ * once; 0: none. Each call begins again with no key down. The keys pressed win over the lane; FREE's keys keep to the
+ * 16ths while there is a lane or it records */
+#define VOX_OFF 17u
+#define VOX_LANE 32u
+void vox_lane(const uint8_t *st);
+/* main loop: REC on or off; what was played, one 16th at a time, to be written (its place, its value): 0 none left */
+void vox_rec(int on);
+int vox_rec_get(uint32_t *at, uint32_t *v);
+/* render: the 16ths since the pattern began, before vox_render */
+void vox_pat(uint32_t pos);
 /* main loop: level 0..1, pitch in semitones (-12..12), VOX_* mode, gate 0..1 (1: the whole slice) */
 void vox_params(float level, float pitch, uint32_t mode, float gate);
 /* WASP (22 Dec 2026, DJ Poloch 23: "die gleichen Effekte für die Voicespur ... auf die schwarzen Tasten"): the black

@@ -86,6 +86,14 @@ static float v_gain = VOX_GMIN;
 static uint8_t r_tap;                    /* (the key waiting let go already: one hit, as the break's keys) */
 static uint32_t r_kst, r_step = 0xFFFFFFFFu, r_seq = 0xFFFFFFFFu;
 static int r_play;
+/* WASP (25 Dec 2026): the pattern's lane (vox_lane), its key down (r_lkey, since r_lst); what is played, to be written:
+ * a ring the render fills and the main loop empties */
+static const uint8_t *volatile p_ln;
+static volatile uint8_t p_lgen, p_rec, e_w, e_r;
+static volatile uint8_t e_q[8][2];
+static uint8_t r_lgen, r_rkey;           /* (r_rkey: the key held was written: its release too) */
+static int32_t r_lkey = -1;
+static uint32_t r_lst, r_pat;
 
 /* WASP: the black keys on the voice. Their settings (vox_padcfg), the pads held (vox_pads), the render's state */
 typedef struct {
@@ -268,6 +276,33 @@ void vox_key(int32_t k, int on)
     }
 }
 void vox_stop(void) { v_gen++; }
+void vox_lane(const uint8_t *st) { p_ln = st; p_lgen++; }
+void vox_rec(int on) { p_rec = (uint8_t)on; }
+int vox_rec_get(uint32_t *at, uint32_t *v)
+{
+    uint32_t r = e_r;
+    if (r == e_w)
+        return 0;
+    *at = e_q[r][0];
+    *v = e_q[r][1];
+    e_r = (uint8_t)((r + 1u) & 7u);
+    return 1;
+}
+void vox_pat(uint32_t pos) { r_pat = pos; }
+static BRK_COLD void e_put(uint32_t at, uint32_t v)
+{
+    uint32_t w = e_w, n = (w + 1u) & 7u;
+    if (n == e_r)
+        return;                          /* (full: the main loop held up over seven 16ths) */
+    e_q[w][0] = (uint8_t)(at % VOX_LANE);
+    e_q[w][1] = (uint8_t)v;
+    e_w = (uint8_t)n;
+}
+static uint32_t ln_at(uint32_t at)
+{
+    const uint8_t *l = p_ln;
+    return l ? (uint32_t)l[at % VOX_LANE * 4u] >> 3 : 0u;
+}
 BRK_COLD void vox_params(float level, float pitch, uint32_t mode, float gate)
 {
     float r = 1.0f, p = pitch < -24.0f ? -24.0f : pitch > 24.0f ? 24.0f : pitch;
@@ -749,8 +784,20 @@ static BRK_COLD void frz_turn(void)               /* (WASP) FREEZE's loop again 
 /* a 16th begins: a roll, FREEZE; the key held (from its first 16th, again each slice's length), else CHOP's sequence */
 static BRK_COLD void v_step(uint32_t step, float steplen)
 {
-    uint32_t loop = v_bars * 16u;
+    uint32_t loop = v_bars * 16u, ev = ln_at(r_pat);
     int32_t gl;
+    int up = 0;
+    if (r_lgen != p_lgen) {
+        r_lgen = p_lgen;
+        r_lkey = -1;
+    }
+    if (ev == VOX_OFF) {                 /* (WASP: the lane's key let go) */
+        up = r_lkey >= 0;
+        r_lkey = -1;
+    } else if (ev && ev <= v_ns) {
+        r_lkey = (int32_t)ev - 1;
+        r_lst = step;
+    }
     if (r_roll >= 0) {                   /* (WASP: a roll: it starts on this 16th) */
         if (r_rnext < 0)
             r_rnext = 0;
@@ -763,18 +810,45 @@ static BRK_COLD void v_step(uint32_t step, float steplen)
         r_pend = -1;
         r_kst = step;
         v_trig(r_key, gate_of(r_key, steplen), 1.0f, 1.0f, 0);
+        if (p_rec) {
+            r_lkey = -1;
+            r_rkey = !r_tap;
+            e_put(r_pat, (uint32_t)r_key + 1u);
+            if (r_tap) {                 /* (a tap: let go at its slice's end, CHOP's sequence back on the next 16th;
+                                          * unless the lane has something before that) */
+                uint32_t d = 1u, n = p_mode == VOX_CHOP ? 1u : v_per(r_key);
+                while (d < n && !ln_at(r_pat + d))
+                    d++;
+                if (n < VOX_LANE && !ln_at(r_pat + d))
+                    e_put(r_pat + d, VOX_OFF);
+            }
+        }
         if (r_tap)
             r_key = -1;
         r_seq = 0xFFFFFFFFu;
         return;
     }
     if (r_key >= 0) {
+        if (r_rkey && step - r_kst < VOX_LANE) {   /* (held while recording: over what the lane had) */
+            r_lkey = -1;
+            if (ev)
+                e_put(r_pat, 0u);
+        }
         if ((step - r_kst) % v_per(r_key) == 0u)
             v_trig(r_key, gate_of(r_key, steplen), 1.0f, 1.0f, 0);
         return;
     }
-    if (p_mode != VOX_CHOP)
+    if (r_lkey >= 0) {                   /* (WASP: the lane's key, as one held) */
+        if ((step - r_lst) % v_per(r_lkey) == 0u)
+            v_trig(r_lkey, gate_of(r_lkey, steplen), 1.0f, 1.0f, 0);
+        r_seq = 0xFFFFFFFFu;
         return;
+    }
+    if (p_mode != VOX_CHOP) {
+        if (up && vv[vv_last].on)
+            v_fade(&vv[vv_last], 220u);
+        return;
+    }
     {
         int32_t k = -1;
         if (v_bpm > 0.0f) {              /* (measured: the slice whose own 16th this is) */
@@ -1017,7 +1091,7 @@ void vox_render(float *x, float *echo, float *b, uint32_t n, int playing, uint32
 static BRK_COLD void vox_play(float *x, uint32_t n, int playing, uint32_t step, float phase16, float steplen)
 {
     uint32_t j, off = n, i;
-    int sync = playing && p_mode != VOX_FREE;
+    int sync = playing && (p_mode != VOX_FREE || p_rec || p_ln);
     static uint32_t r_raw = 0xFFFFFFFFu, r_wrap;
     if (playing) {                       /* (the engine counts PLAY's 16ths in 16 bits: on past 65535, ~1 h 30) */
         if (r_raw != 0xFFFFFFFFu && r_raw >= 65000u && step < 500u)
@@ -1125,8 +1199,11 @@ static BRK_COLD void vox_play(float *x, uint32_t n, int playing, uint32_t step, 
         if (q_up == r_pend)
             r_tap = 1u;
         if (q_up == r_key) {
+            if (r_rkey && step - r_kst < VOX_LANE - 1u)   /* (its release: on the next 16th) */
+                e_put(r_pat + (step == r_step), VOX_OFF);
+            r_rkey = 0u;
             r_key = -1;
-            if (sync && p_mode == VOX_KEYS && r_roll < 0 && f_k < 0)
+            if (sync && p_mode != VOX_CHOP && r_roll < 0 && f_k < 0)
                 for (j = 0; j < 2u; j++)
                     if (vv[j].on)
                         v_fade(&vv[j], 220u);
@@ -1145,6 +1222,10 @@ static BRK_COLD void vox_play(float *x, uint32_t n, int playing, uint32_t step, 
             if (vv[j].on && p_mode == VOX_CHOP && r_key < 0 && r_roll < 0 && f_k < 0)
                 v_fade(&vv[j], 220u);
         r_seq = 0xFFFFFFFFu;
+        r_lkey = -1;
+        if (r_rkey)                      /* (stopped with a key held: written as let go) */
+            e_put(r_pat + 1u, VOX_OFF);
+        r_rkey = 0u;
     }
     r_play = playing;
     if (sync && step != r_step) {        /* a 16th began in this block: where (from how far into it the block ends) */
