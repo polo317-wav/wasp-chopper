@@ -73,7 +73,7 @@ const EN = {
 "Das erste große Release. Alles, was seit dem Start dazugekommen ist, in einer Version.": "The first big release. Everything added since the start, in one version.",
 "Was heißt Beta?": "What does beta mean?",
 "Die Funktionen stehen, kleine Fehler kann es noch geben. Findest du einen, melde ihn auf": "The features are in place, small faults may still turn up. If you find one, report it on",
-"Beta · 23. Dezember 2026": "Beta · 23 December 2026",
+"Beta · 23. Dezember 2026": "Beta · 23 December 2026", "Beta · 25. Dezember 2026": "Beta · 25 December 2026",
 "Eigene Samples im Takt:": "Your own samples on the beat:",
 "Bis zu 8 Stimmen, jede in 16 Slices auf den weißen Tasten. Das FM-1 streckt sie live auf dein Tempo, die Tonhöhe bleibt gleich.": "Up to 8 voices, each in 16 slices on the white keys. The FM-1 stretches them live to your tempo, the pitch stays the same.",
 "Mitgeliefert:": "Included:",

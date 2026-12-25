@@ -122,6 +122,21 @@ turn PRESET -1 60
 wait 500
 expect vlane 2
 expect voxi 0
+# playing: the next pattern brings its voice and its keys as it comes in, and back
+tap PLAY
+wait 900
+expect vslice 4
+turn PRESET 1 60
+wait 7000
+expect pattern 1
+expect voxi 1
+turn PRESET -1 60
+wait 7000
+expect pattern 0
+expect voxi 0
+expect vlane 2
+tap PLAY
+wait 400
 # copied (SEL + SEQ), taken back (SEL + SAVE)
 press SEL
 tap SEQ
@@ -161,6 +176,79 @@ tap SAVE
 release SEL
 wait 300
 expect vlane 2
+# SONG: track 2, P1, a DROP, P2, round: each one's voice and keys
+turn PRESET -2 60
+wait 500
+expect pattern 0
+tap ENV
+wait 300
+turn PRESET 1 10
+turn K2 1 10
+turn ALGO 1 10
+turn K2 1 10
+turn K2 -1 10
+turn ALGO 1 10
+turn K2 2 10
+turn ALGO 1 10
+wait 200
+turn SELECT 2 10
+wait 300
+turn K1 -3 10
+turn K2 4 10
+wait 200
+turn SELECT 7 10
+wait 300
+tap PLAY
+wait 300
+expect trk_on 1
+expect pattern 0
+expect voxi 0
+wait 600
+expect vslice 4
+wait 2600
+expect pattern 1
+expect voxi 1
+expect vlane 1
+wait 2900
+expect pattern 0
+expect voxi 0
+tap PLAY
+wait 300
+expect trk_on 0
+# CHAIN: a chain of patterns brings each one's voice (C1 = P1 P2 P3 P4)
+tap ENV
+wait 200
+turn SELECT 6 10
+wait 200
+expect tpage 8
+turn K3 1 10
+wait 100
+turn K2 1 10
+turn K3 2 10
+wait 100
+turn K2 1 10
+turn K3 3 10
+wait 100
+turn K2 1 10
+turn K3 4 10
+wait 200
+turn PRESET -8 10
+wait 200
+expect chrun 0
+expect pattern 0
+expect voxi 0
+tap PLAY
+wait 900
+expect vslice 4
+wait 2300
+expect pattern 1
+expect voxi 1
+expect vlane 1
+wait 9000
+expect pattern 0
+expect voxi 0
+tap PLAY
+wait 400
 S
 } > "$O/try.txt"
 app/build/host/wasp-chopper_host "$O/try.txt" "$O" > "$O/log.txt" || { grep FAIL "$O/log.txt"; exit 1; }
