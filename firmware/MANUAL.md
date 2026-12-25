@@ -246,7 +246,7 @@ PERFORM, GENERATOR, BRK SEQ, KICKS.
 | CHAOS, CHAOS+ | The break varied by its own drums | EXPERT |
 | SHRED | A breakcore move at the end of a bar | EXPERT |
 | BRK SEQ | A sequencer of the break's own kicks, snares and hats | EXPERT (BEGINNER: its presets) |
-| KICKS | The white keys play the kicks in rhythms (a TEST) | Both |
+| KICKS | The white keys play the kicks in rhythms | Both |
 
 On HOME, **SELECT** is the tempo (1 BPM a detent) and **ALGORITHM** the break.
 
@@ -478,9 +478,9 @@ K4 PICK; the white keys play slices.
 
 ---
 
-### KICKS (a TEST)
+### KICKS
 
-From a player's idea: the white keys play the kicks. HOME's second tab in EXPERT (HOME once from
+The white keys play the kicks. HOME's second tab in EXPERT (HOME once from
 PERFORM), its last in BEGINNER. Its sixteen tiles are the keys, each with its rhythm in sixteen dots.
 
 - **K2 KICK KEYS**: **OFF** (the keys play the slices, as PERFORM), **REPLACE** (a key held: its rhythm instead of the
@@ -753,7 +753,7 @@ picks the view:
 page 2, KICK KEYS (EXPERT; in BEGINNER SEQ again goes back to HOME).
 
 
-### KICK KEYS (SEQ's page 2, a TEST)
+### KICK KEYS (SEQ's page 2)
 
 The rhythms the white keys play on HOME › KICKS (§4), to write yourself. **BASE** is the built-in set (1 4/4, 2 1/8 …
 15 4/4 + FILL) and can't be changed; **BANK 1–4** start as a copy of it and are yours. The bank picked here is the one

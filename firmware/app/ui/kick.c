@@ -178,6 +178,7 @@ static void kick_mem_go(uint32_t n)      /* (UPSTREAM: KICK n, 0..9, as above; a
 }
 /* UPSTREAM (0.9.32, UPSTREAM): a built-in kick's part outside kick_t, after the SYNTH and the LAB zeroed (app.c
  * kt_extra: its SYNTH, LAB, KICK EQ; 0.9.39 every preset's but ROTTERDAM's and DISTORTO's, which leave the EQ as it was) */
+static void kick_fresh(void);            /* (track.c: the kick selected as it starts, its EQs and FX slots with it) */
 static void kpre_extra(uint32_t p)
 {
     if (kt_extra(p, set.ksyn, &klab.cur, set.keq))
@@ -1938,11 +1939,15 @@ static void kick_knob_turn(int i, int32_t d)
     if (kick_preset_knob(i)) {           /* the whole kick: every layer, its effects, INTENSITY (the kick selected,
                                           * KICK 1-10: its memory takes it); the volume and the steps kept */
         uint32_t pos = kpre_pos(ui.kpreset);
+        int cp = ui.kpreset >= KICK_PRESETS;
         if (ui.kpreset == KICK_PRESET_DISTORTO && d < 0)   /* (a kick saved from DISTORTO: back to INDUSTRIAL) */
             pos++;
         ui.kpreset = (uint8_t)kpre_at(pos + (d > 0 ? 1u : KPRE_N - 1u));
         if (ui.kpreset < KICK_PRESETS) {
             uint32_t j;
+            if (cp)                      /* (24 Dec 2026: from a COPY K n: the kick as it starts first; that kick's EQ, FX1,
+                                          * FX2, CLEAN SUB, BASS, MORPH and switches stayed under the built-in's name) */
+                kick_fresh();
             kick_preset(k, ui.kpreset);
             tut_kpre++;                  /* (the TUTORIAL's count) */
             for (j = 0; j < KS_N; j++)   /* (UPSTREAM: its SYNTH back to as it always was too) */

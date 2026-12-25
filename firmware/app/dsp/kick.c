@@ -705,6 +705,7 @@ BRK_COLD static void kv_hit(kv_t *v)
     v->xe = 1.0f;
     v->xw = -1.0f;
     v->sp_env = v->sp_g = 0.0f;          /* (0.9.71: SPLIT from this hit) */
+    v->sc1 = v->sc2 = 0.0f;              /* (24 Dec 2026: SCREECH's band: its last ringing made some hits another kick) */
     v->wph = v->whold = v->wlp = v->wlp2 = v->wprev = v->wenv = v->wrph = v->wdc = 0.0f;   /* (2 Dec 2026: WRECK) */
     v->wff = 1.0f;
     v->dm = -1.0f;                       /* (2 Dec 2026: DRIVE ENV from the hit; HARMONICS) */
