@@ -97,7 +97,8 @@ jobs:
           ./build.sh --release "$PKG" | tee build.log
           { echo '```'; grep -i -E 'image|flash|bank|slot' build.log | tail -15; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Size report
+      - name: Size report                    # (a build too big too: what takes the room)
+        if: ${{ !cancelled() }}
         continue-on-error: true
         run: |
           ELF="$(find app/build -maxdepth 3 -name '*.elf' ! -path '*host*' | grep -v loader | head -1)"
@@ -109,6 +110,16 @@ jobs:
           /usr/bin/python3 tools/size_report.py app/build/sections.txt app/build/symbols.txt $IMG \
             | tee app/build/size.txt
           { echo '```'; head -60 app/build/size.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: The symbols, for a build too big
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: sizes
+          path: |
+            firmware/app/build/symbols.txt
+            firmware/app/build/sections.txt
+          if-no-files-found: ignore
 
       - name: Every scenario in the simulator   # (one failing fails the run: no release of a build that crashes)
         env:
