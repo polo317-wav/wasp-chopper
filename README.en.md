@@ -323,6 +323,7 @@ affiliated with M-VAVE.
 Claude, an AI by Anthropic, was used as a tool in programming.
 
 The website uses [three.js](https://threejs.org) (MIT), [GSAP](https://gsap.com) (GreenSock's standard licence),
-[Lenis](https://github.com/darkroomengineering/lenis) (MIT) and the fonts Dela Gothic One and Hanken Grotesk (SIL OFL 1.1).
+[Lenis](https://github.com/darkroomengineering/lenis) (MIT), the fonts Jersey 10, Dela Gothic One and Hanken Grotesk (SIL OFL 1.1) and the sprite stacking technique from
+[danielwh2/sprite-stacking](https://github.com/danielwh2/sprite-stacking) (MIT).
 The orange ticker is an adaptation of ScrollVelocity from [React Bits](https://reactbits.dev) (MIT + Commons Clause).
 The design follows [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0).

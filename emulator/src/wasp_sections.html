@@ -10,22 +10,14 @@
 <!--HERO-->
 <section class="tour" id="tour" aria-labelledby="hero-h">
   <div class="stage" id="stage">
-    <img class="hero-art" src="{{ART}}" width="1034" height="943" alt="Das WASP CHOPPER Graffiti von DJ Poloch 23, gelb und orange auf Schwarz">
-    <canvas id="fm3d" role="img" aria-label="Das FM-1 in 3D: Es setzt sich zusammen und dreht sich beim Scrollen durch die vier Schritte"></canvas>
+    <img class="hero-art" src="media/graffiti_pixel.png" width="172" height="157" alt="Das WASP CHOPPER Graffiti von DJ Poloch 23, gelb und orange auf Schwarz">
+    <div class="fm"><canvas id="fm" data-screen="media/shot_logo.png" tabindex="0" role="img" aria-label="Das FM-1 als Pixelgrafik. Mit den Pfeiltasten drehen"></canvas></div>
     <div class="hero-copy">
-      <h2 id="hero-h">Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals auf dem M-VAVE FM-1</h2>
+      <h2 id="hero-h">Ruf was rein, das FM-⁠1 zerhackt es im Takt</h2>
       <p><b class="beta">Beta Release 0.9.3.0</b> Eine Firmware von DJ Poloch 23, gebaut auf LOAF BREAKER von FLEXOR.</p>
-      <div class="cta"><a class="btn1" href="#wasp-flash">Aufs FM-1 spielen</a><a class="btn2" href="#emulator">Im Browser ausprobieren</a></div>
+      <div class="cta"><button type="button" class="btn1" id="heroPlay" aria-pressed="false">Stimme hören</button><a class="btn2" href="#emulator">Im Browser ausprobieren</a></div>
     </div>
-    <ol class="tour-steps" aria-label="So geht's">
-      <li class="tour-step"><img data-shot="logo" src="{{LOGO}}" width="240" height="240" alt="Bildschirm des FM-1: das WASP CHOPPER Graffiti"><h3>Einschalten</h3><p>Das Graffiti glitcht ins Bild. Die Vocals REGGAE, AUTOTUNE und DANCING sind schon geladen.</p></li>
-      <li class="tour-step"><img data-shot="perform" src="{{PERFORM}}" width="240" height="240" alt="Bildschirm: PERFORM mit dem Break und seinen Slices"><h3>PLAY drücken</h3><p>Der Break läuft. Die 16 weißen Tasten spielen seine Slices, die schwarzen Rolls und Effekte.</p></li>
-      <li class="tour-step"><img data-shot="voice" src="{{VOICE}}" width="240" height="240" alt="Bildschirm: VOICE-Seite mit Wellenform und 16 Slices"><h3>HOME bis VOICE</h3><p>Die Stimme läuft im Takt mit. Eine weiße Taste springt auf ihren Slice. Mit REC landet dein Spiel im Pattern.</p></li>
-      <li class="tour-step"><img data-shot="hot" src="{{HOT}}" width="240" height="240" alt="Bildschirm: Effekt-Slot mit HOT DRIVE und seiner Kurve"><h3>FX, dann PRESETS</h3><p>Hinter CLIP kommen die beiden neuen Verzerrer HOT DRIVE und LOUD DIST.</p></li>
-      <li class="tour-step tour-end"><h3>Jetzt du</h3><p>Direkt hier drunter läuft die echte Firmware im Browser.</p></li>
-    </ol>
   </div>
-  <span class="tour-mark" id="wasp-steps"></span>
 </section>
 <!--MELDEN-->
 <section class="band black" id="melden" aria-labelledby="me-h">
@@ -81,7 +73,7 @@
   </div>
 </section>
 <!--NEWS-->
-<section class="band cream" id="wasp-news" aria-labelledby="news-h">
+<section class="band black" id="wasp-news" aria-labelledby="news-h">
   <div class="in">
 <h2 id="news-h">Update News</h2>
   <p class="wasp-lead">WASP CHOPPER ist in der Beta. Der Knopf „WASP-Firmware laden (neueste)“ holt immer die aktuelle Version.</p>
@@ -150,7 +142,7 @@
 </div>
 </section>
 <!--TASTEN-->
-<section class="band orange" id="tasten" aria-labelledby="ta-h"><div class="in">
+<section class="band black" id="tasten" aria-labelledby="ta-h"><div class="in">
   <div class="ta-top">
     <div>
       <h2 id="ta-h">Halt eine schwarze Taste</h2>
@@ -167,7 +159,7 @@
   <h2 id="diff-h">Was in WASP CHOPPER steckt</h2>
   <p class="wasp-lead">Gechoppte Breaks, Hardcore-Kicks, Drums, Sequencer, BRK SEQ, CHAOS, Songs und eine Effektkette. Und das hier:</p>
   <div class="f-voice">
-    <img data-in="-2" src="{{VOICE}}" width="240" height="240" alt="Bildschirm: die VOICE-Seite mit 16 Slices">
+    <img data-in="-2" src="media/shot_voice.png" width="240" height="240" alt="Bildschirm: die VOICE-Seite mit 16 Slices">
     <div>
       <h3>Eigene Vocals, im Takt gestreckt</h3>
       <p>Die Webseite erkennt das Tempo deiner Stimme und schneidet sie an den Silben in 16 Slices. Das FM-1 streckt sie live auf das Tempo des Tracks, die Tonhöhe bleibt gleich.</p>
@@ -183,9 +175,9 @@
     </div>
   </div>
   <div class="f-row">
-    <article><img data-shot="voicefx" src="{{VFX}}" width="240" height="240" alt="Bildschirm: der Tab VOICE FX">
+    <article><img data-shot="voicefx" src="media/shot_voicefx.png" width="240" height="240" alt="Bildschirm: der Tab VOICE FX">
       <div><h3>VOICE FX</h3><p>Ein eigener Tab neben VOICE mit Slicer, Delay, acht Filtern und Crush für die Stimme. Die Wellenform färbt sich nach der Lautstärke.</p></div></article>
-    <article><img src="{{HOT}}" width="240" height="240" alt="Bildschirm: HOT DRIVE im Effekt-Slot">
+    <article><img src="media/shot_hot.png" width="240" height="240" alt="Bildschirm: HOT DRIVE im Effekt-Slot">
       <div><h3>HOT DRIVE und LOUD DIST</h3><p>HOT DRIVE: zwei warme, schiefe Stufen mit Schub in den Mitten, im Geist des Electribe 2. LOUD DIST: eine harte Wand mit viel Gain und hellem Biss.</p></div></article>
   </div>
   <div class="wasp-tablewrap">
@@ -211,7 +203,7 @@
 </div></section>
 <!--TUTV-->
 <!--FLASH-->
-<section class="band yellow" id="wasp-flash" aria-labelledby="flash-h">
+<section class="band cream" id="wasp-flash" aria-labelledby="flash-h">
   <div class="in">
   <h2 id="flash-h">Aufs FM-1 spielen</h2>
   <ol class="wasp-howto">
@@ -238,7 +230,1459 @@
     <output class="si-status" id="siStatus" role="status"></output>
     <p class="si-note">Neu und noch in der Testphase. Geht in Chrome und Edge am Computer.</p>
   </div>
-  <iframe class="wasp-flasher" id="waspFlasher" title="Flasher" allow="midi" srcdoc="{{FLASHER}}"></iframe>
+  <iframe class="wasp-flasher" id="waspFlasher" title="Flasher" allow="midi" srcdoc="&lt;!doctype html&gt;
+&lt;!-- SPDX-License-Identifier: MPL-2.0
+     Copyright (C) 2026 Charles Vestal
+     Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
+     A firmware&#x27;s installer page: Felucca&#x27;s (by way of X0X and FoMni-1), English first. tools/make_site.py fills in
+     the firmware&#x27;s name, source and credits ({{...}}) and inlines fm1pkg.js, fm1ota.js and the package&#x27;s metadata. --&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Install · WASP CHOPPER&lt;/title&gt;
+&lt;style&gt;
+  :root, :root:not([data-theme=&quot;light&quot;]), :root[data-theme=&quot;dark&quot;] { --bg: #0e0e0d; --fg: #ecebe6; --dim: #a9a8a1;
+    --accent: #ffd400; --on-accent: #141200; --bad: #ff7a59; --focus: #ffd400; color-scheme: dark; }
+  /* light: the coral and the dim brown darkened just enough for 4.5:1 on the cream (and white on the coral) */
+  :root { --bg: #faf4e8; --fg: #48392f; --dim: #6e5c4b; --accent: #b84a1e; --on-accent: #fff; --bad: #a3271b; --focus: #1f6fd1; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme=&quot;light&quot;]) { --bg: #1c1814; --fg: #f2e8d8; --dim: #b3a28e; --accent: #f28a5a; --on-accent: #2a140a; --bad: #ff8a73; --focus: #79adff; }
+  }
+  :root[data-theme=&quot;dark&quot;] { --bg: #1c1814; --fg: #f2e8d8; --dim: #b3a28e; --accent: #f28a5a; --on-accent: #2a140a; --bad: #ff8a73; --focus: #79adff; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 16px/1.6 -apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, Arial, sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 48px 16px 0; }
+  footer { max-width: 520px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 24px; font-weight: 600; margin: 0 0 24px; }
+  .lang { float: right; font-size: 13px; color: var(--dim); cursor: pointer; text-decoration: underline; background: none; padding: 4px 0; }
+  p { margin: 0 0 16px; }
+  button { font: inherit; background: var(--accent); color: var(--on-accent); border: 0; border-radius: 999px; padding: 8px 22px; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  a { color: inherit; }
+  #alert { color: var(--bad); font-weight: 600; margin: 0; }
+  #alert:empty { display: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #status { margin-top: 16px; min-height: 1.6em; }
+  .small { color: var(--dim); font-size: 13px; }
+  progress { width: 100%; height: 8px; margin-top: 16px; accent-color: var(--accent); }
+  pre { color: var(--dim); font-size: 12px; white-space: pre-wrap; margin-top: 16px; }
+  /* the log: its own scrolling box (an install is a few thousand lines), hidden until it has some */
+  #log { max-height: 15em; overflow-y: auto; overscroll-behavior: contain; padding: 8px 10px; border-radius: 6px;
+         border: 1px solid color-mix(in srgb, var(--dim) 35%, transparent); }
+  #log:empty { display: none; }
+  #portlist { list-style: none; padding: 0; }
+  #portlist li { display: flex; gap: 10px; align-items: center; margin: 0 0 6px; }
+  h2 { font-size: 18px; font-weight: 600; margin: 40px 0 12px; }
+  ol { margin: 0 0 16px; padding-left: 20px; }
+  textarea { width: 100%; box-sizing: border-box; font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--fg);
+             background: transparent; border: 1px solid var(--dim); border-radius: 6px; padding: 8px; }
+  input[type=file] { font: inherit; font-size: 13px; color: var(--fg); max-width: 100%; }
+  .opt { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 8px; }
+  .opt input { margin-top: 6px; accent-color: var(--accent); }
+  .backup { border: 2px solid var(--accent); border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; }
+  .backup strong { color: var(--accent); }
+  dialog { max-width: 440px; border: 0; border-radius: 12px; padding: 24px; background: var(--bg); color: var(--fg);
+           box-shadow: 0 8px 40px rgba(0, 0, 0, .35); }
+  dialog::backdrop { background: rgba(0, 0, 0, .45); }
+  dialog h2 { margin: 0 0 12px; }
+  dialog .row { display: flex; gap: 12px; justify-content: flex-end; margin: 24px 0 0; }
+  button.plain { background: none; color: var(--fg); border: 1px solid var(--dim); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  body { font: 400 15px/1.6 &quot;Segoe UI&quot;, system-ui, sans-serif !important; background: var(--bg) !important; }
+  main { max-width: none !important; padding: 20px 20px 0 !important; }
+  footer { max-width: none !important; padding: 12px 20px 20px !important; color: var(--dim); }
+  h1, h2 { color: var(--fg); letter-spacing: 0; font-weight: 600 !important; text-transform: none; }
+  h1 { font-size: 18px !important; margin: 0 0 12px !important; }
+  h2 { font-size: 16px; }
+  button { border-radius: 8px !important; text-transform: none; font: 500 15px/1 system-ui, sans-serif !important; letter-spacing: 0; min-height: 40px; }
+  input[type=&quot;file&quot;] { color: var(--fg); font: inherit; }
+  button.wasp2 { background: transparent !important; color: var(--fg) !important; border: 1px solid rgba(236,235,230,.25) !important; padding: 0 16px !important; min-height: 48px; margin: 8px 0 0; }
+  button.wasp { background: var(--accent) !important; color: var(--on-accent) !important; font-weight: 600 !important; font-size: 16px !important; padding: 0 20px !important; min-height: 48px; border: 0 !important; margin-right: 8px !important; }
+  .pick label { color: var(--dim); font-weight: 500; }
+  /* (23 Dec 2026) readable, the page&#x27;s own type, its parts told apart */
+  @font-face { font-family: &quot;Hanken Grotesk&quot;; font-weight: 400; src: url(lib/hanken-grotesk-latin-400-normal.woff2) format(&quot;woff2&quot;); }
+  @font-face { font-family: &quot;Hanken Grotesk&quot;; font-weight: 500 600; src: url(lib/hanken-grotesk-latin-600-normal.woff2) format(&quot;woff2&quot;); }
+  body { font: 400 16px/1.55 &quot;Hanken Grotesk&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif !important; }
+  main { padding: clamp(20px, 3vw, 32px) clamp(20px, 3vw, 32px) 0 !important; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+  main &gt; * { grid-column: 1 / -1; } main &gt; p, main &gt; ol, main &gt; .small { max-width: 74ch; } .small { font-size: 15px !important; }
+  h1 { font-size: 24px !important; } h2 { font-size: 18px !important; border-top: 1px solid rgba(236,235,230,.16); padding-top: 24px; margin: 32px 0 10px !important; }
+  button { font: 600 16px/1.1 &quot;Hanken Grotesk&quot;, system-ui, sans-serif !important; min-height: 48px !important; padding: 0 20px !important; }
+  .backup { max-width: none !important; border: 0 !important; background: #2a2509; border-radius: 10px !important; padding: 14px 18px !important; }
+  input[type=&quot;file&quot;] { font: 400 15px/1.4 &quot;Hanken Grotesk&quot;, system-ui, sans-serif; margin-top: 8px; color: var(--dim); }
+  input[type=&quot;file&quot;]::file-selector-button { font: 600 15px/1 &quot;Hanken Grotesk&quot;, system-ui, sans-serif; color: var(--fg); background: #20201d; border: 1px solid rgba(236,235,230,.25); border-radius: 8px; min-height: 44px; padding: 0 16px; margin-right: 14px; cursor: pointer; }
+  input[type=&quot;file&quot;]::file-selector-button:hover { border-color: var(--accent); }
+  progress { height: 8px; } #status { min-height: 1.6em; color: var(--fg); } #stockgo:disabled, #go:disabled { background: #2b2b27 !important; color: #85847d !important; opacity: 1; }
+  footer { padding: 8px clamp(20px, 3vw, 32px) 24px !important; } footer .small { font-size: 14px !important; }
+  #log { border-color: rgba(236,235,230,.16) !important; border-radius: 8px; font-family: ui-monospace, monospace; font-size: 13px; }
+  .lang { display: none !important; }
+&lt;/style&gt;
+
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main&gt;
+  &lt;button type=&quot;button&quot; class=&quot;lang&quot; id=&quot;lang&quot; lang=&quot;en&quot;&gt;English&lt;/button&gt;
+  &lt;h1&gt;Flasher&lt;/h1&gt;
+  &lt;p data-t=&quot;intro&quot;&gt;Connect the FM-1 by USB, then press Install. It works in Chrome or Edge; the browser asks once to allow MIDI: allow it.&lt;/p&gt;
+  &lt;p data-t=&quot;warn&quot;&gt;Do not unplug the USB cable while writing.&lt;/p&gt;
+  &lt;p class=&quot;small&quot; data-t=&quot;direct&quot;&gt;&lt;/p&gt;
+  &lt;p class=&quot;small&quot;&gt;&lt;span data-t=&quot;brick&quot;&gt;&lt;/span&gt;
+    &lt;a href=&quot;https://github.com/hugelton/felucca-bsp/tree/main/tools&quot; data-t=&quot;bricklink&quot;&gt;recovering an FM-1 that won&#x27;t start&lt;/a&gt;&lt;/p&gt;
+  &lt;p class=&quot;small&quot; data-t=&quot;back&quot;&gt;&lt;/p&gt;
+  &lt;p class=&quot;small&quot;&gt;&lt;a href=&quot;https://www.m-vave.com/download&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;www.m-vave.com/download&lt;/a&gt;&lt;/p&gt;
+  &lt;div id=&quot;mbootopt&quot; hidden&gt;
+    &lt;p class=&quot;opt&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;mboot&quot;&gt;&lt;label for=&quot;mboot&quot; data-t=&quot;mboot&quot;&gt;&lt;/label&gt;&lt;/p&gt;
+    &lt;p class=&quot;small&quot;&gt;&lt;span data-t=&quot;mbootwhy&quot;&gt;&lt;/span&gt;
+      &lt;a href=&quot;https://github.com/jvitkauskas/m-bootloader&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;github.com/jvitkauskas/m-bootloader&lt;/a&gt;&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;p class=&quot;backup&quot;&gt;&lt;strong data-t=&quot;bakh&quot;&gt;Back up first.&lt;/strong&gt; &lt;span data-t=&quot;confirmbak&quot;&gt;&lt;/span&gt;
+    &lt;a class=&quot;baklink&quot; href=&quot;../backup/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;span data-t=&quot;backuplink&quot;&gt;&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;button type=&quot;button&quot; id=&quot;wasp&quot; class=&quot;wasp&quot; data-t=&quot;wasp&quot;&gt;WASP-Firmware laden (neueste)&lt;/button&gt;&lt;/p&gt;
+  &lt;p class=&quot;pick&quot;&gt;&lt;label for=&quot;pkgfile&quot; data-t=&quot;picklabel&quot;&gt;Oder eine Firmware-Datei (.fwsc) wählen:&lt;/label&gt;&lt;br&gt;&lt;input type=&quot;file&quot; id=&quot;pkgfile&quot; accept=&quot;.fwsc&quot;&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;button type=&quot;button&quot; id=&quot;go&quot; disabled data-t=&quot;install&quot;&gt;Install&lt;/button&gt;&lt;/p&gt;
+  &lt;label class=&quot;sr&quot; for=&quot;bar&quot; data-t=&quot;progress&quot;&gt;Progress&lt;/label&gt;
+  &lt;progress id=&quot;bar&quot; max=&quot;100&quot; value=&quot;0&quot;&gt;&lt;/progress&gt;
+  &lt;p id=&quot;status&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+  &lt;p id=&quot;alert&quot; role=&quot;alert&quot;&gt;&lt;/p&gt;
+  &lt;pre id=&quot;log&quot;&gt;&lt;/pre&gt;
+  &lt;div id=&quot;portpick&quot; hidden&gt;
+    &lt;h2 data-t=&quot;pickh&quot;&gt;Is the FM-1 under another name?&lt;/h2&gt;
+    &lt;p class=&quot;small&quot; data-t=&quot;pickwhy&quot;&gt;&lt;/p&gt;
+    &lt;ul id=&quot;portlist&quot; class=&quot;small&quot;&gt;&lt;/ul&gt;
+    &lt;p id=&quot;pickstatus&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;h2 data-t=&quot;stockh&quot;&gt;Back to the stock firmware&lt;/h2&gt;
+  &lt;p class=&quot;small&quot; data-t=&quot;stockwhy&quot;&gt;&lt;/p&gt;
+  &lt;ol class=&quot;small&quot;&gt;
+    &lt;li&gt;&lt;span data-t=&quot;stock1&quot;&gt;&lt;/span&gt; &lt;a id=&quot;stocklink&quot; href=&quot;https://yms-file-store.oss-cn-hongkong.aliyuncs.com/software/firmware/FM-1.fwsc&quot;&gt;FM-1.fwsc&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;label for=&quot;stockfile&quot; data-t=&quot;stock2&quot;&gt;Choose the file you downloaded:&lt;/label&gt;&lt;br&gt;&lt;input type=&quot;file&quot; id=&quot;stockfile&quot; accept=&quot;.fwsc&quot;&gt;&lt;/li&gt;
+    &lt;li data-t=&quot;stock3&quot;&gt;&lt;/li&gt;
+  &lt;/ol&gt;
+  &lt;p&gt;&lt;button type=&quot;button&quot; id=&quot;stockgo&quot; disabled data-t=&quot;stockinstall&quot;&gt;Install the stock firmware&lt;/button&gt;&lt;/p&gt;
+  &lt;h2 data-t=&quot;reporth&quot;&gt;Report a problem&lt;/h2&gt;
+  &lt;p class=&quot;small&quot; data-t=&quot;reportwhy&quot;&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;button type=&quot;button&quot; id=&quot;reportgo&quot; data-t=&quot;reportread&quot;&gt;Read the crash report&lt;/button&gt;
+    &lt;button type=&quot;button&quot; id=&quot;reportcopy&quot; hidden data-t=&quot;reportcopy&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+  &lt;p id=&quot;reportstatus&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+  &lt;label class=&quot;sr&quot; for=&quot;report&quot; data-t=&quot;reportlabel&quot;&gt;Crash report&lt;/label&gt;
+  &lt;textarea id=&quot;report&quot; readonly hidden rows=&quot;14&quot;&gt;&lt;/textarea&gt;
+&lt;/main&gt;
+&lt;dialog id=&quot;appask&quot; aria-labelledby=&quot;appaskh&quot;&gt;
+  &lt;form method=&quot;dialog&quot;&gt;
+    &lt;h2 id=&quot;appaskh&quot;&gt;&lt;/h2&gt;
+    &lt;div id=&quot;appaskt&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot; id=&quot;appaskrow&quot;&gt;&lt;/div&gt;
+  &lt;/form&gt;
+&lt;/dialog&gt;
+&lt;dialog id=&quot;confirm&quot; aria-labelledby=&quot;confirmh&quot;&gt;
+  &lt;form method=&quot;dialog&quot;&gt;
+    &lt;h2 id=&quot;confirmh&quot; data-t=&quot;confirmh&quot;&gt;&lt;/h2&gt;
+    &lt;p class=&quot;backup&quot;&gt;&lt;strong data-t=&quot;bakh&quot;&gt;Back up first.&lt;/strong&gt; &lt;span data-t=&quot;confirmbak&quot;&gt;&lt;/span&gt;
+      &lt;a class=&quot;baklink&quot; href=&quot;../backup/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;span data-t=&quot;backuplink&quot;&gt;&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+    &lt;p class=&quot;opt&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;bakok&quot;&gt;&lt;label for=&quot;bakok&quot; data-t=&quot;bakok&quot;&gt;&lt;/label&gt;&lt;/p&gt;
+    &lt;p data-t=&quot;confirm1&quot;&gt;&lt;/p&gt;
+    &lt;p id=&quot;confirmboot&quot; data-t=&quot;confirmboot&quot;&gt;&lt;/p&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;button type=&quot;submit&quot; class=&quot;plain&quot; value=&quot;cancel&quot; data-t=&quot;confirmcancel&quot;&gt;&lt;/button&gt;
+      &lt;button type=&quot;submit&quot; id=&quot;confirmgo&quot; value=&quot;go&quot; disabled data-t=&quot;confirmgo&quot;&gt;&lt;/button&gt;&lt;/div&gt;
+  &lt;/form&gt;
+&lt;/dialog&gt;
+&lt;footer&gt;
+  &lt;p class=&quot;small&quot;&gt;&lt;span data-t=&quot;license&quot;&gt;&lt;/span&gt; &lt;a href=&quot;https://github.com/polo317-wav/wasp-chopper&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;github.com/polo317-wav/wasp-chopper&lt;/a&gt;&lt;/p&gt;
+&lt;/footer&gt;
+&lt;script type=&quot;module&quot;&gt;
+// SPDX-License-Identifier: MPL-2.0
+// Copyright (C) 2026 Charles Vestal
+// Copyright (C) 2026 Chris Farrell (the FM-1&#x27;s usual port names, and other ports asked only once allowed: from
+//   fm-static, github.com/seajaysec/fm-static, by his permission under MPL-2.0: seajaysec/fm-static#1)
+//
+// Finding FM-1s on Web MIDI, one copy for every page: fm1-base&#x27;s installer (through fm1ota.js) and backup page, and
+// the FM-1 Screen Reader&#x27;s page (fm1-reader web/reader.js). fm1-reader keeps a copy of this file, made and checked by
+// its tools/sync_announce.sh: change it here.
+//
+// A port is asked who it is in one of two ways:
+//  - The screen reader&#x27;s HELLO (fm1-reader PROTOCOL.md): F0 7D 53 52 01 01 F7. 7D is the ID for non-commercial use,
+//    which other gear ignores, so a HELLO goes to every port, ASK_TRIES times while the port stays plugged in. Every
+//    firmware on fm1-base answers it (device/announce.c) with its name and the link to its words file, whatever its
+//    port is called. M-VAVE&#x27;s firmware and the update loader don&#x27;t.
+//  - The update protocol&#x27;s identity query (fm1ota.js handshake): M-VAVE&#x27;s own SysEx, which the stock firmware and the
+//    loader answer too. It goes only to an askable port: one with a usual name (PORT_NAMES), one the user picked, or
+//    one that answered a HELLO.
+// A HELLO answer is told from the HELLO itself by the name in it: a loopback (macOS&#x27;s IAC bus, a DAW&#x27;s MIDI through)
+// sends the HELLO back as it went out, with no name.
+
+// port names asked without being picked (any case, part of the name). &quot;FM1&quot;: the Open firmware&#x27;s &quot;FM1 Community&quot;
+// The FM-1 firmwares of the family name their own port after themselves (an FM-1 running one shows as that name alone):
+// &quot;optimist&quot;, &quot;sloop&quot;, &quot;melodee&quot;, &quot;loom-8&quot; / &quot;loom8&quot;, as tools/fm1ports.py asks them too.
+const PORT_NAMES = [&quot;fm-1&quot;, &quot;fm1&quot;, &quot;felucca&quot;, &quot;ota&quot;, &quot;composite&quot;, &quot;sinco&quot;, &quot;usb-midi&quot;, &quot;optimist&quot;, &quot;sloop&quot;, &quot;melodee&quot;, &quot;loom-8&quot;, &quot;loom8&quot;];
+function usualName(name, names = PORT_NAMES) {
+  const n = (name || &quot;&quot;).toLowerCase();
+  return names.some((p) =&gt; n.includes(p));
+}
+
+const livePorts = (map) =&gt; [...map.values()].filter((p) =&gt; p.state !== &quot;disconnected&quot;);
+
+// an input&#x27;s output: the one with its name; else the only one with its name but for a number at the end (Windows
+// numbers each port); else the only output there is. null: none
+function outputFor(access, input) {
+  const outs = livePorts(access.outputs);
+  const bare = (s) =&gt; (s || &quot;&quot;).replace(/\s+\d+$/, &quot;&quot;);
+  const same = outs.filter((o) =&gt; bare(o.name) === bare(input.name));
+  return outs.find((o) =&gt; o.name === input.name) || (same.length === 1 ? same[0] : null) ||
+    (outs.length === 1 ? outs[0] : null);
+}
+
+// every plugged-in input that has an output: [{ name, input, output }]
+function pairs(access) {
+  return livePorts(access.inputs).map((input) =&gt; ({ name: input.name || &quot;&quot;, input, output: outputFor(access, input) }))
+    .filter((p) =&gt; p.output);
+}
+
+// ---------------------------------------------------------------- the screen reader&#x27;s HELLO (fm1-reader PROTOCOL.md)
+const SR = [0x7D, 0x53, 0x52];
+const SR_HELLO = 1, SR_BYE = 2, SR_WHERE = 3, SR_SAY = 16, SR_VER = 1;
+const ASK_TRIES = 3;
+const srFrame = (cmd, ...args) =&gt; [0xF0, ...SR, cmd, ...args, 0xF7];
+const isSr = (d) =&gt; !!d &amp;&amp; d[0] === 0xF0 &amp;&amp; d[1] === SR[0] &amp;&amp; d[2] === SR[1] &amp;&amp; d[3] === SR[2];
+
+// a HELLO answer -&gt; { name, words } (words: the https link to its words file, or &quot;&quot;), or null when it is none: a
+// HELLO sent back by a loopback has no name
+function srHello(d) {
+  if (!isSr(d) || d[4] !== SR_HELLO || d[d.length - 1] !== 0xF7) return null;
+  const [name = &quot;&quot;, words = &quot;&quot;] = String.fromCharCode(...Array.from(d.slice(6, d.length - 1)).filter((b) =&gt; b &lt; 128))
+    .split(&quot;\0&quot;);
+  if (!name) return null;
+  return { name, words: /^https:\/\/[^\s&quot;&#x27;]+\.json$/.test(words) ? words : &quot;&quot; };
+}
+
+// which outputs a HELLO goes to now: every output ASK_TRIES times after it appears, then only the ones that answered
+// (a reader keeps those listening). Other gear on the computer gets three short SysEx it ignores, not one every two
+// seconds. forget(id) when a port is unplugged or lost: it is asked again
+class Asking {
+  constructor(tries = ASK_TRIES) { this.tries = tries; this.n = new Map(); }
+  due(output, answered = false) {
+    const k = this.n.get(output.id) || 0;
+    if (!answered &amp;&amp; k &gt;= this.tries) return false;
+    this.n.set(output.id, k + 1);
+    return true;
+  }
+  forget(id) { this.n.delete(id); }
+  clear() { this.n.clear(); }
+}
+
+// one search: the port pairs that answer a HELLO -&gt; [{ name, firmware, words, input, output }] (firmware: the name
+// and version it gives, e.g. &quot;X0X 1.1&quot;). Asks up to `tries` times, `ms` apart, stopping when every port has answered;
+// skip(name): ports not to ask. No BYE after it: a device stops by itself 5 s after the last HELLO, and a BYE would
+// also stop a reader page that is listening to it
+async function askAll(access, { ms = 500, tries = ASK_TRIES, skip = () =&gt; false } = {}) {
+  const ps = pairs(access).filter((p) =&gt; !skip(p.name));
+  const got = new Map();
+  const ears = ps.map((p) =&gt; [p, (e) =&gt; {
+    const h = srHello(e.data);
+    if (h &amp;&amp; !got.has(p.input)) got.set(p.input, { name: p.name, firmware: h.name, words: h.words, input: p.input, output: p.output });
+  }]);
+  for (const [p, f] of ears) {
+    try { await p.input.open(); } catch (_) { /* taken: it answers nothing */ }
+    p.input.addEventListener(&quot;midimessage&quot;, f);
+  }
+  try {
+    for (let t = 0; t &lt; tries &amp;&amp; got.size &lt; ps.length; t++) {
+      const sent = new Set();
+      for (const p of ps) {
+        if (got.has(p.input) || sent.has(p.output)) continue;
+        sent.add(p.output);
+        try { p.output.send(srFrame(SR_HELLO, SR_VER)); } catch (_) { /* unplugged */ }
+      }
+      await new Promise((r) =&gt; setTimeout(r, ms));
+    }
+  } finally {
+    for (const [p, f] of ears) p.input.removeEventListener(&quot;midimessage&quot;, f);
+  }
+  return [...got.values()];
+}
+
+// SPDX-License-Identifier: MPL-2.0
+// Copyright (C) 2026 Charles Vestal
+// Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
+// Copyright (C) 2026 Chris Farrell (checkUfw: from fm-static, github.com/seajaysec/fm-static, MPL-2.0 by his permission, seajaysec/fm-static#1)
+//
+// FM-1 .fwsc packages in the browser: the package identity and the image the
+// device reads during an update.
+
+const BLOCKS = 20, BLK = 0x30, KEEP = 0x2F;
+
+// the package identity (&quot;FM-1_904&quot;): one marker byte after each of the first 20 blocks
+function productOf(fwsc) {
+  if (fwsc.length &lt; BLOCKS * BLK) throw new Error(&quot;not an FM-1 package (too short)&quot;);
+  let s = &quot;&quot;;
+  for (let i = 0; i &lt; BLOCKS; i++) {
+    const m = fwsc[i * BLK + KEEP];
+    if (m !== 0x7D) s += String.fromCharCode((m - i - 1) &amp; 0xFF);
+  }
+  return s;
+}
+
+// the image the device addresses during an update: the .fwsc without the 20 marker bytes
+function logicalImage(fwsc) {
+  const out = new Uint8Array(fwsc.length - BLOCKS);
+  for (let i = 0; i &lt; BLOCKS; i++) out.set(fwsc.subarray(i * BLK, i * BLK + KEEP), i * KEEP);
+  out.set(fwsc.subarray(BLOCKS * BLK), BLOCKS * KEEP);
+  return out;
+}
+
+const T16 = new Uint16Array(256);
+for (let i = 0; i &lt; 256; i++) {
+  let c = i &lt;&lt; 8;
+  for (let k = 0; k &lt; 8; k++) c = c &amp; 0x8000 ? (c &lt;&lt; 1) ^ 0x1021 : c &lt;&lt; 1;
+  T16[i] = c &amp; 0xFFFF;
+}
+const crc16 = (d) =&gt; { let c = 0; for (let i = 0; i &lt; d.length; i++) c = ((c &lt;&lt; 8) &amp; 0xFFFF) ^ T16[((c &gt;&gt; 8) ^ d[i]) &amp; 0xFF]; return c; };
+const ufwDec = (b, n) =&gt; { for (let i = 0, k = 0xFFFF; i &lt; n; i++) { b[i] ^= k &amp; 0xFF; k = ((k &lt;&lt; 1) ^ (k &amp; 0x8000 ? 0x1021 : 0)) &amp; 0xFFFF; } return b; };
+
+// the part types whose CRC is crc16 of the part&#x27;s bytes as stored (bsp/tools/fm1pkg.py ufw() writes types 0 flash.bin
+// and 100 ota.bin so; M-VAVE&#x27;s V15 stock file has 2 info.log, empty, and 255 tail.bin so too). M-VAVE&#x27;s other parts
+// (50 USR, 52 isd_config.ini, 161 blimit.bin, 251 script.ver) carry a CRC that is not crc16 of the stored bytes, nor of
+// them deciphered, padded to the entry&#x27;s size or 512, or seeded 0xFFFF (measured on V15); its scheme is unknown, and
+// the FM-1&#x27;s loader (bsp chip/ota.c ota_ufw) reads only types 0 and 100 from the list, so those parts are only
+// required to lie inside the image
+const CHECKED_TYPES = new Set([0, 2, 100, 255]);
+
+// a damaged or wrong file, caught before anything is sent: the UFW header&#x27;s CRC, its entry list&#x27;s, and each part&#x27;s
+// (bsp/tools/fm1pkg.py ufw() writes them), for the part types in CHECKED_TYPES; every other part must lie inside
+// the image. Throws an Error saying which; returns nothing when all match
+function checkUfw(image) {
+  const rd16 = (b, o) =&gt; b[o] | (b[o + 1] &lt;&lt; 8);
+  const rd32 = (b, o) =&gt; (b[o] | (b[o + 1] &lt;&lt; 8) | (b[o + 2] &lt;&lt; 16) | (b[o + 3] &lt;&lt; 24)) &gt;&gt;&gt; 0;
+  if (image.length &lt; 0x40) throw new Error(&quot;not an FM-1 package (too short)&quot;);
+  const h = ufwDec(image.slice(0, 0x40), 0x40);
+  if (crc16(h.subarray(2, 0x40)) !== rd16(h, 0)) throw new Error(&quot;not an FM-1 package (header checksum)&quot;);
+  const n = rd16(h, 8), end = 0x40 + n * 0x50;
+  if (!n || end &gt; image.length || crc16(image.subarray(0x40, end)) !== rd16(h, 2)) throw new Error(&quot;the package&#x27;s list of parts is damaged&quot;);
+  for (let i = 0; i &lt; n; i++) {
+    const e = ufwDec(image.slice(0x40 + i * 0x50, 0x90 + i * 0x50), 0x50);
+    const off = rd32(e, 8), len = rd32(e, 12);
+    const type = rd16(e, 0);
+    if (off + len &gt; image.length) throw new Error(`the package is damaged (part ${type} outside the file)`);
+    if (CHECKED_TYPES.has(type) &amp;&amp; crc16(image.subarray(off, off + len)) !== rd16(e, 4))
+      throw new Error(`the package is damaged (part ${type} checksum)`);
+  }
+}
+
+// the UFW entries of a logical image, by type (0 flash.bin, 100 ota.bin): {off, len}. The header and the
+// entry list are ciphered with key 0xFFFF (felucca-bsp chip/ota.c ota_jl_enc); the CRCs are not checked here
+function ufwEntries(image) {
+  const dec = (off, n) =&gt; ufwDec(image.slice(off, off + n), n);
+  const rd16 = (b, o) =&gt; b[o] | (b[o + 1] &lt;&lt; 8);
+  const rd32 = (b, o) =&gt; (b[o] | (b[o + 1] &lt;&lt; 8) | (b[o + 2] &lt;&lt; 16) | (b[o + 3] &lt;&lt; 24)) &gt;&gt;&gt; 0;
+  const out = {};
+  const n = Math.min(rd16(dec(0, 0x40), 8), 11);
+  for (let i = 0; i &lt; n; i++) {
+    const e = dec(0x40 + i * 0x50, 0x50);
+    out[rd16(e, 0)] = { off: rd32(e, 8), len: rd32(e, 12) };
+  }
+  return out;
+}
+
+// M-VAVE&#x27;s stock files (the .fwsc as downloaded) whose SHA-256 is pinned, by the product they carry (V15 and V16, as felucca-bsp&#x27;s tools/fm1_rescue.py pins them). A file that says it is
+// one of these must be that very file, byte for byte: the digest covers every file in it, the loader and the layout, so
+// nothing else needs parsing. Other versions of M-VAVE&#x27;s firmware are not pinned (checkUfw and the FM-1 itself check them)
+const STOCK_FILES = {
+  &quot;FM-1_015&quot;: { size: 699956, sha256: &quot;db1642b2b6fa5c2cccb11ffd13878068bb28601678d3644049f99dc40e7edb8a&quot; },   // V15
+  &quot;FM-1_016&quot;: { size: 718196, sha256: &quot;d017fb65e70aca97ee29d944470c3515a74581df5c0576bf70de917c7b2b61d5&quot; },   // V16 (felucca-bsp tools/fm1_rescue.py&#x27;s STOCK)
+};
+
+async function sha256hex(bytes) {
+  const d = await crypto.subtle.digest(&quot;SHA-256&quot;, bytes);
+  return [...new Uint8Array(d)].map((x) =&gt; x.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
+}
+
+// a stock file by its checksum: true when its product is pinned and the size and SHA-256 are the pinned ones, false when
+// the product has no pinned checksum; throws an Error (code &quot;modified&quot;) when it is pinned and the file differs
+function stockChecksum(product, size, sha256) {
+  const pin = STOCK_FILES[product];
+  if (!pin) return false;
+  if (size !== pin.size || sha256 !== pin.sha256) {
+    const e = new Error(`the file says it is ${product} but it is not M-VAVE&#x27;s file (size or SHA-256 differs)`);
+    e.code = &quot;modified&quot;;
+    throw e;
+  }
+  return true;
+}
+
+// SPDX-License-Identifier: MPL-2.0
+// Copyright (C) 2026 Charles Vestal
+// Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
+// Copyright (C) 2026 Chris Farrell (finding the FM-1 under any port name, M-VAVE&#x27;s Open firmware&#x27;s identities, resume&#x27;s
+//   return check: from fm-static, github.com/seajaysec/fm-static, by his permission under MPL-2.0:
+//   seajaysec/fm-static#1)
+//
+// The FM-1 USB-MIDI update protocol (M-UPGRADE compatible) over WebMIDI. Ports are found with fm1ports.js.
+// Step 1: the running firmware reads parts of the package and stages the update
+// loader. Step 2: the loader reads the whole image and writes it. In both steps
+// the device sends cmd 0x30 read requests on the logical image and we answer.
+// Step 2 is the fast install when the loader can (felucca-bsp loader/ldr_core.c, LDR_FAST_CHUNK): before the upgrade
+// command we say cmd 0x31 [1, 4096]; a loader that answers it within 0.5 s reads a table of flash.bin&#x27;s 4 KiB sectors
+// (CRC16, CRC-32) at 0xD0000000 + flash.bin&#x27;s offset, checks it against the package before anything is erased, and asks
+// only for the sectors that differ, 4 KiB at a time (a cut-off install resumes: what was written is skipped); it says
+// how far it compared with cmd 0x32 [sectors compared, all]. A loader that says nothing gets the classic protocol,
+// unchanged; a package without a Felucca loader (M-VAVE&#x27;s firmware: M-VAVE&#x27;s loader) never hears the hello.
+
+
+const HS_QUERY = [0xF0, 0x00, 0x32, 0x45, 0x00, 0x00, 0x00, 0x40, 0x7F, 0xF7];
+// the handshake with the one-byte body 01 (00 59 11, length 1, 01, checksum FE): a firmware on felucca-bsp&#x27;s chip/ota.c
+// answers HS_QUERY with its name, &#x27;_&#x27; and three digits only (&quot;FM-1_601&quot;: M-UPGRADE 3.11 refuses more) and this one with
+// its whole identity (&quot;FM-1_6010000&quot;). M-VAVE&#x27;s firmware, the update loaders and older builds don&#x27;t answer it.
+// (PERF-1&#x27;s scheme: its installers and ours ask the same way)
+const HS_FULL = [0xF0, 0x00, 0x32, 0x45, 0x08, 0x00, 0x00, 0x40, 0x00, 0x7E, 0x01, 0xF7];
+const UPGRADE = [0xF0, 0x22, 0x24, 0x35, 0x7F, 0xF7];
+const MAXDATA = 512;
+const FAST_CMD = 0x31, CHECK_CMD = 0x32, FAST_CHUNK = 4096, TABLE = 0xD0000000, TABLE_END = 0xE0000000;
+const LOADER_MARK = [...&quot;FELUCCA-LOADER-1&quot;].map((c) =&gt; c.charCodeAt(0));
+const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+const IS_OTA = (id) =&gt; /^ota-/i.test(id.model);
+
+// an FM-1 paired over Bluetooth MIDI shows a port named &quot;... Bluetooth&quot; beside its USB one: it never answers an update
+// (and a Mac lists the paired one first), so no port with that word is asked, picked, listed or tried
+const IS_BLUETOOTH = (name) =&gt; /bluetooth/i.test(name || &quot;&quot;);
+
+// M-VAVE&#x27;s FM1 Open firmware (V10, 2026-10): its updater takes only a package it has been told about
+// first (cmd 49 reads its state, cmd 50 arms it with the image length and the package&#x27;s SHA-256); then
+// the update runs as usual. Only M-VAVE&#x27;s own FM-1 firmware is installed over it: its loader rewrites the
+// whole flash, boot head included, which returns the FM-1 to stock.
+const OPEN_RE = /^FM1_(OFFICIAL_OPEN|COMMUNITY_\d+)$/;
+// M-VAVE&#x27;s own Open firmware reports &quot;FM-1_80000&quot; and two digits (V14: FM-1_8000014; M-VAVE&#x27;s Workbench treats it as
+// open too); its update loader names itself &quot;ota-FM1C_&quot; and a build id in hex, not digits
+const MVAVE_OPEN_RE = /^FM-1_80000\d\d$/;
+const OPEN_LOADER_RE = /^ota-FM1C_[0-9a-f]+$/;
+// The ports asked (fm1ports.js): a usual name (PORT_NAMES), a port the page allows (allow), one that appears during an
+// update (see watch), or one that answers the screen reader&#x27;s HELLO (answering: every fm1-base firmware does)
+// M-VAVE&#x27;s FM-1 firmware, any version: &quot;FM-1_0&quot; and two digits (&quot;FM-1_016&quot;; fm1-base&#x27;s dev builds are
+// &quot;FM-1_x00&quot;, its releases longer; m-bootloader&#x27;s installer is FM-1_099). Whether a package is safe to write is the device&#x27;s to check
+// (felucca-bsp chip/ota.c: a well-made writer, a bootable boot area), not a list of known files
+const IS_STOCK = (product) =&gt; /^FM-1_0\d\d$/.test(product) &amp;&amp; product !== &quot;FM-1_099&quot;;
+
+// the update loader of M-VAVE&#x27;s own firmware: the stock one (&quot;ota-FM-1_0&quot; and two digits) and the Open firmware&#x27;s (OPEN_LOADER_RE).
+// Their layout of the image may differ from the one this package was made for, so a device found waiting in one of them is
+// written only a package of M-VAVE&#x27;s own firmware (IS_STOCK: the return to the stock firmware), never another firmware&#x27;s
+const IS_MVAVE_LOADER = (id) =&gt; /^ota-FM-1_0\d\d$/i.test(id.text) || OPEN_LOADER_RE.test(id.text);
+
+// errors carry a code the pages translate: notfound, model, stopped, noloader, lost, noreturn,
+// mismatch (detail: the identity the device reports), badreq, foreign (detail: the loader&#x27;s identity)
+function fail(code, msg, detail = &quot;&quot;) { const e = new Error(msg); e.code = code; e.detail = detail; return e; }
+
+function pack7(data) {
+  const out = []; let acc = 0, nb = 0;
+  for (const b of data) {
+    acc |= b &lt;&lt; nb; nb += 8;
+    while (nb &gt;= 7) { out.push(acc &amp; 0x7F); acc &gt;&gt;&gt;= 7; nb -= 7; }
+  }
+  if (nb) out.push(acc &amp; 0x7F);
+  return out;
+}
+
+function unpack7(s) {
+  const out = []; let acc = 0, nb = 0;
+  for (const b of s) {
+    acc |= (b &amp; 0x7F) &lt;&lt; nb; nb += 7;
+    while (nb &gt;= 8) { out.push(acc &amp; 0xFF); acc &gt;&gt;&gt;= 8; nb -= 8; }
+  }
+  return out;
+}
+
+function response(addr, data, fl = 0) {
+  const len = data.length;
+  const body = [0x00, 0x59, 0x30, (len + 8) &amp; 0xFF, ((len + 8) &gt;&gt; 8) &amp; 0xFF, 0, fl,
+    addr &amp; 0xFF, (addr &gt;&gt;&gt; 8) &amp; 0xFF, (addr &gt;&gt;&gt; 16) &amp; 0xFF, (addr &gt;&gt;&gt; 24) &amp; 0xFF,
+    len &amp; 0xFF, (len &gt;&gt; 8) &amp; 0xFF, 0, ...data];
+  let s = 0;
+  for (let i = 6; i &lt; body.length; i++) s += body[i];
+  body.push(~s &amp; 0xFF);
+  return [0xF0, ...pack7(body), 0xF7];
+}
+
+function parseRequest(pkt) {
+  if (pkt[0] !== 0xF0 || pkt[pkt.length - 1] !== 0xF7) return null;
+  const u = unpack7(pkt.slice(1, -1));
+  if (u.length !== 15 || u[0] !== 0 || u[1] !== 0x59 || u[2] !== 0x30) return null;
+  let s = 0;
+  for (let i = 6; i &lt; 14; i++) s += u[i];
+  if ((~s &amp; 0xFF) !== u[14]) return null;
+  return { fl: u[6], addr: (u[7] | (u[8] &lt;&lt; 8) | (u[9] &lt;&lt; 16) | (u[10] &lt;&lt; 24)) &gt;&gt;&gt; 0, len: u[11] | (u[12] &lt;&lt; 8) | (u[13] &lt;&lt; 16) };
+}
+
+function parseIdentity(pkt) {
+  const d = unpack7(pkt.slice(1, -1));
+  if (d.length !== 34 || d[0] !== 0 || d[1] !== 0x59 || d[2] !== 0x11) return null;
+  const z = d.indexOf(0, 6);                     // the text up to its first zero (bytes after it may carry data)
+  const txt = String.fromCharCode(...d.slice(6, z &lt; 0 || z &gt; 33 ? 33 : z));
+  if (OPEN_RE.test(txt)) return { text: txt, model: &quot;FM-1&quot;, version: 0, open: true };
+  if (OPEN_LOADER_RE.test(txt)) return { text: txt, model: &quot;ota-FM1C&quot;, version: 0, open: true };
+  const m = /^([^_]+)_(\d+)$/.exec(txt);
+  if (!m) return null;
+  return { text: txt, model: m[1], version: parseInt(m[2], 10), ...(MVAVE_OPEN_RE.test(txt) ? { open: true } : {}) };
+}
+
+// the resource region (device/res.c; fm1.toml resources): NAME-res.bin, written after an update as a restore is
+// (web/backup): RES_REQ with the payload&#x27;s length and CRC-32, then the FM-1&#x27;s reads (the payload&#x27;s offsets) until it
+// reads RES_OK, or RES_FAIL | its code. After Melodee&#x27;s web/fm1res.js and its installer step (Kerem Kilic, Ellic
+// Studio; used in fm1-base under MPL-2.0 with permission)
+const RES_REQ = 0x44, RES_MAGIC = 0x31534552, RES_HEAD = 32, RES_OK = 0xC0000000, RES_FAIL = 0xCF000000;
+const CRC32_T = (() =&gt; {
+  const t = new Uint32Array(256);
+  for (let n = 0; n &lt; 256; n++) { let c = n; for (let k = 0; k &lt; 8; k++) c = c &amp; 1 ? 0xEDB88320 ^ (c &gt;&gt;&gt; 1) : c &gt;&gt;&gt; 1; t[n] = c &gt;&gt;&gt; 0; }
+  return t;
+})();
+function crc32(d) {                                // zlib&#x27;s
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i &lt; d.length; i++) c = CRC32_T[(c ^ d[i]) &amp; 0xFF] ^ (c &gt;&gt;&gt; 8);
+  return (c ^ 0xFFFFFFFF) &gt;&gt;&gt; 0;
+}
+const rd32 = (b, o) =&gt; (b[o] | b[o + 1] &lt;&lt; 8 | b[o + 2] &lt;&lt; 16 | b[o + 3] &lt;&lt; 24) &gt;&gt;&gt; 0;
+const le32 = (v) =&gt; [v &amp; 0xFF, (v &gt;&gt;&gt; 8) &amp; 0xFF, (v &gt;&gt;&gt; 16) &amp; 0xFF, (v &gt;&gt;&gt; 24) &amp; 0xFF];
+// a NAME-res.bin, its header checked (magic, the header&#x27;s CRC, the payload&#x27;s length and CRC) -&gt; {payload, crc};
+// throws (code &quot;resbad&quot;) on anything else (tools/fm1_resources.py payload_of)
+function resPayload(region) {
+  const bad = () =&gt; fail(&quot;resbad&quot;, &quot;not a resource file, or a damaged one&quot;);
+  if (region.length &lt; RES_HEAD || rd32(region, 0) !== RES_MAGIC || rd32(region, 28) !== crc32(region.subarray(0, 28))) throw bad();
+  const len = rd32(region, 4), crc = rd32(region, 8), payload = region.subarray(RES_HEAD, RES_HEAD + len);
+  if (payload.length !== len || crc32(payload) !== crc) throw bad();
+  return { payload, crc };
+}
+
+// one MIDI in/out pair with a SysEx queue
+class Link {
+  constructor(input, output) {
+    this.input = input; this.output = output; this.q = []; this.waiter = null;
+    input.onmidimessage = (ev) =&gt; {
+      if (ev.data[0] !== 0xF0) return;
+      this.q.push(Array.from(ev.data));
+      if (this.waiter) { const w = this.waiter; this.waiter = null; w(); }
+    };
+  }
+  get lost() { return this.input.state === &quot;disconnected&quot; || this.output.state === &quot;disconnected&quot;; }
+  // false when the port is gone (unplugged): WebMIDI throws on a disconnected output
+  send(bytes) {
+    try { this.output.send(bytes); return true; } catch (_) { return false; }
+  }
+  drain() { this.q.length = 0; }
+  async read(ms) {
+    if (!this.q.length) {
+      let tm;
+      await Promise.race([new Promise((r) =&gt; { this.waiter = r; }), new Promise((r) =&gt; { tm = setTimeout(r, ms); })]);
+      clearTimeout(tm);
+      this.waiter = null;
+    }
+    return this.q.shift() || null;
+  }
+  close() { this.input.onmidimessage = null; }
+}
+
+// send a handshake -&gt; the identity answered, null (no answer in ms), false (the send failed)
+async function ask(link, query, ms) {
+  if (!link.send(query)) return false;
+  const end = Date.now() + ms;
+  while (Date.now() &lt; end) {
+    const p = await link.read(end - Date.now());
+    if (!p) break;
+    const id = parseIdentity(p);
+    if (id) return id;
+  }
+  return null;
+}
+
+// the identity: HS_QUERY, then HS_FULL when the answer is NAME_ and three digits (a firmware on chip/ota.c tells its
+// whole identity so); the plain answer when nothing answers HS_FULL (M-VAVE&#x27;s, an older build)
+async function handshake(link, tries = 3) {
+  link.drain();
+  for (let t = 0; t &lt; tries; t++) {
+    const id = await ask(link, HS_QUERY, 1000);
+    if (id === false) return null;
+    if (id === null) continue;
+    if (IS_OTA(id) || !/^[^_]+_\d{3}$/.test(id.text)) return id;
+    const full = await ask(link, HS_FULL, 600);
+    return full &amp;&amp; full.model === id.model &amp;&amp; full.text.startsWith(id.text) ? full : id;
+  }
+  return null;
+}
+
+function frame(cmd, payload = []) {
+  let s = 0;
+  for (const b of payload) s += b;
+  return [0xF0, ...pack7([0x00, 0x59, cmd, payload.length &amp; 0xFF, payload.length &gt;&gt; 8, 0, ...payload, ~s &amp; 0xFF]), 0xF7];
+}
+
+const FAST_HELLO = frame(FAST_CMD, [1, FAST_CHUNK &amp; 0xFF, FAST_CHUNK &gt;&gt; 8]);
+
+// any frame in the update protocol&#x27;s framing, its checksum checked -&gt; {cmd, body}, or null
+function parseFrame(pkt) {
+  if (pkt[0] !== 0xF0 || pkt[pkt.length - 1] !== 0xF7) return null;
+  const u = unpack7(pkt.slice(1, -1));
+  if (u.length &lt; 7 || u[0] !== 0 || u[1] !== 0x59) return null;
+  const n = u[3] | (u[4] &lt;&lt; 8) | (u[5] &lt;&lt; 16);
+  if (u.length !== 7 + n) return null;
+  let s = 0;
+  for (let i = 6; i &lt; 6 + n; i++) s += u[i];
+  return (~s &amp; 0xFF) === u[6 + n] ? { cmd: u[2], body: u.slice(6, 6 + n) } : null;
+}
+
+// the UFW&#x27;s CRC16 (XMODEM: poly 0x1021, init 0), as felucca-bsp chip/ota.c ota_crc16
+const UFW_CRC16_T = (() =&gt; {
+  const t = new Uint16Array(256);
+  for (let n = 0; n &lt; 256; n++) { let c = n &lt;&lt; 8; for (let k = 0; k &lt; 8; k++) c = c &amp; 0x8000 ? (c &lt;&lt; 1) ^ 0x1021 : c &lt;&lt; 1; t[n] = c &amp; 0xFFFF; }
+  return t;
+})();
+function ufwCrc16(d, c = 0) {   // (not crc16: fm1pkg.js has one, and the installer page inlines both)
+  for (let i = 0; i &lt; d.length; i++) c = (UFW_CRC16_T[((c &gt;&gt; 8) ^ d[i]) &amp; 0xFF] ^ (c &lt;&lt; 8)) &amp; 0xFFFF;
+  return c;
+}
+
+// the fast install&#x27;s table: n entries, one per 4 KiB sector of the image from off: [CRC16, CRC-32] little-endian
+function sectorTable(image, off, n) {
+  const t = [];
+  for (let k = 0; k &lt; n; k++) {
+    const sec = image.subarray(off + k * FAST_CHUNK, off + (k + 1) * FAST_CHUNK), c = ufwCrc16(sec);
+    t.push(c &amp; 0xFF, c &gt;&gt; 8, ...le32(crc32(sec)));
+  }
+  return t;
+}
+
+// the package brings a Felucca update loader (its marker): only that loader hears the fast install&#x27;s hello
+function hasLoader(image) {
+  outer: for (let i = image.indexOf(LOADER_MARK[0]); i &gt;= 0 &amp;&amp; i + LOADER_MARK.length &lt;= image.length;
+    i = image.indexOf(LOADER_MARK[0], i + 1)) {
+    for (let k = 1; k &lt; LOADER_MARK.length; k++) if (image[i + k] !== LOADER_MARK[k]) continue outer;
+    return true;
+  }
+  return false;
+}
+
+// the fast install&#x27;s word: true when the loader answers it within 0.5 s (it holds for the next session); an older
+// loader, or one still in a fast session it kept (it asks 4 KiB all the same: serve takes them), says nothing
+async function fastHello(link) {
+  link.drain();
+  if (!link.send(FAST_HELLO)) return false;
+  const end = Date.now() + 500;
+  while (Date.now() &lt; end) {
+    const p = await link.read(end - Date.now());
+    if (!p) break;
+    const f = parseFrame(p);
+    if (f &amp;&amp; f.cmd === FAST_CMD &amp;&amp; f.body.length === 3 &amp;&amp; f.body[0] === 1 &amp;&amp; (f.body[1] | (f.body[2] &lt;&lt; 8)) &gt;= FAST_CHUNK) return true;
+  }
+  return false;
+}
+
+// send a command -&gt; the payload of its reply, or null
+async function query(link, cmd, payload = []) {
+  link.drain();
+  if (!link.send(frame(cmd, payload))) return null;
+  const end = Date.now() + 1500;
+  while (Date.now() &lt; end) {
+    const p = await link.read(end - Date.now());
+    if (!p) break;
+    if (p[0] !== 0xF0 || p[p.length - 1] !== 0xF7) continue;
+    const u = unpack7(p.slice(1, -1));
+    if (u.length &lt; 7 || u[0] !== 0 || u[1] !== 0x59 || u[2] !== cmd) continue;
+    let s = 0;
+    for (let i = 6; i &lt; u.length; i++) s += u[i];
+    if ((s &amp; 0xFF) === 0xFF) return u.slice(6, 6 + (u[3] | (u[4] &lt;&lt; 8)));
+  }
+  return null;
+}
+
+class Updater {
+  constructor(access, log) {
+    this.access = access;
+    this.log = log || (() =&gt; {});
+    this.names = PORT_NAMES.slice();        // the usual names (setNames adds the user&#x27;s own)
+    this.allowed = new Set();               // ports the user picked although their names are none of the usual ones
+    this.baseline = null;                   // the ports when an update started (watch)
+    this.answered = new Set();              // ports found by answering() (a page may remember them, as the user&#x27;s picks)
+    this.classic = false;                   // never the fast install (write)
+    this.pause = 10;                        // ms before each answer of the classic protocol (tests: 0)
+  }
+
+  setNames(list) { this.names = [...PORT_NAMES, ...list.map((x) =&gt; String(x).trim().toLowerCase()).filter(Boolean)]; }
+  allow(name) { this.allowed.add(name); }
+  usual(name) { return usualName(name, this.names); }
+
+  // the port names now: an FM-1 restarting into its update loader and back can come back under another name (the loader
+  // has another USB id, and macOS names a port from its own cache, by USB id and socket). Until unwatch(), a port that
+  // was not there now is asked too
+  watch() { this.baseline = new Set(livePorts(this.access.inputs).map((i) =&gt; i.name || &quot;&quot;)); }
+  unwatch() { this.baseline = null; }
+
+  // the port names that have an input and an output, whatever they are called (for a list to pick from)
+  ports() { return [...new Set(pairs(this.access).map((p) =&gt; p.name))].filter((n) =&gt; !IS_BLUETOOTH(n)); }
+
+  // never probe other gear: a usual name, a port the user allowed or that answered a HELLO, or one that appeared during
+  // an update; never a Bluetooth MIDI port
+  askable(name) { return !IS_BLUETOOTH(name) &amp;&amp; (this.usual(name) || this.allowed.has(name) || (!!this.baseline &amp;&amp; !this.baseline.has(name || &quot;&quot;))); }
+
+  // FM-1s on ports of any name: the ones that answer the screen reader&#x27;s HELLO (fm1ports.js askAll; every fm1-base
+  // firmware does), allowed from then on -&gt; their port names (also kept in this.answered)
+  async answering() {
+    const got = await askAll(this.access, { skip: (n) =&gt; this.askable(n) || IS_BLUETOOTH(n) });
+    for (const g of got) { this.allow(g.name); this.answered.add(g.name); }
+    return got.map((g) =&gt; g.name);
+  }
+
+  // find(), and when nothing answers on the ports asked, again after asking the others for a HELLO
+  async findAny(filter) {
+    return (await this.find(filter)) || ((await this.answering()).length ? await this.find(filter) : null);
+  }
+
+  // ask one port who it is (allowing it): -&gt; its identity, or null
+  async probe(name) {
+    this.allow(name);
+    const dev = await this.find(null, name);
+    if (!dev) return null;
+    dev.link.close();
+    return dev.id;
+  }
+
+  // every in/out pair with the same port name that answers the handshake (only: the port called only)
+  async find(filter, only) {
+    for (const input of livePorts(this.access.inputs)) {
+      if (IS_BLUETOOTH(input.name) || (only != null ? input.name !== only : !this.askable(input.name))) continue;
+      const output = outputFor(this.access, input);
+      if (!output) continue;
+      try { await input.open(); await output.open(); } catch (_) { continue; }
+      const link = new Link(input, output);
+      const id = await handshake(link, 2);
+      if (id &amp;&amp; (!filter || filter(id))) return { link, id, name: input.name };
+      link.close();
+    }
+    return null;
+  }
+
+  async waitFor(filter, ms) {
+    const end = Date.now() + ms;
+    while (Date.now() &lt; end) {
+      const dev = await this.find(filter);
+      if (dev) return dev;
+      await sleep(1000);
+    }
+    return null;
+  }
+
+  // serve read requests until the device asks for one of the finish addresses; stops early
+  // when the port disappears (lost: true) instead of waiting out idleMs. The update loader (opt.loader) may also ask
+  // 4 KiB reads and the sector table (the fast install: one it said yes to, opt.fast, or a fast session it kept) and
+  // say how far it compared (cmd 0x32 -&gt; opt.onCheck(k, n)); onProgress(served, bytes, addr, len)
+  async serve(link, image, finishAddr, idleMs, onProgress, opt = {}) {
+    let served = 0, bytes = 0, last = Date.now();
+    for (;;) {
+      const pkt = await link.read(1000);
+      if (!pkt) {
+        if (link.lost) return { served, finished: false, lost: true };
+        if (Date.now() - last &gt; idleMs) return { served, finished: false };
+        continue;
+      }
+      const r = parseRequest(pkt);
+      if (!r) {
+        const f = opt.loader &amp;&amp; opt.onCheck ? parseFrame(pkt) : null;
+        if (f &amp;&amp; f.cmd === CHECK_CMD &amp;&amp; f.body.length === 4) {
+          last = Date.now();
+          opt.onCheck(f.body[0] | (f.body[1] &lt;&lt; 8), f.body[2] | (f.body[3] &lt;&lt; 8));
+        }
+        continue;
+      }
+      last = Date.now();
+      if (r.addr === 0xE0000000 || r.addr === 0xF0000000) {
+        link.send(response(r.addr, [...new TextEncoder().encode(&quot;success&quot;), 0]));
+        if (r.addr === finishAddr) return { served, finished: true };
+        continue;
+      }
+      let data;
+      if (opt.loader &amp;&amp; r.addr &gt;= TABLE &amp;&amp; r.addr &lt; TABLE_END) {
+        const off = r.addr - TABLE, n = Math.floor(r.len / 6);
+        if (!r.len || r.len % 6 || r.len &gt; FAST_CHUNK || off + n * FAST_CHUNK &gt; image.length) throw fail(&quot;badreq&quot;, `bad table request ${off.toString(16)}+${r.len}`);
+        data = sectorTable(image, off, n);
+      } else {
+        if (r.len &gt; (opt.loader ? FAST_CHUNK : MAXDATA) || r.addr + r.len &gt; image.length) throw fail(&quot;badreq&quot;, `bad request ${r.addr.toString(16)}+${r.len}`);
+        data = Array.from(image.subarray(r.addr, r.addr + r.len));
+      }
+      if (!opt.fast &amp;&amp; this.pause) await sleep(this.pause);
+      if (!link.send(response(r.addr, data, r.fl))) {
+        return { served, finished: false, lost: true };
+      }
+      served++;
+      bytes += r.len;
+      if (onProgress) onProgress(served, bytes, r.addr, r.len);
+    }
+  }
+
+  // full install: running firmware -&gt; loader -&gt; new firmware
+  async install(image, product, onStep, sha256) {
+    const step = onStep || (() =&gt; {});
+    const dev = await this.findAny((id) =&gt; !IS_OTA(id));
+    if (!dev) throw fail(&quot;notfound&quot;, &quot;FM-1 not found (USB cable, and no other app using it?)&quot;);
+    const [model] = product.split(&quot;_&quot;);
+    if (dev.id.model !== model) { dev.link.close(); throw fail(&quot;model&quot;, `the device is ${dev.id.text}, the package is for ${product}`); }
+    if (dev.id.open) await this.arm(dev, image, product, sha256);
+    try { return await this.stages(dev, image, product, step); } finally { this.unwatch(); }
+  }
+
+  async stages(dev, image, product, step) {
+    this.watch();
+    step(&quot;start&quot;, dev.id.text);
+    dev.link.send(UPGRADE);
+    await sleep(2000);
+    const s1 = await this.serve(dev.link, image, 0xE0000000, 8000, (n, b) =&gt; step(&quot;verify&quot;, n, b));
+    dev.link.close();
+    if (!s1.finished) throw fail(s1.lost ? &quot;lost&quot; : &quot;stopped&quot;, `the device ${s1.lost ? &quot;was disconnected&quot; : &quot;stopped&quot;} after ${s1.served} requests: nothing was written`);
+    step(&quot;loader&quot;);
+    await sleep(3000);
+    const ota = await this.waitFor(IS_OTA, 30000);
+    if (!ota) throw fail(&quot;noloader&quot;, &quot;the update loader did not appear. Replug the USB cable and press Install again: the device stays in update mode until it is finished.&quot;);
+    const s2 = await this.write(ota, image, step);
+    if (!s2.finished) throw fail(s2.lost ? &quot;lost&quot; : &quot;stopped&quot;, `the loader ${s2.lost ? &quot;was disconnected&quot; : &quot;stopped&quot;} after ${s2.served} requests. Replug and press Install again to resume.`);
+    step(&quot;reboot&quot;);
+    await sleep(3000);
+    const back = await this.waitFor((id) =&gt; !IS_OTA(id), 40000);
+    if (!back) throw fail(&quot;noreturn&quot;, &quot;the device did not come back: power-cycle it&quot;);
+    back.link.close();
+    if (back.id.text !== product) throw fail(&quot;mismatch&quot;, `installed, but the device reports ${back.id.text}`, back.id.text);
+    step(&quot;done&quot;, back.id.text);
+    return back.id.text;
+  }
+
+  // m-bootloader (github.com/jvitkauskas/m-bootloader, MIT) after an install: the running firmware (product)
+  // stages the package&#x27;s installer (no flash.bin: any well-made writer, felucca-bsp chip/ota.c) and resets; the bootloader
+  // runs it, it rewrites the boot area [0, 0x4000) only and restarts into the firmware. It never talks to us:
+  // we wait for the firmware to come back. A firmware that does not know it refuses it, and nothing is written.
+  async installBoot(image, product, onStep) {
+    this.watch();
+    try { return await this.bootStages(image, product, onStep || (() =&gt; {})); } finally { this.unwatch(); }
+  }
+
+  async bootStages(image, product, step) {
+    const dev = await this.waitFor((id) =&gt; !IS_OTA(id) &amp;&amp; id.text === product, 40000);
+    if (!dev) throw fail(&quot;noreturn&quot;, &quot;the device did not come back: power-cycle it&quot;);
+    step(&quot;bootstart&quot;);
+    dev.link.send(UPGRADE);
+    await sleep(2000);
+    const s = await this.serve(dev.link, image, 0xE0000000, 8000);
+    dev.link.close();
+    if (!s.finished) throw fail(s.lost ? &quot;lost&quot; : &quot;bootrefused&quot;, `m-bootloader: the device stopped after ${s.served} requests: nothing was written`);
+    step(&quot;bootwrite&quot;);
+    await sleep(3000);
+    const back = await this.waitFor((id) =&gt; !IS_OTA(id), 40000);
+    if (!back) throw fail(&quot;noreturn&quot;, &quot;the device did not come back: power-cycle it&quot;);
+    back.link.close();
+    step(&quot;bootdone&quot;, back.id.text);
+    return back.id.text;
+  }
+
+  // M-VAVE&#x27;s Open firmware: allow the update of M-VAVE&#x27;s own firmware (sha256: the package file&#x27;s, hex)
+  async arm(dev, image, product, sha256) {
+    if (!IS_STOCK(product) || !/^[0-9a-f]{64}$/.test(sha256 || &quot;&quot;)) {
+      dev.link.close();
+      throw fail(&quot;open&quot;, `This FM-1 runs M-VAVE&#x27;s ${dev.id.text} firmware. Put the stock firmware back first (&quot;Back to the stock firmware&quot;), then install this.`, dev.id.text);
+    }
+    const cap = await query(dev.link, 49);
+    if (!cap || cap.length !== 47 || String.fromCharCode(...cap.slice(0, 4)) !== &quot;FMC1&quot; || cap[6] !== 0) {
+      dev.link.close();
+      throw fail(&quot;stopped&quot;, `${dev.id.text} did not accept the update: nothing was written`);
+    }
+    const n = image.length;
+    const tag = sha256.match(/../g).map((h) =&gt; parseInt(h, 16));
+    const ack = await query(dev.link, 50, [1, cap[5], n &amp; 0xFF, (n &gt;&gt;&gt; 8) &amp; 0xFF, (n &gt;&gt;&gt; 16) &amp; 0xFF, (n &gt;&gt;&gt; 24) &amp; 0xFF, ...tag]);
+    if (!ack || ack.length !== 1 || ack[0] !== 0) {
+      dev.link.close();
+      throw fail(&quot;stopped&quot;, `${dev.id.text} refused the package: nothing was written`);
+    }
+  }
+
+  // the resource region after an install (resPayload&#x27;s file): once the FM-1 runs product, RES_REQ, then its reads
+  // answered -&gt; 0 written (or there already), else the FM-1&#x27;s code (device/res.c: 2 transfer, 7 erase, 8 write,
+  // 10 playing, 20 another build&#x27;s, 21 the store&#x27;s move not done, 22 the check). Throws noreturn, lost, stopped, badreq
+  async installRes(region, product, onProgress) {
+    const { payload, crc } = resPayload(region);
+    const dev = await this.waitFor((id) =&gt; !IS_OTA(id) &amp;&amp; id.text === product, 40000);
+    if (!dev) throw fail(&quot;noreturn&quot;, &quot;the device did not come back: power-cycle it&quot;);
+    const { link } = dev;
+    try {
+      link.drain();
+      link.send(frame(RES_REQ, [...le32(payload.length), ...le32(crc)]));
+      let last = Date.now(), idle = 10000;                /* (the first read after the region&#x27;s erase) */
+      for (;;) {
+        const pkt = await link.read(500);
+        if (!pkt) {
+          if (link.lost) throw fail(&quot;lost&quot;, &quot;the device was disconnected&quot;);
+          if (Date.now() - last &gt; idle) throw fail(&quot;stopped&quot;, &quot;the device stopped asking for the resources&quot;);
+          continue;
+        }
+        const r = parseRequest(pkt);
+        if (!r) continue;
+        last = Date.now(); idle = 10000;
+        const top = (r.addr &amp; 0xFF000000) &gt;&gt;&gt; 0;
+        if (top === RES_OK || top === RES_FAIL) {
+          link.send(response(r.addr, [...new TextEncoder().encode(&quot;success&quot;), 0], r.fl));
+          return top === RES_OK ? 0 : (r.addr &amp; 0xFFFF) || 99;
+        }
+        if (r.len &gt; MAXDATA || r.addr + r.len &gt; payload.length) throw fail(&quot;badreq&quot;, `bad request ${r.addr.toString(16)}+${r.len}`);
+        if (!link.send(response(r.addr, Array.from(payload.subarray(r.addr, r.addr + r.len)), r.fl))) throw fail(&quot;lost&quot;, &quot;the device was disconnected&quot;);
+        if (onProgress) onProgress(((r.addr + r.len) * 100) / payload.length);
+      }
+    } finally { link.close(); }
+  }
+
+  // step 2 with the loader found by find()/waitFor(): the fast install when the loader answers its hello (not with
+  // this.classic, nor for a package without a Felucca loader), else the classic one. step(&quot;write&quot;, served, bytes) as
+  // before; in the fast install step(&quot;write&quot;, served, bytes, pct) with pct the share of the app area compared or
+  // written (0..99, never back), and step(&quot;mode&quot;, &quot;fast&quot; | &quot;classic&quot;) first
+  async write(ota, image, step) {
+    const fast = !this.classic &amp;&amp; hasLoader(image) &amp;&amp; await fastHello(ota.link);
+    step(&quot;mode&quot;, fast ? &quot;fast&quot; : &quot;classic&quot;);
+    let pct = 0, off = null, n = 0;
+    const show = (p, served, bytes) =&gt; { if (p &gt; pct) { pct = p; step(&quot;write&quot;, served, bytes, pct); } };
+    const onRead = (served, bytes, addr, len) =&gt; {
+      if (addr &gt;= TABLE &amp;&amp; addr &lt; TABLE_END) { off = addr - TABLE; n = Math.floor(len / 6); }
+      else if (off !== null) { if (n &amp;&amp; addr &gt;= off) show(Math.min(99, Math.floor(((Math.floor((addr - off) / FAST_CHUNK) + 1) * 100) / n)), served, bytes); }
+      else step(&quot;write&quot;, served, bytes);
+    };
+    const onCheck = (k, total) =&gt; { if (total) show(Math.min(99, Math.floor((k * 100) / total)), 0, 0); };
+    ota.link.send(UPGRADE);
+    await sleep(fast ? 50 : 2000);
+    const s2 = await this.serve(ota.link, image, 0xF0000000, 180000, onRead, { loader: true, fast, onCheck });
+    ota.link.close();
+    return s2;
+  }
+
+  // resume: the device is already in update mode (loader) -&gt; true when the write finished. With the product, a loader of
+  // M-VAVE&#x27;s own firmware is refused unless the product is M-VAVE&#x27;s too (foreign), and the
+  // FM-1 has to come back running it (as at the end of install)
+  async resume(image, onStep, product) {
+    const step = onStep || (() =&gt; {});
+    const ota = await this.find(IS_OTA);
+    if (!ota) return false;
+    if (product &amp;&amp; !IS_STOCK(product) &amp;&amp; IS_MVAVE_LOADER(ota.id)) {
+      ota.link.close();
+      throw fail(&quot;foreign&quot;, `the FM-1 is in the update mode of M-VAVE&#x27;s own firmware (${ota.id.text}) and this package is not for it: nothing was written`, ota.id.text);
+    }
+    this.watch();
+    try {
+      if (!(await this.write(ota, image, step)).finished) return false;
+      if (product) {
+        step(&quot;reboot&quot;);
+        await sleep(3000);
+        const back = await this.waitFor((id) =&gt; !IS_OTA(id), 40000);
+        if (!back) throw fail(&quot;noreturn&quot;, &quot;the device did not come back: power-cycle it&quot;);
+        back.link.close();
+        if (back.id.text !== product) throw fail(&quot;mismatch&quot;, `written, but the device reports ${back.id.text}`, back.id.text);
+        step(&quot;done&quot;, back.id.text);
+      }
+      return true;
+    } finally { this.unwatch(); }
+  }
+}
+
+const $ = (id) =&gt; document.getElementById(id);
+const TEXT = {
+  ja: {
+    intro: &quot;FM-1 を USB で接続し、「インストール」を押してください。Chrome か Edge で使えます。ブラウザが MIDI の使用許可を一度求めるので、許可してください。&quot;,
+    newtab: &quot;（新しいタブで開きます）&quot;, progress: &quot;進行状況&quot;, pct: &quot; {n}%&quot;,
+    warn: &quot;書き込み中は USB を抜かないでください。&quot;,
+    install: &quot;インストール&quot;, other: &quot;Deutsch&quot;,
+    manual: &quot;WASP CHOPPER のページへ&quot;,
+    direct: &quot;USB ケーブルはパソコンに直接つないでください。Probe や Transporter などの機材は不要です。&quot;,
+    brick: &quot;万一 FM-1 が起動しなくなった場合は、Mac から標準ファームウェアに戻せます:&quot;,
+    bricklink: &quot;起動しない FM-1 の復旧（英語）&quot;,
+    back: &quot;公式ファームウェアに戻すには、このページ下の「純正ファームウェアに戻す」か、M-VAVE 公式のアップデーター M-UPGRADE（Downloads → PC Software → M-UPGRADE）を使います。M-UPGRADE 3.11 はこのページのバージョンを見つけますが、それより古いバージョンは見つけられません（「A USB MIDI device is present but did not answer」と表示されます）。その場合はこのページ下のボタンを使ってください。&quot;,
+    stockh: &quot;純正ファームウェアに戻す&quot;,
+    stockwhy: &quot;M-VAVE の FM-1 ファームウェアを、WASP CHOPPER（またはそのセーフモード）から同じ USB ケーブルで書き込みます。WASP CHOPPER で保存したものは消えることがあります。&quot;,
+    stock1: &quot;M-VAVE の FM-1 ファームウェアをダウンロード:&quot;,
+    stock2: &quot;ダウンロードしたファイルを選ぶ:&quot;,
+    stock3: &quot;FM-1 を USB で接続し、下のボタンを押す。&quot;,
+    stockinstall: &quot;純正ファームウェアを書き込む&quot;,
+    stockok: &quot;M-VAVE の FM-1 ファームウェアです。チェックサムが一致しました。ボタンを押してください。&quot;,
+    stockbad: &quot;これは M-VAVE の FM-1 ファームウェアのファイルではありません。上のリンクのファイルを選んでください。&quot;,
+    stockdone: &quot;完了。FM-1 は純正ファームウェアで起動しました。&quot;,
+    nomidi: &quot;このブラウザでは使えません。Chrome か Edge で開いてください。&quot;, loadfail: &quot;読み込めませんでした: &quot;,
+    start: &quot;開始します&quot;, verify: &quot;確認中&quot;, loader: &quot;書き込みモードに切り替え中&quot;, write: &quot;書き込み中&quot;,
+    reboot: &quot;再起動中&quot;, done: &quot;完了しました&quot;, stopped: &quot;途中で止まりました。USB を挿し直してもう一度押してください。&quot;,
+    error: &quot;エラー: &quot;,
+    denied: &quot;MIDI（SysEx）の使用が許可されませんでした。アドレスバーのサイト設定で MIDI を許可して、もう一度押してください。&quot;,
+    notfound: &quot;FM-1 が見つかりません。USB ケーブル（データ通信用か）を確かめ、MIDI を使う他のアプリやブラウザのタブ（別のファームウェアのインストーラーやエディター）を閉じてから、もう一度押してください。別のファームウェアからは、そのまま起動した状態で構いません（アップデートモードは不要です）。&quot;,
+    model: &quot;接続されている機器は FM-1 ではありません。&quot;,
+    lost: &quot;USB の接続が切れました。挿し直してもう一度押してください。&quot;,
+    noloader: &quot;書き込みモードの FM-1 が見つかりません。USB を挿し直してもう一度押してください（終わるまで書き込みモードのままです）。&quot;,
+    noreturn: &quot;FM-1 が戻ってきません。電源を入れ直してください。&quot;,
+    mismatch: &quot;書き込みは終わりましたが、FM-1 が別のバージョンを報告しています: &quot;,
+    badpkg: &quot;インストールするファイルが壊れています。ページを再読み込みしてください。&quot;,
+    foreign: &quot;FM-1 は M-VAVE 純正ファームウェアのアップデートモードで待機しています。そのアップデータはイメージの配置が異なる可能性があるため、何も書き込んでいません。M-VAVE のアップデータでその更新を終えるか、先に「純正ファームウェアに戻す」を実行してください。FM-1 の応答: &quot;,
+    leave: &quot;書き込み中です。ページを閉じないでください。&quot;,
+    license: &quot;MPL-2.0、無保証。ソース:&quot;,
+    reporth: &quot;不具合を報告する&quot;,
+    reportwhy: &quot;FM-1 がクラッシュしたら、電源を切らずに USB で接続し、下のボタンを押してください。クラッシュの記録は再起動では残りますが、電源を切ると消えます。表示された内容をコピーして、何をしていたかと一緒に送ってください。&quot;,
+    reportread: &quot;クラッシュの記録を読む&quot;, reportcopy: &quot;コピー&quot;, reportlabel: &quot;クラッシュの記録&quot;,
+    reportwait: &quot;読み込み中…&quot;, reportnone: &quot;応答がありません。FM-1 が WASP CHOPPER を実行しているか確かめてください。&quot;,
+    reportok: &quot;読み込みました。コピーして送ってください。&quot;, reportcopied: &quot;コピーしました。&quot;,
+    mboot: &quot;m-bootloader も書き込む: 電源を入れるときに PLAY を押したままでリカバリーメニュー、REC でアップデートモード。ファームウェアが起動しないときにも使えます。&quot;,
+    mbootwhy: &quot;Julius Vitkauskas によるオープンなブートローダー（MIT）。M-VAVE のブートローダーと置き換わり、ファームウェアを更新しても残ります。「純正ファームウェアに戻す」で M-VAVE のものに戻ります。メニューの WIPE USER DATA は、ファームウェアが保存したものをすべて消去します。&quot;,
+    confirmh: &quot;インストールの前に&quot;,
+    confirm1: &quot;書き込み中、FM-1 の画面には UPDATING と進み具合が出るか、暗いままになります。このページに「完了しました」と出るまで、USB ケーブルを抜いたり電源を切ったりしないでください。数分かかることがあります。&quot;,
+    confirmboot: &quot;ファームウェアの後に m-bootloader を書き込みます。FM-1 はその間にもう一度再起動します。&quot;,
+    bakh: &quot;先にバックアップを。&quot;, confirmbak: &quot;書き込みで WASP CHOPPER に保存したものが消えることがあります。&quot;,
+    bakok: &quot;バックアップを取った（または残したいものはない）&quot;,
+    backuplink: &quot;WASP CHOPPER をバックアップする&quot;, confirmgo: &quot;書き込む&quot;, confirmcancel: &quot;キャンセル&quot;,
+    bootstart: &quot;m-bootloader を書き込み中&quot;, bootwrite: &quot;m-bootloader を書き込み中。FM-1 は自動で再起動します&quot;,
+    bootdone: &quot;完了しました（m-bootloader 付き）&quot;,
+    bootrefused: &quot;WASP CHOPPER はインストールされましたが、m-bootloader は書き込めませんでした。ほかは何も変わっていません。&quot;,
+    stockdamaged: &quot;このファイルは壊れています。もう一度ダウンロードしてください。&quot;,
+    stockunknown: &quot;M-VAVE の FM-1 ファームウェアです（このページにチェックサムのないバージョン）。書き込む前に FM-1 がもう一度確認します。ボタンを押してください。&quot;,
+    stockmodified: &quot;このファイルは M-VAVE のものではありません。チェックサムを知っているバージョンだと名乗っていますが、チェックサムが一致しません。上のリンクからもう一度ダウンロードしてください。&quot;,
+    pickh: &quot;FM-1 が別の名前になっていませんか？&quot;,
+    pickwhy: &quot;パソコンが FM-1 のポートを別の機器の名前で表示することがあります（Mac は USB の差し込み口ごとに名前を覚えます）。このページが自動で問い合わせるのは、FM-1 によくある名前のポートだけです。下の一覧にお使いの FM-1 があれば、「試す」を押してください。&quot;,
+    tryport: &quot;試す&quot;, pickwait: &quot;問い合わせ中…&quot;, pickempty: &quot;ほかの MIDI ポートはありません。&quot;,
+    picknone: &quot;{port} からは FM-1 の応答がありません。&quot;,
+    pickok: &quot;{port} で {id} が見つかりました。このブラウザが覚えておきます。もう一度押してください。&quot;,
+    res: &quot;WASP CHOPPER のデータを書き込み中&quot;, resdone: &quot;完了しました（WASP CHOPPER のデータも書き込みました）&quot;,
+    resfail: &quot;WASP CHOPPER はインストールされ、動きます。ただしWASP CHOPPER のデータは、もう一度インストールするまでありません。書き込めなかった理由: &quot;,
+    res2: &quot;転送が途中で止まりました。&quot;, res7: &quot;FM-1 がメモリを消去できませんでした。&quot;, res8: &quot;FM-1 がメモリに書き込めませんでした。&quot;,
+    res10: &quot;FM-1 が再生中です。止めてから、もう一度インストールしてください。&quot;, res20: &quot;このWASP CHOPPER のデータは WASP CHOPPER の別のビルドのものです。&quot;,
+    res21: &quot;FM-1 が保存したものを移動中です。電源を入れ直してから、もう一度インストールしてください。&quot;,
+    res22: &quot;書き込んだ内容の確認に失敗しました。&quot;, resload: &quot;WASP CHOPPER のデータのファイルを読み込めませんでした。ページを再読み込みしてください。&quot;,
+    resnoreturn: &quot;インストール後、FM-1 が応答しませんでした。&quot;, reslost: &quot;USB の接続が切れました。&quot;,
+    resother: &quot;エラーコード &quot;,
+  },
+  de: {&quot;wasp&quot;: &quot;WASP-Firmware laden (neueste)&quot;, &quot;picklabel&quot;: &quot;Oder eine Firmware-Datei (.fwsc) wählen:&quot;, &quot;choose&quot;: &quot;Firmware-Datei (.fwsc) wählen, dann Install.&quot;, &quot;waspload&quot;: &quot;Lade die neueste WASP-Firmware ...&quot;, &quot;waspfail&quot;: &quot;Konnte die Firmware nicht laden. Lade sie bei GitHub herunter (Releases) und wähle die Datei unten.&quot;, &quot;intro&quot;: &quot;FM-1 per USB anschließen, dann Install drücken. Geht in Chrome oder Edge; der Browser fragt einmal nach MIDI: erlauben.&quot;, &quot;newtab&quot;: &quot; (öffnet in einem neuen Tab)&quot;, &quot;progress&quot;: &quot;Fortschritt&quot;, &quot;pct&quot;: &quot;, {n} Prozent&quot;, &quot;warn&quot;: &quot;Während des Schreibens das USB-Kabel nicht ziehen.&quot;, &quot;install&quot;: &quot;Install&quot;, &quot;other&quot;: &quot;English&quot;, &quot;manual&quot;: &quot;Zurück zu WASP CHOPPER&quot;, &quot;direct&quot;: &quot;Das USB-Kabel direkt an den Computer stecken, ohne Hub. Ein Programmieradapter ist nicht nötig.&quot;, &quot;brick&quot;: &quot;Startet das FM-1 nicht mehr, kann ein Mac die Original-Firmware zurückspielen:&quot;, &quot;bricklink&quot;: &quot;ein FM-1 retten, das nicht mehr startet&quot;, &quot;back&quot;: &quot;Zurück zur Original-Firmware geht unten mit „Zurück zur Original-Firmware“ oder mit M-VAVEs eigenem Updater M-UPGRADE (Downloads → PC Software → M-UPGRADE).&quot;, &quot;stockh&quot;: &quot;Zurück zur Original-Firmware&quot;, &quot;stockwhy&quot;: &quot;Das schreibt M-VAVEs eigene FM-1-Firmware zurück, über dasselbe USB-Kabel. Was WASP CHOPPER gespeichert hat, kann verloren gehen.&quot;, &quot;stock1&quot;: &quot;M-VAVEs FM-1-Firmware herunterladen:&quot;, &quot;stock2&quot;: &quot;Die heruntergeladene Datei wählen:&quot;, &quot;stock3&quot;: &quot;Das FM-1 per USB anschließen und unten drücken.&quot;, &quot;stockinstall&quot;: &quot;Original-Firmware installieren&quot;, &quot;stockok&quot;: &quot;Das ist M-VAVEs FM-1-Firmware, die Prüfsumme stimmt. Zum Installieren drücken.&quot;, &quot;stockbad&quot;: &quot;Das ist nicht M-VAVEs FM-1-Firmware. Die Datei über den Link oben nehmen.&quot;, &quot;stockdone&quot;: &quot;Fertig. Das FM-1 ist mit seiner Original-Firmware neu gestartet.&quot;, &quot;nomidi&quot;: &quot;Dieser Browser kann das nicht. Die Seite in Chrome oder Edge am Computer öffnen.&quot;, &quot;loadfail&quot;: &quot;Konnte nicht laden: &quot;, &quot;start&quot;: &quot;Start&quot;, &quot;verify&quot;: &quot;Prüfen&quot;, &quot;loader&quot;: &quot;Wechsel in den Update-Modus&quot;, &quot;write&quot;: &quot;Schreiben&quot;, &quot;reboot&quot;: &quot;Neustart&quot;, &quot;done&quot;: &quot;Fertig&quot;, &quot;stopped&quot;: &quot;Abgebrochen. USB-Kabel neu einstecken und noch einmal Install drücken.&quot;, &quot;error&quot;: &quot;Fehler: &quot;, &quot;denied&quot;: &quot;MIDI-Zugriff (SysEx) wurde nicht erlaubt. In den Website-Einstellungen (Adressleiste) MIDI erlauben und noch einmal Install drücken.&quot;, &quot;notfound&quot;: &quot;Kein FM-1 gefunden. USB-Kabel prüfen (ein Datenkabel), andere Apps und Tabs mit MIDI schließen und noch einmal Install drücken.&quot;, &quot;model&quot;: &quot;Das angeschlossene Gerät ist kein FM-1.&quot;, &quot;lost&quot;: &quot;Die USB-Verbindung ist abgebrochen. Neu einstecken und noch einmal Install drücken.&quot;, &quot;noloader&quot;: &quot;Das FM-1 im Update-Modus wurde nicht gefunden. USB-Kabel neu einstecken und noch einmal Install drücken (es bleibt im Update-Modus, bis es fertig ist).&quot;, &quot;noreturn&quot;: &quot;Das FM-1 hat sich nicht zurückgemeldet. Aus- und wieder einschalten.&quot;, &quot;mismatch&quot;: &quot;Geschrieben, aber das FM-1 meldet eine andere Version: &quot;, &quot;badpkg&quot;: &quot;Die Datei ist beschädigt. Die Seite neu laden.&quot;, &quot;leave&quot;: &quot;Schreibt. Die Seite nicht schließen.&quot;, &quot;license&quot;: &quot;MPL-2.0, ohne Gewähr. Quellcode:&quot;, &quot;reporth&quot;: &quot;Ein Problem melden&quot;, &quot;reportwhy&quot;: &quot;Ist das FM-1 abgestürzt, nicht ausschalten: per USB anschließen und unten drücken. Der Absturzbericht übersteht einen Neustart, aber kein Ausschalten. Kopieren und mit einer kurzen Beschreibung schicken.&quot;, &quot;reportread&quot;: &quot;Absturzbericht lesen&quot;, &quot;reportcopy&quot;: &quot;Kopieren&quot;, &quot;reportlabel&quot;: &quot;Absturzbericht&quot;, &quot;reportwait&quot;: &quot;Liest…&quot;, &quot;reportnone&quot;: &quot;Keine Antwort. Läuft auf dem FM-1 WASP CHOPPER?&quot;, &quot;reportok&quot;: &quot;Gelesen. Kopieren und schicken.&quot;, &quot;reportcopied&quot;: &quot;Kopiert.&quot;, &quot;mboot&quot;: &quot;Auch m-bootloader installieren: PLAY beim Einschalten halten öffnet ein Rettungsmenü, REC den Update-Modus, auch wenn eine Firmware nicht startet.&quot;, &quot;mbootwhy&quot;: &quot;Ein offener Bootloader von Julius Vitkauskas (MIT). Er ersetzt M-VAVEs Bootloader und bleibt bei Firmware-Updates; „Zurück zur Original-Firmware“ stellt M-VAVEs wieder her. WIPE USER DATA in seinem Menü löscht alles, was Firmwares gespeichert haben.&quot;, &quot;confirmh&quot;: &quot;Vor dem Installieren&quot;, &quot;confirm1&quot;: &quot;Beim Schreiben zeigt das FM-1 UPDATING und einen Balken oder bleibt dunkel. USB-Kabel nicht ziehen und nicht ausschalten, bis hier Fertig steht. Das kann ein paar Minuten dauern.&quot;, &quot;confirmboot&quot;: &quot;m-bootloader wird nach der Firmware geschrieben: das FM-1 startet dafür noch einmal neu.&quot;, &quot;bakh&quot;: &quot;Erst sichern.&quot;, &quot;confirmbak&quot;: &quot;Beim Installieren kann verloren gehen, was WASP CHOPPER gespeichert hat.&quot;, &quot;bakok&quot;: &quot;Ich habe gesichert oder nichts zu behalten.&quot;, &quot;backuplink&quot;: &quot;WASP CHOPPER sichern&quot;, &quot;confirmgo&quot;: &quot;Install&quot;, &quot;confirmcancel&quot;: &quot;Abbrechen&quot;, &quot;bootstart&quot;: &quot;m-bootloader wird installiert&quot;, &quot;bootwrite&quot;: &quot;m-bootloader wird installiert: das FM-1 startet von selbst neu&quot;, &quot;bootdone&quot;: &quot;Fertig, mit m-bootloader&quot;, &quot;stockdamaged&quot;: &quot;Die Datei ist beschädigt. Noch einmal herunterladen.&quot;, &quot;pickh&quot;: &quot;Hat das FM-1 einen anderen Namen?&quot;, &quot;pickwhy&quot;: &quot;Ein Computer kann den Anschluss eines FM-1 unter einem anderen Namen zeigen. Steht dein FM-1 in dieser Liste, dort auf Versuchen drücken.&quot;, &quot;tryport&quot;: &quot;Versuchen&quot;, &quot;pickwait&quot;: &quot;Fragt…&quot;, &quot;pickempty&quot;: &quot;Keine anderen MIDI-Anschlüsse.&quot;, &quot;picknone&quot;: &quot;Auf {port} hat kein FM-1 geantwortet.&quot;, &quot;pickok&quot;: &quot;{id} auf {port} gefunden. Der Browser merkt es sich. Noch einmal drücken.&quot;, &quot;res&quot;: &quot;Daten von WASP CHOPPER werden geschrieben&quot;, &quot;resdone&quot;: &quot;Fertig, auch die Daten sind geschrieben.&quot;, &quot;resother&quot;: &quot;Fehlercode &quot;},
+  en: {
+    &quot;wasp&quot;: &quot;Load WASP firmware (latest)&quot;, &quot;picklabel&quot;: &quot;Or choose a firmware file (.fwsc):&quot;, &quot;choose&quot;: &quot;Choose a firmware file (.fwsc), then Install.&quot;, &quot;waspload&quot;: &quot;Loading the latest WASP firmware ...&quot;, &quot;waspfail&quot;: &quot;Could not load the firmware. Download it from GitHub (Releases) and choose the file below.&quot;,
+    intro: &quot;Connect the FM-1 by USB, then press Install. It works in Chrome or Edge; the browser asks once to allow MIDI: allow it.&quot;,
+    newtab: &quot; (opens in a new tab)&quot;, progress: &quot;Progress&quot;, pct: &quot;, {n} percent&quot;,
+    warn: &quot;Do not unplug the USB cable while writing.&quot;,
+    install: &quot;Install&quot;, other: &quot;日本語&quot;,
+    manual: &quot;Back to WASP CHOPPER&quot;,
+    direct: &quot;Connect the USB cable directly to the computer. No probe or Transporter is needed.&quot;,
+    brick: &quot;If the FM-1 no longer starts, a Mac can put the stock firmware back:&quot;,
+    bricklink: &quot;recovering an FM-1 that won&#x27;t start&quot;,
+    back: &quot;To go back to the official firmware, use \&quot;Back to the stock firmware\&quot; below, or M-VAVE&#x27;s own updater, M-UPGRADE (Downloads → PC Software → M-UPGRADE). M-UPGRADE 3.11 finds the version on this page, not older ones (it says \&quot;A USB MIDI device is present but did not answer\&quot;): use the button below for those.&quot;,
+    stockh: &quot;Back to the stock firmware&quot;,
+    stockwhy: &quot;This writes M-VAVE&#x27;s own FM-1 firmware back, from WASP CHOPPER (or its safe mode, or another firmware with the same update entry) over the same USB cable. What WASP CHOPPER saved may be lost.&quot;,
+    stock1: &quot;Download M-VAVE&#x27;s FM-1 firmware:&quot;,
+    stock2: &quot;Choose the file you downloaded:&quot;,
+    stock3: &quot;Connect the FM-1 by USB and press the button below.&quot;,
+    stockinstall: &quot;Install the stock firmware&quot;,
+    stockok: &quot;That is M-VAVE&#x27;s FM-1 firmware, its checksum matches. Press the button to install it.&quot;,
+    stockbad: &quot;That is not M-VAVE&#x27;s FM-1 firmware. Choose the file from the link above.&quot;,
+    stockdone: &quot;Done. The FM-1 has restarted with its original firmware.&quot;,
+    nomidi: &quot;This browser cannot do it. Open the page in Chrome or Edge.&quot;, loadfail: &quot;Could not load: &quot;,
+    start: &quot;Starting&quot;, verify: &quot;Verifying&quot;, loader: &quot;Switching to update mode&quot;, write: &quot;Writing&quot;,
+    reboot: &quot;Restarting&quot;, done: &quot;Done&quot;, stopped: &quot;Stopped. Replug the USB cable and press Install again.&quot;,
+    error: &quot;Error: &quot;,
+    denied: &quot;MIDI (SysEx) access was not allowed. Allow MIDI in the site settings (address bar) and press Install again.&quot;,
+    notfound: &quot;FM-1 not found. Check the USB cable (a data cable), close other apps and browser tabs that use MIDI (another firmware&#x27;s installer or editor), and press Install again. Coming from another firmware, leave it running as it is: no update mode is needed.&quot;,
+    model: &quot;The connected device is not an FM-1.&quot;,
+    lost: &quot;The USB connection was lost. Replug it and press Install again.&quot;,
+    noloader: &quot;The FM-1 in update mode was not found. Replug the USB cable and press Install again (it stays in update mode until it is finished).&quot;,
+    noreturn: &quot;The FM-1 did not come back. Power-cycle it.&quot;,
+    mismatch: &quot;Written, but the FM-1 reports another version: &quot;,
+    badpkg: &quot;The file to install is damaged. Reload the page.&quot;,
+    foreign: &quot;The FM-1 is waiting in the update mode of M-VAVE&#x27;s own firmware, which may lay the image out differently, so nothing was written. Finish that update with M-VAVE&#x27;s updater, or put the stock firmware back first (\&quot;Back to the stock firmware\&quot;). The FM-1 reports: &quot;,
+    leave: &quot;Writing. Do not close the page.&quot;,
+    license: &quot;MPL-2.0, no warranty. Source:&quot;,
+    reporth: &quot;Report a problem&quot;,
+    reportwhy: &quot;If the FM-1 crashed, don&#x27;t switch it off: connect it by USB and press the button below. The crash record survives a restart, but not switching off. Copy what appears and send it, with what you were doing at the time.&quot;,
+    reportread: &quot;Read the crash report&quot;, reportcopy: &quot;Copy&quot;, reportlabel: &quot;Crash report&quot;,
+    reportwait: &quot;Reading…&quot;, reportnone: &quot;No answer. Check that the FM-1 is running WASP CHOPPER.&quot;,
+    reportok: &quot;Read. Copy it and send it.&quot;, reportcopied: &quot;Copied.&quot;,
+    mboot: &quot;Also install m-bootloader: hold PLAY while switching on for a recovery menu, or REC for update mode, even when a firmware won&#x27;t start.&quot;,
+    mbootwhy: &quot;An open bootloader by Julius Vitkauskas (MIT). It replaces M-VAVE&#x27;s bootloader and stays through firmware updates; \&quot;Back to the stock firmware\&quot; puts M-VAVE&#x27;s back. Its menu&#x27;s WIPE USER DATA erases everything firmwares have saved.&quot;,
+    confirmh: &quot;Before you install&quot;,
+    confirm1: &quot;While it is written, the FM-1&#x27;s screen shows UPDATING and a bar, or stays dark. Don&#x27;t unplug the USB cable or switch the FM-1 off until this page says Done. It can take several minutes.&quot;,
+    confirmboot: &quot;m-bootloader is written after the firmware: the FM-1 restarts once more for it.&quot;,
+    bakh: &quot;Back up first.&quot;, confirmbak: &quot;Installing can lose what WASP CHOPPER has saved.&quot;,
+    bakok: &quot;I&#x27;ve backed up, or have nothing to keep.&quot;,
+    backuplink: &quot;Back up WASP CHOPPER&quot;, confirmgo: &quot;Install&quot;, confirmcancel: &quot;Cancel&quot;,
+    bootstart: &quot;Installing m-bootloader&quot;, bootwrite: &quot;Installing m-bootloader: the FM-1 restarts by itself&quot;,
+    bootdone: &quot;Done, with m-bootloader&quot;,
+    bootrefused: &quot;WASP CHOPPER is installed, but m-bootloader could not be: nothing else was changed.&quot;,
+    stockdamaged: &quot;That file is damaged. Download it again.&quot;,
+    stockunknown: &quot;That is M-VAVE&#x27;s FM-1 firmware, a version this page has no checksum for. The FM-1 checks it again before writing. Press the button to install it.&quot;,
+    stockmodified: &quot;That file is not M-VAVE&#x27;s: it says it is a version whose checksum this page knows, and its checksum differs. Download it again from the link above.&quot;,
+    pickh: &quot;Is the FM-1 under another name?&quot;,
+    pickwhy: &quot;A computer can show an FM-1&#x27;s port under another device&#x27;s name (a Mac remembers names by USB socket). This page asks only the ports with an FM-1&#x27;s usual names by itself. If your FM-1 is in this list, press Try on it.&quot;,
+    tryport: &quot;Try&quot;, pickwait: &quot;Asking…&quot;, pickempty: &quot;No other MIDI ports.&quot;,
+    picknone: &quot;No FM-1 answered on {port}.&quot;,
+    pickok: &quot;Found {id} on {port}. This browser remembers it. Press the button again.&quot;,
+    res: &quot;Writing WASP CHOPPER&#x27;s data&quot;, resdone: &quot;Done, with WASP CHOPPER&#x27;s data written too.&quot;,
+    resfail: &quot;WASP CHOPPER is installed and works, but without WASP CHOPPER&#x27;s data until you install it again. Not written: &quot;,
+    res2: &quot;the transfer stopped.&quot;, res7: &quot;the FM-1 could not erase its memory.&quot;, res8: &quot;the FM-1 could not write its memory.&quot;,
+    res10: &quot;the FM-1 is playing. Stop it, then install again.&quot;, res20: &quot;the file of WASP CHOPPER&#x27;s data is for another build of WASP CHOPPER.&quot;,
+    res21: &quot;the FM-1 is still moving what it has saved. Switch it off and on, then install again.&quot;,
+    res22: &quot;what was written did not check.&quot;, resload: &quot;the file of WASP CHOPPER&#x27;s data did not load. Reload the page.&quot;,
+    resnoreturn: &quot;the FM-1 did not answer after the update.&quot;, reslost: &quot;the USB connection was lost.&quot;,
+    resother: &quot;error code &quot;,
+  },
+};
+let lang = &quot;de&quot;;                                 /* English first; 日本語 is a click away */
+const t = (k) =&gt; TEXT[lang][k] ?? TEXT.en[k];
+/* what happens goes to two regions: #status (polite) the steps and the progress, #alert a failure */
+const FAILS = new Set([&quot;nomidi&quot;, &quot;loadfail&quot;, &quot;stopped&quot;, &quot;error&quot;, &quot;denied&quot;, &quot;notfound&quot;, &quot;model&quot;, &quot;lost&quot;, &quot;noloader&quot;,
+                       &quot;noreturn&quot;, &quot;mismatch&quot;, &quot;badpkg&quot;, &quot;stockbad&quot;, &quot;stockmodified&quot;, &quot;bootrefused&quot;, &quot;resfail&quot;, &quot;foreign&quot;]);
+let lastKey = null, lastArg = &quot;&quot;, lastPct = null;
+const textOf = (k, arg, pct) =&gt; t(k) + arg + (pct == null ? &quot;&quot; : t(&quot;pct&quot;).replace(&quot;{n}&quot;, pct));
+function show() {
+  if (!lastKey) return;
+  const txt = textOf(lastKey, lastArg, lastPct);
+  if (FAILS.has(lastKey)) { $(&quot;status&quot;).textContent = &quot;&quot;; $(&quot;alert&quot;).textContent = txt; }
+  else { $(&quot;alert&quot;).textContent = &quot;&quot;; $(&quot;status&quot;).textContent = txt; }
+}
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll(&quot;[data-t]&quot;).forEach((e) =&gt; { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll(&quot;[data-t-label]&quot;).forEach((e) =&gt; { e.setAttribute(&quot;aria-label&quot;, t(e.dataset.tLabel)); });
+  $(&quot;lang&quot;).textContent = t(&quot;other&quot;);
+  $(&quot;lang&quot;).lang = ({ de: &quot;en&quot;, en: &quot;ja&quot;, ja: &quot;de&quot; })[lang];            /* the button names the other language, in it */
+  show();
+}
+$(&quot;lang&quot;).addEventListener(&quot;click&quot;, () =&gt; { lang = ({ de: &quot;en&quot;, en: &quot;ja&quot;, ja: &quot;de&quot; })[lang]; applyLang(); });
+applyLang();
+window.waspLang = (l) =&gt; { if (TEXT[l]) { lang = l; applyLang(); } };      /* (the page&#x27;s switch, top right) */
+const sayK = (k, arg = &quot;&quot;) =&gt; { lastKey = k; lastArg = arg; lastPct = null; show(); };
+/* a step with its share done: said when the step changes, then every 10 percent or 2 seconds at most */
+let saidAt = 0;
+const sayPct = (k, pct) =&gt; {
+  pct = Math.max(0, Math.min(100, Math.round(pct)));
+  const now = performance.now();
+  if (k === lastKey &amp;&amp; lastPct != null &amp;&amp; pct &lt; lastPct + 10 &amp;&amp; (now - saidAt &lt; 2000 || pct === lastPct)) return;
+  lastKey = k; lastArg = &quot;&quot;; lastPct = pct; saidAt = now; show();
+};
+const say = (txt) =&gt; { lastKey = null; $(&quot;alert&quot;).textContent = &quot;&quot;; $(&quot;status&quot;).textContent = txt; };
+/* follows the newest line, unless the reader has scrolled up to look at an earlier one */
+const log = (t) =&gt; {
+  const el = $(&quot;log&quot;), atEnd = el.scrollHeight - el.scrollTop - el.clientHeight &lt; 24;
+  el.append(t + &quot;\n&quot;);
+  if (atEnd) el.scrollTop = el.scrollHeight;
+};
+let image = null, boot = null, res = null;
+const meta = {&quot;version&quot;: &quot;&quot;, &quot;product&quot;: &quot;&quot;, &quot;pkg&quot;: null, &quot;backup&quot;: false, &quot;res&quot;: null, &quot;boot&quot;: null};
+/* the firmware&#x27;s own steps around an install (its site&#x27;s install_app script, or none): before(midi, ui) runs before
+   anything is written, may ask (ui.ask) and returns its state, or false to stop there; after(midi, ui, state) once
+   the new firmware has started (it waits for it itself). A failure in after is said, the install stays done */
+const APP = null;
+const appUi = {
+  say: (txt) =&gt; say(txt), log: (txt) =&gt; log(txt),
+  progress: (pct) =&gt; { $(&quot;bar&quot;).value = Math.max(0, Math.min(100, pct)); },
+  /* a question: html for its body, choices [[value, label], ...] (the first the default); the value chosen */
+  ask: (title, body, choices) =&gt; new Promise((resolve) =&gt; {
+    const d = $(&quot;appask&quot;);
+    $(&quot;appaskh&quot;).textContent = title;
+    $(&quot;appaskt&quot;).innerHTML = body;
+    $(&quot;appaskrow&quot;).textContent = &quot;&quot;;
+    choices.forEach(([value, label], i) =&gt; {
+      const b = document.createElement(&quot;button&quot;);
+      b.type = &quot;submit&quot;; b.value = value; b.textContent = label;
+      if (i) b.className = &quot;plain&quot;;
+      $(&quot;appaskrow&quot;).prepend(b);
+    });
+    d.returnValue = &quot;&quot;;
+    d.showModal();
+    d.addEventListener(&quot;close&quot;, () =&gt; resolve(d.returnValue || choices[choices.length - 1][0]), { once: true });
+  }),
+};
+
+/* the backup: a requirement before every install; the link where the site has the backup page */
+document.querySelectorAll(&quot;.baklink&quot;).forEach((a) =&gt; { a.hidden = false; a.removeAttribute(&quot;target&quot;); a.href = &quot;#&quot;; a.addEventListener(&quot;click&quot;, (e) =&gt; { e.preventDefault(); const d = a.closest(&quot;dialog&quot;); if (d) d.close(); try { parent.document.getElementById(&quot;sichern&quot;).scrollIntoView(); } catch (_) {} }); });
+$(&quot;bakok&quot;).addEventListener(&quot;change&quot;, () =&gt; { $(&quot;confirmgo&quot;).disabled = !$(&quot;bakok&quot;).checked; });
+
+let writing = false;
+window.addEventListener(&quot;beforeunload&quot;, (e) =&gt; { if (writing) { e.preventDefault(); e.returnValue = t(&quot;leave&quot;); } });
+
+(async () =&gt; {
+  if (!navigator.requestMIDIAccess) { sayK(&quot;nomidi&quot;); return; }
+  sayK(&quot;choose&quot;);
+  /* m-bootloader: offered only when its package is here and is the one the site was made with */
+  try {
+    if (!meta.boot) return;
+    const r = await fetch(meta.boot.pkg);
+    if (!r.ok) return;
+    const raw = new Uint8Array(await r.arrayBuffer());
+    const hex = [...new Uint8Array(await crypto.subtle.digest(&quot;SHA-256&quot;, raw))].map((b) =&gt; b.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
+    if (hex !== meta.boot.sha256 || productOf(raw) !== &quot;FM-1_099&quot;) return;
+    boot = logicalImage(raw);
+    $(&quot;mbootopt&quot;).hidden = false;
+  } catch (_) { /* no option, then */ }
+})();
+/* the firmware&#x27;s resource region (make_site: NAME-res.bin beside the package), written after the install; a file
+   that does not load or check is said then (resload), the install itself goes ahead */
+(async () =&gt; {
+  try {
+    if (!meta.res) return;
+    const r = await fetch(meta.res);
+    if (!r.ok) return;
+    const raw = new Uint8Array(await r.arrayBuffer());
+    resPayload(raw);
+    res = raw;
+  } catch (_) { /* resload after the install */ }
+})();
+
+/* stock firmware: M-VAVE&#x27;s FM-1 firmware, any version, chosen by the user (M-VAVE&#x27;s server allows no cross-site
+   download) and named as M-VAVE&#x27;s (IS_STOCK, fm1ota.js, inlined above); the FM-1 checks the package itself before writing */
+let stock = null;
+$(&quot;stockfile&quot;).addEventListener(&quot;change&quot;, async (e) =&gt; {
+  stock = null;
+  $(&quot;stockgo&quot;).disabled = true;
+  const f = e.target.files &amp;&amp; e.target.files[0];
+  if (!f) return;
+  try {
+    const raw = new Uint8Array(await f.arrayBuffer());
+    const hex = await sha256hex(raw);
+    const product = productOf(raw);
+    if (!IS_STOCK(product)) { sayK(&quot;stockbad&quot;); return; }
+    const img = logicalImage(raw);
+    try { checkUfw(img); } catch (_) { sayK(&quot;stockdamaged&quot;); return; }
+    /* a version whose checksum is known must match it; the others only pass checkUfw and the FM-1&#x27;s own checks */
+    let known = false;
+    try { known = stockChecksum(product, raw.length, hex); } catch (_) { sayK(&quot;stockmodified&quot;); return; }
+    stock = { image: img, product, sha256: hex };
+    $(&quot;stockgo&quot;).disabled = writing;
+    sayK(known ? &quot;stockok&quot; : &quot;stockunknown&quot;);
+  } catch (err) { sayK(&quot;error&quot;, err &amp;&amp; err.message); }
+});
+
+/* ports the user picked although their names are none of the usual ones (Try): remembered in this browser, asked
+   like the usual ones from then on */
+const PICKED = &quot;fm1-ports&quot;;
+let picked = [];
+try { picked = JSON.parse(localStorage.getItem(PICKED) || &quot;[]&quot;).filter((x) =&gt; typeof x === &quot;string&quot;); } catch (_) { /* none */ }
+const updater = (midi, lg) =&gt; { const up = new Updater(midi, lg); picked.forEach((n) =&gt; up.allow(n)); return up; };
+/* and the ports an FM-1 answered the screen reader&#x27;s HELLO on (Updater.answering: an fm1-base firmware under any name),
+   kept as picks */
+function remember(names) {
+  const add = [...names].filter((n) =&gt; !picked.includes(n));
+  if (!add.length) return;
+  picked.push(...add);
+  try { localStorage.setItem(PICKED, JSON.stringify(picked)); } catch (_) { /* until the page is closed */ }
+}
+/* after &quot;not found&quot;: the ports the page did not ask, each with Try */
+function showPorts(midi) {
+  const up = updater(midi);
+  const names = up.ports().filter((n) =&gt; !up.askable(n));
+  $(&quot;portlist&quot;).replaceChildren(...names.map((n) =&gt; {
+    const b = document.createElement(&quot;button&quot;);
+    b.type = &quot;button&quot;; b.className = &quot;plain&quot;; b.textContent = t(&quot;tryport&quot;);
+    b.setAttribute(&quot;aria-label&quot;, `${t(&quot;tryport&quot;)}: ${n}`);
+    b.addEventListener(&quot;click&quot;, () =&gt; tryPort(midi, n, b));
+    const li = document.createElement(&quot;li&quot;), sp = document.createElement(&quot;span&quot;);
+    sp.textContent = n;
+    li.append(sp, b);
+    return li;
+  }));
+  if (!names.length) { const li = document.createElement(&quot;li&quot;); li.textContent = t(&quot;pickempty&quot;); $(&quot;portlist&quot;).append(li); }
+  $(&quot;portpick&quot;).hidden = false;
+}
+async function tryPort(midi, name, button) {
+  if (writing) return;
+  button.disabled = true;
+  $(&quot;pickstatus&quot;).textContent = t(&quot;pickwait&quot;);
+  let id = null;
+  try { id = await updater(midi).probe(name); } catch (_) { /* no answer */ }
+  button.disabled = false;
+  if (!id) { $(&quot;pickstatus&quot;).textContent = t(&quot;picknone&quot;).replace(&quot;{port}&quot;, name); return; }
+  if (!picked.includes(name)) picked.push(name);
+  try { localStorage.setItem(PICKED, JSON.stringify(picked)); } catch (_) { /* until the page is closed */ }
+  showPorts(midi);
+  $(&quot;pickstatus&quot;).textContent = t(&quot;pickok&quot;).replace(&quot;{port}&quot;, name).replace(&quot;{id}&quot;, id.text);
+}
+
+/* before anything is written: the screen, the cable, the time, a backup */
+function confirmed(withBoot) {
+  const d = $(&quot;confirm&quot;);
+  $(&quot;confirmboot&quot;).hidden = !withBoot;
+  $(&quot;bakok&quot;).checked = false;                    /* asked every time */
+  $(&quot;confirmgo&quot;).disabled = true;
+  d.returnValue = &quot;&quot;;
+  d.showModal();
+  return new Promise((r) =&gt; d.addEventListener(&quot;close&quot;, () =&gt; r(d.returnValue === &quot;go&quot;), { once: true }));
+}
+
+async function run(img, product, isStock, sha256) {
+  const withBoot = !isStock &amp;&amp; !!boot &amp;&amp; $(&quot;mboot&quot;).checked;
+  if (!(await confirmed(withBoot))) return;
+  let midi;
+  try { midi = await navigator.requestMIDIAccess({ sysex: true }); }
+  catch (e) { sayK(&quot;denied&quot;); return; }
+  let appState = null;
+  if (APP &amp;&amp; APP.before &amp;&amp; !isStock) {
+    try { appState = await APP.before(midi, appUi); }
+    catch (e) { say(String(e &amp;&amp; e.message || e)); return; }
+    if (appState === false) return;
+  }
+  writing = true;
+  $(&quot;portpick&quot;).hidden = true;
+  $(&quot;go&quot;).disabled = $(&quot;stockgo&quot;).disabled = true;
+  let installed = false, up = null;
+  try {
+    up = updater(midi, log);
+    /* progress: the bytes the device reads, against what it reads for this package (the size of the package,
+       not a fixed request count). Step 1 (the running firmware): the UFW header, the loader&#x27;s head twice, its
+       body. Step 2 (fm1-base&#x27;s loader): the header, the chip-key check, the whole flash.bin (checked before
+       anything is erased), then the app area again as it writes it. Held at 99 until the device comes back.
+       The fast install (a loader that answered its hello) gives the share of the app area it compared or wrote
+       instead (pct): the same span of the bar. */
+    const ent = ufwEntries(img), fl = ent[0], ldr = ent[100];
+    const CHECK = 0x400 + 0x400 + (ldr ? ldr.len - 0x20 : 0);
+    const WRITE = fl &amp;&amp; fl.len &gt; 0x4000 &amp;&amp; fl.len &lt;= 0x100000 ? 0x400 + 0x20 + fl.len + (fl.len - 0x4000) : img.length;
+    const total = CHECK + WRITE;
+    const step = (k, a, b, pct) =&gt; {
+      if (k !== &quot;write&quot; || pct == null) log(`${k} ${a ?? &quot;&quot;}`);
+      if (k === &quot;start&quot;) sayK(&quot;start&quot;);
+      if (k === &quot;verify&quot;) { $(&quot;bar&quot;).value = (Math.min(b, CHECK) / total) * 100; sayPct(&quot;verify&quot;, $(&quot;bar&quot;).value); }
+      if (k === &quot;loader&quot;) sayK(&quot;loader&quot;);
+      if (k === &quot;write&quot;) {
+        $(&quot;bar&quot;).value = Math.min(99, ((CHECK + (pct == null ? b : (pct / 100) * WRITE)) / total) * 100);
+        sayPct(&quot;write&quot;, $(&quot;bar&quot;).value);
+      }
+      if (k === &quot;reboot&quot;) sayK(&quot;reboot&quot;);
+      if (k === &quot;done&quot; &amp;&amp; !withBoot) { $(&quot;bar&quot;).value = 100; sayK(isStock ? &quot;stockdone&quot; : &quot;done&quot;); }
+      if (k === &quot;bootstart&quot; || k === &quot;bootwrite&quot;) sayK(k);
+      if (k === &quot;bootdone&quot;) { $(&quot;bar&quot;).value = 100; sayK(&quot;bootdone&quot;); }
+    };
+    const ota = await up.find((id) =&gt; /^ota-/i.test(id.model));
+    if (ota) {
+      ota.link.close();
+      const done = await up.resume(img, step, product);
+      if (done &amp;&amp; withBoot) await up.installBoot(boot, product, step);
+      else {
+        if (done) $(&quot;bar&quot;).value = 100;
+        sayK(done ? (isStock ? &quot;stockdone&quot; : &quot;done&quot;) : &quot;stopped&quot;);
+      }
+      installed = !!done;
+    } else {
+      await up.install(img, product, step, sha256);
+      if (withBoot) await up.installBoot(boot, product, step);
+      installed = true;
+    }
+  } catch (e) {
+    if (isStock &amp;&amp; e &amp;&amp; e.code === &quot;mismatch&quot;) { $(&quot;bar&quot;).value = 100; sayK(&quot;stockdone&quot;); }   /* stock names itself its own way */
+    else if (e &amp;&amp; e.code &amp;&amp; TEXT[lang][e.code]) sayK(e.code, e.detail || &quot;&quot;);
+    else sayK(&quot;error&quot;, e &amp;&amp; e.message);
+    if (e &amp;&amp; e.code === &quot;notfound&quot;) showPorts(midi);
+    log(String(e &amp;&amp; e.stack || e));
+  }
+  remember(up ? up.answered : []);   /* (before the resources: their updater finds it by these picks) */
+  if (installed &amp;&amp; meta.res &amp;&amp; !isStock) await writeRes(midi, product);
+  if (installed &amp;&amp; APP &amp;&amp; APP.after &amp;&amp; !isStock) {
+    try { await APP.after(midi, appUi, appState); }
+    catch (e) { say(String(e &amp;&amp; e.message || e)); log(String(e &amp;&amp; e.stack || e)); }
+  }
+  writing = false;
+  $(&quot;go&quot;).disabled = !image;
+  $(&quot;stockgo&quot;).disabled = !stock;
+}
+
+/* the resource region (device/res.c) once the new firmware runs: Updater.installRes (fm1ota.js; after Melodee&#x27;s
+   web/fm1res.js and installer step, Kerem Kilic, Ellic Studio, used under MPL-2.0 with permission). Never a failed
+   install: without it the firmware does without them until the next install */
+const RES_WHY = { 2: &quot;res2&quot;, 7: &quot;res7&quot;, 8: &quot;res8&quot;, 10: &quot;res10&quot;, 20: &quot;res20&quot;, 21: &quot;res21&quot;, 22: &quot;res22&quot;,
+                  noreturn: &quot;resnoreturn&quot;, lost: &quot;reslost&quot;, stopped: &quot;res2&quot;, resbad: &quot;resload&quot; };
+async function writeRes(midi, product) {
+  let why = null;                                 /* null: written; else the FM-1&#x27;s code or the error&#x27;s */
+  try {
+    if (!res) throw fail(&quot;resbad&quot;, `${meta.res} did not load or check`);
+    log(&quot;resources&quot;);
+    $(&quot;bar&quot;).value = 0;
+    sayPct(&quot;res&quot;, 0);
+    why = await updater(midi, log).installRes(res, product, (pct) =&gt; { $(&quot;bar&quot;).value = pct; sayPct(&quot;res&quot;, pct); }) || null;
+  } catch (e) { why = e &amp;&amp; e.code || &quot;?&quot;; log(String(e &amp;&amp; e.stack || e)); }
+  log(`resources ${why == null ? &quot;done&quot; : why}`);
+  if (why == null) { $(&quot;bar&quot;).value = 100; sayK(&quot;resdone&quot;); }
+  else sayK(&quot;resfail&quot;, RES_WHY[why] ? t(RES_WHY[why]) : t(&quot;resother&quot;) + why);
+}
+
+/* WASP: the firmware chosen as a file: an fm1-base firmware&#x27;s package (not M-VAVE&#x27;s own: below) */
+let pkgProduct = &quot;&quot;;
+function takeRaw(raw, label) {
+  image = null;
+  pkgProduct = &quot;&quot;;
+  $(&quot;go&quot;).disabled = true;
+  const product = productOf(raw);
+  if (!/^FM-1_/.test(product) || IS_STOCK(product)) { sayK(&quot;badpkg&quot;); return false; }
+  const img = logicalImage(raw);
+  try { checkUfw(img); } catch (_) { sayK(&quot;badpkg&quot;); return false; }
+  image = img;
+  pkgProduct = product;
+  $(&quot;go&quot;).disabled = writing;
+  say(`${label}: ${product}, ${(raw.length / 1024).toFixed(0)} KB. ${lang === &quot;en&quot; ? &quot;Ready: now press Install.&quot; : &quot;Bereit: jetzt Install drücken.&quot;}`);
+  return true;
+}
+$(&quot;pkgfile&quot;).addEventListener(&quot;change&quot;, async (e) =&gt; {
+  const f = e.target.files &amp;&amp; e.target.files[0];
+  if (!f) return;
+  try { takeRaw(new Uint8Array(await f.arrayBuffer()), f.name); } catch (err) { sayK(&quot;error&quot;, err &amp;&amp; err.message); }
+});
+/* WASP: the newest firmware, built by GitHub at every push (the branch wasp-firmware; raw.githubusercontent.com
+ * answers any page), else the copy next to this page */
+const RAW = &quot;https://raw.githubusercontent.com/polo317-wav/wasp-chopper/&quot;;
+const WASP_FW = {wasp: [RAW + &quot;wasp-firmware/wasp-chopper.fwsc&quot;, &quot;fw/wasp-chopper.fwsc&quot;]};
+const WASP_NAME = {wasp: &quot;WASP CHOPPER&quot;};
+for (const id of [&quot;wasp&quot;]) $(id).addEventListener(&quot;click&quot;, async () =&gt; {
+  $(id).disabled = true;
+  sayK(&quot;waspload&quot;);
+  for (const u of WASP_FW[id]) {
+    try {
+      const r = await fetch(u + &quot;?t=&quot; + Date.now(), {cache: &quot;no-store&quot;});
+      if (!r.ok) continue;
+      let ver = &quot;&quot;;
+      try { const j = await (await fetch(u.replace(/[^/]*$/, &quot;firmware.json&quot;) + &quot;?t=&quot; + Date.now())).json(); ver = j.version ? &quot; &quot; + j.version : &quot;&quot;; } catch (_) {}
+      if (takeRaw(new Uint8Array(await r.arrayBuffer()), WASP_NAME[id] + ver)) { $(id).disabled = false; return; }
+    } catch (_) {}
+  }
+  sayK(&quot;waspfail&quot;);
+  $(id).disabled = false;
+});
+$(&quot;go&quot;).addEventListener(&quot;click&quot;, () =&gt; image &amp;&amp; run(image, pkgProduct, false));
+$(&quot;stockgo&quot;).addEventListener(&quot;click&quot;, () =&gt; { if (stock) run(stock.image, stock.product, true, stock.sha256); });
+
+/* the crash report: the firmware&#x27;s log readout (device/main_fm1.c log_frame: F0 7D 4C 47 F7 asks, a frame a line,
+   &quot;end&quot; last), the same as tools/fm1_remote.py log */
+const LG = [0x7D, 0x4C, 0x47];
+$(&quot;reportgo&quot;).addEventListener(&quot;click&quot;, async () =&gt; {
+  const st = (k) =&gt; { $(&quot;reportstatus&quot;).textContent = t(k); };
+  let midi;
+  try { midi = await navigator.requestMIDIAccess({ sysex: true }); }
+  catch (e) { $(&quot;reportstatus&quot;).textContent = t(navigator.requestMIDIAccess ? &quot;denied&quot; : &quot;nomidi&quot;); return; }
+  if (writing) return;
+  $(&quot;reportgo&quot;).disabled = true;
+  st(&quot;reportwait&quot;);
+  const lines = [];
+  try {
+    const rup = updater(midi);
+    const dev = await rup.findAny((id) =&gt; !IS_OTA(id));
+    remember(rup.answered);
+    if (dev) {
+      lines.push(`${dev.id.text} (${dev.name}), ${new Date().toISOString()}`);
+      dev.link.drain();
+      dev.link.send([0xF0, ...LG, 0xF7]);
+      const end = Date.now() + 4000;
+      while (Date.now() &lt; end) {
+        const p = await dev.link.read(end - Date.now());
+        if (!p) break;
+        if (p.length &lt; 5 || p[1] !== LG[0] || p[2] !== LG[1] || p[3] !== LG[2]) continue;
+        const txt = String.fromCharCode(...p.slice(4, -1));
+        if (txt === &quot;end&quot;) break;
+        lines.push(txt);
+      }
+      dev.link.close();
+    }
+  } catch (e) { lines.push(String(e &amp;&amp; e.message || e)); }
+  $(&quot;reportgo&quot;).disabled = false;
+  if (lines.length &lt; 2) { st(&quot;reportnone&quot;); return; }
+  $(&quot;report&quot;).value = lines.join(&quot;\n&quot;);
+  $(&quot;report&quot;).hidden = $(&quot;reportcopy&quot;).hidden = false;
+  st(&quot;reportok&quot;);
+});
+$(&quot;reportcopy&quot;).addEventListener(&quot;click&quot;, async () =&gt; {
+  try { await navigator.clipboard.writeText($(&quot;report&quot;).value); $(&quot;reportstatus&quot;).textContent = t(&quot;reportcopied&quot;); }
+  catch (_) { $(&quot;report&quot;).select(); }
+});
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
   <script>(() => { const f = document.getElementById("waspFlasher"), fit = () => { try { const d = f.contentDocument, h = Math.ceil(d.body.getBoundingClientRect().height); if (h > 100 && Math.abs(f.offsetHeight - h - 4) > 2) f.style.height = (h + 4) + "px"; } catch (e) {} }; f.addEventListener("load", () => { fit(); setInterval(fit, 700); try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (e) {} }); })();</script>
 </div></section>
 <!--BETA-->

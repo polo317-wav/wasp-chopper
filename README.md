@@ -344,6 +344,7 @@ jederzeit zurückspielen. Nicht verbunden mit M-VAVE.
 Beim Programmieren wurde Claude, eine KI von Anthropic, als Werkzeug benutzt.
 
 Die Webseite nutzt [three.js](https://threejs.org) (MIT), [GSAP](https://gsap.com) (Standard-Lizenz von GreenSock),
-[Lenis](https://github.com/darkroomengineering/lenis) (MIT) und die Schriften Dela Gothic One und Hanken Grotesk (SIL OFL 1.1).
+[Lenis](https://github.com/darkroomengineering/lenis) (MIT), die Schriften Jersey 10, Dela Gothic One und Hanken Grotesk (SIL OFL 1.1) und die Sprite-Stacking-Technik
+aus [danielwh2/sprite-stacking](https://github.com/danielwh2/sprite-stacking) (MIT).
 Das orange Laufband ist eine Anpassung von ScrollVelocity aus [React Bits](https://reactbits.dev) (MIT + Commons Clause).
 Die Gestaltung folgt [Unslop](https://github.com/heydamir/unslop) von Damir Sokolovsky (CC BY 4.0).
