@@ -116,7 +116,7 @@ jobs:
         continue-on-error: true
         run: |
           cat app/build/sections.txt
-          awk '$(NF-2)==".text" && $(NF-1)!="00000000" {print $1, $(NF-1), $NF}' app/build/symbols.txt | sort | paste -sd' ' | fold -s -w 180
+          awk 'NF>4 && $(NF-2)==".text" && $(NF-1)!="00000000" {print $1, $(NF-1), $NF}' app/build/symbols.txt | sort | paste -sd' ' | fold -s -w 180
 
       - name: Every scenario in the simulator   # (one failing fails the run: no release of a build that crashes)
         env:
