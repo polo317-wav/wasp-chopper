@@ -326,7 +326,5 @@ The breaks: Cyberworm's Amens are licence-free, the rights to the funk classics 
 [firmware/breaks](firmware/breaks)). You install at your own risk; the original firmware can be put back at any time. Not
 affiliated with M-VAVE.
 
-Claude, an AI by Anthropic, was used as a tool in programming.
-
 The website's pixel font is our own (Wasp Pixel, from WASPTRIBE), next to VT323 by Peter Hull (SIL OFL 1.1). Title pictures, icons and wallpaper
 are computed here (`emulator/src/titelbild/`).

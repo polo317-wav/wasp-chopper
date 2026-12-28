@@ -347,7 +347,5 @@ Die Breaks: Cyberworm's Amens sind lizenzfrei, die Rechte an den Funk-Klassikern
 [firmware/breaks](firmware/breaks)). Die Installation geschieht auf eigene Gefahr; die Original-Firmware lässt sich
 jederzeit zurückspielen. Nicht verbunden mit M-VAVE.
 
-Beim Programmieren wurde Claude, eine KI von Anthropic, als Werkzeug benutzt.
-
 Die Pixelschrift der Webseite ist unsere eigene (Wasp Pixel, aus WASPTRIBE), dazu kommt VT323 von Peter Hull (SIL OFL 1.1). Titelbilder, Symbole und Tapete
 sind selbst gerechnet (`emulator/src/titelbild/`).
