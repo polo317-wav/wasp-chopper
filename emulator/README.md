@@ -14,8 +14,9 @@ Die Webseite von WASP CHOPPER: <https://polo317-wav.github.io/wasp-chopper/emula
 
 | Ordner | Inhalt |
 |---|---|
-| `index.html` | die Seite (von `src/build_page.py` erzeugt) |
+| `index.html` | die Seite. Das HTML der Fenster steht nur hier; Aussehen und Skripte setzt `python3 src/einsetzen.py` aus `src/` ein |
 | `fw/` | Emulatoren (WebAssembly) und eine Kopie der Firmware |
-| `media/` | Bildschirmfotos, Graffiti-GIF und -Video |
+| `lib/` | Schriften und die Pixel-Symbole (`lib/icons/`) |
+| `media/` | Titelbild (`titel/`), Bildschirmfotos, Graffiti-GIF und -Video |
 | `voices/` | die mitgelieferten Vocals (REGGAE, AUTOTUNE, DANCING) als FM-1-Bank |
-| `src/` | die Werkzeuge: Seite, Voice-Engine (`vox_core.js`, `vox_ui.js`), Flasher (`mkflasher.py`), Design |
+| `src/` | Aussehen (`fenster.css` für beide WASP-Seiten, `seite.css` nur für diese), Übersetzung (`i18n.js`), Voice-Engine (`vox_core.js`, `vox_ui.js`), Flasher (`mkflasher.py`), Titelbild und Symbole (`titelbild/titelbild.py`, `titelbild/symbole.py`) |

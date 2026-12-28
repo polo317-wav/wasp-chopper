@@ -2,6 +2,27 @@
  * German of the English ones. The switch (top right) puts each text node in the language picked; what the page writes later is caught too */
 (() => {
 const EN = {
+/* Fenster, Taskleiste und Titelbild, 29. Dezember 2026 */
+"Menü": "Menu",
+"Schreibtisch": "Desktop",
+"Taskleiste": "Task bar",
+"Fenster ein- und ausklappen": "Fold or unfold the window",
+"Willkommen": "Welcome",
+"Achtung": "Attention",
+"Neu": "New",
+"▶ Stimme hören": "▶ Hear the voice",
+"Das WASP-Graffiti von DJ Poloch 23 dreht sich als goldener Körper über einem gelb-schwarzen Schachbrett, daneben eine Kugel mit Wespenstreifen und zwei Chromkugeln": "The WASP graffiti by DJ Poloch 23 turns as a golden solid above a yellow and black chequerboard, next to it a ball with wasp stripes and two chrome balls",
+"Die Firmware wird noch getestet": "The firmware is still being tested",
+"0.9.4.0 ist da": "0.9.4.0 is out",
+"SCRATCH: Slices im Takt scratchen": "SCRATCH: scratch slices in time",
+"STRETCH: der Klang bleibt fast stehen": "STRETCH: the sound almost stands still",
+"KEEP PITCH: der Break behält seine Tonhöhe": "KEEP PITCH: the break keeps its pitch",
+"Beides auch auf der Stimme": "Both on the voice, too",
+"1. Sichern": "1. Back up",
+"2. Zum Flasher": "2. To the flasher",
+"WASP-Webring": "WASP web ring",
+"<< Zurück": "<< Back",
+"Weiter >>": "Next >>",
 /* the page in Wasptribe's look, 0.9.4.0 */
 "Menü der Seite": "Page menu",
 "echte Firmware": "the real firmware",
@@ -375,7 +396,7 @@ const PARTS = [[" Der Emulator übernimmt es beim Einschalten.", " The emulator 
 ["Diese Datei lässt sich nicht lesen", "This file cannot be read"], ["). WAV, MP3, OGG oder M4A gehen.", "). WAV, MP3, OGG or M4A work."], ["Auf 2 Takte gekürzt", "Shortened to 2 bars"], [/Länger als das FM-1 fassen kann: auf (.*?) gekürzt\./, "Longer than the FM-1 can hold: shortened to $1."],
 ["Erkannt: ", "Detected: "], ["Nicht sicher: mit „Mit Klick anhören“ prüfen.", "Not sure: check with “Listen with click”."], ["Die Felder spielen die Slices, wie das FM-1 sie spielt.", "The pads play the slices as the FM-1 plays them."],
 ["am FM-1 auf das Tempo des Tracks gestreckt, die Tonhöhe bleibt", "stretched to the track's tempo on the FM-1, the pitch stays"], ["Getippt: ", "Tapped: "], ["Anhören geht hier nicht: ", "Listening does not work here: "],
-["Umschalt und Pfeiltasten verschieben seinen Anfang", "Shift and the arrow keys move its start"], [/\bTakt (\d)/g, "bar $1"], [/\bSchlag (\d)/g, "beat $1"], [/16tel (\d)/g, "16th $1"], [/\bTakte\b/g, "bars"], [/\bTakt\b/g, "bar"],
+["Umschalt und Pfeiltasten verschieben seinen Anfang", "Shift and the arrow keys move its start"], 
 ["Erst STOP drücken (PLAY aus), dann noch einmal.", "Press STOP first (PLAY off), then try again."], ["Erst STOP drücken.", "Press STOP first."], ["Lese, was schon drauf ist", "Reading what is already there"], ["Kein Platz mehr: beide Speicherplätze sind voll (je 4 Samples, 140 und 92 KB). Lösche oben eins.", "No space left: both memory areas are full (4 samples each, 140 and 92 KB). Delete one above."],
 ["Passt nicht mehr in den Speicher.", "Does not fit into the memory any more."], ["Der Flash konnte nicht geschrieben werden.", "The flash could not be written."], ["Die geschriebenen Daten stimmen nicht.", "The data written is not right."], ["keine Antwort", "no answer"], ["überholt", "overtaken"], ["Lesen: Code", "Reading: code"],
 ["Schreibe … ", "Writing … "], [" ist drauf.", " is on it."], [" sind drauf.", " are on it."], [/Kein Platz mehr für (.*?): oben etwas löschen\./, "No space left for $1: delete something above."],
@@ -383,7 +404,8 @@ const PARTS = [[" Der Emulator übernimmt es beim Einschalten.", " The emulator 
 ["Nicht geladen: ", "Not loaded: "], [" liegt offen: Felder antippen, Effekte probieren oder ein eigenes Sample wählen.", " is open: tap the pads, try effects or choose your own sample."], [" ins Fenster holen und anhören", ": open it here and listen"], [": die 16 Felder spielen die Slices. Ziehst du eine Linie, wird es neu geschnitten.", ": the 16 pads play the slices. Drag a line and it is cut again."],
 ["Die mitgelieferte Voice ", "The included voice "], ["Die mitgelieferten Voices ", "The included voices "], [" ist im Emulator.", " is in the emulator."], [" sind im Emulator.", " are in the emulator."], ["HOME bis zum Tab VOICE, PLAY drücken.", "HOME until the tab VOICE, then press PLAY."],
 ["Im Emulator: ", "In the emulator: "], ["Auf dem FM-1: ", "On the FM-1: "], ["1 eigenes Sample", "1 sample of your own"], ["noch keine eigenen Samples", "no samples of your own yet"], ["eigene Samples", "samples of your own"], [" · Platz ", " · area "], [/^Lösche (.*) …$/, "Deleting $1 …"], [/^(.*) löschen$/, "Delete $1"], ["Nicht gelöscht: ", "Not deleted: "], ["Liste nicht gelesen: ", "List not read: "],
-["Kein MIDI mit SysEx hier: Chrome oder Edge nehmen und erlauben.", "No MIDI with SysEx here: use Chrome or Edge and allow it."], ["Kein FM-1 gefunden: per USB anschließen und WASP CHOPPER starten.", "No FM-1 found: connect it by USB and start WASP CHOPPER."], ["Erst den Emulator einschalten.", "Switch the emulator on first."], [/^Lese (.*) …/, "Reading $1 …"]];
+["Kein MIDI mit SysEx hier: Chrome oder Edge nehmen und erlauben.", "No MIDI with SysEx here: use Chrome or Edge and allow it."], ["Kein FM-1 gefunden: per USB anschließen und WASP CHOPPER starten.", "No FM-1 found: connect it by USB and start WASP CHOPPER."], ["Erst den Emulator einschalten.", "Switch the emulator on first."], [/^Lese (.*) …/, "Reading $1 …"],
+[/\bTakt (\d)/g, "bar $1"], [/\bSchlag (\d)/g, "beat $1"], [/16tel (\d)/g, "16th $1"], [/\bTakte\b/g, "bars"], [/\bTakt\b/g, "bar"]];   /* (einzelne Wörter zuletzt: davor stehen ganze Sätze) */
 /* what the emulator says in English */
 const DE = {
 "Turn your phone sideways to see the FM-1 as it is.": "Dreh dein Handy quer, dann siehst du das FM-1 wie in echt.", "Switch on": "Einschalten", "Starting…": "Startet …", "On.": "An.", "Off.": "Aus.", "Off. Sound starts when you switch it on.": "Aus. Der Ton startet beim Einschalten.", "Mute": "Stumm", "Keyboard shortcuts": "Tastenkürzel",
@@ -394,7 +416,7 @@ const DE = {
 "The built-in voice could not start in this browser. Choose System screen reader.": "Die eingebaute Stimme startet in diesem Browser nicht. Nimm den Screenreader des Systems.", "This browser could not keep the emulator's samples.": "Dieser Browser konnte die Samples des Emulators nicht speichern.",
 };
 const DEP = [[/^On \(the browser runs audio at (\d+) Hz\)\.$/, "An (der Browser spielt mit $1 Hz)."], [/^Could not start: /, "Konnte nicht starten: "], [/^The FX rack could not start \((.*)\)\. The synth plays without it\.$/, "Das FX-Rack konnte nicht starten ($1). Der Emulator spielt ohne es."], [/^(.*) uses (\d+)% of this computer's time$/, "$1 braucht $2 % der Rechenzeit"], [/^(.*) on or off$/, "$1 an oder aus"]];
-const KEY = "wasp-lang", ATTR = ["aria-label", "title", "alt", "placeholder"], SKIP = "script,style,output,#panel,#said,#live-p,#live-a,.lang,.tape,.outro";
+const KEY = "wasp-lang", ATTR = ["aria-label", "title", "alt", "placeholder"], SKIP = "script,style,output,#panel,#said,#live-p,#live-a,.lang,#zahl span";
 let L = null;
 try { L = localStorage.getItem(KEY); } catch {}
 if (L !== "de" && L !== "en") L = /^de/i.test(navigator.language || "de") ? "de" : "en";
@@ -415,7 +437,7 @@ function tr(s, el) {
 /* each text with its source, so that the switch goes both ways */
 const texts = new WeakMap(), attrs = new WeakMap();
 function text(n) { const e = n.parentElement; if (!e || e.closest(SKIP)) return; let r = texts.get(n); if (!r || n.data !== r.out) texts.set(n, r = { src: n.data, out: n.data }); r.out = tr(r.src, e); if (n.data !== r.out) n.data = r.out; }
-function attr(e) { if (e.closest(".lang,.tape,#panel")) return; let m = attrs.get(e); for (const a of ATTR) { const v = e.getAttribute(a); if (!v) continue; if (!m) attrs.set(e, m = {}); if (!m[a] || m[a].out !== v) m[a] = { src: v, out: v }; const o = tr(m[a].src, e); m[a].out = o; if (o !== v) e.setAttribute(a, o); } }
+function attr(e) { if (e.closest(".lang,#panel")) return; let m = attrs.get(e); for (const a of ATTR) { const v = e.getAttribute(a); if (!v) continue; if (!m) attrs.set(e, m = {}); if (!m[a] || m[a].out !== v) m[a] = { src: v, out: v }; const o = tr(m[a].src, e); m[a].out = o; if (o !== v) e.setAttribute(a, o); } }
 function walk(root) {
   if (root.nodeType === 3) return text(root);
   if (root.nodeType !== 1) return;

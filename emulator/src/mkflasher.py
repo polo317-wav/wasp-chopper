@@ -90,35 +90,19 @@ html = once(html, '''  <p><button type="button" id="go" disabled data-t="install
 html = once(html, '''  <h1>Install ''' + NAME + '''</h1>''', '''  <h1>FLASHER</h1>''')
 html = once(html, '''  <p><a href="../" data-t="manual">Back to ''' + NAME + '''</a></p>\n''', "")
 # the WASP look
-html = once(html, "<style>", """<style>
-  :root, :root:not([data-theme="light"]), :root[data-theme="dark"] { --bg: #0e0e0d; --fg: #ecebe6; --dim: #a9a8a1;
-    --accent: #ffd400; --on-accent: #141200; --bad: #ff7a59; --focus: #ffd400; color-scheme: dark; }""")
-html = once(html, "</style>", """  body { font: 400 15px/1.6 "Segoe UI", system-ui, sans-serif !important; background: var(--bg) !important; }
-  main { max-width: none !important; padding: 20px 20px 0 !important; }
-  footer { max-width: none !important; padding: 12px 20px 20px !important; color: var(--dim); }
-  h1, h2 { color: var(--fg); letter-spacing: 0; font-weight: 600 !important; text-transform: none; }
-  h1 { font-size: 18px !important; margin: 0 0 12px !important; }
-  h2 { font-size: 16px; }
-  button { border-radius: 8px !important; text-transform: none; font: 500 15px/1 system-ui, sans-serif !important; letter-spacing: 0; min-height: 40px; }
-  input[type="file"] { color: var(--fg); font: inherit; }
-  button.wasp2 { background: transparent !important; color: var(--fg) !important; border: 1px solid rgba(236,235,230,.25) !important; padding: 0 16px !important; min-height: 48px; margin: 8px 0 0; }
-  button.wasp { background: var(--accent) !important; color: var(--on-accent) !important; font-weight: 600 !important; font-size: 16px !important; padding: 0 20px !important; min-height: 48px; border: 0 !important; margin-right: 8px !important; }
-  .pick label { color: var(--dim); font-weight: 500; }
-  /* (23 Dec 2026) readable, the page's own type, its parts told apart */
-  @font-face { font-family: "Hanken Grotesk"; font-weight: 400; src: url(lib/hanken-grotesk-latin-400-normal.woff2) format("woff2"); }
-  @font-face { font-family: "Hanken Grotesk"; font-weight: 500 600; src: url(lib/hanken-grotesk-latin-600-normal.woff2) format("woff2"); }
-  body { font: 400 16px/1.55 "Hanken Grotesk", "Segoe UI", system-ui, sans-serif !important; }
-  main { padding: clamp(20px, 3vw, 32px) clamp(20px, 3vw, 32px) 0 !important; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
-  main > * { grid-column: 1 / -1; } main > p, main > ol, main > .small { max-width: 74ch; } .small { font-size: 15px !important; }
-  h1 { font-size: 24px !important; } h2 { font-size: 18px !important; border-top: 1px solid rgba(236,235,230,.16); padding-top: 24px; margin: 32px 0 10px !important; }
-  button { font: 600 16px/1.1 "Hanken Grotesk", system-ui, sans-serif !important; min-height: 48px !important; padding: 0 20px !important; }
-  .backup { max-width: none !important; border: 0 !important; background: #2a2509; border-radius: 10px !important; padding: 14px 18px !important; }
-  input[type="file"] { font: 400 15px/1.4 "Hanken Grotesk", system-ui, sans-serif; margin-top: 8px; color: var(--dim); }
-  input[type="file"]::file-selector-button { font: 600 15px/1 "Hanken Grotesk", system-ui, sans-serif; color: var(--fg); background: #20201d; border: 1px solid rgba(236,235,230,.25); border-radius: 8px; min-height: 44px; padding: 0 16px; margin-right: 14px; cursor: pointer; }
-  input[type="file"]::file-selector-button:hover { border-color: var(--accent); }
-  progress { height: 8px; } #status { min-height: 1.6em; color: var(--fg); } #stockgo:disabled, #go:disabled { background: #2b2b27 !important; color: #85847d !important; opacity: 1; }
-  footer { padding: 8px clamp(20px, 3vw, 32px) 24px !important; } footer .small { font-size: 14px !important; }
-  #log { border-color: rgba(236,235,230,.16) !important; border-radius: 8px; font-family: ui-monospace, monospace; font-size: 13px; }
+html = once(html, "</style>", """  /* der Look der Seite: graues Fenster, Pixelschrift, Knöpfe mit Kante (src/fenster.css) */
+  @font-face { font-family: "Wasp Pixel"; src: url(lib/wasp-pixel.woff2) format("woff2"); }
+  @font-face { font-family: "VT323"; src: url(lib/vt323-latin-400-normal.woff2) format("woff2"); }
+  :root, :root:not([data-theme="light"]), :root[data-theme="dark"] { --bg: #c0c0c0; --fg: #000; --dim: #1c1c1c; --accent: #fbd200; --on-accent: #000; --bad: #a01800; --focus: #0000c8; color-scheme: light; }
+  body { background: #c0c0c0; color: #000; font: 400 22px/1.2 "VT323", "Courier New", monospace; } main { max-width: none; padding: 14px 14px 0; } footer { max-width: none; padding: 10px 14px 16px; }
+  :is(p, ol, ul, .small, label, input, pre, footer .small) { font-size: 22px; color: #000; max-width: 74ch; } .small { font-size: 19px; } p { margin: 0 0 12px; } a { color: #0000c8; }
+  h1 { display: none; } h2, dialog h2 { font: 400 20px/1.15 "Wasp Pixel", "VT323", monospace; margin: 24px 0 10px; padding: 18px 0 0; border-top: 2px groove #fff; } dialog h2 { border: 0; padding: 0; margin: 0 0 12px; }
+  button, button.wasp, button.wasp2, button.plain, input[type="file"]::file-selector-button { font: 400 18px/1.15 "Wasp Pixel", "VT323", monospace; min-height: 44px; margin: 0 8px 8px 0; padding: 6px 16px; background: #c0c0c0; color: #000; border: 2px solid; border-color: #fff #404040 #404040 #fff; border-radius: 0; box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf; cursor: pointer; }
+  button.wasp, #go:not(:disabled), #stockgo:not(:disabled) { background: #fbd200; } button:active { border-color: #808080 #fff #fff #808080; box-shadow: inset 1px 1px 0 #202020; } button:disabled { color: #5e5e5e; text-shadow: 1px 1px 0 #fff; opacity: 1; cursor: default; }
+  .backup { background: #fff; border: 2px solid; border-color: #808080 #fff #fff #808080; border-radius: 0; box-shadow: inset 1px 1px 0 #202020; padding: 12px; max-width: none; } .backup strong { color: #000; }
+  progress { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 26px; margin: 14px 0; box-sizing: border-box; padding: 3px; background: #fff; border: 2px solid; border-color: #808080 #fff #fff #808080; box-shadow: inset 1px 1px 0 #202020; } progress::-webkit-progress-bar { background: none; } progress::-webkit-progress-value { background: repeating-linear-gradient(90deg, #fbd200 0 14px, #fff 14px 16px); } progress::-moz-progress-bar { background: repeating-linear-gradient(90deg, #fbd200 0 14px, #fff 14px 16px); }
+  #log, textarea { background: #fff; color: #000; border: 2px solid; border-color: #808080 #fff #fff #808080; border-radius: 0; font: 400 18px/1.2 "VT323", monospace; } dialog { background: #c0c0c0; border: 2px solid; border-color: #fff #404040 #404040 #fff; border-radius: 0; box-shadow: none; }
+  .lang { display: none; } input[type="checkbox"] { width: 22px; height: 22px; accent-color: #000; }
 </style>
 """)
 Path("/home/wasp/vox/flasher.html").write_text(html, encoding="utf-8")

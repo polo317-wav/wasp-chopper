@@ -1,26 +1,15 @@
-/* WASP CHOPPER, the page's own moving parts, as on Wasptribe's page: the bar that names the section, MENU's list, the button that plays the voice, the folds */
+/* WASP CHOPPER: was nur diese Seite bewegt */
 {
-const $ = (s) => document.querySelector(s);
-/* the bar on top is the firmware's title band: it names the section you are in, dark on yellow and yellow on dark; MENU opens the list */
-{ const list = $("#mlist"), rows = [...list.querySelectorAll("a")], bar = $(".top"), parts = rows.map((a) => { const e = $(a.hash); return e.closest("details.fold") ?? e; });
-  rows.forEach((a, i) => a.parentNode.style.setProperty("--i", i));
-  let at = -2, due = false;
-  const where = () => { const y = innerHeight * .4, i = parts.findLastIndex((e) => e.getBoundingClientRect().top < y); $("#barAt").textContent = i < 0 ? "" : rows[i].firstChild.textContent; if (i === at) return; at = i; rows.forEach((a, k) => a.toggleAttribute("aria-current", k === i)); };
-  const ground = () => bar.classList.toggle("lit", !document.elementsFromPoint(innerWidth / 2, 60).some((e) => e.matches(".tour, .yellow")));
-  const look = () => { due = false; where(); ground(); }, ask = () => { if (!due) { due = true; requestAnimationFrame(look); } };
-  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); look();
-  $("#mopen").onclick = () => { list.showModal(); rows[Math.max(0, at)].focus(); }; $("#mexit").onclick = () => list.close();
-  list.onclick = (e) => { if (e.target === list || e.target.closest("a")) list.close(); };
-  list.onkeydown = (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); rows[(rows.indexOf(document.activeElement) + d + rows.length) % rows.length].focus(); } }; }
+/* die Stimme aus dem ersten Fenster: derselbe Spieler wie bei den Tasten weiter unten */
+{ const knopf = document.getElementById("heroPlay"), play = document.getElementById("taPlay");
+  knopf.addEventListener("click", () => play.click());
+  new MutationObserver(() => knopf.setAttribute("aria-pressed", !/^(Abspielen|Play)$/.test(play.textContent.trim()))).observe(play, { childList: true, characterData: true, subtree: true }); }
 
-/* the voice from the first picture: the same player as the keys further down; the relief shows its waveform meanwhile (film.js) */
-{ const hero = $("#heroPlay"), play = $("#taPlay"); window.waspPlaying = null;
-  hero.addEventListener("click", () => play.click());
-  new MutationObserver(() => { const on = !/^(Abspielen|Play)$/.test(play.textContent.trim()); if (on === (window.waspPlaying !== null)) return; window.waspPlaying = on ? performance.now() : null; hero.setAttribute("aria-pressed", on); }).observe(play, { childList: true, characterData: true, subtree: true }); }
-
-/* a link into a fold opens it */
-const open = (id) => { const f = id && document.getElementById(id)?.closest("details.fold"); if (f && !f.open) { f.open = true; return f; } };
-addEventListener("click", (e) => { const a = e.target.closest?.('a[href^="#"]'); if (a) open(a.hash.slice(1)); }, true);
-addEventListener("hashchange", () => open(location.hash.slice(1))); if (open(location.hash.slice(1))) document.getElementById(location.hash.slice(1)).scrollIntoView();
-for (const f of document.querySelectorAll("details.fold")) f.addEventListener("toggle", () => dispatchEvent(new Event("resize")));
+/* der Zähler unten: so oft wurde die Firmware bei GitHub geladen, über alle Versionen. Ohne Antwort bleibt er weg */
+{ const box = document.getElementById("zahl");
+  new IntersectionObserver((seen, o) => { if (!seen.some((e) => e.isIntersecting)) return; o.disconnect();
+    fetch("https://api.github.com/repos/polo317-wav/wasp-chopper/releases?per_page=100").then((r) => r.json()).then((all) => {
+      const n = all.flatMap((r) => r.assets).filter((a) => a.name.endsWith(".fwsc")).reduce((sum, a) => sum + a.download_count, 0); if (!n) return;
+      const z = box.querySelector("span"); z.setAttribute("role", "img"); z.setAttribute("aria-label", String(n)); z.innerHTML = [...String(n).padStart(6, "0")].map((c) => `<i aria-hidden="true">${c}</i>`).join(""); box.hidden = false;
+    }).catch(() => {}); }, { rootMargin: "400px" }).observe(document.querySelector(".foot")); }
 }

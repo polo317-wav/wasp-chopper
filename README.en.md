@@ -307,7 +307,7 @@ scripts/bootstrap.sh     # once: fm1-base, the JieLi toolchain, Python packages
 ./build.sh test          # the engine tests
 ```
 
-`emulator/src/build_page.py` builds the website.
+The website is `emulator/index.html`; `emulator/src/einsetzen.py` puts its look and scripts in.
 
 ## Also by DJ Poloch 23
 
@@ -329,8 +329,5 @@ affiliated with M-VAVE.
 
 Claude, an AI by Anthropic, was used as a tool in programming.
 
-The website uses [three.js](https://threejs.org) (MIT), [GSAP](https://gsap.com) (GreenSock's standard licence),
-[Lenis](https://github.com/darkroomengineering/lenis) (MIT), the fonts Jersey 10, Dela Gothic One and Hanken Grotesk (SIL OFL 1.1) and the sprite stacking technique from
-[danielwh2/sprite-stacking](https://github.com/danielwh2/sprite-stacking) (MIT).
-The orange ticker is an adaptation of ScrollVelocity from [React Bits](https://reactbits.dev) (MIT + Commons Clause).
-The design follows [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0).
+The website's pixel font is our own (Wasp Pixel, from WASPTRIBE), next to VT323 by Peter Hull (SIL OFL 1.1). Title pictures, icons and wallpaper
+are computed here (`emulator/src/titelbild/`).
