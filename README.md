@@ -1,7 +1,7 @@
 <p align="center"><img src="emulator/media/wasp_chopper_graffiti.gif" alt="Das WASP CHOPPER Graffiti von DJ Poloch 23" width="520"></p>
 
 <h1 align="center">WASP CHOPPER</h1>
-<p align="center"><b>Firmware für das M-VAVE FM-1 von DJ Poloch 23 · Beta Release 0.9.4.0</b><br>
+<p align="center"><b>Firmware für das M-VAVE FM-1 von DJ Poloch 23 · Beta 1.0</b><br>
 Hardcore-Kicks, gechoppte Breaks und deine eigenen Vocals im Takt.<br>
 <b>Bang Corrupt Music. Make Firmware Not War.</b><br>
 Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> von FLEXOR.</p>
@@ -43,47 +43,28 @@ Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> 
 
 WASP CHOPPER ist in der **Beta**. Der Knopf „WASP-Firmware laden (neueste)“ im Flasher holt immer die aktuelle Version.
 
-### 0.9.4.0 Beta (26. Dezember 2026)
+### 1.0 Beta (29. Dezember 2026)
 
-- **SCRATCH:** VNL halten und K1 ganz nach rechts drehen, schon wird der laufende Slice im Takt gescratcht. K3 wählt die Bewegung (BABY, CHIRP, TRANS, CUT), K4 das Tempo. Bei HAND drehst du die Platte selbst mit ALGORITHM. Nach dem Loslassen ist der Break wieder auf dem Beat.
-- **STRETCH:** HLF halten und K1 weiter nach links drehen: 1/8, 1/16 oder 1/32. Der Klang bleibt fast stehen, die Tonhöhe bleibt.
-- **Beides auch auf der Stimme:** Auf VOICE machen VNL und HLF dasselbe mit deinen Vocals.
-- **KEEP PITCH:** Der Break behält seine Tonhöhe in jedem Tempo. Einschalten auf SOUNDS › BREAK mit K1 PITCH, ab Werk bleibt es wie bisher.
-
-### 0.9.3.0 Beta (25. Dezember 2026)
-
-- **Slices am Gerät schneiden:** Im Stopp auf VOICE eine weiße Taste halten und K1 START oder K2 END drehen. Du hörst den Slice sofort, das FM-1 speichert den Schnitt von selbst.
-- **KICKS und KICK KEYS sind fertig:** Sie sind kein Test mehr.
-- **Repariert (von LOAF BREAKER übernommen):** Chains starten nach einem Stopp wieder im Takt, Drops in Chains landen auf ihrem Platz, KICK TONE setzt auch den PRE EQ zurück, ein eingebauter Kick klingt immer wie er selbst, auch nach einem kopierten.
-- **Das Handbuch gibt es jetzt auf Deutsch,** die README und die Anleitung auch auf Englisch.
-
-### 0.9.2.0 Beta (25. Dezember 2026)
-
-- **Chops ins Pattern aufnehmen:** Auf VOICE REC drücken, dann PLAY, und auf den weißen Tasten spielen. Das Pattern merkt sich deine Chops über 2 Takte.
-- **Jedes Pattern mit eigener Stimme:** Wechselt das Pattern, wechselt die Stimme mit. Kopieren, Rückgängig und SAVE gehen wie gewohnt.
-- **Wieder löschen:** SEL halten und REC drücken nimmt die Stimme aus dem Pattern.
-- **Behoben:** Den ganzen Break in SEQ um einen Schritt verschieben bringt Kick und Drums nicht mehr durcheinander.
-
-### 0.9.1.1 Beta (23. Dezember 2026)
-
-- **REV läuft leichter:** Rückwärts braucht die Stimme nur noch einen Bruchteil der Rechenzeit. Das soll Aussetzer bei langen Samples verhindern. Der Klang ist derselbe.
-
-### 0.9.1.0 Beta (23. Dezember 2026)
-
-- **Sicherer:** Die Seite VOICE berechnet ihre Wellenform jetzt anders. Eine mögliche Ursache für Abstürze ist damit weg.
-- **Mehr Luft im Speicher:** Jede Stimme hat fest 16 Slices, so viele wie weiße Tasten. Deine Samples klingen wie vorher.
-
-### 0.9.0.9 Beta (23. Dezember 2026)
-
-Das erste große Release. Alles, was seit dem Start dazugekommen ist, in einer Version.
+Alles, was seit dem Start dazugekommen ist, in einer Version.
 
 **Deine Vocals**
 
 - **Eigene Samples im Takt:** Bis zu 8 Stimmen, jede in 16 Slices auf den weißen Tasten. Das FM-1 streckt sie live auf dein Tempo, die Tonhöhe bleibt gleich.
-- **Mitgeliefert:** REGGAE, AUTOTUNE und DANCING.
+- **Slices am Gerät schneiden:** Im Stopp auf VOICE eine weiße Taste halten und K1 START oder K2 END drehen. Du hörst den Slice sofort, das FM-1 speichert den Schnitt von selbst.
+- **Chops ins Pattern aufnehmen:** Auf VOICE REC drücken, dann PLAY, und auf den weißen Tasten spielen. Das Pattern merkt sich deine Chops über 2 Takte.
+- **Jedes Pattern mit eigener Stimme:** Wechselt das Pattern, wechselt die Stimme mit. Kopieren, Rückgängig und SAVE gehen wie gewohnt.
+- **Wieder löschen:** SEL halten und REC drücken nimmt die Stimme aus dem Pattern.
 - **Effekte auf der Stimme:** Auf VOICE spielen die schwarzen Tasten Rolls, Reverse, Freeze, Half Speed, Bandstopp, Gate, Random, Filter und Dub auf der Stimme. Der Break läuft weiter.
 - **Laut genug:** Alle Stimmen werden auf eine ähnliche Lautheit gebracht. K4 LEVEL regelt nach.
 - **Farbige Wellenform:** leise Stellen orange, laute fast weiß, wie bei einem XDJ.
+- **Mitgeliefert:** REGGAE, AUTOTUNE und DANCING.
+
+**SCRATCH und STRETCH**
+
+- **SCRATCH:** VNL halten und K1 ganz nach rechts drehen, schon wird der laufende Slice im Takt gescratcht. K3 wählt die Bewegung (BABY, CHIRP, TRANS, CUT), K4 das Tempo. Bei HAND drehst du die Platte selbst mit ALGORITHM.
+- **STRETCH:** HLF halten und K1 weiter nach links drehen: 1/8, 1/16 oder 1/32. Der Klang bleibt fast stehen, die Tonhöhe bleibt.
+- **Beides auch auf der Stimme:** Auf VOICE machen VNL und HLF dasselbe mit deinen Vocals.
+- **KEEP PITCH:** Der Break behält seine Tonhöhe in jedem Tempo. Einschalten auf SOUNDS › BREAK mit K1 PITCH.
 
 **VOICE FX**
 
@@ -104,6 +85,12 @@ Das erste große Release. Alles, was seit dem Start dazugekommen ist, in einer V
 
 - **Ohne Fragen:** Einschalten, PLAY drücken, los. Alle Seiten gibt es im Modus EXPERT unter GLO › SETUP.
 - **Jeder Tipp zählt:** Auch ganz kurze Tipps auf die weißen Tasten kommen an.
+- **Auf Deutsch und Englisch:** Handbuch, Anleitung und README gibt es in beiden Sprachen.
+
+**Repariert**
+
+- **Von LOAF BREAKER übernommen:** Chains starten nach einem Stopp wieder im Takt, Drops in Chains landen auf ihrem Platz, KICK TONE setzt auch den PRE EQ zurück, ein eingebauter Kick klingt immer wie er selbst, auch nach einem kopierten.
+- **Im SEQ:** Den ganzen Break in SEQ um einen Schritt verschieben bringt Kick und Drums nicht mehr durcheinander.
 
 **Was heißt Beta?** Die Funktionen stehen, kleine Fehler kann es noch geben. Findest du einen, melde ihn auf [GitHub](https://github.com/polo317-wav/wasp-chopper/issues).
 
@@ -332,7 +319,7 @@ Die Webseite steht in `emulator/index.html`, Aussehen und Skripte setzt `emulato
 ## Auch von DJ Poloch 23
 
 [**Wasptribe**](https://github.com/polo317-wav/wasp-Tribe-): Firmware für die Korg Electribe 2 Sampler, aktuell
-Version 0.3.1.2 (Testversion), stabil ist 0.3.0.9.
+Aktuell ist Version 0.3.2.0.
 
 ## Lizenz und Dank
 

@@ -1,7 +1,7 @@
 <p align="center"><img src="emulator/media/wasp_chopper_graffiti.gif" alt="The WASP CHOPPER graffiti by DJ Poloch 23" width="520"></p>
 
 <h1 align="center">WASP CHOPPER</h1>
-<p align="center"><b>Firmware for the M-VAVE FM-1 by DJ Poloch 23 · Beta release 0.9.4.0</b><br>
+<p align="center"><b>Firmware for the M-VAVE FM-1 by DJ Poloch 23 · Beta 1.0</b><br>
 Hardcore kicks, chopped breaks and your own vocals on the beat.<br>
 <b>Bang Corrupt Music. Make Firmware Not War.</b><br>
 Based on <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> by FLEXOR.</p>
@@ -43,47 +43,28 @@ Based on <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> by 
 
 WASP CHOPPER is in **beta**. The flasher's button "Load the WASP firmware (latest)" always fetches the current version.
 
-### 0.9.4.0 Beta (26 December 2026)
+### 1.0 Beta (29 December 2026)
 
-- **SCRATCH:** hold VNL and turn K1 all the way right, and the slice playing is scratched in time. K3 picks the move (BABY, CHIRP, TRANS, CUT), K4 the speed. With HAND you turn the record yourself, with ALGORITHM. Let go, and the break is back on the beat.
-- **STRETCH:** hold HLF and turn K1 further left: 1/8, 1/16 or 1/32. The sound all but stands still, its pitch stays.
-- **Both on the voice too:** on VOICE, VNL and HLF do the same to your vocals.
-- **KEEP PITCH:** the break keeps its pitch at any tempo. Switch it on at SOUNDS › BREAK with K1 PITCH; from the factory all stays as it was.
-
-### 0.9.3.0 Beta (25 December 2026)
-
-- **Cut slices on the device:** stopped, on VOICE, hold a white key and turn K1 START or K2 END. You hear the slice at once, and the FM-1 saves the cut by itself.
-- **KICKS and KICK KEYS are finished:** they are no longer a test.
-- **Repairs (taken over from LOAF BREAKER):** chains start in time again after a stop, drops in chains land on their place, KICK TONE resets the PRE EQ too, and a built-in kick always sounds like itself, even after a copied one.
-- **The manual is now in German too,** the README and the guide in English.
-
-### 0.9.2.0 Beta (25 December 2026)
-
-- **Record chops into the pattern:** on VOICE press REC, then PLAY, and play the white keys. The pattern keeps your chops over 2 bars.
-- **Each pattern with its own voice:** when the pattern changes, the voice changes with it. Copy, undo and SAVE work as usual.
-- **Clear it again:** hold SEL and press REC to take the voice out of the pattern.
-- **Fixed:** shifting the whole break by a step in SEQ no longer scrambles the kick and drums.
-
-### 0.9.1.1 Beta (23 December 2026)
-
-- **REV runs lighter:** backwards, the voice needs only a fraction of the computing time. This should prevent dropouts with long samples. The sound is the same.
-
-### 0.9.1.0 Beta (23 December 2026)
-
-- **Safer:** the VOICE page works out its waveform in a different way. One possible cause of crashes is gone.
-- **More room in memory:** every voice has exactly 16 slices, as many as there are white keys. Your samples sound as before.
-
-### 0.9.0.9 Beta (23 December 2026)
-
-The first big release: everything added since the start, in one version.
+Everything added since the start, in one version.
 
 **Your vocals**
 
 - **Your own samples on the beat:** up to 8 voices, each in 16 slices on the white keys. The FM-1 stretches them live to your tempo, the pitch stays the same.
-- **Included:** REGGAE, AUTOTUNE and DANCING.
+- **Cut slices on the device:** stopped, on VOICE, hold a white key and turn K1 START or K2 END. You hear the slice at once, and the FM-1 saves the cut by itself.
+- **Record chops into the pattern:** on VOICE press REC, then PLAY, and play the white keys. The pattern keeps your chops over 2 bars.
+- **Each pattern with its own voice:** when the pattern changes, the voice changes with it. Copy, undo and SAVE work as usual.
+- **Clear it again:** hold SEL and press REC to take the voice out of the pattern.
 - **Effects on the voice:** on VOICE the black keys play rolls, reverse, freeze, half speed, tape stop, gate, random, filter and dub on the voice. The break plays on.
 - **Loud enough:** all voices are brought to a similar loudness. K4 LEVEL adjusts it.
 - **Coloured waveform:** quiet parts orange, loud ones almost white, as on an XDJ.
+- **Included:** REGGAE, AUTOTUNE and DANCING.
+
+**SCRATCH and STRETCH**
+
+- **SCRATCH:** hold VNL and turn K1 all the way right, and the slice playing is scratched in time. K3 picks the move (BABY, CHIRP, TRANS, CUT), K4 the speed. With HAND you turn the record yourself, with ALGORITHM.
+- **STRETCH:** hold HLF and turn K1 further left: 1/8, 1/16 or 1/32. The sound all but stands still, its pitch stays.
+- **Both on the voice too:** on VOICE, VNL and HLF do the same to your vocals.
+- **KEEP PITCH:** the break keeps its pitch at any tempo. Switch it on at SOUNDS › BREAK with K1 PITCH.
 
 **VOICE FX**
 
@@ -104,6 +85,12 @@ The first big release: everything added since the start, in one version.
 
 - **No questions asked:** switch on, press PLAY, go. All pages are in EXPERT mode, under GLO › SETUP.
 - **Every tap counts:** even very short taps on the white keys register.
+- **In German and English:** the manual, the guide and the README come in both languages.
+
+**Repaired**
+
+- **Taken over from LOAF BREAKER:** chains start in time again after a stop, drops in chains land on their place, KICK TONE resets the PRE EQ too, and a built-in kick always sounds like itself, even after a copied one.
+- **In SEQ:** shifting the whole break by a step in SEQ no longer scrambles the kick and drums.
 
 **What does beta mean?** The features are in place, small faults may still turn up. If you find one, report it on [GitHub](https://github.com/polo317-wav/wasp-chopper/issues).
 
@@ -311,7 +298,7 @@ The website is `emulator/index.html`; `emulator/src/einsetzen.py` puts its look 
 ## Also by DJ Poloch 23
 
 [**Wasptribe**](https://github.com/polo317-wav/wasp-Tribe-): firmware for the Korg Electribe 2 Sampler, currently version
-0.3.1.2 (a test version), the stable one is 0.3.0.9.
+0.3.2.0.
 
 ## Licence and thanks
 

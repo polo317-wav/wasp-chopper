@@ -777,7 +777,7 @@ code, pre, kbd { font-family: var(--tx); font-size: 1em; }
 /* Update News */
 .wasp-upd, .wasp-upd-new { display: block; padding: 0; border: 0; } .wasp-upd header, .wasp-upd-new header { display: block; margin: 0 0 12px; } .blatt header b { display: block; font: 400 34px/1 var(--px); color: #000; } .blatt header span { display: block; margin: 4px 0 0; color: #1c1c1c; font: inherit; } .older .wasp-upd { margin-top: 26px; padding-top: 18px; border-top: 2px dotted #808080; } .older > summary { border: 0; margin: 0; }
 .wasp-upd ul { max-width: none; } .wasp-rel > summary { display: block; padding: 0; border: 0; } .wasp-rel > summary b { font: 400 34px/1 var(--px); color: #000; } .wasp-rel > summary :is(span, i) { display: block; font: 400 21px/1.2 var(--tx); color: #1c1c1c; } .wasp-rel > summary::after { content: "Aufklappen"; display: inline-block; width: auto; height: auto; margin: 8px 0 0; padding: 6px 12px; border: 2px solid; border-color: var(--up); background: var(--g); box-shadow: var(--bevel); transform: none; font: 400 16px/1 var(--px); } html[lang="en"] .wasp-rel > summary::after { content: "Unfold"; } .wasp-rel[open] > summary::after { display: none; }
-.rel-lead { font: 400 22px/1.2 var(--tx); margin: 14px 0; max-width: none; color: #000; } .rel-groups, .rel-groups section:first-child ul { display: block; columns: auto; } .rel-groups section { border: 0; padding: 0 0 6px; } .blatt .rel-groups h3 { font: 400 20px/1.15 var(--px); margin: 14px 0 8px; } .rel-groups ul { display: grid; } .rel-beta p { color: #000; }
+.rel-lead { font: 400 22px/1.2 var(--tx); margin: 14px 0; max-width: none; color: #000; } .rel-groups { display: block; } .rel-groups section { border: 0; padding: 0 0 6px; } .blatt .rel-groups h3 { font: 400 20px/1.15 var(--px); margin: 14px 0 8px; } .rel-groups section ul, .rel-groups section:first-child ul { display: grid; columns: auto; } .rel-beta p { color: #000; }
 /* <<< */
 </style>
 </head>
@@ -806,7 +806,7 @@ code, pre, kbd { font-family: var(--tx); font-size: 1em; }
   <picture><source media="(prefers-reduced-motion: reduce) and (max-width: 700px) and (orientation: portrait)" srcset="media/titel/hoch.png"><source media="(prefers-reduced-motion: reduce)" srcset="media/titel/breit.png"><source media="(max-width: 700px) and (orientation: portrait)" srcset="media/titel/hoch.gif"><img src="media/titel/breit.gif" width="480" height="145" alt="Das WASP-Graffiti von DJ Poloch 23 dreht sich als goldener Körper über einem gelb-schwarzen Schachbrett, daneben eine Kugel mit Wespenstreifen und zwei Chromkugeln"></picture>
   <h1>WASP CHOPPER</h1>
 </section>
-<div class="lauf"><div><span>+++ <b>0.9.4.0 ist da</b></span><span>+++ <b>SCRATCH: Slices im Takt scratchen</b></span><span>+++ <b>STRETCH: der Klang bleibt fast stehen</b></span><span>+++ <b>KEEP PITCH: der Break behält seine Tonhöhe</b></span><span>+++ <b>Beides auch auf der Stimme</b></span><span aria-hidden="true">+++ <b>0.9.4.0 ist da</b></span><span aria-hidden="true">+++ <b>SCRATCH: Slices im Takt scratchen</b></span><span aria-hidden="true">+++ <b>STRETCH: der Klang bleibt fast stehen</b></span><span aria-hidden="true">+++ <b>KEEP PITCH: der Break behält seine Tonhöhe</b></span><span aria-hidden="true">+++ <b>Beides auch auf der Stimme</b></span></div></div>
+<div class="lauf"><div><span>+++ <b>1.0 ist da</b></span><span>+++ <b>SCRATCH: Slices im Takt scratchen</b></span><span>+++ <b>STRETCH: der Klang bleibt fast stehen</b></span><span>+++ <b>KEEP PITCH: der Break behält seine Tonhöhe</b></span><span>+++ <b>Beides auch auf der Stimme</b></span><span aria-hidden="true">+++ <b>1.0 ist da</b></span><span aria-hidden="true">+++ <b>SCRATCH: Slices im Takt scratchen</b></span><span aria-hidden="true">+++ <b>STRETCH: der Klang bleibt fast stehen</b></span><span aria-hidden="true">+++ <b>KEEP PITCH: der Break behält seine Tonhöhe</b></span><span aria-hidden="true">+++ <b>Beides auch auf der Stimme</b></span></div></div>
 <div class="desk">
 <nav class="icons" aria-label="Schreibtisch">
   <a href="#emulator"><img src="lib/icons/emu-d.png" width="18" height="18" alt=""><b>Emulator</b></a>
@@ -826,7 +826,7 @@ code, pre, kbd { font-family: var(--tx); font-size: 1em; }
   <div class="cta"><button type="button" class="go" id="heroPlay" aria-pressed="false">▶ Stimme hören</button><a class="btn2" href="#emulator">Im Browser spielen</a></div>
 </section>
 <aside class="win half" aria-labelledby="beta-h">
-  <div class="tb"><img src="lib/icons/kaefer.png" width="16" height="16" alt=""><h2 id="beta-h">Beta 0.9.4.0</h2></div>
+  <div class="tb"><img src="lib/icons/kaefer.png" width="16" height="16" alt=""><h2 id="beta-h">1.0 Beta</h2></div>
   <div class="melde"><img src="lib/icons/warnung.png" width="32" height="32" alt="Achtung"><strong>Die Firmware wird noch getestet</strong><p>WASP CHOPPER ist von DJ Poloch 23 und baut auf LOAF BREAKER von FLEXOR auf. Die Funktionen stehen, kleine Fehler kann es noch geben. Ausprobieren im Browser ist gefahrlos.</p></div>
   <div class="cta"><a class="btn2" href="#wasp-flash">Aufs FM-1 spielen</a><a class="btn2" href="#melden">Fehler melden</a></div>
 </aside>
@@ -968,11 +968,11 @@ code, pre, kbd { font-family: var(--tx); font-size: 1em; }
   <div class="tb"><img src="lib/icons/stern.png" width="16" height="16" alt=""><h2 id="diff-h">Das ist neu</h2></div>
   <p class="wasp-lead">WASP CHOPPER kann alles, was LOAF BREAKER am Gerät kann, bis auf Tutorial und Studio. Das hier kommt dazu.</p>
   <ul class="only">
-  <li><img src="media/shot_voice.png" width="240" height="240" loading="lazy" alt="Bildschirm: die VOICE-Seite mit 16 Slices"><div><h3>Deine Stimme</h3><p>Bis zu acht eigene Vocals, jedes in 16 Slices auf den weißen Tasten. Das FM-1 streckt sie live auf dein Tempo, die Tonhöhe bleibt.</p><p class="do"><b>So geht's:</b> <span>Mit REC nimmst du deine Chops ins Pattern auf. Jedes Pattern kann seine eigene Stimme haben.</span></p><p class="state">Seit 0.9.0.9</p></div></li>
-  <li><img src="media/shot_scratch.png" width="240" height="240" loading="lazy" alt="Bildschirm: SCRATCH mit Plattenteller, MOVE und RATE"><div><h3>SCRATCH <img class="blink" src="lib/icons/neu.png" width="44" height="28" alt="Neu"></h3><p>Scratcht den Slice, der gerade läuft, im Takt. Der Break läuft stumm weiter und ist nach dem Loslassen wieder auf dem Beat.</p><p class="do"><b>So geht's:</b> <span>VNL halten, K1 ganz nach rechts. K3 wählt die Bewegung, K4 das Tempo. Bei HAND drehst du die Platte mit ALGORITHM.</span></p><p class="state">Neu in 0.9.4.0</p></div></li>
-  <li><img src="media/shot_stretch.png" width="240" height="240" loading="lazy" alt="Bildschirm: STRETCH mit 1/8"><div><h3>STRETCH <img class="blink" src="lib/icons/neu.png" width="44" height="28" alt="Neu"></h3><p>Hält den Klang fast an, ohne dass er tiefer wird. Gut für den Moment vor dem Drop.</p><p class="do"><b>So geht's:</b> <span>HLF halten und K1 nach links drehen, bis 1/8, 1/16 oder 1/32.</span></p><p class="state">Neu in 0.9.4.0</p></div></li>
-  <li><img src="media/shot_voicefx.png" width="240" height="240" loading="lazy" alt="Bildschirm: der Tab VOICE FX"><div><h3>VOICE FX</h3><p>Ein eigener Tab nur für die Stimme: Slicer, Delay, acht Filter und Crush.</p><p class="do"><b>So geht's:</b> <span>ALGORITHM wählt den Filter, K3 stellt ein, wie stark er wirkt.</span></p><p class="state">Seit 0.9.0.9</p></div></li>
-  <li><img src="media/shot_hot.png" width="240" height="240" loading="lazy" alt="Bildschirm: HOT DRIVE im Effekt-Slot"><div><h3>HOT DRIVE</h3><p>Zwei Verzerrer für die Effektkette. HOT DRIVE ist warm und schiebt in den Mitten, LOUD DIST ist eine harte Wand mit hellem Biss.</p><p class="do"><b>So geht's:</b> <span>FX drücken und PRESETS drehen, hinter CLIP kommen beide.</span></p><p class="state">Seit 0.9.0.9</p></div></li>
+  <li><img src="media/shot_voice.png" width="240" height="240" loading="lazy" alt="Bildschirm: die VOICE-Seite mit 16 Slices"><div><h3>Deine Stimme</h3><p>Bis zu acht eigene Vocals, jedes in 16 Slices auf den weißen Tasten. Das FM-1 streckt sie live auf dein Tempo, die Tonhöhe bleibt.</p><p class="do"><b>So geht's:</b> <span>Mit REC nimmst du deine Chops ins Pattern auf. Jedes Pattern kann seine eigene Stimme haben.</span></p></div></li>
+  <li><img src="media/shot_scratch.png" width="240" height="240" loading="lazy" alt="Bildschirm: SCRATCH mit Plattenteller, MOVE und RATE"><div><h3>SCRATCH <img class="blink" src="lib/icons/neu.png" width="44" height="28" alt="Neu"></h3><p>Scratcht den Slice, der gerade läuft, im Takt. Der Break läuft stumm weiter und ist nach dem Loslassen wieder auf dem Beat.</p><p class="do"><b>So geht's:</b> <span>VNL halten, K1 ganz nach rechts. K3 wählt die Bewegung, K4 das Tempo. Bei HAND drehst du die Platte mit ALGORITHM.</span></p></div></li>
+  <li><img src="media/shot_stretch.png" width="240" height="240" loading="lazy" alt="Bildschirm: STRETCH mit 1/8"><div><h3>STRETCH <img class="blink" src="lib/icons/neu.png" width="44" height="28" alt="Neu"></h3><p>Hält den Klang fast an, ohne dass er tiefer wird. Gut für den Moment vor dem Drop.</p><p class="do"><b>So geht's:</b> <span>HLF halten und K1 nach links drehen, bis 1/8, 1/16 oder 1/32.</span></p></div></li>
+  <li><img src="media/shot_voicefx.png" width="240" height="240" loading="lazy" alt="Bildschirm: der Tab VOICE FX"><div><h3>VOICE FX</h3><p>Ein eigener Tab nur für die Stimme: Slicer, Delay, acht Filter und Crush.</p><p class="do"><b>So geht's:</b> <span>ALGORITHM wählt den Filter, K3 stellt ein, wie stark er wirkt.</span></p></div></li>
+  <li><img src="media/shot_hot.png" width="240" height="240" loading="lazy" alt="Bildschirm: HOT DRIVE im Effekt-Slot"><div><h3>HOT DRIVE</h3><p>Zwei Verzerrer für die Effektkette. HOT DRIVE ist warm und schiebt in den Mitten, LOUD DIST ist eine harte Wand mit hellem Biss.</p><p class="do"><b>So geht's:</b> <span>FX drücken und PRESETS drehen, hinter CLIP kommen beide.</span></p></div></li>
   </ul>
   <div class="scroll">
   <table class="wasp-table">
@@ -1003,55 +1003,25 @@ code, pre, kbd { font-family: var(--tx); font-size: 1em; }
   <div class="tb"><img src="lib/icons/news.png" width="16" height="16" alt=""><h2 id="news-h">Update News</h2></div>
   <div class="wasp-news blatt sunk" tabindex="0" role="group" aria-label="Update News">
     <article class="wasp-upd wasp-upd-new">
-      <header><b>0.9.4.0</b><span>Beta · 26. Dezember 2026</span></header>
-      <ul>
-        <li><b>SCRATCH:</b> VNL halten und K1 ganz nach rechts drehen, schon wird der laufende Slice im Takt gescratcht. K3 wählt die Bewegung (BABY, CHIRP, TRANS, CUT), K4 das Tempo. Bei HAND drehst du die Platte selbst mit ALGORITHM.</li>
-        <li><b>STRETCH:</b> HLF halten und K1 weiter nach links drehen: 1/8, 1/16 oder 1/32. Der Klang bleibt fast stehen, die Tonhöhe bleibt.</li>
-        <li><b>Beides auch auf der Stimme:</b> Auf VOICE machen VNL und HLF dasselbe mit deinen Vocals.</li>
-        <li><b>KEEP PITCH:</b> Der Break behält seine Tonhöhe in jedem Tempo. Einschalten auf SOUNDS › BREAK mit K1 PITCH, ab Werk bleibt es wie bisher.</li>
-      </ul>
-    </article>
-    <details class="older"><summary>Frühere Versionen</summary>
-    <article class="wasp-upd">
-      <header><b>0.9.3.0</b><span>Beta · 25. Dezember 2026</span></header>
-      <ul>
-        <li><b>Slices am Gerät schneiden:</b> Im Stopp auf VOICE eine weiße Taste halten und K1 START oder K2 END drehen. Du hörst den Slice sofort, das FM-1 speichert den Schnitt von selbst.</li>
-        <li><b>KICKS und KICK KEYS sind fertig:</b> Sie sind kein Test mehr.</li>
-        <li><b>Repariert (von LOAF BREAKER übernommen):</b> Chains starten nach einem Stopp wieder im Takt, Drops in Chains landen auf ihrem Platz, KICK TONE setzt auch den PRE EQ zurück, ein eingebauter Kick klingt immer wie er selbst, auch nach einem kopierten.</li>
-        <li><b>Neue Anleitungen:</b> Das Handbuch gibt es jetzt auf Deutsch, die README und die Anleitung auch auf Englisch.</li>
-      </ul>
-    </article>
-    <article class="wasp-upd">
-      <header><b>0.9.2.0</b><span>Beta · 25. Dezember 2026</span></header>
-      <ul>
-        <li><b>Chops ins Pattern aufnehmen:</b> Auf VOICE REC drücken, dann PLAY, und auf den weißen Tasten spielen. Das Pattern merkt sich deine Chops über 2 Takte.</li>
-        <li><b>Jedes Pattern mit eigener Stimme:</b> Wechselt das Pattern, wechselt die Stimme mit. Kopieren, Rückgängig und SAVE gehen wie gewohnt.</li>
-        <li><b>Wieder löschen:</b> SEL halten und REC drücken nimmt die Stimme aus dem Pattern.</li>
-        <li><b>Behoben:</b> Den ganzen Break in SEQ um einen Schritt verschieben bringt Kick und Drums nicht mehr durcheinander.</li>
-      </ul>
-    </article>
-    <article class="wasp-upd">
-      <header><b>0.9.1.1</b><span>Beta · 23. Dezember 2026</span></header>
-      <ul>
-        <li><b>REV läuft leichter:</b> Rückwärts braucht die Stimme nur noch einen Bruchteil der Rechenzeit. Das soll Aussetzer bei langen Samples verhindern. Der Klang ist derselbe.</li>
-      </ul>
-    </article>
-    <article class="wasp-upd">
-      <header><b>0.9.1.0</b><span>Beta · 23. Dezember 2026</span></header>
-      <ul>
-        <li><b>Sicherer:</b> Die Seite VOICE berechnet ihre Wellenform jetzt anders. Eine mögliche Ursache für Abstürze ist damit weg.</li>
-        <li><b>Mehr Luft im Speicher:</b> Jede Stimme hat fest 16 Slices, so viele wie weiße Tasten. Deine Samples klingen wie vorher.</li>
-      </ul>
-    </article>
-    <details class="wasp-upd wasp-rel"><summary><b>0.9.0.9</b> <span>Beta · 23. Dezember 2026</span> <i>Das erste große Release</i></summary>
-      <p class="rel-lead">Das erste große Release. Alles, was seit dem Start dazugekommen ist, in einer Version.</p>
+      <header><b>1.0</b><span>Beta · 29. Dezember 2026</span></header>
+      <p class="rel-lead">Alles, was seit dem Start dazugekommen ist, in einer Version.</p>
       <div class="rel-groups">
         <section><h3>Deine Vocals</h3><ul>
           <li><b>Eigene Samples im Takt:</b> Bis zu 8 Stimmen, jede in 16 Slices auf den weißen Tasten. Das FM-1 streckt sie live auf dein Tempo, die Tonhöhe bleibt gleich.</li>
-          <li><b>Mitgeliefert:</b> REGGAE, AUTOTUNE und DANCING.</li>
+          <li><b>Slices am Gerät schneiden:</b> Im Stopp auf VOICE eine weiße Taste halten und K1 START oder K2 END drehen. Du hörst den Slice sofort, das FM-1 speichert den Schnitt von selbst.</li>
+          <li><b>Chops ins Pattern aufnehmen:</b> Auf VOICE REC drücken, dann PLAY, und auf den weißen Tasten spielen. Das Pattern merkt sich deine Chops über 2 Takte.</li>
+          <li><b>Jedes Pattern mit eigener Stimme:</b> Wechselt das Pattern, wechselt die Stimme mit. Kopieren, Rückgängig und SAVE gehen wie gewohnt.</li>
+          <li><b>Wieder löschen:</b> SEL halten und REC drücken nimmt die Stimme aus dem Pattern.</li>
           <li><b>Effekte auf der Stimme:</b> Auf VOICE spielen die schwarzen Tasten Rolls, Reverse, Freeze, Half Speed, Bandstopp, Gate, Random, Filter und Dub auf der Stimme. Der Break läuft weiter.</li>
           <li><b>Laut genug:</b> Alle Stimmen werden auf eine ähnliche Lautheit gebracht. K4 LEVEL regelt nach.</li>
           <li><b>Farbige Wellenform:</b> leise Stellen orange, laute fast weiß, wie bei einem XDJ.</li>
+          <li><b>Mitgeliefert:</b> REGGAE, AUTOTUNE und DANCING.</li>
+        </ul></section>
+        <section><h3>SCRATCH und STRETCH</h3><ul>
+          <li><b>SCRATCH:</b> VNL halten und K1 ganz nach rechts drehen, schon wird der laufende Slice im Takt gescratcht. K3 wählt die Bewegung (BABY, CHIRP, TRANS, CUT), K4 das Tempo. Bei HAND drehst du die Platte selbst mit ALGORITHM.</li>
+          <li><b>STRETCH:</b> HLF halten und K1 weiter nach links drehen: 1/8, 1/16 oder 1/32. Der Klang bleibt fast stehen, die Tonhöhe bleibt.</li>
+          <li><b>Beides auch auf der Stimme:</b> Auf VOICE machen VNL und HLF dasselbe mit deinen Vocals.</li>
+          <li><b>KEEP PITCH:</b> Der Break behält seine Tonhöhe in jedem Tempo. Einschalten auf SOUNDS › BREAK mit K1 PITCH.</li>
         </ul></section>
         <section><h3>VOICE FX</h3><ul>
           <li><b>Ein eigener Tab</b> neben VOICE: SLICER, DELAY, FILTER und CRUSH nur für die Stimme.</li>
@@ -1068,11 +1038,15 @@ code, pre, kbd { font-family: var(--tx); font-size: 1em; }
         <section><h3>Sofort spielbereit</h3><ul>
           <li><b>Ohne Fragen:</b> Einschalten, PLAY drücken, los. Alle Seiten gibt es im Modus EXPERT unter GLO › SETUP.</li>
           <li><b>Jeder Tipp zählt:</b> Auch ganz kurze Tipps auf die weißen Tasten kommen an.</li>
+          <li><b>Auf Deutsch und Englisch:</b> Handbuch, Anleitung und README gibt es in beiden Sprachen.</li>
+        </ul></section>
+        <section><h3>Repariert</h3><ul>
+          <li><b>Von LOAF BREAKER übernommen:</b> Chains starten nach einem Stopp wieder im Takt, Drops in Chains landen auf ihrem Platz, KICK TONE setzt auch den PRE EQ zurück, ein eingebauter Kick klingt immer wie er selbst, auch nach einem kopierten.</li>
+          <li><b>Im SEQ:</b> Den ganzen Break in SEQ um einen Schritt verschieben bringt Kick und Drums nicht mehr durcheinander.</li>
         </ul></section>
         <section class="rel-beta"><h3>Was heißt Beta?</h3><p>Die Funktionen stehen, kleine Fehler kann es noch geben. Findest du einen, <a href="#melden">melde ihn hier</a>.</p></section>
       </div>
-    </details>
-    </details>
+    </article>
   </div>
 </section>
 
@@ -1117,7 +1091,7 @@ code, pre, kbd { font-family: var(--tx); font-size: 1em; }
     <p class="wasp-lead">Die Beta wird mit jeder Meldung besser. Schreib kurz, was du gemacht hast und was passiert ist.</p>
     <div class="me-form">
       <label>Wo?<select id="meWhere"><option>Auf dem FM-1</option><option>Im Emulator</option><option>Voice Chop oder FX-Rack</option><option>Beim Aufspielen oder Sichern</option><option>Webseite</option></select></label>
-      <label>Version auf dem Startbild (falls FM-1)<input type="text" id="meVer" placeholder="0.9.4.0 BETA" maxlength="40"></label>
+      <label>Version auf dem Startbild (falls FM-1)<input type="text" id="meVer" placeholder="1.0 BETA" maxlength="40"></label>
       <label class="wide">Was ist passiert?<textarea id="meWhat" rows="5" maxlength="4000" placeholder="Zum Beispiel: Auf VOICE FX den Filter VOWEL gewählt, REV gehalten, dann setzt der Ton aus."></textarea></label>
       <p class="wide me-facts">Das kommt automatisch dazu: <output id="meFacts"></output></p>
       <div class="wide cta"><a class="btn1" id="meGo" href="https://github.com/polo317-wav/wasp-chopper/issues/new" target="_blank" rel="noopener">Auf GitHub melden</a><button type="button" class="btn2" id="meCopy">Text kopieren</button></div>
@@ -2598,7 +2572,7 @@ fetch("/wasp-Tribe-/version.json").then((r) => r.json()).then((j) => { if (/^\d+
 <div id="live-p" class="sr" aria-live="polite" aria-atomic="true"></div>
 <div id="live-a" class="sr" aria-live="assertive" aria-atomic="true"></div>
 </main>
-<div class="task"><button type="button" id="mopen" aria-haspopup="dialog" aria-expanded="false"><img src="lib/icons/wespe.png" width="72" height="36" alt="">Menü</button><nav aria-label="Taskleiste"><a href="#emulator"><img src="lib/icons/emu.png" width="16" height="16" alt=""><span>Emulator</span></a><a href="#vox"><img src="lib/icons/stimme.png" width="16" height="16" alt=""><span>Voice Chop</span></a><a href="#wasp-news"><img src="lib/icons/news.png" width="16" height="16" alt=""><span>Update News</span></a><a href="#wasp-flash"><img src="lib/icons/disk.png" width="16" height="16" alt=""><span>Aufspielen</span></a></nav><span class="uhr">0.9.4.0 Beta</span></div>
+<div class="task"><button type="button" id="mopen" aria-haspopup="dialog" aria-expanded="false"><img src="lib/icons/wespe.png" width="72" height="36" alt="">Menü</button><nav aria-label="Taskleiste"><a href="#emulator"><img src="lib/icons/emu.png" width="16" height="16" alt=""><span>Emulator</span></a><a href="#vox"><img src="lib/icons/stimme.png" width="16" height="16" alt=""><span>Voice Chop</span></a><a href="#wasp-news"><img src="lib/icons/news.png" width="16" height="16" alt=""><span>Update News</span></a><a href="#wasp-flash"><img src="lib/icons/disk.png" width="16" height="16" alt=""><span>Aufspielen</span></a></nav><span class="uhr">1.0 Beta</span></div>
 
 
 <script>
@@ -5644,7 +5618,7 @@ const SICH = (() => {
 })();
 /* ---------------------------------------------------------------- a fault told (section #melden): a GitHub issue filled in, or its text to copy */
 const MELDEN = (() => {
-  const $ = (id) => document.getElementById(id), L = (de, en) => (window.WASP_LANG === "en" ? en : de), VER = "0.9.4.0";
+  const $ = (id) => document.getElementById(id), L = (de, en) => (window.WASP_LANG === "en" ? en : de), VER = "1.0";
   const ISSUES = "https://github.com/polo317-wav/wasp-chopper/issues/new";
   function browser() {
     const u = navigator.userAgent, m = /(Edg|OPR|Firefox|CriOS|FxiOS|Chrome)\/(\d+)/.exec(u) || /(Version)\/([\d.]+).*Safari/.exec(u);
@@ -6453,7 +6427,17 @@ const EN = {
 "▶ Stimme hören": "▶ Hear the voice",
 "Das WASP-Graffiti von DJ Poloch 23 dreht sich als goldener Körper über einem gelb-schwarzen Schachbrett, daneben eine Kugel mit Wespenstreifen und zwei Chromkugeln": "The WASP graffiti by DJ Poloch 23 turns as a golden solid above a yellow and black chequerboard, next to it a ball with wasp stripes and two chrome balls",
 "Die Firmware wird noch getestet": "The firmware is still being tested",
-"0.9.4.0 ist da": "0.9.4.0 is out",
+"1.0 ist da": "1.0 is out",
+"WASP CHOPPER ist von DJ Poloch 23 und baut auf der Arbeit anderer auf. MPL-2.0, ohne Gewähr. Nicht verbunden mit M-VAVE.": "WASP CHOPPER is by DJ Poloch 23 and builds on the work of others. MPL-2.0, no warranty. Not affiliated with M-VAVE.",
+"Beta · 29. Dezember 2026": "Beta · 29 December 2026",
+"Alles, was seit dem Start dazugekommen ist, in einer Version.": "Everything added since the start, in one version.",
+"SCRATCH und STRETCH": "SCRATCH and STRETCH",
+"Der Break behält seine Tonhöhe in jedem Tempo. Einschalten auf SOUNDS › BREAK mit K1 PITCH.": "The break keeps its pitch at any tempo. Switch it on at SOUNDS › BREAK with K1 PITCH.",
+"Auf Deutsch und Englisch:": "In German and English:",
+"Handbuch, Anleitung und README gibt es in beiden Sprachen.": "The manual, the guide and the README come in both languages.",
+"Repariert": "Repaired",
+"Von LOAF BREAKER übernommen:": "Taken over from LOAF BREAKER:",
+"Im SEQ:": "In SEQ:",
 "SCRATCH: Slices im Takt scratchen": "SCRATCH: scratch slices in time",
 "STRETCH: der Klang bleibt fast stehen": "STRETCH: the sound almost stands still",
 "KEEP PITCH: der Break behält seine Tonhöhe": "KEEP PITCH: the break keeps its pitch",
@@ -6463,7 +6447,7 @@ const EN = {
 "WASP-Webring": "WASP web ring",
 "<< Zurück": "<< Back",
 "Weiter >>": "Next >>",
-/* the page in Wasptribe's look, 0.9.4.0 */
+/* the page in Wasptribe's look */
 "Menü der Seite": "Page menu",
 "echte Firmware": "the real firmware",
 "Tasten": "Keys",
@@ -6490,15 +6474,12 @@ const EN = {
 "Das FM-1 in Pixeln": "The FM-1 in pixels",
 "Direkt hier drunter wartet der Emulator.": "The emulator is waiting right below.",
 "Hinweis zur Beta": "About the beta",
-"Beta 0.9.4.0: Die Firmware wird noch getestet": "Beta 0.9.4.0: the firmware is still being tested",
 "WASP CHOPPER ist von DJ Poloch 23 und baut auf LOAF BREAKER von FLEXOR auf. Die Funktionen stehen, kleine Fehler kann es noch geben. Ausprobieren im Browser ist gefahrlos.": "WASP CHOPPER is by DJ Poloch 23 and builds on LOAF BREAKER by FLEXOR. The features are in place, small bugs are still possible. Trying it in the browser is safe.",
 "Das ist neu": "What is new",
 "WASP CHOPPER kann alles, was LOAF BREAKER am Gerät kann, bis auf Tutorial und Studio. Das hier kommt dazu.": "WASP CHOPPER does everything LOAF BREAKER does on the device, except the tutorial and Studio. This comes on top.",
 "So geht's:": "How to:",
 "Deine Stimme": "Your voice",
 "Bis zu acht eigene Vocals, jedes in 16 Slices auf den weißen Tasten. Das FM-1 streckt sie live auf dein Tempo, die Tonhöhe bleibt.": "Up to eight vocals of your own, each in 16 slices on the white keys. The FM-1 stretches them live to your tempo, the pitch stays.",
-"Seit 0.9.0.9": "Since 0.9.0.9",
-"Neu in 0.9.4.0": "New in 0.9.4.0",
 "Bildschirm: SCRATCH mit Plattenteller, MOVE und RATE": "Screen: SCRATCH with the turntable, MOVE and RATE",
 "Scratcht den Slice, der gerade läuft, im Takt. Der Break läuft stumm weiter und ist nach dem Loslassen wieder auf dem Beat.": "Scratches the slice that is playing, in time. The break runs on silently and is back on the beat when you let go.",
 "VNL halten, K1 ganz nach rechts. K3 wählt die Bewegung, K4 das Tempo. Bei HAND drehst du die Platte mit ALGORITHM.": "Hold VNL, K1 all the way right. K3 picks the move, K4 the speed. With HAND you turn the record with ALGORITHM.",
@@ -6516,8 +6497,6 @@ const EN = {
 "Tonhöhe des Breaks": "The break's pitch",
 "ändert sich mit dem Tempo": "changes with the tempo",
 "bleibt mit KEEP PITCH in jedem Tempo gleich": "stays the same at any tempo with KEEP PITCH",
-"Beta · 26. Dezember 2026": "Beta · 26 December 2026",
-"Frühere Versionen": "Earlier versions",
 "VNL halten und K1 ganz nach rechts drehen, schon wird der laufende Slice im Takt gescratcht. K3 wählt die Bewegung (BABY, CHIRP, TRANS, CUT), K4 das Tempo. Bei HAND drehst du die Platte selbst mit ALGORITHM.": "Hold VNL and turn K1 all the way right, and the slice playing is scratched in time. K3 picks the move (BABY, CHIRP, TRANS, CUT), K4 the speed. With HAND you turn the record yourself, with ALGORITHM.",
 "HLF halten und K1 weiter nach links drehen: 1/8, 1/16 oder 1/32. Der Klang bleibt fast stehen, die Tonhöhe bleibt.": "Hold HLF and turn K1 further left: 1/8, 1/16 or 1/32. The sound all but stands still, its pitch stays.",
 "Beides auch auf der Stimme:": "Both on the voice too:",
@@ -6584,14 +6563,8 @@ const EN = {
 ", Firmware für die Korg Electribe 2 Sampler.": ", firmware for the Korg Electribe 2 Sampler.",
 "Slices am Gerät schneiden:": "Cut slices on the device:",
 "Im Stopp auf VOICE eine weiße Taste halten und K1 START oder K2 END drehen. Du hörst den Slice sofort, das FM-1 speichert den Schnitt von selbst.": "Stopped, on VOICE, hold a white key and turn K1 START or K2 END. You hear the slice at once, and the FM-1 saves the cut by itself.",
-"KICKS und KICK KEYS sind fertig:": "KICKS and KICK KEYS are finished:", "Sie sind kein Test mehr.": "They are no longer a test.",
-"Repariert (von LOAF BREAKER übernommen):": "Repairs (taken over from LOAF BREAKER):",
 "Chains starten nach einem Stopp wieder im Takt, Drops in Chains landen auf ihrem Platz, KICK TONE setzt auch den PRE EQ zurück, ein eingebauter Kick klingt immer wie er selbst, auch nach einem kopierten.": "Chains start in time again after a stop, drops in chains land on their place, KICK TONE resets the PRE EQ too, and a built-in kick always sounds like itself, even after a copied one.",
-"Neue Anleitungen:": "New guides:", "Das Handbuch gibt es jetzt auf Deutsch, die README und die Anleitung auch auf Englisch.": "The manual is now in German too, the README and the guide in English.",
 "Slices am Gerät schneiden": "Cut slices on the device", "Taste halten, Anfang und Ende drehen": "hold a key, turn its start and end",
-"REV läuft leichter:": "REV runs lighter:",
-"Rückwärts braucht die Stimme nur noch einen Bruchteil der Rechenzeit. Das soll Aussetzer bei langen Samples verhindern. Der Klang ist derselbe.": "Backwards, the voice needs only a fraction of the computing time. This should prevent dropouts with long samples. The sound is the same.",
-"Das erste große Release": "The first big release",
 "ist von DJ Poloch 23 und baut auf der Arbeit anderer auf:": "is by DJ Poloch 23 and builds on the work of others:",
 "von FLEXOR": "by FLEXOR",
 "von Laurens Profittlich": "by Laurens Profittlich",
@@ -6611,10 +6584,8 @@ const EN = {
 "Bei laufendem Track konnte der Wechsel kurz knistern.": "While the track was running, the change could crackle for a moment.",
 "Keine Hänger mehr:": "No more stuck voices:",
 "Eine Stimme lief endlos weiter, wenn du beim Halten einer Taste die Seite gewechselt hast.": "A voice kept repeating for good when you changed the page while holding a key.",
-"Das erste große Release. Alles, was seit dem Start dazugekommen ist, in einer Version.": "The first big release. Everything added since the start, in one version.",
 "Was heißt Beta?": "What does beta mean?",
 "Die Funktionen stehen, kleine Fehler kann es noch geben. Findest du einen, melde ihn auf": "The features are in place, small faults may still turn up. If you find one, report it on",
-"Beta · 23. Dezember 2026": "Beta · 23 December 2026", "Beta · 25. Dezember 2026": "Beta · 25 December 2026",
 "Eigene Samples im Takt:": "Your own samples on the beat:",
 "Bis zu 8 Stimmen, jede in 16 Slices auf den weißen Tasten. Das FM-1 streckt sie live auf dein Tempo, die Tonhöhe bleibt gleich.": "Up to 8 voices, each in 16 slices on the white keys. The FM-1 stretches them live to your tempo, the pitch stays the same.",
 "Mitgeliefert:": "Included:",
@@ -6629,10 +6600,6 @@ const EN = {
 "Acht Filter:": "Eight filters:",
 "Merkmal": "Feature",
 "SWEEP, LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA und VOWEL. ALGORITHM wählt, K3 stellt die Stärke ein.": "SWEEP, LOW CUT, BODY, CLEAR, DE-ESS, PHONE, MEGA and VOWEL. ALGORITHM picks, K3 sets how strong.",
-"Sicherer:": "Safer:",
-"Die Seite VOICE berechnet ihre Wellenform jetzt anders. Eine mögliche Ursache für Abstürze ist damit weg.": "The VOICE page works out its waveform in a new way. That removes a possible cause of crashes.",
-"Mehr Luft im Speicher:": "More room in memory:",
-"Jede Stimme hat fest 16 Slices, so viele wie weiße Tasten. Deine Samples klingen wie vorher.": "Every voice has exactly 16 slices, one for each white key. Your samples sound as before.",
 "warme, schiefe Verzerrung mit Schub in den Mitten.": "warm, lopsided distortion that pushes the mids.",
 "eine harte Wand mit viel Gain und hellem Biss.": "a hard wall with lots of gain and a bright bite.",
 "Der WASP-Look": "The WASP look",
@@ -6645,16 +6612,11 @@ const EN = {
 "Jeder Tipp zählt:": "Every tap counts:",
 "Auch ganz kurze Tipps auf die weißen Tasten kommen an.": "Even very short taps on the white keys are heard.",
 "WASP CHOPPER ist in der Beta. Der Knopf „WASP-Firmware laden (neueste)“ holt immer die aktuelle Version.": "WASP CHOPPER is in beta. The button “Load the WASP firmware (latest)” always fetches the current version.",
-"WASP CHOPPER geht in die Beta": "WASP CHOPPER goes beta",
-"Version 0.9.0.9 ist das erste große Release: deine eigenen Vocals im Takt, VOICE FX mit acht Filtern, HOT DRIVE, LOUD DIST und der WASP-Look.": "Version 0.9.0.9 is the first big release: your own vocals on the beat, VOICE FX with eight filters, HOT DRIVE, LOUD DIST and the WASP look.",
 "Die Funktionen stehen, kleine Fehler kann es noch geben. Sag Bescheid, wenn dir einer auffällt.": "The features are in place, small faults may still turn up. Tell me if you notice one.",
 "Was ist neu?": "What's new?",
 "Schließen": "Close",
 "Ankündigung schließen": "Close the announcement",
 "Fehler melden": "Report a fault",
-
-
-
 "Das Video ist in Arbeit. Bis dahin läuft die Firmware oben im Emulator.": "The video is in the works. Until then the firmware runs in the emulator above.", "Kommt noch": "Coming soon",
 "Erst sichern, dann updaten": "Back up first, then update",
 "Speichert Einstellungen, Kicks, Patterns, Songs und deine Samples vom FM-1 in eine Datei. Geht etwas verloren, spielst du sie wieder zurück.": "Saves settings, kicks, patterns, songs and your samples from the FM-1 to a file. If something gets lost, you put it back.",
