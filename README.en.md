@@ -8,7 +8,6 @@ Based on <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> by 
 
 <p align="center">
 <a href="https://polo317-wav.github.io/wasp-chopper/emulator/"><b>Try it in the browser</b></a> ·
-<a href="https://polo317-wav.github.io/wasp-chopper/emulator/#video"><b>Watch the video</b></a> ·
 <a href="https://polo317-wav.github.io/wasp-chopper/emulator/#wasp-flash"><b>Install on the FM-1</b></a> ·
 <a href="https://github.com/polo317-wav/wasp-chopper/releases/latest/download/wasp-chopper.fwsc"><b>Download the firmware</b></a> ·
 <a href="firmware/GUIDE.md">Guide</a> ·

@@ -212,10 +212,10 @@ const EN = {
 "Schließen": "Close",
 "Ankündigung schließen": "Close the announcement",
 "Fehler melden": "Report a fault",
-"WASP CHOPPER in Aktion": "WASP CHOPPER in action",
-"Beta Release": "Beta release",
-"Deine Stimme, vom FM-1 im Takt zerhackt. Der Ton kommt direkt aus der Firmware, bei 185 BPM.": "Your voice, chopped on the beat by the FM-1. The sound comes straight from the firmware, at 185 BPM.",
-"Animiertes Video: Eine Wespe zerhackt eine Stimme auf dem FM-1": "Animated video: a wasp chops up a voice on the FM-1",
+
+
+
+"Das Video ist in Arbeit. Bis dahin läuft die Firmware oben im Emulator.": "The video is in the works. Until then the firmware runs in the emulator above.", "Kommt noch": "Coming soon",
 "Erst sichern, dann updaten": "Back up first, then update",
 "Speichert Einstellungen, Kicks, Patterns, Songs und deine Samples vom FM-1 in eine Datei. Geht etwas verloren, spielst du sie wieder zurück.": "Saves settings, kicks, patterns, songs and your samples from the FM-1 to a file. If something gets lost, you put it back.",
 "Sichern": "Back up",

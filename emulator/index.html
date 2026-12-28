@@ -470,15 +470,8 @@ kbd {background: var(--raised); border-color: var(--line2); color: var(--t1); fo
 .rel-groups, .rel-groups section:first-child ul {grid-template-columns: minmax(0, 1fr);}
 }
 @keyframes ann { from { opacity: 0; transform: translateY(16px); } }
-.vid-2 {display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: clamp(28px, 6vw, 88px); align-items: center;}
 .vid h2 {max-width: 11ch;}
-.vid-frame {aspect-ratio: 9 / 16; background: #0b0b0a; border: 1px solid var(--line2); border-radius: 16px; overflow: hidden;}
-.vid-frame video {width: 100%; height: 100%; display: block; object-fit: cover;}
-.vid-beta {display: inline-block; margin: 0 0 20px; background: #ff7332; color: #000; font: 400 clamp(18px, 2.4vw, 26px)/1.1 "Wasp Pixel", "Arial Black", sans-serif; padding: .3em .6em .42em;}
 @media (max-width: 720px) {
-.vid-2 {grid-template-columns: minmax(0, 1fr);}
-.vid-t {order: -1;}
-.vid-frame {width: 100%; max-width: 400px; margin-inline: auto;}
 }
 .sich {background: #0e0e0d; color: #ecebe6; --t1: #ecebe6; --t2: #a9a8a1; --t3: #85847d; --line2: rgba(236, 235, 230, .16); border-radius: 14px; padding: clamp(20px, 3vw, 32px); margin: 0 0 16px; scroll-margin-top: 72px;}
 .sich p {color: var(--t2); margin: 0 0 16px; max-width: 62ch;}
@@ -773,7 +766,7 @@ code, pre, kbd { font-family: var(--tx); font-size: 1em; }
 .sich { margin: 0; padding: 0 var(--pad) var(--pad); background: var(--g); color: #000; --t1: #000; --t2: #000; --t3: #1c1c1c; --line2: #808080; } .sich p, .sich .si-ask p, .si-note, .me-facts { color: #000; font: inherit; } .si-cols { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px; border: 0; padding: 0; } .si-cols > div { border: 2px groove #fff; padding: 12px; } .si-ask { border-left: 4px solid #ff7332; } .si-status { color: #000; font-weight: 400; } .si-status.bad { color: #a01800; }
 .wasp-flasher { border: 2px solid; border-color: var(--down); border-radius: 0; background: var(--g); box-sizing: border-box; }
 /* Video, Rack, Melden */
-.vid-2 { grid-template-columns: minmax(0, 1fr); gap: 14px; } .vid-t { order: -1; } .vid-t p:last-child { margin: 0; } .vid-frame { width: 100%; max-width: 400px; margin: 0 auto; box-sizing: border-box; background: #000; border: 2px solid; border-color: var(--down); border-radius: 0; } .vid-beta { background: #ff7332; color: #000; font: 400 20px/1.1 var(--px); padding: 6px 10px; margin: 0 0 14px; }
+.vid-frame { display: grid; place-content: center; justify-items: center; gap: 14px; aspect-ratio: 16 / 9; max-height: 460px; width: 100%; box-sizing: border-box; margin: 0 0 14px; background: #000 var(--tile); color: var(--y); border: 2px solid; border-color: var(--down); box-shadow: var(--sunk); } .vid-frame img { width: 96px; height: 96px; image-rendering: pixelated; } .vid-frame b { font: 400 26px/1 var(--px); background: #000; padding: 4px 10px; } .vid > p { margin: 0; }
 .rack { background: var(--g); } .rack-lead { color: #000; margin: 0 0 14px; } #rack-root { background: none; border-radius: 0; padding: 0; margin: 0; } .rack-head { padding: 0 0 16px; } .rack-head :is(label, .grp > span) { color: #000; font: 400 19px/1.2 var(--tx); } .win .rack-head input#rk-bpm { width: 120px; height: 56px; background: #000; color: var(--y); font: 400 32px/1 var(--px); }
 .rack .rtabs { gap: 4px; background: none; } .win .rack .rtabs button, .win.rack .rtabs button { min-height: 46px; padding: 4px 8px; font: 400 16px/1.1 var(--px); color: #000; } .rack .rtabs button::before { border-radius: 0; background: #808080; } .rack .rtabs button.has-on::before { background: #ff7332; }
 .mod { --pl: #c0c0c0; --in: #000; --in2: #1c1c1c; --tr: #8a8a8a; --va: #000; --kn: #3a3a3a; --hd: var(--y); border: 2px groove #fff; border-radius: 0; padding: 14px; transition: none; } .mod:not(.off) { --pl: #fbd200; --in2: #2b2606; --tr: rgba(0, 0, 0, .25); --hd: #fbd200; } .mod.always { --pl: #e8e4d0; --in2: #1c1c1c; --hd: #fff; }
@@ -1116,11 +1109,8 @@ code, pre, kbd { font-family: var(--tx); font-size: 1em; }
 </section>
 <section class="win vid zu" id="video" aria-labelledby="vid-w">
   <div class="tb"><img src="lib/icons/video.png" width="16" height="16" alt=""><h2 id="vid-w">Video</h2></div>
-    <div class="vid-2">
-      <div class="vid-frame"><video controls playsinline preload="metadata" width="720" height="1280" poster="media/wasp_chopper_video.jpg" aria-label="Animiertes Video: Eine Wespe zerhackt eine Stimme auf dem FM-1"><source src="media/wasp_chopper_video.mp4" type="video/mp4"></video></div>
-      <div class="vid-t"><p class="vid-beta">Beta Release</p><h3>WASP CHOPPER in Aktion</h3>
-      <p class="wasp-lead">Deine Stimme, vom FM-1 im Takt zerhackt. Der Ton kommt direkt aus der Firmware, bei 185 BPM.</p></div>
-    </div>
+    <div class="vid-frame"><img src="lib/icons/video.png" width="16" height="16" alt=""><b>Kommt noch</b></div>
+    <p>Das Video ist in Arbeit. Bis dahin läuft die Firmware oben im Emulator.</p>
 </section>
 <section class="win zu" id="melden" aria-labelledby="me-h">
     <div class="tb"><img src="lib/icons/kaefer.png" width="16" height="16" alt=""><h2 id="me-h">Fehler gefunden?</h2></div>
@@ -6662,10 +6652,10 @@ const EN = {
 "Schließen": "Close",
 "Ankündigung schließen": "Close the announcement",
 "Fehler melden": "Report a fault",
-"WASP CHOPPER in Aktion": "WASP CHOPPER in action",
-"Beta Release": "Beta release",
-"Deine Stimme, vom FM-1 im Takt zerhackt. Der Ton kommt direkt aus der Firmware, bei 185 BPM.": "Your voice, chopped on the beat by the FM-1. The sound comes straight from the firmware, at 185 BPM.",
-"Animiertes Video: Eine Wespe zerhackt eine Stimme auf dem FM-1": "Animated video: a wasp chops up a voice on the FM-1",
+
+
+
+"Das Video ist in Arbeit. Bis dahin läuft die Firmware oben im Emulator.": "The video is in the works. Until then the firmware runs in the emulator above.", "Kommt noch": "Coming soon",
 "Erst sichern, dann updaten": "Back up first, then update",
 "Speichert Einstellungen, Kicks, Patterns, Songs und deine Samples vom FM-1 in eine Datei. Geht etwas verloren, spielst du sie wieder zurück.": "Saves settings, kicks, patterns, songs and your samples from the FM-1 to a file. If something gets lost, you put it back.",
 "Sichern": "Back up",
