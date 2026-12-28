@@ -8,5 +8,6 @@
   "play": "https://polo317-wav.github.io/wasp-chopper/emulator/",
   "cheat": "https://github.com/polo317-wav/wasp-chopper#zum-ersten-mal-firmware-wechseln",
   "image": "firmware/docs/img/wasp_card.png",
-  "color": "#FFD400"
+  "color": "#FFD400",
+  "verify": "hub-1a6a3866"
 }
