@@ -1,6 +1,6 @@
 # WASP CHOPPER's firmware, built and released (DJ Poloch 23).
-#   main  a release of its own for each version (v0.9.5.0; the older ones stay, their downloads counted on; up to 0.9.4.0
-#         it was one, wasp-latest) and the branch wasp-firmware, which the website's flasher reads
+#   main  a release of its own for each version (v1.0, v1.1; the older ones stay, their downloads counted
+#         on) and the branch wasp-firmware, which the website's flasher reads
 #   dev   a TEST: a draft release only the owner sees, replaced by the next one
 # Each build runs the engine's tests and every scenario in the simulator first; one failing means no release.
 name: WASP Firmware
@@ -38,7 +38,7 @@ jobs:
 
       - name: Version
         run: |
-          # what people see is firmware/VERSION's (the beta's 0.9.0.9: raised by hand with each release); the package's own
+          # what people see is firmware/VERSION's (1.0: raised by hand with each release); the package's own
           # number is 1.R/100.R%100, R this run's number: the installer only puts a higher one over a lower one
           R=${{ github.run_number }}
           V="$(tr -d ' \n' < VERSION)"; SHOW="$V BETA"
@@ -175,7 +175,7 @@ jobs:
           cp "app/build/wasp-chopper-$PKG.rfm1" "$D/wasp-chopper.rfm1"
           SHA="$(git rev-parse --short HEAD)"
           printf '{"version":"%s","file":"%s","commit":"%s","date":"%s"}\n' "$VERSION" "$F" "$SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$D/firmware.json"
-          # nothing older is deleted: a download count goes with its file. The same version built again: v0.9.5.0-2, -3
+          # nothing older is deleted: a download count goes with its file. The same version built again: v1.0-2, -3
           TAG="v$VERSION"; N=1; NTH=""
           while gh release view "$TAG" >/dev/null 2>&1; do N=$((N + 1)); TAG="v$VERSION-$N"; NTH=" (build $N)"; done
           gh release create "$TAG" --latest --target "$GITHUB_SHA" --title "$TT $VERSION Beta$NTH" \
