@@ -54,8 +54,7 @@ _Static_assert(CH_BANK_HUF_W == ADPCM_HUF_W && sizeof CH_BANK_HUF == 1u << ADPCM
 #define CH_HUF ((const uint8_t *)0)
 #endif
 #if CH_LOGO
-#include "splash_data.h"            /* UPSTREAM: the splash and the title (tools/make_egg.py) */
-#include "start_data.h"             /* WASP CHOPPER: the start screen's lettering (both tools/make_wasp_logo.py) */
+#include "splash_data.h"            /* WASP CHOPPER: the start-up picture (tools/make_boot_picture.py) */
 #define WASP_BOOT 1
 #endif
 #ifndef WASP_BOOT

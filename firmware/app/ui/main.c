@@ -4657,8 +4657,7 @@ void app_ui_init(void)
     home_flat = 1u;                      /* (18 Dec 2026: the simulator's scenarios, written on HOME's one round) */
 #endif
 #if CH_LOGO
-    if (splash_t <= 1u)                  /* UPSTREAM: the splash stays (no clock when it was drawn: from now) */
-        splash_t = plat_ms() | 1u;
+    splash_t = plat_ms() | 1u;           /* (the splash stays, its crash from now: however long the breaks took) */
 #else
     lcd_fill(0, 0, 240, 240, C_BLACK);
 #endif

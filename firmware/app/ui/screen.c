@@ -67,144 +67,250 @@ static void version_text(char *t)
 }
 
 
-/* UPSTREAM: a grey picture (tools/make_egg.py: a byte a run, bits 0-3 the grey, 4-7 the length less one) at
- * x0, y0 on the screen, w x h, in strips of 60 rows, each the screen's width (its sides black) */
-static int32_t gl_amt;                   /* a TEST: the start-up glitch: how far rows jump (0: none), its seed */
-static uint32_t gl_seed;
-static int32_t gl_band = -1;             /* (UPSTREAM: VHS: the tracking band's top row, -1 none) */
-static int32_t gl_shift(int32_t row)     /* a band of rows: shifted, or not (a third of the bands) */
-{
-    uint32_t h = ((uint32_t)row / 5u + gl_seed) * 2654435761u;
-    if (!gl_amt || (h >> 28) % 3u)
-        return 0;
-    return (int32_t)((h >> 8) % (uint32_t)(2 * gl_amt + 1)) - gl_amt;
-}
+/* fm1-base's first screen at power-on, while the breaks are decoded (APP_SPLASH) */
+static uint32_t splash_t;                /* when it was drawn (0: gone) */
 #if CH_LOGO
-#if LB_BREAK
-#define SPLASH_LOGO_ROW 162           /* (BREAK's: UPSTREAM and BREAK, 66 rows: the start screen's 116..189) */
-#else
-#define SPLASH_LOGO_ROW 164           /* (the splash's first row of its lettering, UPSTREAM, under the face) */
-#endif
-#define BOOT_AC SPLASH_AC
-#define BOOT_W SPLASH_W
-#define BOOT_H SPLASH_H
-#define BOOT_Y (240 - SPLASH_H)
-static const uint8_t *gd_ac = BOOT_AC;  /* (WASP CHOPPER: the picture grey_draw decodes: the splash, or START_AC, the
-                                          * start screen's small CHOPPER; the WASP over it is the splash's own
-                                          * rows, START_CX: its big CHOPPER's tops cut off them) */
-static int32_t gd_cx;
-static uint32_t gd_n = sizeof BOOT_AC;
-static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
-                      int32_t y0, int32_t r0)   /* (rows r0.. at y0: 29 Nov 2026, the start screen's lettering the
-                                          * splash's own, its last rows: title_data.h's 6.2 KB gone; 5 Dec 2026 each
-                                          * pixel range coded from its neighbours, SPLASH_AC: 5.2 KB, 8.7 KB Huffman
-                                          * coded, 12.7 KB as RLE; decoded once a drawing, 2.9 KB of stack) */
-{
+/* WASP CHOPPER (29 Dec 2026, DJ Poloch 23): the start-up is a computer of 1997 that crashes. A program's window LOADING
+ * hangs and is pulled over the screen, leaving its copies; junk; then the website's title full screen (splash_data.h), its
+ * rows aside, stuck, in wrong colours, tiles of it misplaced, until it holds. A step late on a busy FM-1 only looks more
+ * broken: each picks up where the clock is */
+#define PC_GREY RGB(192, 192, 192)
+#define PC_WHITE RGB(255, 255, 255)
+#define PC_DARK RGB(64, 64, 64)
+#define PC_YEL RGB(251, 210, 0)
+#define PC_TASK 204                      /* (the credits' row, the task bar under it) */
+#define WIN_W 234
+#define WIN_H 200
+#define WIN_CX 14                        /* (what of the picture the window shows: its columns, its rows from here) */
+#define WIN_R0 36
+#define START_R0 36                      /* the start screen: the picture's rows from here, START_ROWS of them, then a line */
+#define START_ROWS 164
+#define BOOT_CREDITS "DJ POLOCH 23 - BASED ON LOAF BREAKER"
+typedef struct {
+    ac_t a;
+    int32_t y;                           /* the row next */
     uint16_t pr[AC_CTX];
     uint8_t rw[2][SPLASH_W];
-    ac_t a;
-    int32_t r, sh, y = 0;
-    ac_open(&a, pr, gd_ac, gd_n);
-    for (r = r0; r < h; r += sh) {
-        sh = h - r < 60 ? h - r : 60;
-        cv_begin((uint32_t)w, (uint32_t)sh, C_BLACK);
-        for (; y < r + sh; y++) {
-            uint8_t *cur = rw[y & 1], *up = rw[(y & 1) ^ 1];
-            int32_t x, x1;
-            uint32_t left = 0u;
-            for (x = 0; x < w; x++)
-                cur[x] = (uint8_t)(left = ac_grey(&a, pr, left, y ? up[x] : 0u));
-            if (y < r)
-                continue;
-            for (x = y < START_CY ? 0 : gd_cx; x < w; x = x1) {   /* (drawn as runs of one grey) */
-                uint32_t c = cur[x];
-                for (x1 = x + 1; x1 < w && cur[x1] == c; x1++)
-                    ;
-                if (c) {
-                    int32_t g = gl_shift(y);   /* (the glitch: the band shifted, its light greyed) */
-                    cv_rect(x + g, y - r, x1 - x, 1, g ? (g & 1 ? RGB(150, 150, 156) : pal[c]) : pal[c]);
-                }
-            }
-        }
-        if (gl_amt) {                    /* (UPSTREAM: VHS: the tracking band rolling down, a smear of grey
-                                          * noise, the row above it dark; specks here and there) */
-            int32_t k;
-            for (k = 0; k < sh; k++) {
-                int32_t row = r + k, in = row >= gl_band && row < gl_band + 7;
-                uint32_t hsh = ((uint32_t)row * 2246822519u) ^ (gl_seed * 3266489917u), m;
-                if (row == gl_band - 1)
-                    cv_rect(0, k, 240, 1, C_BLACK);
-                for (m = 0; m < (in ? 26u : 2u); m++) {
-                    uint32_t q = (hsh += 0x9E3779B9u) * 2654435761u, lv = 90u + (q >> 25);
-                    cv_rect((int32_t)((q >> 8) % 240u), k, in ? 2 + (int32_t)((q >> 4) & 7u) : 1, 1,
-                            RGB(lv, lv, lv + 6u));
-                }
-            }
-        }
-        cv_blit((uint32_t)x0, (uint32_t)(y0 + r - r0));
+} pic_t;                                 /* (the picture being decoded, from its first row on: 3 KB of stack) */
+static const uint8_t *pic_row(pic_t *p)
+{
+    uint8_t *cur = p->rw[p->y & 1], *up = p->rw[(p->y & 1) ^ 1];
+    uint32_t left = 0u;
+    int32_t x;
+    for (x = 0; x < SPLASH_W; x++)
+        cur[x] = (uint8_t)(left = ac_grey(&p->a, p->pr, left, p->y ? up[x] : 0u));
+    p->y++;
+    return cur;
+}
+static void pic_open(pic_t *p, int32_t row)
+{
+    ac_open(&p->a, p->pr, SPLASH_AC, sizeof SPLASH_AC);
+    p->y = 0;
+    while (p->y < row)
+        (void)pic_row(p);
+}
+static void pic_runs(const uint8_t *px, int32_t w, int32_t x0, int32_t y, uint32_t bad)   /* a row, as runs of one colour;
+                                          * bad: 0 its own colours, 1..3 a broken palette's */
+{
+    int32_t x, x1;
+    for (x = 0; x < w; x = x1) {
+        uint32_t c = SPLASH_PAL[px[x]], r = c >> 11, g = c >> 5 & 63u, b = c & 31u;
+        for (x1 = x + 1; x1 < w && px[x1] == px[x]; x1++)
+            ;
+        if (bad)
+            c = bad == 1u ? b << 11 | g << 5 | r : bad == 2u ? g >> 1 << 11 | r << 6 | b : ~c & 0xFFFFu;
+        if (c)
+            cv_rect(x0 + x, y, x1 - x, 1, (uint16_t)c);
     }
 }
+static void boot_junk(uint32_t n)        /* n tiles of the canvas in the wrong place, or other memory's bits */
+{
+    while (n--) {
+        uint32_t d = sfx_rand(), e = sfx_rand(), w = 8u * (1u + (d & 3u)), r, k;
+        uint32_t x = (d >> 2 & 255u) % (cv_w - w + 1u) & ~7u, y = (d >> 10 & 7u) % (cv_h / 8u) * 8u;
+        uint32_t x2 = (d >> 13 & 255u) % (cv_w - w + 1u) & ~7u, y2 = (d >> 21 & 7u) % (cv_h / 8u) * 8u;
+        uint32_t c = d >> 28 & 3u;
+        c = swap16(c == 0u ? PC_YEL : c == 1u ? PC_WHITE : c == 2u ? RGB(0, 200, 90) : RGB(214, 0, 170));
+        for (r = 0; r < 8u; r++) {
+            uint16_t *q = cv_px + (y + r) * cv_w + x;
+            const uint16_t *from = cv_px + (y2 + r) * cv_w + x2;
+            for (k = 0; k < w; k++)
+                if (d >> 30)
+                    q[k] = from[k];
+                else if (e >> ((r >> 1) * 8u + (k >> 1 & 7u)) & 1u)
+                    q[k] = (uint16_t)c;
+        }
+    }
+}
+static void pic_draw(int32_t r0, int32_t r1, int32_t roll, uint32_t bug)   /* its rows r0 .. r1 - 1 from the screen's top, roll
+                                          * rows down (60 a step, round); bug: 0 as it is .. 16 falling apart */
+{
+    pic_t p;
+    uint8_t hold[SPLASH_W];
+    uint32_t bad = 0u, stuck = 0u;
+    int32_t r, y, sh, g = 0;
+    pic_open(&p, r0);
+    sfx_splash_d = bug ? (uint8_t)(1u + bug / 4u) : 255u;   /* (its red off as it breaks; else clean of the screen effects) */
+    for (r = r0; r < r1; r += sh) {
+        sh = r1 - r < 60 ? r1 - r : 60;
+        cv_begin(240, (uint32_t)sh, C_BLACK);
+        for (y = 0; y < sh; y++) {
+            const uint8_t *px = pic_row(&p);
+            if (bug && !((r + y) & 7)) { /* eight rows at a time: aside, in wrong colours, the row above them stuck */
+                uint32_t d = sfx_rand();
+                g = (d & 31u) < bug ? ((int32_t)(d >> 5 & 15u) - 8) * 8 : 0;
+                bad = (d >> 9 & 63u) < bug ? 1u + (d >> 15 & 3u) % 3u : 0u;
+                if ((d >> 17 & 63u) >= bug + (stuck ? 24u : 0u))
+                    stuck = 0u;
+                else if (!stuck) {
+                    memcpy(hold, px, sizeof hold);
+                    stuck = 1u;
+                }
+            }
+            if (stuck)
+                px = hold;
+            pic_runs(px, 240, g, y, bad);
+            if (g)                       /* (round, on the other side) */
+                pic_runs(px, 240, g > 0 ? g - 240 : g + 240, y, bad);
+        }
+        if (bug)
+            boot_junk(bug * 3u / 4u);
+        cv_blit(0, (uint32_t)(r - r0 + roll) % 240u);
+    }
+    sfx_splash_d = 0u;
+}
+static void pc_box(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c, int up)   /* a raised box, or a sunk one */
+{
+    cv_rect(x, y, w, h, up ? PC_DARK : PC_WHITE);
+    cv_rect(x, y, w - 1, h - 1, up ? PC_WHITE : PC_DARK);
+    cv_rect(x + 1, y + 1, w - 2, h - 2, c);
+}
+static void win_draw(int32_t x0, int32_t y0)   /* the window at (x0, y0), cut at the screen's side and the credits */
+{
+    pic_t p;
+    int32_t w = 240 - x0 < WIN_W ? 240 - x0 : WIN_W, h = PC_TASK - y0 < WIN_H ? PC_TASK - y0 : WIN_H, top, sh, k, r;
+    char t[32];
+    pic_open(&p, WIN_R0);
+    t[0] = 0;
+    text_cat(t, "LOADING ");
+    text_cat(t, CH_VERSION);
+    text_cat(t, " ...");
+    sfx_splash_d = 255u;
+    for (top = 0; top < h; top += sh) {
+        sh = h - top < 60 ? h - top : 60;
+        cv_begin((uint32_t)w, (uint32_t)sh, PC_GREY);
+        cv_oy = -top;
+        pc_box(0, 0, WIN_W, WIN_H, PC_GREY, 1);
+        cv_rect(4, 4, WIN_W - 8, 20, PC_YEL);
+        cv_rect(8, 7, 14, 14, C_BLACK);  /* (its icon: a wave) */
+        for (k = 0; k < 5; k++)
+            cv_rect(10 + k * 2, 14 - (k * 3 + 2) % 5, 1, 2 * ((k * 3 + 2) % 5) + 1, PC_YEL);
+        cv_text(28, 4 + (20 - (int32_t)FONT_XS.h) / 2, &FONT_XS, "WASP CHOPPER", C_BLACK);
+        for (k = 0; k < 3; k++)
+            pc_box(182 + k * 15, 7, 14, 14, PC_GREY, 1);
+        cv_rect(186, 16, 6, 2, C_BLACK);
+        cv_rect(200, 10, 8, 7, C_BLACK);
+        cv_rect(201, 12, 6, 4, PC_GREY);
+        for (k = 0; k < 7; k++) {
+            cv_rect(215 + k, 10 + k, 2, 1, C_BLACK);
+            cv_rect(221 - k, 10 + k, 2, 1, C_BLACK);
+        }
+        pc_box(7, 28, WIN_W - 14, 120, C_BLACK, 0);
+        for (r = top > 29 ? top : 29; r < 147 && r < top + sh; r++)
+            pic_runs(pic_row(&p) + WIN_CX, WIN_W - 16, 8, r, 0u);
+        cv_text(8, 153, &FONT_XS, t, C_BLACK);
+        pc_box(7, 172, WIN_W - 14, 22, PC_WHITE, 0);
+        for (k = 0; k < 13; k++)         /* (as far as it gets) */
+            cv_rect(10 + k * 10, 175, 8, 16, PC_YEL);
+        cv_blit((uint32_t)x0, (uint32_t)(y0 + top));
+    }
+    sfx_splash_d = 0u;
+}
+static void desk_draw(void)              /* under it: the honeycomb, the credits, the task bar */
+{
+    int32_t top, y, k;
+    sfx_splash_d = 255u;
+    for (top = 0; top < 240; top += 60) {
+        cv_begin(240, 60, RGB(28, 22, 0));
+        for (y = 0; y < 60; y++) {       /* (each row: how far its cells' sides stand from the first ones') */
+            int32_t q = (top + y + 10) % 84, x = q < 28 ? 0 : q < 42 ? (q - 28) * 12 / 7 : q < 70 ? 24 : 24 - (q - 70) * 12 / 7;
+            for (k = 0; k <= 240; k += 48) {
+                cv_rect(k - x, y, 2, 1, RGB(66, 52, 0));
+                cv_rect(k + x, y, 2, 1, RGB(66, 52, 0));
+            }
+        }
+        cv_oy = -top;
+        cv_rect(0, PC_TASK, 240, 13, C_BLACK);
+        cv_text(236 - text_w(&FONT_T, BOOT_CREDITS), PC_TASK + 1, &FONT_T, BOOT_CREDITS, C_GRAY);
+        cv_rect(0, 217, 240, 23, PC_GREY);
+        cv_rect(0, 217, 240, 1, PC_WHITE);
+        pc_box(3, 219, 52, 19, PC_YEL, 1);
+        cv_text(3 + (52 - text_w(&FONT_XS, "MENU")) / 2, 219 + (19 - (int32_t)FONT_XS.h) / 2, &FONT_XS, "MENU", C_BLACK);
+        k = text_w(&FONT_XS, CH_VERSION) + 12;
+        pc_box(237 - k, 219, k, 19, PC_GREY, 0);
+        cv_text(243 - k, 219 + (19 - (int32_t)FONT_XS.h) / 2, &FONT_XS, CH_VERSION, C_BLACK);
+        cv_blit(0, (uint32_t)top);
+    }
+    sfx_splash_d = 0u;
+}
+static void boot_foot(int32_t y)         /* the version and the credits, a line of the canvas */
+{
+    cv_text(4, y, &FONT_T, CH_VERSION, C_DIM);
+    cv_text(236 - text_w(&FONT_T, BOOT_CREDITS), y, &FONT_T, BOOT_CREDITS, C_DIM);
+}
 #endif
-
-
-
-
-/* fm1-base's first screen at power-on, while the breaks are decoded (APP_SPLASH): the mark and the name (UPSTREAM
- * : its picture, nearly the whole screen, the version at the top right; held 1.5 s, app_frame) */
-static uint32_t splash_t;                /* when it was drawn (0: gone) */
-static void splash_glitch(uint32_t age)  /* a TEST: the start-up picture, its rows jumping, settling by 700 ms */
+#if WASP_BOOT && !(defined(PLAT_HOST) && !defined(PLAT_WEB))
+#define SPLASH_MS 2400u
+#else
+#define SPLASH_MS 1500u                  /* (the simulator: as ever, the scenarios' waits hold) */
+#endif
+static void splash_step(uint32_t age)    /* the crash, a step (main.c, every 40 ms of the splash) */
 {
 #if CH_LOGO
-    gl_amt = age < 700u ? (int32_t)((700u - age) * 24u / 700u) + 1 : 0;
-    gl_seed = age / 40u;
-    sfx_splash_d = (uint8_t)(2 + gl_amt / 4);   /* (its red off, the more as it jumps: UPSTREAM's glitch, kept for
-                                          * WASP CHOPPER) */
-    gl_band = age < 700u ? (int32_t)(age * (uint32_t)BOOT_H / 560u) - 8 : -1;   /* (rolling down the picture) */
-    grey_draw(SPLASH_PAL, BOOT_W, BOOT_H, (240 - BOOT_W) / 2, BOOT_Y, 0);
-    gl_amt = 0;
-    gl_band = -1;
-    sfx_splash_d = 0u;
+    static uint8_t at;                   /* what stands: 1..10 the window and its copies, 200 and up the picture, whole */
+    uint32_t k = age < 520u ? age / 52u : age < 1600u ? 200u : 201u, n;
+    if (age < 520u) {                    /* pulled away, it hangs: a copy at each place */
+#ifdef PLAT_HOST                         /* (the simulator, the browser: no app_splash at power-on, so here) */
+        if (!at) {
+            at = 1u;
+            app_splash();
+        }
+#endif
+        if (k && k + 1u != at)
+            win_draw(3 + (int32_t)k * 11, 3 + (int32_t)k * 15);
+        at = (uint8_t)(k + 1u);
+    } else if (age < 700u) {             /* junk over it all */
+        for (n = 0; n < 7u; n++) {
+            uint32_t d = sfx_rand(), w = 32u + (d & 3u) * 24u;
+            cv_begin(w, 8, d >> 30 ? C_BLACK : PC_YEL);
+            boot_junk(5);
+            cv_blit((d >> 2 & 255u) % (241u - w) & ~7u, (d >> 10 & 31u) % 30u * 8u);
+        }
+    } else if (age < 1160u)              /* the picture, worst first */
+        pic_draw(0, SPLASH_H, 0, 16u - (age - 700u) / 34u);
+    else if (age < 1260u)                /* slipping through */
+        pic_draw(0, SPLASH_H, age < 1210u ? 120 : 60, 0u);
+    else if (age >= 1600u && age < 1740u)   /* and once more */
+        pic_draw(0, SPLASH_H, 0, 6u);
+    else if (at != k) {
+        at = (uint8_t)k;
+        pic_draw(0, SPLASH_H, 0, 0u);
+        cv_begin(240, 240 - SPLASH_H, C_BLACK);
+        boot_foot(1);
+        cv_blit(0, SPLASH_H);
+    }
 #else
     (void)age;
 #endif
 }
-/* the splash's frames (main.c, every 40 ms of it): UPSTREAM's glitch on the picture for 760 ms, then it is held
- * (WASP CHOPPER, 23 Dec 2026: DJ Poloch 23's graffiti in place of the sprayer; held a second longer, clean) */
-#if WASP_BOOT && !(defined(PLAT_HOST) && !defined(PLAT_WEB))
-#define SPLASH_MS 2500u
-#else
-#define SPLASH_MS 1500u                  /* (the simulator: as ever, the scenarios' waits hold) */
-#endif
-static void splash_step(uint32_t age)
-{
-    static uint8_t held;
-    if (age < 760u) {
-        held = 0u;
-        splash_glitch(age);
-    } else if (WASP_BOOT && !held) {     /* (settled: the picture clean, its red back in place) */
-        held = 1u;
-        grey_draw(SPLASH_PAL, BOOT_W, BOOT_H, (240 - BOOT_W) / 2, BOOT_Y, 0);
-    }
-}
 void app_splash(void)
 {
-    lcd_fill(0, 0, 240, 240, C_BLACK);
 #if CH_LOGO
-    (void)SPLASH_AC;
-    sfx_splash_d = 2u;                   /* (the picture's red two pixels off: the glitch's look, held) */
-    grey_draw(SPLASH_PAL, BOOT_W, BOOT_H, (240 - BOOT_W) / 2, BOOT_Y, 0);
-    sfx_splash_d = 0u;
-#endif
-#if CH_LOGO
-    {
-        char t[24];                     /* (a TEST's "0.268 TEST 12" too) */
-        version_text(t);
-        cv_begin(240, 240 - SPLASH_H, C_BLACK);
-        cv_text(234 - text_w(&FONT_T, t), 1, &FONT_T, t, C_GRAY);
-        cv_blit(0, 0);
-    }
+    desk_draw();
+    win_draw(3, 3);
     splash_t = plat_ms() | 1u;
 #else
+    lcd_fill(0, 0, 240, 240, C_BLACK);
     txt_logo(84);
     {
         char t[24];
@@ -217,16 +323,15 @@ void app_splash(void)
 }
 
 #if WASP_BOOT
-#define INTRO_WB 14                      /* (the wave's two bands' rows, where they start: under the graffiti) */
-#define INTRO_WY ((uint32_t)START_H + 1u)
-_Static_assert(SPLASH_W == 240 && START_TX + START_TW == 240 && START_H + 1 + 2 * INTRO_WB <= 198, "the graffiti, the wave and the words, one screen");
+#define INTRO_WB 14                      /* (the wave's two bands' rows, where they start: under the picture) */
+#define INTRO_WY ((uint32_t)START_ROWS + 3u)
+_Static_assert(SPLASH_W == 240 && START_ROWS + 3 + 2 * INTRO_WB <= 198, "the picture, the wave and the words, one screen");
 #else
 #error "pp_wave.h's heights are for the graffiti's wave: tools/make_pp_wave.py"
 #endif
 static void intro_draw(uint32_t now)
 {
     uint32_t shown = (now - ui.intro_t0) / INTRO_STEP + 1u;
-    char t[32];
     if (shown > 16u)
         shown = 16u;
     if (!ui.intro_drawn)                 /* UPSTREAM: the splash's picture away first (this screen draws in bands) */
@@ -252,26 +357,18 @@ static void intro_draw(uint32_t now)
     }
     if (ui.redraw & RG_HEAD) {
         const brk_break_t *b = brk_get_break();
-#if WASP_BOOT                            /* WASP CHOPPER (23 Dec 2026, DJ Poloch 23): the graffiti from side to side at
-                                          * the top, the wave under it, its words */
+#if WASP_BOOT                            /* WASP CHOPPER: the start-up picture's graffiti and CHOPPER at the top, a line,
+                                          * the wave under it, its words */
         (void)b;
-        gd_cx = START_CX;
-        grey_draw(SPLASH_PAL, SPLASH_W, START_R0 + START_ROWS, 0, 0, START_R0);
-        gd_cx = 0;
-        gd_ac = START_AC;
-        gd_n = sizeof START_AC;
-        grey_draw(SPLASH_PAL, START_TW, START_TH, START_TX, START_TY, 0);
-        gd_ac = BOOT_AC;
-        gd_n = sizeof BOOT_AC;
+        pic_draw(START_R0, START_R0 + START_ROWS, 0, 0u);
+        cv_begin(240, 2, PC_WHITE);
+        cv_rect(0, 0, 240, 1, RGB(128, 128, 128));
+        cv_blit(0, START_ROWS);
         cv_begin(240, 42, C_BLACK);
         cv_text((240 - text_w(&FONT_XS, "SUPER DUPER HARDCORE CHOPPER")) / 2, 0, &FONT_XS, "SUPER DUPER HARDCORE CHOPPER",
                 C_GRAY);
         cv_text((240 - text_w(&FONT_T, "PRESS PLAY")) / 2, 15, &FONT_T, "PRESS PLAY", C_AMB);
-        t[0] = 0;                        /* (the version with the credits) */
-        text_cat(t, CH_VERSION);
-        cv_text(4, 29, &FONT_T, t, C_DIM);
-        cv_text(236 - text_w(&FONT_T, "DJ POLOCH 23 - BASED ON LOAF BREAKER"), 29, &FONT_T,
-                "DJ POLOCH 23 - BASED ON LOAF BREAKER", C_DIM);
+        boot_foot(29);
         cv_blit(0, 198);
 #endif
         ui.redraw = 0u;

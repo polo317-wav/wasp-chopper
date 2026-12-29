@@ -20,8 +20,10 @@ von DJ Poloch 23. Hier steht, was es mit den Vocals und den neuen Effekten auf s
   Standard (SYSTEM › SETUP, K1 SKIN; die anderen Skins bleiben wählbar).
   Die farbigen Wellenformen (RGB, SERATO, …) bleiben als Information; unter SYSTEM › DISPLAY gibt es GREY, das jetzt gelb ist.
 - **VOICE-Seite:** Das Oszilloskop ist gelb statt grün.
-- **Bootlogo:** das WASP CHOPPER Graffiti von DJ Poloch 23 (`art/wasp_chopper.jpg`). Es glitcht 0,8 s ins Bild und steht dann; zusammen 2,5 s. Danach steht es randlos oben auf dem Startbildschirm, darunter Wellenform und Text.
-  Daten: `app/splash_data.h` und `app/start_data.h`, erzeugt mit `tools/make_wasp_logo.py`.
+- **Bootlogo:** Das FM-1 startet wie ein PC von 1997, der abstürzt: Ein Fenster „LOADING“ hängt und zieht Kopien über den
+  Bildschirm, dann kommt Datenmüll, daraus setzt sich das Titelbild der Webseite zusammen, mit dem Graffiti von DJ Poloch 23.
+  Nach 2,4 s steht es oben auf dem Startbildschirm, darunter Wellenform und Text. Das Bild: `app/splash_data.h`, erzeugt mit
+  `tools/make_boot_picture.py`; der Absturz: `splash_step` in `app/ui/screen.c`.
 
 ## Flasher
 
