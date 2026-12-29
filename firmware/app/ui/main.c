@@ -1644,7 +1644,7 @@ static uint32_t pb_list(uint32_t dm, uint8_t *o)   /* (the domain's tabs in orde
             o[n++] = TORDER[i];
         break;
     case PB_LFO:
-        for (i = 0; i < 7u; i++)
+        for (i = 0; i < 8u; i++)
             o[n++] = (uint8_t)i;
         break;
     case PB_GLO:

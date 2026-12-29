@@ -57,3 +57,32 @@ wait 4200
 expect spcverb 100
 expect spcecho 0
 expect spctime 2
+# the FM-1's two pages (home_pages 1): SPACE is page 2's last tab, SELECT gets there and round again (29 Dec 2026: it was
+# left out of the pages' list, so no FM-1 ever showed it)
+home_pages 1
+wait 200
+tap PLAY
+wait 300
+tap PLAY
+wait 300
+tap HOME
+wait 300
+tap LFO
+wait 300
+tap LFO
+wait 300
+turn SELECT 1 10
+wait 200
+expect mpage 5
+turn SELECT 1 10
+wait 200
+expect mpage 6
+turn SELECT 1 10
+wait 200
+expect mpage 7
+turn K1 5 10
+wait 200
+expect spcecho 10
+turn SELECT 1 10
+wait 200
+expect mpage 4
