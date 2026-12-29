@@ -9,7 +9,7 @@ Der Quellcode von WASP CHOPPER.
 | Ordner | Inhalt |
 |---|---|
 | `app/` | der Code: `app/dsp/` die Klangerzeugung (`vox.c` die Stimme), `app/ui/` die Seiten |
-| `art/` | das Graffiti; daraus machen `tools/make_wasp_logo.py` und `tools/make_wasp_icons.py` die Bilder der Firmware |
+| `art/` | das Graffiti; `tools/make_wasp_icons.py` macht daraus die Wespen, das Startbild kommt aus `tools/make_boot_picture.py` |
 | `breaks/` | die Breaks |
 | `base/` | fm1-base und felucca-bsp, die Plattform |
 | `tests/` | die Engine-Tests und die Szenarien für den Simulator |

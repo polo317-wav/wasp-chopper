@@ -115,7 +115,7 @@ static int sfx_live(uint32_t now)       /* a kick's or a drop's moment of SHAKE,
 /* the pictures' range decoder (5 Dec 2026; tools/make_egg.py --ac,
  * LZMA's binary coder): each pixel's grey (4 bits, MSB first, a 16-node tree) in one of 80 contexts, the grey on its
  * left x 5 + the step to the grey above clamped to -2..+2 (0 outside the picture); 12-bit probabilities adapting by
- * 1/16. The splash (screen.c grey_draw) and VINYL BREAK's face (pads.c vn_band) */
+ * 1/16. The splash (screen.c pic_row) and VINYL BREAK's face (pads.c vn_band) */
 #define AC_CTX (80u * 16u)
 typedef struct {
     const uint8_t *b, *e;

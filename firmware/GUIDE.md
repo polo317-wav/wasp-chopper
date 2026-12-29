@@ -20,9 +20,10 @@ LOAF BREAKER by FLEXOR (see [NOTICE.md](NOTICE.md)). ([Deutsch](ANLEITUNG.md))
   (SYSTEM › SETUP, K1 SKIN; the other skins can still be picked). The coloured waveforms (RGB, SERATO …) stay, because they
   tell you something; under SYSTEM › DISPLAY there is GREY, which is now yellow.
 - **VOICE page:** the oscilloscope is yellow instead of green.
-- **Boot logo:** the WASP CHOPPER graffiti by DJ Poloch 23 (`art/wasp_chopper.jpg`). It glitches in for 0.8 s, then stands;
-  2.5 s in all. After that it sits at the top of the start screen, with the waveform and the text below. Data:
-  `app/splash_data.h` and `app/start_data.h`, made by `tools/make_wasp_logo.py`.
+- **Boot logo:** the FM-1 starts like a PC of 1997 that crashes: a window "LOADING" hangs and drags copies across the screen,
+  then junk, and out of it the website's title picture puts itself together, with DJ Poloch 23's graffiti. After 2.4 s it sits
+  at the top of the start screen, with the waveform and the text below. The picture: `app/splash_data.h`, made by
+  `tools/make_boot_picture.py`; the crash: `splash_step` in `app/ui/screen.c`.
 
 ## Flasher
 
