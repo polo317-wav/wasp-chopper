@@ -129,14 +129,17 @@ static void boot_junk(uint32_t n)        /* n tiles of the canvas in the wrong p
         uint32_t d = sfx_rand(), e = sfx_rand(), w = 8u * (1u + (d & 3u)), r, k;
         uint32_t x = (d >> 2 & 255u) % (cv_w - w + 1u) & ~7u, y = (d >> 10 & 7u) % (cv_h / 8u) * 8u;
         uint32_t x2 = (d >> 13 & 255u) % (cv_w - w + 1u) & ~7u, y2 = (d >> 21 & 7u) % (cv_h / 8u) * 8u;
-        for (r = 0; r < 8u; r++)
-            if (d >> 30)
-                memmove(cv_px + (y + r) * cv_w + x, cv_px + (y2 + r) * cv_w + x2, w * 2u);
-            else
-                for (k = 0; k < w; k++)
-                    if (e >> ((r >> 1) * 8u + (k >> 1 & 7u)) & 1u)
-                        cv_px[(y + r) * cv_w + x + k] = swap16((d >> 28 & 3u) == 0u ? PC_YEL : (d >> 28 & 3u) == 1u ? PC_WHITE
-                                                               : (d >> 28 & 3u) == 2u ? RGB(0, 200, 90) : RGB(214, 0, 170));
+        uint32_t c = d >> 28 & 3u;
+        c = swap16(c == 0u ? PC_YEL : c == 1u ? PC_WHITE : c == 2u ? RGB(0, 200, 90) : RGB(214, 0, 170));
+        for (r = 0; r < 8u; r++) {
+            uint16_t *q = cv_px + (y + r) * cv_w + x;
+            const uint16_t *from = cv_px + (y2 + r) * cv_w + x2;
+            for (k = 0; k < w; k++)
+                if (d >> 30)
+                    q[k] = from[k];
+                else if (e >> ((r >> 1) * 8u + (k >> 1 & 7u)) & 1u)
+                    q[k] = (uint16_t)c;
+        }
     }
 }
 static void pic_draw(int32_t r0, int32_t r1, int32_t roll, uint32_t bug)   /* its rows r0 .. r1 - 1 from the screen's top, roll
