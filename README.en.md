@@ -47,6 +47,15 @@ WASP CHOPPER is in **beta**. The flasher's button "Load the WASP firmware (lates
 
 Everything added since the start, in one version.
 
+**Kick, GLITCH and SPACE**
+
+- **New kick engine:** 12 kinds of low end, 7 of punch, 5 of attack. In BEGINNER on the kick's SOUND page, in EXPERT on EDIT › P. Your kicks sound as before until you turn.
+- **MAKE:** builds a whole kick from two lists, BASE and DIRT. DICE rolls a new one. In BEGINNER it is the first kick page, in EXPERT EDIT › P with ALGORITHM.
+- **GLITCH:** hold SEL and the last black key and the bar falls apart: parts stutter, crush, dive or run backwards. 99 patterns, on the break or the voice.
+- **SPACE:** an echo and a reverb that are always there and take no FX slot. On the snare, kick or hat alone too. In EXPERT under MIX, last tab.
+- **BLEND:** a new break fades in over 2, 4 or 8 loops. In EXPERT on HOME › SPLIT+ with K4.
+- **More weight in the mix:** MID EQ and GLUE for the kick, WRECK with GABBER and DESK, and DUCK can lower the break's lows alone.
+
 **Your vocals**
 
 - **Your own samples on the beat:** up to 8 voices, each in 16 slices on the white keys. The FM-1 stretches them live to your tempo, the pitch stays the same.

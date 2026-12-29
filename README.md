@@ -47,6 +47,15 @@ WASP CHOPPER ist in der **Beta**. Der Knopf „WASP-Firmware laden (neueste)“ 
 
 Alles, was seit dem Start dazugekommen ist, in einer Version.
 
+**Kick, GLITCH und SPACE**
+
+- **Neuer Kick-Motor:** 12 Arten für den Bass, 7 für den Schlag, 5 für den Anschlag. Im BEGINNER auf der Kick-Seite SOUND, im EXPERT auf EDIT › P. Deine Kicks klingen wie vorher, bis du drehst.
+- **MAKE:** baut einen ganzen Kick aus zwei Listen, BASE und DIRT. DICE würfelt einen neuen. Im BEGINNER gleich die erste Kick-Seite, im EXPERT auf EDIT › P mit ALGORITHM.
+- **GLITCH:** SEL und die letzte schwarze Taste halten, und der Takt zerfällt: Teile stottern, zerbröseln, stürzen ab oder laufen rückwärts. 99 Muster, auf Break oder Stimme.
+- **SPACE:** Echo und Hall, die immer mitlaufen und keinen FX-Slot belegen. Auch nur für Snare, Kick oder Hi-Hat. Im EXPERT unter MIX, letzter Tab.
+- **BLEND:** Ein neuer Break blendet über 2, 4 oder 8 Schleifen ein. Im EXPERT auf HOME › SPLIT+ mit K4.
+- **Mehr Druck im Mix:** MID EQ und GLUE für den Kick, WRECK mit GABBER und DESK, und DUCK kann nur die Bässe des Breaks absenken.
+
 **Deine Vocals**
 
 - **Eigene Samples im Takt:** Bis zu 8 Stimmen, jede in 16 Slices auf den weißen Tasten. Das FM-1 streckt sie live auf dein Tempo, die Tonhöhe bleibt gleich.
