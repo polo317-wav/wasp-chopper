@@ -8,6 +8,7 @@ typedef struct {
     int16_t pred;
     uint8_t index;                       /* 0..88 */
     uint8_t rsv;
+    uint8_t was;                         /* (29 Dec 2026) a coded slot's: the nibble before | the one before that << 4 */
 } adpcm_state_t;
 
 /* decodes n samples from src (n / 2 bytes, rounded up) into dst, carrying the state */
@@ -18,8 +19,14 @@ int16_t adpcm_at(adpcm_state_t *st, const uint8_t *src, uint32_t i);
 /* UPSTREAM (17 Dec 2026): a break's samples read in order, n at a time, into dst (0: decoded and let go), from *p,
  * the byte holding the next one, both *p and st carried. st->rsv says where in *p: plain IMA ADPCM, 0 its low nibble,
  * 1 its high one; ADPCM_HUF | b the bank built into the image's nibbles Huffman-coded (tools/prep_breaks.py), b the
- * next bit (from the lowest), huf the code's table: for each value of the next ADPCM_HUF_W bits (the first lowest) the
- * nibble they begin with | its length << 4 (no code longer). The same samples either way, bit for bit */
+ * next bit (from the lowest), huf its ADPCM_HUF_K codes: a nibble's is the one the two before it ask for (st->was),
+ * huf->pick's; tab: for each value of the next ADPCM_HUF_W bits (the first lowest) the nibble they begin with | its
+ * length << 4 (no code longer). The same samples either way, bit for bit */
 #define ADPCM_HUF 0x80u
 #define ADPCM_HUF_W 6u
-void adpcm_read(adpcm_state_t *st, const uint8_t **p, const uint8_t *huf, int16_t *dst, uint32_t n);
+#define ADPCM_HUF_K 16u
+typedef struct {
+    uint8_t pick[256];
+    uint8_t tab[ADPCM_HUF_K][1u << ADPCM_HUF_W];
+} adpcm_huf_t;
+void adpcm_read(adpcm_state_t *st, const uint8_t **p, const adpcm_huf_t *huf, int16_t *dst, uint32_t n);

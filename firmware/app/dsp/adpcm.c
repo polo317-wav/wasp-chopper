@@ -58,20 +58,21 @@ static inline void ima(int32_t *pr, int32_t *ix, uint32_t c)
     i &= ~(i >> 31);                     /* (0 when -1, its only value under 0) */
     *ix = i > 88 ? 88 : i;
 }
-static void rd(adpcm_state_t *st, const uint8_t **pp, const uint8_t *t, int16_t *dst, uint32_t n)
+static void rd(adpcm_state_t *st, const uint8_t **pp, const adpcm_huf_t *h, int16_t *dst, uint32_t n)
 {
     int32_t pr = st->pred, ix = st->index;
     const uint8_t *p = *pp;
     uint32_t m = st->rsv;
     if (m & ADPCM_HUF) {
-        uint32_t nb = 8u - (m & 7u), bb = (uint32_t)*p++ >> (m & 7u);
+        uint32_t nb = 8u - (m & 7u), bb = (uint32_t)*p++ >> (m & 7u), w = st->was;
         do {                             /* (bb: the bits taken in and not used yet, nb of them, the next lowest) */
             uint32_t e;
             if (nb < ADPCM_HUF_W) {
                 bb |= (uint32_t)*p++ << nb;
                 nb += 8u;
             }
-            e = t[bb & ((1u << ADPCM_HUF_W) - 1u)];
+            e = h->tab[h->pick[w]][bb & ((1u << ADPCM_HUF_W) - 1u)];
+            w = (w << 4 | (e & 15u)) & 255u;
             bb >>= e >> 4;
             nb -= e >> 4;
             ima(&pr, &ix, e & 15u);
@@ -79,6 +80,7 @@ static void rd(adpcm_state_t *st, const uint8_t **pp, const uint8_t *t, int16_t 
         } while (--n);
         p -= (nb + 7u) >> 3;             /* (back to the byte holding the first bit not used) */
         m = ADPCM_HUF | ((8u - (nb & 7u)) & 7u);
+        st->was = (uint8_t)w;
     } else
         do {
             uint32_t c = *p;
@@ -96,7 +98,7 @@ static void rd(adpcm_state_t *st, const uint8_t **pp, const uint8_t *t, int16_t 
     st->rsv = (uint8_t)m;
     *pp = p;
 }
-void adpcm_read(adpcm_state_t *st, const uint8_t **pp, const uint8_t *huf, int16_t *dst, uint32_t n)
+void adpcm_read(adpcm_state_t *st, const uint8_t **pp, const adpcm_huf_t *huf, int16_t *dst, uint32_t n)
 {
     int16_t tmp[32];
     if (dst) {

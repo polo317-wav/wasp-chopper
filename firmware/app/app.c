@@ -47,11 +47,11 @@ extern uint32_t lb_bank_len;
 #define BANK_PCM16(s) 0
 #endif
 #if CH_HAVE_BANK && defined(CH_BANK_HUF_W)
-#define CH_HUF CH_BANK_HUF               /* (17 Dec 2026: the bank's Huffman code, for its coded slots: adpcm_read) */
-_Static_assert(CH_BANK_HUF_W == ADPCM_HUF_W && sizeof CH_BANK_HUF == 1u << ADPCM_HUF_W,
-               "tools/prep_breaks.py's HUF_W is adpcm_read's");
+#define CH_HUF (&CH_BANK_HUF)            /* (17 Dec 2026: the bank's Huffman codes, for its coded slots: adpcm_read) */
+_Static_assert(CH_BANK_HUF_W == ADPCM_HUF_W && CH_BANK_HUF_K == ADPCM_HUF_K,
+               "tools/prep_breaks.py's HUF_W and HUF_K are adpcm_read's");
 #else
-#define CH_HUF ((const uint8_t *)0)
+#define CH_HUF ((const adpcm_huf_t *)0)
 #endif
 #if CH_LOGO
 #include "splash_data.h"            /* WASP CHOPPER: the start-up picture (tools/make_boot_picture.py) */
@@ -4403,6 +4403,7 @@ static uint32_t rd_set(const uint8_t *bk, const bank_slot_t *s, uint32_t at, con
     st->pred = 0;
     st->index = 0u;
     st->rsv = (uint8_t)(bank_huf(bk, s) ? ADPCM_HUF : 0u);
+    st->was = 0u;
 #if CH_HAVE_BANK && defined(CH_BANK_NMID) && defined(CH_BANK_HUF_W)   /* (a bank_data.h of before 17 Dec 2026 had
                                           * three columns: its entries never read) */
     if (at && bk == CH_BANK && !BANK_PCM16(s)) {   /* (the VST's own bank: none) */
@@ -4411,6 +4412,7 @@ static uint32_t rd_set(const uint8_t *bk, const bank_slot_t *s, uint32_t at, con
             if (CH_BANK_MID[k][0] == s->data_off && CH_BANK_MID[k][1] == at) {
                 st->pred = (int16_t)(CH_BANK_MID[k][2] & 0xFFFFu);
                 st->index = (uint8_t)(CH_BANK_MID[k][2] >> 16);
+                st->was = (uint8_t)(CH_BANK_MID[k][2] >> 24);
                 *p += CH_BANK_MID[k][3] >> 3;
                 st->rsv |= (uint8_t)(CH_BANK_MID[k][3] & 7u);
                 return at;

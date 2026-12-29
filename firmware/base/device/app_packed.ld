@@ -34,7 +34,10 @@ SECTIONS
      * and the radio trim (*.rf_trim, CONFIG_RF_TRIM_CODE_AT_RAM in their demos) run from RAM: the trim
      * draws ~500 ms of high current, and fetching from the flash meanwhile corrupts what is read
      * (the crashes 0.7 s into every BT start, fm1-ble notes/03-05) */
-    .text : { KEEP(*(.text.crt0)) *(.text*) *(.rodata*)
+    /* (WASP CHOPPER, 29 Dec 2026) the string literals (.rodata.str1*) go into .data, further down: from the SRAM at run
+     * time, stored in the packed load image (boot_pack), half their size in the flash */
+    .text : { KEEP(*(.text.crt0)) *(.text*)
+              *(.rodata) *(.rodata.[!s]*) *(.rodata.s[!t]*) *(.rodata.st[!r]*) *(.rodata.str[!1]*)
               *(.bt_stack_code .ble_sm_code .hci_controller_code .ble_hci_code .ble_att_code .ble_db_code
                 .classic_lmp_code .link_bulk_code .classic_rf_code .lmp_irq_code .ble_gatt_code .ble_ll_code
                 .ble_rf_code .bt_rf_code .hci_interface_code .vendor_manager_code .device_manager_code)
@@ -49,7 +52,7 @@ SECTIONS
     _rt_load = LOADADDR(.ram_text);
     _app_xip_end = ORIGIN(XIP) + 0x8DFBC;            /* the app slot's end (the boot's bound on the packed load
                                                       * images: main_fm1.c) */
-    .data : { . = ALIGN(4); _data_start = .; *(.data*) *(.sdata*) *(.*_data) . = ALIGN(4); _data_end = .; } > SRAM AT > XIP
+    .data : { . = ALIGN(4); _data_start = .; *(.data*) *(.rodata.str1*) *(.sdata*) *(.*_data) . = ALIGN(4); _data_end = .; } > SRAM AT > XIP
     _data_load = LOADADDR(.data);
     .bss (NOLOAD) : { _bss_start = .; *(.bss*) *(.sbss*) *(COMMON) *(.*_bss) *(.bd_base) . = ALIGN(4); _bss_end = .; } > SRAM
     .pool (NOLOAD) : { . = ALIGN(4); _pool_start = .; *(.pool*) . = ALIGN(4); _pool_end = .; } > SRAM

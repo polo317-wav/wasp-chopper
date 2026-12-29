@@ -631,9 +631,9 @@ static void test_adpcm(void)
         static const uint8_t LEN[16] = {3, 3, 4, 4, 5, 5, 6, 6, 3, 3, 3, 4, 5, 5, 6, 6};
         static uint8_t hb[40000u * ADPCM_HUF_W / 8u + 1u];
         static int16_t got[40000];
-        uint8_t t[1u << ADPCM_HUF_W];
+        static adpcm_huf_t h;
         uint32_t code[16], c = 0, l, s, j, k, bits = 0, mid = n / 2u + 1u, mbit = 0, bad[3] = {0, 0, 0}, r = 7u, pass;
-        adpcm_state_t smid = {0, 0, 0};
+        adpcm_state_t smid = {0, 0, 0, 0};
         for (l = 1; l <= ADPCM_HUF_W; l++, c <<= 1)   /* (the codes by length, then by nibble) */
             for (s = 0; s < 16u; s++)
                 if (LEN[s] == l) {
@@ -643,10 +643,14 @@ static void test_adpcm(void)
                 }
         for (s = 0; s < 16u; s++)
             for (k = 0; k < 1u << (ADPCM_HUF_W - LEN[s]); k++)
-                t[code[s] | k << LEN[s]] = (uint8_t)(s | (uint32_t)LEN[s] << 4);
+                for (j = 0; j < ADPCM_HUF_K; j++)   /* (the codes of the K tables: the same ones, another nibble each) */
+                    h.tab[j][code[s] | k << LEN[s]] = (uint8_t)((s ^ j) | (uint32_t)LEN[s] << 4);
+        for (k = 0; k < 256u; k++)
+            h.pick[k] = (uint8_t)((k * 7u + (k >> 4)) % ADPCM_HUF_K);
         memset(hb, 0, sizeof hb);
         st.pred = 0;
         st.index = 0u;
+        st.was = 0u;
         for (i = 0; i < n; i++) {
             s = a[i >> 1] >> (4u * (i & 1u)) & 15u;
             if (i == mid) {
@@ -654,11 +658,14 @@ static void test_adpcm(void)
                 smid = st;
             }
             adpcm_at(&st, a, i);
+            c = s;
+            s ^= h.pick[st.was];
+            st.was = (uint8_t)(st.was << 4 | c);
             for (j = 0; j < LEN[s]; j++, bits++)
                 hb[bits >> 3] |= (uint8_t)((code[s] >> j & 1u) << (bits & 7u));
         }
         for (pass = 0; pass < 3u; pass++) {  /* plain, coded, coded from the middle */
-            adpcm_state_t sr = {0, 0, 0};
+            adpcm_state_t sr = {0, 0, 0, 0};
             const uint8_t *p = pass ? hb : a;
             uint32_t at = 0;
             if (pass == 2u) {
@@ -673,11 +680,11 @@ static void test_adpcm(void)
                 k = 1u + (r >> 16) % 97u;
                 k = k < n - at ? k : n - at;
                 if ((r >> 8) % 3u == 0u) {
-                    adpcm_read(&sr, &p, pass ? t : 0, 0, k);
+                    adpcm_read(&sr, &p, pass ? &h : 0, 0, k);
                     for (j = 0; j < k; j++)
                         got[at + j] = dec[at + j];
                 } else
-                    adpcm_read(&sr, &p, pass ? t : 0, got + at, k);
+                    adpcm_read(&sr, &p, pass ? &h : 0, got + at, k);
                 at += k;
             }
             for (i = pass == 2u ? mid : 0u; i < n; i++)
