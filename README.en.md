@@ -79,6 +79,7 @@ Everything added since the start, in one version.
 **The WASP look**
 
 - **Yellow on black,** with the WASP CHOPPER graffiti by DJ Poloch 23 at power-on and during an update.
+- **Starts like a crashed PC:** at power-on a window of 1997 hangs and drags copies across the screen, then the graffiti puts itself together out of junk.
 - **It rains wasps:** the screen effect WASPS under SYSTEM › SCREEN FX.
 
 **Ready to play at once**
@@ -256,7 +257,7 @@ emulator and the FM-1. You can bring the included ones back at any time.
 | Included vocals | – | REGGAE, AUTOTUNE, DANCING |
 | HOT DRIVE / LOUD DIST | – | yes |
 | Look | Red | Yellow on black (WASP) |
-| Start screen | LOAF LORD | WASP CHOPPER graffiti |
+| Start screen | LOAF LORD | graffiti that crashes like a PC of 1997 |
 | Tutorial | 18 steps | removed to make room for new features |
 | Kicks, breaks, drums, sequencer, songs | yes | all taken over |
 | "Studio" remote control | yes | – (removed on the device for lack of room) |

@@ -190,6 +190,7 @@ const EN = {
 "eine harte Wand mit viel Gain und hellem Biss.": "a hard wall with lots of gain and a bright bite.",
 "Der WASP-Look": "The WASP look",
 "Gelb auf Schwarz,": "Yellow on black,",
+"Startet wie ein abgestürzter PC:": "Starts like a crashed PC:", "Beim Einschalten hängt ein Fenster von 1997 und zieht Kopien über den Bildschirm, dann setzt sich das Graffiti aus Datenmüll zusammen.": "At power-on a window of 1997 hangs and drags copies across the screen, then the graffiti puts itself together out of junk.",
 "mit dem WASP CHOPPER Graffiti von DJ Poloch 23 beim Einschalten und beim Update.": "with the WASP CHOPPER graffiti by DJ Poloch 23 at power-on and while updating.",
 "der Bildschirm-Effekt WASPS unter SYSTEM › SCREEN FX.": "the screen effect WASPS under SYSTEM › SCREEN FX.",
 "Sofort spielbereit": "Ready to play",
@@ -305,7 +306,7 @@ const EN = {
 "LOAF BREAKER und WASP CHOPPER im Vergleich": "LOAF BREAKER and WASP CHOPPER compared", "Eigene Vocals": "Your own vocals", "VOICE-Seite, bis 8 Stimmen, je 16 Slices, höchstens 2 Takte": "VOICE page, up to 8 voices, 16 slices each, 2 bars at most",
 "Tempo der Stimme": "Voice tempo", "Tempo-Erkennung, live auf das Track-Tempo gestreckt, Tonhöhe bleibt": "Tempo detection, stretched live to the track's tempo, pitch stays", "Effekte auf der Stimme": "Effects on the voice", "die schwarzen Tasten auf der VOICE-Seite": "the black keys on the VOICE page",
 "Mitgelieferte Vocals": "Included vocals", "REGGAE (188 BPM), AUTOTUNE und DANCING (160 BPM)": "REGGAE (188 BPM), AUTOTUNE and DANCING (160 BPM)", "Verzerrer": "Distortion", "dazu HOT DRIVE und LOUD DIST": "plus HOT DRIVE and LOUD DIST",
-"Standard-Skin": "Default skin", "WASP, Gelb auf Schwarz": "WASP, yellow on black", "Startbild": "Start picture", "WASP CHOPPER Graffiti mit Glitch": "WASP CHOPPER graffiti with glitch", "18 Schritte": "18 steps",
+"Standard-Skin": "Default skin", "WASP, Gelb auf Schwarz": "WASP, yellow on black", "Startbild": "Start picture", "Graffiti, das abstürzt wie ein PC von 1997": "graffiti that crashes like a PC of 1997", "18 Schritte": "18 steps",
 "entfernt, um Platz für neue Funktionen zu schaffen": "removed to make room for new features", "Fernsteuerung „Studio“": "“Studio” remote control", "ja": "yes", "auf dem Gerät entfernt, um Platz zu sparen": "removed on the device to save space",
 /* voice chop */
 "Deine Vocals": "Your vocals",

@@ -79,6 +79,7 @@ Alles, was seit dem Start dazugekommen ist, in einer Version.
 **Der WASP-Look**
 
 - **Gelb auf Schwarz,** mit dem WASP CHOPPER Graffiti von DJ Poloch 23 beim Einschalten und beim Update.
+- **Startet wie ein abgestürzter PC:** Beim Einschalten hängt ein Fenster von 1997 und zieht Kopien über den Bildschirm, dann setzt sich das Graffiti aus Datenmüll zusammen.
 - **Es regnet Wespen:** der Bildschirm-Effekt WASPS unter SYSTEM › SCREEN FX.
 
 **Sofort spielbereit**
@@ -261,7 +262,7 @@ zwischen Emulator und FM-1. Die mitgelieferten holst du jederzeit zurück.
 | Mitgelieferte Vocals | – | REGGAE, AUTOTUNE, DANCING |
 | HOT DRIVE / LOUD DIST | – | ja |
 | Look | Rot | Gelb auf Schwarz (WASP) |
-| Startbild | LOAF LORD | WASP CHOPPER Graffiti |
+| Startbild | LOAF LORD | Graffiti, das abstürzt wie ein PC von 1997 |
 | Tutorial | 18 Schritte | entfernt, um Platz für neue Funktionen zu schaffen |
 | Kicks, Breaks, Drums, Sequencer, Songs | ja | alles übernommen |
 | Fernsteuerung „Studio“ | ja | – (aus Platzgründen auf dem Gerät entfernt) |
