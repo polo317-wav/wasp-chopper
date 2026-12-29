@@ -56,6 +56,20 @@ void brk_fx_late_limit(uint32_t on) { p_late = on; }
 static volatile uint32_t p_tail;         /* UPSTREAM (0.9.58): KILL BREAK's tail ringing: the plate after the chain
                                           * when no REVERB in it has it, fed by the throws into the reverb */
 void brk_fx_tail(uint32_t on) { p_tail = on; }
+/* SPACE (from UPSTREAM 1.0; MIX › SPACE): the chain's two sends after it: the break into the echo (the DUB line, its settings
+ * the DUB key's) and into the plate, always there, no slot taken. SOME: the slices' own throws alone (brk.c brk_space) */
+static volatile float p_snd[3];          /* the echo's gain, the reverb's; the plate's decay, 0 while no reverb was ever sent */
+static volatile uint32_t p_spall;        /* (some) */
+static float snd_s[2];                   /* the two, eased: no click as they are turned or put out */
+static uint32_t rv_hold;                 /* blocks the plate still rings */
+void brk_fx_sends(float e, float v, float size, uint32_t some)
+{
+    p_spall = some;
+    p_snd[0] = e;
+    p_snd[1] = v;
+    if (v > 0.0f)                        /* (at 0 its tail rings on as it was) */
+        p_snd[2] = 0.25f + 0.72f * size;
+}
 static volatile uint32_t p_kecho;        /* UPSTREAM (0.9.60): KILL BREAK's echo ringing: 1 + its time (DUB's 1/8 3/16
                                           * 1/4 3/8), the delay after the chain set for it while the DUB pad isn't held */
 void brk_fx_kill_echo(uint32_t t) { p_kecho = t; }
@@ -99,6 +113,7 @@ static volatile brk_fxx_t p_fxx[BRK_FX_ALL];
 #define SHED_BLOCKS 344u                 /* 2 s of blocks: a shed slot comes back after that, clear */
 static volatile uint32_t shed_hit;       /* the platform: a render ran over 90 % */
 static uint32_t shed_lv, shed_n;         /* slots shed now (from the chain's end), blocks till one comes back */
+static uint32_t shed_sp;                 /* (SPACE bypassed: it goes before them all) */
 static uint32_t shed_age = 32u;          /* blocks since a lone overload (32: none lately) */
 static uint32_t shed_k;                  /* of those, the kick's slots to bypass (the chain's went first) */
 #if LB_CPU2K
@@ -1414,6 +1429,7 @@ BRK_COLD void brk_fx_mb_meter(uint32_t slot, float *gr, float *lvl)
  * the same samples. So the same sums, bit for bit; the slot's switch, its checks and its settings once a slot, not
  * once a sample) */
 typedef struct { svf_c djc; dl_c_t dub_c; float wet, g1; int dj_hp, dub_on, soft; uint32_t k0, k1, kick, fmode, late, tail;
+                 float es, vs, vd, vb;    /* (SPACE: the two sends; the plate after the chain, its decay and damping) */
 #if LB_CPU2K
                  uint32_t stage;          /* (the CUSTOMs, 21 Dec 2026) 0 the whole block; 1 brk_fx_pre's share: the
                                           * inputs, the slots, each sample kept in the buffers it was read from (the
@@ -1507,8 +1523,8 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
                 dub_send += ((q->dub_on ? 1.0f : 0.0f) - dub_send) * 0.002f;
                 if (!q->dub_on && dub_send < 1e-4f)
                     dub_send = 0.0f;     /* (UPSTREAM: let go: nothing sent, the delay may rest) */
-                b[j].t = x * dub_send + ec;   /* this sample's throws into the delay and the reverb */
-                b[j].v = vb;
+                b[j].t = x * (dub_send + q->es) + ec;   /* this sample's throws into the delay and the reverb */
+                b[j].v = vb + x * q->vs;
             } else {
                 b[j].t = b[j].v = 0.0f;  /* (the kick's: no reverb, no delay) */
             }
@@ -1572,9 +1588,9 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
                 xl += el * q->dub_c.ret;
                 xr += er * q->dub_c.ret;
             }
-            if (q->tail) {               /* (0.9.58: KILL BREAK's tail, the plate alone, as REVERB's) */
+            if (q->tail) {               /* (0.9.58: KILL BREAK's tail, the plate alone, as REVERB's; SPACE's) */
                 float ol, or_;
-                rv_step(b[j].v, 0.84f, 0.3f, 0u, &ol, &or_);
+                rv_step(b[j].v, q->vd, q->vb, 0u, &ol, &or_);
                 xl += ol;
                 xr += or_;
             }
@@ -1650,7 +1666,7 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
     if (shed_age < 32u)
         shed_age++;
     if (shed_hit && (!shed_lv || shed_n < SHED_BLOCKS - 32u)) {   /* over: one more slot off (not twice in 0.2 s) */
-        if (shed_lv < BRK_FX_ALL)
+        if (shed_lv < BRK_FX_ALL + shed_sp)
             shed_lv++;
         shed_n = SHED_BLOCKS;
         shed_age = 32u;
@@ -1659,7 +1675,15 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
         shed_n = SHED_BLOCKS;
     }
     shed_hit = 0u;
-    for (k = BRK_FX_SLOTS, i = shed_lv; k-- > 0u && i;)   /* the last ones on, bypassed */
+    i = shed_lv;
+    shed_sp = i && ((p_snd[0] > 0.0f && !dl_taken) || (p_snd[1] > 0.0f && !rv_taken));
+    if (shed_sp) {                       /* (SPACE goes before a slot of the chain does; not what a hand holds: KILL BREAK's
+                                          * tail, its echo, DUB's) */
+        i--;
+        rv_taken |= !p_tail;
+        dl_taken |= !dub_on && !p_kecho;
+    }
+    for (k = BRK_FX_SLOTS; k-- > 0u && i;)   /* the last ones on, bypassed */
         if (sc[k].on) {
             sc[k].on = 0u;
             i--;
@@ -1691,7 +1715,21 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
 #if LB_AG
         q.late |= ev_late;
 #endif
-        q.tail = p_tail && !rv_taken;
+        for (i = 0; i < 2u; i++) {
+            float to = p_spall ? 0.0f : p_snd[i];
+            snd_s[i] += (to - snd_s[i]) * 0.2f;
+            if (to == 0.0f && snd_s[i] < 1e-4f)
+                snd_s[i] = 0.0f;         /* (nothing sent: the delay may rest) */
+        }
+        q.es = snd_s[0];
+        q.vs = snd_s[1];
+        q.vd = p_tail ? 0.84f : p_snd[2];
+        q.vb = p_tail ? 0.3f : 0.2805f;
+        if (p_tail || p_snd[1] > 0.0f)   /* (a slice's own VERB with no reverb anywhere stays unheard, as before) */
+            rv_hold = 1400u;             /* (~8 s: the longest tail) */
+        else if (rv_hold)
+            rv_hold--;
+        q.tail = rv_hold && !rv_taken;
         {                                /* (the THRU while the pad throws, or the filter on its way back from it) */
             float home = brk_clampf(fx.dj, -1.0f, 1.0f);
             q.fmode = throw || dj_s - home > 0.01f || dj_s - home < -0.01f ? p_fthru : 0u;

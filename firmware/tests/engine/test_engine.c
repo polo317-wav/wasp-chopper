@@ -755,6 +755,97 @@ static void test_glitch(void)
     fresh(1);
 }
 
+/* SPACE (29 Dec 2026): off, the chain's samples as they were; on, the echo and the reverb after the break stops, all of
+ * it or its snares alone; turned up and down while it plays, no click; out, silence again */
+static float space_run(float e, float v, uint32_t role, float *busy)
+{
+    static int16_t line[32768];
+    static float ec[BLOCK], vb[BLOCK];
+    brk_fx_t p;
+    uint32_t s = brk_step_len_samples(), n = s * 16u, i, j;
+    float tail = 0.0f;
+    memset(line, 0, sizeof line);
+    fresh(1);
+    brk_auto_roles(&brk);
+    brk_fx_init();
+    brk_fx_defaults(&p);
+    brk_fx_set(&p);
+    brk_fx_delay_buffer(line, 32768u);
+    brk_fx_tempo(BPM);
+    brk_fx_sends(e, v, 0.6f, role);
+    brk_space(role, e, v);
+    brk_play(1);
+    *busy = 0.0f;
+    for (i = 0; i < n; i += BLOCK) {
+        memset(ec, 0, sizeof ec);
+        memset(vb, 0, sizeof vb);
+        brk_sends(ec, vb);
+        brk_render(buf + i, BLOCK);
+        for (j = 0; j < BLOCK; j++)
+            *busy += fabsf(ec[j]) + fabsf(vb[j]);
+        brk_fx_process(buf + i, 0, ec, vb, 0, bl + i, br + i, BLOCK, 0u);
+    }
+    memset(ec, 0, sizeof ec);
+    for (i = 0; i < s * 6u; i += BLOCK) {
+        float tl[BLOCK], tr[BLOCK];
+        brk_fx_process(ec, 0, ec, ec, 0, tl, tr, BLOCK, 0u);
+        for (j = 0; j < BLOCK; j++)
+            tail = fabsf(tl[j]) > tail ? fabsf(tl[j]) : tail;
+    }
+    brk_sends(0, 0);
+    brk_space(0u, 0.0f, 0.0f);
+    brk_fx_sends(0.0f, 0.0f, 0.6f, 0u);
+    brk_fx_delay_buffer(0, 0u);
+    return tail;
+}
+static void test_space(void)
+{
+    static float off[44100 * 4];
+    uint32_t n = brk_step_len_samples() * 16u, i, r;
+    float busy, t, d = 0.0f, j0 = 0.0f, j1 = 0.0f;
+    if (n > 44100u * 4u)
+        n = 44100u * 4u;
+    t = space_run(0.0f, 0.0f, 0u, &busy);
+    CHECK(t < 1e-6f && busy == 0.0f, "SPACE OFF: silence after the break (%g), nothing sent (%g)", (double)t, (double)busy);
+    memcpy(off, bl, n * sizeof *off);
+    t = space_run(0.6f, 0.0f, 0u, &busy);
+    CHECK(t > 0.02f && t < 1.0f, "SPACE: the echo rings on (%g)", (double)t);
+    t = space_run(0.0f, 0.5f, 0u, &busy);
+    CHECK(t > 0.02f && t < 1.0f, "SPACE: the reverb rings on (%g)", (double)t);
+    for (i = 0; i < n; i++)
+        d += fabsf(bl[i] - off[i]);
+    CHECK(d > 1.0f, "SPACE: heard under the break (%g)", (double)d);
+    for (r = 0; r < 3u; r++) {
+        t = space_run(0.6f, 0.5f, 1u << r, &busy);
+        CHECK(busy > 1.0f && t > 0.01f, "SPACE on role %u alone: sent (%g), rings on (%g)", r, (double)busy, (double)t);
+    }
+    {                                    /* a low sine, the two turned hard up and out: no step above the sine's own */
+        static int16_t line[32768];
+        brk_fx_t p;
+        brk_fx_init();
+        brk_fx_defaults(&p);
+        brk_fx_set(&p);
+        brk_fx_delay_buffer(line, 32768u);
+        brk_fx_tempo(BPM);
+        for (i = 0; i < 44100u * 2u / BLOCK * BLOCK; i++)
+            buf[i] = 0.3f * sinf(6.2831853f * 110.0f * (float)i / 44100.0f);
+        for (i = 0; i < 44100u * 2u / BLOCK * BLOCK; i += BLOCK) {
+            uint32_t on = i / 8192u & 1u;
+            brk_fx_sends(on ? 1.0f : 0.0f, on ? 0.6f : 0.0f, 0.8f, 0u);
+            brk_fx_process(buf + i, 0, 0, 0, 0, bl + i, br + i, BLOCK, 0u);
+        }
+        for (i = 1; i < 44100u * 2u / BLOCK * BLOCK; i++) {
+            float a = fabsf(bl[i] - bl[i - 1u]), b = fabsf(buf[i] - buf[i - 1u]);
+            j0 = b > j0 ? b : j0;
+            j1 = a > j1 ? a : j1;
+        }
+        CHECK(j1 < 6.0f * j0, "SPACE turned while it plays: no click (a step of %g, the sine's %g)", (double)j1, (double)j0);
+        brk_fx_sends(0.0f, 0.0f, 0.6f, 0u);
+        brk_fx_delay_buffer(0, 0u);
+        brk_fx_init();
+    }
+}
+
 /* the pads' settings, tuned while held (brk_padset) */
 static void test_pad_settings(void)
 {
@@ -4541,6 +4632,7 @@ int main(int argc, char **argv)
     test_key_decay();
     test_perc_sample();
     test_glitch();
+    test_space();
     test_pad_settings();
     test_dub();
     test_styles();

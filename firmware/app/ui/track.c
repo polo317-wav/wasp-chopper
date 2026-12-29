@@ -217,6 +217,7 @@ static void reset_do(uint32_t w)
     } else if (w == RST_MIX) {           /* MIX: the MIXER's four parts as they start */
         brk_fx_t f;
         perc_t d;
+        memset(set2.space, 0, sizeof set2.space);
         brk_fx_defaults(&f);
         perc_defaults(&d);
         set.brk_level = 100u;

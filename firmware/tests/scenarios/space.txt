@@ -1,0 +1,59 @@
+# WASP (29 Dec 2026): MIX > SPACE, the eighth tab: the break into an echo and a reverb after the chain, no FX slot taken.
+# K1 ECHO, K2 TIME (the DUB key's own), K3 REVERB, K4 ON: ALL, SNARE, KICK, HAT. Saved.
+#   app/build/host/wasp-chopper_host tests/scenarios/space.txt app/build/scenarios
+wait 4200
+tap LFO
+wait 300
+turn SELECT 7 10
+wait 300
+expect mpage 7
+expect spcecho 0
+expect spcverb 0
+expect spcon 0
+shot space_off.png
+turn K1 20 10
+wait 200
+expect spcecho 40
+expect spctime 1
+turn K2 1 10
+wait 200
+expect spctime 2
+turn K3 25 10
+wait 200
+expect spcverb 50
+shot space_all.png
+turn K4 1 10
+wait 200
+expect spcon 1
+tap PLAY
+wait 1500
+shot space_snare.png
+turn K4 5 10
+wait 200
+expect spcon 3
+turn K4 -5 10
+wait 200
+expect spcon 0
+turn K1 -40 10
+turn K3 80 10
+wait 200
+expect spcecho 0
+expect spcverb 100
+shot space_hall.png
+# the tabs go round: LEVELS after SPACE
+turn SELECT 1 10
+wait 200
+expect mpage 0
+turn SELECT -1 10
+wait 200
+expect mpage 7
+# kept over a restart
+tap PLAY
+wait 300
+tap SAVE
+wait 1500
+reboot
+wait 4200
+expect spcverb 100
+expect spcecho 0
+expect spctime 2

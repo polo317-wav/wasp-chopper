@@ -637,7 +637,9 @@ typedef struct {
                                           * amount in vfx[2] */
     uint8_t agm;                         /* (23 Dec 2026) KICK › MORE › LEVEL's AUTO GAIN (LB_AG; unread without): AG_SET
                                           * | 0 OFF, 1 A BIT, 2 HALF, 3 MOST; no AG_SET an older save's, kps' old[3..5]
-                                          * not ours yet (ag_fix). set2's last field: a new one appended after it */
+                                          * not ours yet (ag_fix). */
+    uint8_t space[4];                    /* (WASP, 29 Dec 2026) MIX › SPACE: ECHO, REVERB %, ON SP_* (0 ALL); [3] unread. All 0:
+                                          * nothing sent, as before */
 } set2_t;
 #define NEWS_V 4u                        /* (4, 23 Dec 2026: MOTEUR 2; 3 the page buttons' second pages, 18 Dec 2026; 2 the same day: HOME's two
                                           * pages, SEQ one again; 3: HOME held, SEQ's KICK KEYS) */
@@ -2175,6 +2177,22 @@ static uint8_t kil_link_now(void)        /* (the state fx_apply gives the linked
         return (uint8_t)(kick_hold ? n | 0x10u : n);
     return (uint8_t)(kick_hold ? n : 0u);
 }
+/* SPACE (WASP, 29 Dec 2026, from UPSTREAM 1.0's; MIX › SPACE): the break into an echo and a reverb after the chain, no slot
+ * taken: K1 ECHO, K2 TIME (the DUB key's), K3 REVERB, a small room to a hall, K4 ON: all of it, its snares, kicks or
+ * hats. LEVELS' FX fader turns it down with the chain */
+enum { SP_ALL, SP_SNARE, SP_KICK, SP_HAT, SP_N };
+static uint32_t spc_at(uint32_t i) { return set2.space[i] < 101u ? set2.space[i] : 100u; }
+static uint32_t spc_on(void) { return set2.space[2] < SP_N ? set2.space[2] : SP_ALL; }
+static void spc_push(void)
+{
+    static const uint8_t R[SP_N] = {0u, 1u << BRK_ROLE_SNARE, 1u << BRK_ROLE_KICK, 1u << BRK_ROLE_HAT};
+    float e = (float)spc_at(0u) * 0.01f, v = (float)spc_at(1u) * 0.01f, w = set.fx.wet;
+    uint32_t r = R[spc_on()];
+    if (r)
+        w *= 2.0f;                       /* (a few hits alone: the rest of the break covers what rings) */
+    brk_fx_sends(e * e * w, v * (0.2f + 0.4f * v) * w, 0.2f + 0.65f * v, r);
+    brk_space(r, e * e * w, v * (0.2f + 0.4f * v) * w);
+}
 static void fx_apply(void)
 {
     uint32_t k;
@@ -2203,6 +2221,7 @@ static void fx_apply(void)
         brk_fx_set_fxx(BRK_FX_SLOTS + k, &set.kfxx[k]);
     }
     brk_fx_tempo((float)set.tempo_x10 * 0.1f);
+    spc_push();
 }
 static uint8_t keq_flat;                 /* UPSTREAM (0.9.57, UPSTREAM): SYSTEM › SETUP K2 KICK EQ OFF: every kick's EQ
                                           * left out (flat), the EQs themselves untouched; never saved: ON at every start */

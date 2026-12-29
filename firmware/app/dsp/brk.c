@@ -253,6 +253,14 @@ static uint32_t loop_steps(const brk_break_t *b)
     return n < 1u ? 1u : n > BRK_MAX_STEPS ? BRK_MAX_STEPS : n;
 }
 
+static volatile uint32_t p_spk;          /* SPACE's ON: the roles it takes (1 << BRK_ROLE_*), 0 the whole break */
+static volatile float p_spe, p_spv;
+void brk_space(uint32_t roles, float e, float v)
+{
+    p_spe = e;
+    p_spv = v;
+    p_spk = roles;
+}
 /* a voice's slice effect, from the slice's settings as it starts (voice_start_in's: the shared maths, brk_math.c) */
 static void voice_fx(voice_t *n, const brk_break_t *b, int32_t s)
 {
@@ -266,6 +274,10 @@ static void voice_fx(voice_t *n, const brk_break_t *b, int32_t s)
     n->lvl = (float)(u.f.level > 100u ? 100u : u.f.level) * 0.01f;
     n->echo = n->verb = 0.0f;
     n->f1 = n->f2 = n->fph = n->fhold = 0.0f;
+    if (p_spk && b && s >= 0 && (uint32_t)s < b->nslices && s < (int32_t)BRK_MAX_SLICES && b->roles[s] & p_spk) {
+        n->echo = p_spe;                 /* (SPACE on the snares, the kicks or the hats alone; a slice's own ECHO, VERB win) */
+        n->verb = p_spv;
+    }
     switch (n->fxt) {
     case SLX_LOPASS:
     case SLX_HIPASS: {                   /* LO-PASS 16 kHz down to 150 Hz, HI-PASS 30 Hz up to 5 kHz */

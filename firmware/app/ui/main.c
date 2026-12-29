@@ -315,7 +315,9 @@ static void knob_turn(int k, int32_t d)
     }
     if (ui.page == PG_MIX) {             /* LEVELS: break, kick, the drums; SENDS: FX, the drums' route (UPSTREAM 0.201) */
         char t[16];
-        if (ui.mpage == 6u)              /* (5 Dec 2026, UPSTREAM: crossbreed) CROSS */
+        if (ui.mpage == 7u)
+            sp_turn(k - EN_K1, d);
+        else if (ui.mpage == 6u)         /* (5 Dec 2026, UPSTREAM: crossbreed) CROSS */
             xb_turn(k - EN_K1, d);
         else if (ui.mpage == 5u)         /* (5 Dec 2026, UPSTREAM) BRK MIX: K1 KICK, K2 SNARE, K3 HAT, K4 ACTIVE */
             bmx_turn(k - EN_K1, d);
@@ -1988,7 +1990,8 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
     }
     if (k == EN_SELECT && ui.page == PG_MIX) {   /* (0.9.2, UPSTREAM: MIX, SELECT its tabs: LEVELS, SENDS, MASTER,
                                       * DYNAMICS; BEGINNER the first two) */
-        uint32_t n = NOVICE ? 2u : 7u;   /* (0.9.97: FILTERS, the fifth; 5 Dec 2026: BRK MIX, the sixth, CROSS) */
+        uint32_t n = NOVICE ? 2u : 8u;   /* (0.9.97: FILTERS, the fifth; 5 Dec 2026: BRK MIX, the sixth, CROSS;
+                                      * 29 Dec 2026: SPACE) */
         ui.mpage = (uint8_t)((ui.mpage % n + (d > 0 ? 1u : n - 1u)) % n);
         ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS;
         page_say();
@@ -4181,12 +4184,12 @@ static void draw_tabs(void)
     else if (ui.page == PG_GLOBAL && ui.gpage != GP_FILL)   /* (SEQ's SETTINGS: SEQ's tabs, below) */
         glo_tabs(x, ui.gpage);
     else if (ui.page == PG_MIX) {
-        static const char *const MP[7] = {"LEVELS", "ROUTING", "MASTER", "DYNAMICS", "FILTERS", "BRK MIX", "CROSS"};   /* (DYNAMICS:
+        static const char *const MP[8] = {"LEVELS", "ROUTING", "MASTER", "DYNAMICS", "FILTERS", "BRK MIX", "CROSS", "SPACE"};   /* (DYNAMICS:
                                           * COMP's and DUCK's timing, what DUCK ducks; 0.9.97 FILTERS) */
-        static const char *const MS[7] = {"LEVEL", "ROUTE", "MASTER", "DYN", "FILTER", "BRK MIX", "CROSS"};   /* (5 Dec
+        static const char *const MS[8] = {"LEVEL", "ROUTE", "MASTER", "DYN", "FILTER", "BRK MIX", "CROSS", "SPACE"};   /* (5 Dec
                                           * 2026: seven, the short names unless the long ones fit) */
-        static const uint8_t MC[7] = {0u, 1u, 2u, 3u, 4u, 5u, 6u};
-        pb_tabs(x, PB_LFO, MC, MS, MP, NOVICE ? 2u : 7u, (int32_t)ui.mpage);
+        static const uint8_t MC[8] = {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u};
+        pb_tabs(x, PB_LFO, MC, MS, MP, NOVICE ? 2u : 8u, (int32_t)ui.mpage);
     } else if (ui.page == PG_SEQ || (ui.page == PG_GLOBAL && ui.gpage == GP_FILL)) {
         char pn[24] = "P", ps[16] = "P", bp[24];   /* UPSTREAM: the pattern and (3 Dec 2026) its
                                           * BRK SEQ pattern, then SELECT's tabs (seq.c pat_tab_pos) */
@@ -4321,7 +4324,7 @@ static void page_say(void)
     case PG_HSET: text_cat(t, "DISPLAY"); break;
     case PG_KEQ: text_cat(t, ui.keq_part ? "KICK EQ SHAPE" : "KICK EQ BANDS"); break;
     case PG_GLOBAL: text_cat(t, ui.gpage == GP_FILL ? "GROOVE" : ui.gpage == GP_BREAK ? "BREAK" : GPART[ui.gpage % NGPART]); break;
-    case PG_MIX: text_cat(t, ui.mpage == 6u ? "CROSS" : ui.mpage == 5u ? "BREAK MIX" : ui.mpage == 4u ? "FILTERS" : ui.mpage == 3u ? "DYNAMICS" : ui.mpage == 2u ? "MASTER" : ui.mpage ? "ROUTING" : "LEVELS"); break;
+    case PG_MIX: text_cat(t, ui.mpage == 7u ? "SPACE" : ui.mpage == 6u ? "CROSS" : ui.mpage == 5u ? "BREAK MIX" : ui.mpage == 4u ? "FILTERS" : ui.mpage == 3u ? "DYNAMICS" : ui.mpage == 2u ? "MASTER" : ui.mpage ? "ROUTING" : "LEVELS"); break;
     case PG_SEQ: text_cat(t, ui.seqv == SV_KK ? "KICK KEYS" : SEQ_BRK ? "BREAK" : SEQ_LANE_NAME[ui.seq_lane % NSEQL] ? SEQ_LANE_NAME[ui.seq_lane % NSEQL] : ""); break;
     case PG_TRACK: text_cat(t, TPART[ui.tpage % NTPART]); break;
     case PG_OVL: text_cat(t, ui.opage == 8u ? "REC KNOB ASSIGN" : ui.opage == 7u ? "REC BLACK" : ui.opage == 6u ? "MOTION SETTINGS" : ui.opage == 4u ? "HOME K4" : ui.opage == 3u ? "KNOB ASSIGN" : ui.opage == 2u ? "SEL BLACK" : ui.opage == 1u ? "BLACK" : ui.opage % 9u ? OPAGE_NAME[ui.opage % 9u] : "EFFECTS"); break;   /* (UPSTREAM: its tabs;
@@ -4457,6 +4460,8 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
         return (float)set.ovl_amt[ovl_last & 15u] * 0.01f;
     if (ui.page == PG_MIX && ui.mpage == 1u && i == 0)
         return set.fx.wet;
+    if (ui.page == PG_MIX && ui.mpage == 7u)
+        return i & 1 ? -1.0f : (float)spc_at(i == 2) * 0.01f;
     if (ui.page == PG_MIX && ui.mpage == 6u)   /* (5 Dec 2026: CROSS) */
         return xb_norm(i);
     if (ui.page == PG_MIX && ui.mpage == 5u) {   /* (5 Dec 2026: BRK MIX's three levels from 0 dB, its ACTIVE) */
@@ -4528,7 +4533,7 @@ static const char *knob_name(int i)
                        ui.tpage ? KN_TRK[ui.tpage == 9u ? 7u : ui.tpage == 8u ? 6u : ui.tpage == 7u ? 5u : ui.tpage == 6u ? 4u : ui.tpage == 4u ? 2u : (ui.tpage - 1u) & 1u][i] : ui.page == PG_GLOBAL &&
                        ui.gpage >= 2u ? KN_MORE[(ui.gpage - 2u) % 3u][i] : ui.page == PG_GLOBAL && ui.gpage
                        ? KN_PITCH[i] : ui.page == PG_MIX && ui.mpage
-                       ? (ui.mpage == 6u ? XB_KNOB[i & 3] : ui.mpage == 5u ? BMX_KNOB[i & 3] : KN_GROOVE[ui.mpage >= 4u ? 3u : ui.mpage == 3u ? 2u : ui.mpage == 2u][i])
+                       ? (ui.mpage == 7u ? SP_KNOB[i & 3] : ui.mpage == 6u ? XB_KNOB[i & 3] : ui.mpage == 5u ? BMX_KNOB[i & 3] : KN_GROOVE[ui.mpage >= 4u ? 3u : ui.mpage == 3u ? 2u : ui.mpage == 2u][i])
                        : KN[ui.page][i];
     if (ui.page == PG_OVL && !ui.opage && i == 2)
         name = ovl_time_kind(ovl_last) == 1 ? "RATE" : ovl_time_kind(ovl_last) == 2 ? "SWEEP" : "";
@@ -6270,7 +6275,7 @@ static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
     set.novice = 0u;
     ui.page = (uint8_t)pg;
     if (pg == PG_MIX)
-        ui.mpage = (uint8_t)(a % 7u);
+        ui.mpage = (uint8_t)(a % 8u);
     else if (pg == PG_TRACK) {
         ui.tpage = (uint8_t)(a == 6u ? 6u : a % 5u);   /* (0.9.50: 6 BREAK) */
         ui.trk_cur = (uint8_t)(b % TRK_ITEMS);
@@ -7954,8 +7959,8 @@ int app_expect(const char *what, int *got)
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
                                     "mb_solo", "mb_thr_low", "mb_slot2_thr_low", "trk_on", "trk_pos", "fx_p1", "kfx_fa", "kfx", "knotes", "comp", "knfn", "half_on", "intensity", "kpage", "t_type", "t_screech", "drop_style", "selk1", "selk3_fn", "khits", "trk_cur", "trk_it", "fx_type", "mb_kick", "mb_pre", "fill", "kbass1", "accel", "trk_from", "arp_fx", "arp_amt", "arp_more", "arp_thru", "ovl_rate", "kpreset", "aud_d", "kslot", "dirty", "brk_lvl", "kick_vol", "sfx_on", "sel_lock", "kick_dj", "csub", "kmorph", "kmorph_to", "ktune", "pbig", "playing", "kbar1", "kbar2", "kbar3", "selk1_fn", "selk4_fn", "kdrop", "ter_off", "terror", "mpage", "pgrp", "grp_dirty", "piano", "pcur", "hvn1", "hvn2", "hvn3", "minst", "mel_vol", "einst", "kpre", "kl_mode", "kl_note", "kl_src", "kl_end", "ab", "kview", "ksect", "wstyle", "kfocus", "rst_cool", "tut", "ezoom", "kv_ms", "beat", "lane_mask", "swing", "drop_bars", "ppre", "pfx", "pdirt", "proom", "lane_steps", "fx_scene", "keasy", "subdrv", "seq_brk", "brkview", "bk_pre", "bk_fn", "bk_key", "frz_len", "opage", "auto_save", "bhalf", "wiped", "skin", "bstut", "bgapm", "pads", "padlat", "fthru", "key", "key_n", "klen0", "rdiv0", "n_user", "n_breaks", "brk_dj", "rthru", "drv_off", "sub_off", "tok", "gate", "arp_bits", "bk_arpfx", "kit", "psmp", "kx2on", "selk", "swcat", "swval", "swfx", "building", "wslayer", "klen15", "kdec15", "broll", "stut", "fxwet", "tempo10", "kitsel", "kit0kick", "vthru", "dafter",
                                     "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx", "dppick", "rollv", "shown", "plpick", "fctx", "wrtype", "wramt", "psq0", "psmb2", "psh0", "psde0", "psany", "keqlo", "clkerr", "extrun", "alien", "lgrp", "ltok", "killink", "kilfx", "clkin", "pbp", "hblocks", "sculpt", "sculit", "bcev", "fxtype", "bmkick", "bmsnare", "bmhat", "bclw", "bmact", "octsel", "octrec", "xbamt", "xbhits", "dspare", "xbskip", "rstart", "plv16", "ntcur", "ntkf", "ntbs", "ntfoc", "chrun", "chpos", "bchrun", "bchpos", "plcur", "spd", "sppg", "spgrid", "spmask", "spl", "spc", "spv", "brklen", "spown", "bpick", "wvpos", "wvtab", "notesch", "comask", "cosel", "codisto", "cotot", "chdrop", "chland", "pposn", "subdk", "klu", "klu1", "klutrim", "klutgt", "kluall", "luon", "lubegun", "kabsig", "luclash", "luneed", "lufreed", "kkref", "kkact", "hpos", "kkoff", "k16", "k16dn", "pbs", "news", "kksel", "kkedit", "kkm", "kktri", "kkmode", "kkchain", "kkview", "spheard", "meg0", "meband", "glclip", "glpush", "meqoff", "meqlit", "ducklw", "spvl", "spvj", "hq", "cjpre",
-                                    "k2sub", "k2punch", "k2hit", "k2col", "k2p0", "k2p1", "k2p2", "k2p3", "k2h0", "k2h1", "k2h2", "k2h3", "k2sc0", "k2sc1", "k2sc2", "k2last", "k2roll", "k2air", "k2dark", "k2airk", "kmod", "mkbase", "mkdirt", "mkdice", "khash", "scream", "kpitch", "k2crk", "crhits", "k2rsb", "k2fix", "vlane", "vslice", "voxi", "vsl4", "vsl5", "vdirty", "glt", "gltkind", "gltpart", "gltgrid", "gltamt", "gltpat", "glthold"};
-    int v[456];
+                                    "k2sub", "k2punch", "k2hit", "k2col", "k2p0", "k2p1", "k2p2", "k2p3", "k2h0", "k2h1", "k2h2", "k2h3", "k2sc0", "k2sc1", "k2sc2", "k2last", "k2roll", "k2air", "k2dark", "k2airk", "kmod", "mkbase", "mkdirt", "mkdice", "khash", "scream", "kpitch", "k2crk", "crhits", "k2rsb", "k2fix", "vlane", "vslice", "voxi", "vsl4", "vsl5", "vdirty", "glt", "gltkind", "gltpart", "gltgrid", "gltamt", "gltpat", "glthold", "spcecho", "spctime", "spcverb", "spcon"};
+    int v[460];
     uint32_t i;
     v[0] = ui.page;
     v[1] = ui.gpage;
@@ -8164,6 +8169,10 @@ int app_expect(const char *what, int *got)
         v[453] = (int)glt_amt();
         v[454] = (int)glt_pat();
         v[455] = glt_hold;               /* (bit 0 the break's, 1 the voice's) */
+        v[456] = (int)spc_at(0u);        /* (29 Dec 2026: SPACE) */
+        v[457] = set.fx.dub_div;
+        v[458] = (int)spc_at(1u);
+        v[459] = (int)spc_on();
     }
     v[443] = 0;                          /* (WASP: the voice's keys in the pattern) */
     for (i = 0; i < PAT_STEPS; i++)

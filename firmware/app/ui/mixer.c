@@ -7,6 +7,10 @@ static void selk_value(uint32_t f, int i, char *t);
 static void mix_value(uint32_t h, int i, char *t)
 {
     t[0] = 0;
+    if (h == 7u) {
+        sp_value(i, t);
+        return;
+    }
     if (h == 6u) {                       /* (5 Dec 2026, UPSTREAM: crossbreed) CROSS: AMOUNT, LENGTH, RETURN, ON */
         xb_value(0u, i, t);
         return;
@@ -101,26 +105,48 @@ static void mix_picture(int32_t top)
 #define MX_K4 "SPEAKER"                  /* (0.9.98) */
 #endif
 #if LB_NOKICK                             /* (BREAK v2: no kick, nothing to duck with: main.c nk_cut's) */
-    static const char *const NAME[7][4] = {{"BREAK", "", "PERC", MX_K4}, {"FX", "DRUMS", "", ""},
+    static const char *const NAME[8][4] = {{"BREAK", "", "PERC", MX_K4}, {"FX", "DRUMS", "", ""},
                                            {"COMP", "RATIO", "", "MAX OUT"},
                                            {"C ATTACK", "C RELEASE", "", ""},
                                            {"BREAK FLT", "DRUM FLT", "RESO", ""},
 #else
-    static const char *const NAME[7][4] = {{"BREAK", "KICK", "PERC", MX_K4}, {"FX", "DRUMS", "DUCKS", "ROLL"},
+    static const char *const NAME[8][4] = {{"BREAK", "KICK", "PERC", MX_K4}, {"FX", "DRUMS", "DUCKS", "ROLL"},
                                            {"COMP", "RATIO", "DUCK", "MAX OUT"},
                                            {"C ATTACK", "C RELEASE", "D RELEASE", "D SPARE"},
                                            {"BREAK FLT", "DRUM FLT", "RESO", "KICK SW"},
 #endif
                                            {"KICK", "SNARE", "HAT", "ACTIVE"},
-                                           {"AMOUNT", "LENGTH", "RETURN", "ON"}};
+                                           {"AMOUNT", "LENGTH", "RETURN", "ON"},
+                                           {"ECHO", "TIME", "REVERB", "ON"}};
     uint32_t c;
     cv_oy = -top;                        /* (this strip's rows of the picture) */
     for (c = 0; c < 4u; c++) {
         int32_t x = (int32_t)c * 60;
         if (c)
             cv_rect(x, 4, 1, ui.mpage == 5u ? 114 : 96, C_LINE);
-        if (NAME[ui.mpage % 7u][c][0])
-            cv_text(x + 6, 1, &FONT_XS, NAME[ui.mpage % 7u][c], C_GRAY);
+        if (NAME[ui.mpage % 8u][c][0])
+            cv_text(x + 6, 1, &FONT_XS, NAME[ui.mpage % 8u][c], C_GRAY);
+    }
+    if (ui.mpage == 7u) {                /* SPACE (29 Dec 2026): a hit, its echoes going away, the reverb's tail behind them; ON's four */
+        int32_t x, step = (int32_t)(12u + 10u * (set.fx.dub_div % BRK_DUB_DIVS)), y0 = MX_Y + MX_H;
+        float e = (float)spc_at(0u) * 0.01f, v = (float)spc_at(1u) * 0.01f, k = -1.0f / (10.0f + 90.0f * v);
+        cv_rect(0, MX_Y, 176, MX_H, C_BLOCK);
+        for (x = 0; x < 166 && v > 0.0f; x++) {
+            int32_t h = (int32_t)(brk_exp2f_c((float)x * k * 1.4427f) * (0.25f + 0.45f * v) * (float)(MX_H - 6));
+            if (h)
+                cv_rect(6 + x, y0 - h, 1, h, C_LINE);
+        }
+        for (x = 0; x < 166; x += step) {
+            int32_t h = (int32_t)((x ? e * brk_exp2f_c((float)(-x / step) * 0.8f) : 1.0f) * (float)(MX_H - 6));
+            if (h > 1)
+                cv_rect(6 + x, y0 - h, 4, h, x ? C_HI : C_WHITE);
+        }
+        for (c = 0; c < SP_N; c++) {
+            int on = spc_on() == c;
+            cv_rect(186, 16 + (int32_t)c * 21, 48, 18, on ? C_BLOCK_HI : C_BLOCK);
+            text_in(186, 16 + (int32_t)c * 21, 48, 18, SP_NAME[c], on ? C_BLACK : C_GRAY, 1, 0);
+        }
+        return;
     }
     if (ui.mpage == 6u) {                /* CROSS (5 Dec 2026): a kick over 300 ms, what is kept in the kick's colour,
                                           * what the snare takes in the snare's; the kick's gain a white line */

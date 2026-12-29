@@ -44,6 +44,7 @@ typedef struct {
 } brk_break_t;
 #define BRK_WR_SH 5u                     /* (wr's unit, 32 samples: the VST's breaks of up to 2^21 samples in 16 bits) */
 enum { BRK_ROLE_KICK, BRK_ROLE_SNARE, BRK_ROLE_HAT, BRK_ROLE_PERC };
+void brk_space(uint32_t roles, float e, float v);   /* SPACE on some drums alone: ROLES (1 << BRK_ROLE_*, 0 none so) into the echo and the reverb */
 
 /* one step of a pattern (PRD B-21); slice BRK_NO_SLICE follows the loop */
 typedef struct {

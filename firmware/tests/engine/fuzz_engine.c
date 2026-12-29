@@ -627,6 +627,7 @@ static void rand_fx(void)
     brk_fx_flt_thru((uint32_t)ri(0, 2));
     brk_fx_kill_echo(chance(20) ? (uint32_t)ri(1, BRK_DUB_DIVS) : 0u);
     brk_fx_tail(chance(15) ? 1u : 0u);
+    brk_fx_sends(chance(40) ? rf(0, 1) : 0.0f, chance(40) ? rf(0, 1) : 0.0f, rf(0, 1), chance(30) ? 2u : 0u);
 }
 static void fuzz_fx(void)
 {
@@ -690,6 +691,7 @@ static void rand_break_settings(void)
     brk_half_master(chance(50));
     brk_half_time(chance(60) ? 0 : ri(1, 3));
     brk_glitch(chance(70) ? 0u : BRK_GLT(ri(0, 2), ri(5, 100), ri(1, 99)));
+    brk_space(chance(20) ? 1u << ri(0, 3) : 0u, rf(0, 1), rf(0, 1));
     brk_swing(rf(0.5f, 0.75f));
     brk_gate(chance(60) ? 1.0f : rf(0.05f, 1.0f));
     brk_snap(rf(0.0f, 1.0f));

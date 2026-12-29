@@ -118,6 +118,36 @@ static void xb_turn(int i, int32_t d)
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
+/* MIX › SPACE (app.c spc_*) */
+static const char *const SP_KNOB[4] = {"ECHO", "TIME", "REVERB", "ON"};
+static const char *const SP_NAME[SP_N] = {"ALL", "SNARE", "KICK", "HAT"};
+static void sp_value(int i, char *t)
+{
+    uint32_t v = spc_at(i == 2);
+    t[0] = 0;
+    if (i == 1 || i == 3)
+        text_cat(t, i == 1 ? BRK_DUB_DIV_NAME[set.fx.dub_div % BRK_DUB_DIVS] : SP_NAME[spc_on()]);
+    else if (!v)
+        text_cat(t, "OFF");
+    else
+        pct_text((float)v * 0.01f, t);
+}
+static void sp_turn(int i, int32_t d)
+{
+    char t[16];
+    int32_t s = d > 0 ? 1 : -1;
+    if (i == 1)
+        set.fx.dub_div = (uint8_t)clamp((int32_t)(set.fx.dub_div % BRK_DUB_DIVS) + s, 0, (int32_t)BRK_DUB_DIVS - 1);
+    else if (i == 3)
+        set2.space[2] = (uint8_t)clamp((int32_t)spc_on() + s, 0, (int32_t)SP_N - 1);
+    else
+        set2.space[i == 2] = (uint8_t)clamp((int32_t)spc_at(i == 2) + d * 2, 0, 100);
+    sp_value(i, t);
+    app_say(i == 3 ? "SPACE ON" : SP_KNOB[i & 3], t);
+    set_dirty = 1u;
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    changed_fx();
+}
 static float xb_norm(int i)
 {
     return i == 0 ? (float)xb_amt() * 0.05f : i == 1 ? (float)xb_len() / (float)(XB_N - 1u) :
