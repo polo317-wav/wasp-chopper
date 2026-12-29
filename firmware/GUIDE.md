@@ -57,6 +57,8 @@ built automatically at every change in `firmware/` (workflow "WASP Firmware", re
   - FREE: keys play at once, off the grid
 - **K4 LEVEL:** the voice's level. All voices are brought to a similar loudness as they load.
 - **Effects:** the voice goes through the same filters and effects as the break.
+- **GLITCH:** on VOICE, holding the GLT key takes the voice apart instead of the break. K1 to K4 set GRID, AMOUNT, PATTERN
+  and LATCH. In the WASP LAYOUT it is on SEL + the last black key; otherwise put it on a key with ARP › BLACK.
 - **Saving:** SAVE keeps the settings.
 - **Cut slices on the device:** stopped, on VOICE, **hold** a white key and turn: **K1 START**, **K2 END** (5 ms each),
   **K3 FINE** (the start in 0.5 ms steps), **K4 BACK** (as last saved). The slice sounds again at each turn. A slice's end is
