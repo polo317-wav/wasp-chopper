@@ -183,7 +183,8 @@ static uint32_t ui_blits;                /* UPSTREAM: the strips sent to the scr
 /* The framing check (15 Dec 2026): with WASP_LAYOUT=FILE, every text drawn is noted (its lit box, from the glyphs' own boxes) and, as its
  * strip goes out, looked at in the pixels: the colour round it (its ground), then how far each side's first other pixel
  * is. TOUCH: something drawn against the letters (0 px). VCENTER: a box above and below within 8 px, 2 px or more
- * further one way than the other. CLIP: the letters past the strip or the screen. tools/layout_check.sh runs every
+ * further one way than the other. CLIP: the letters past the strip or the screen. SAID (24 Dec 2026): a message longer
+ * than the 23 characters app_say keeps of a line, its end never shown. tools/layout_check.sh runs every
  * scenario with it; a line of tests/layout_ok.txt accepts one (a picture under a label, a scale's figures). */
 #include <stdio.h>
 #include <stdlib.h>
@@ -206,11 +207,24 @@ static int lc_enabled(void)
     }
     return (int)lc_on;
 }
+static char lc_txt[32768];               /* (24 Dec 2026: each text drawn since the scenario's "texts", a line each:
+                                          * its expect_text, expect_no_text) */
+static uint32_t lc_tn;
+static void lc_words(const char *s)
+{
+    uint32_t n = (uint32_t)strlen(s);
+    if (lc_tn + n + 2u < sizeof lc_txt) {
+        memcpy(lc_txt + lc_tn, s, n);
+        lc_txt[lc_tn += n] = '\n';
+        lc_txt[++lc_tn] = 0;
+    }
+}
 static void lc_note(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint32_t n, void *ra)
 {
     int32_t x0 = 99999, y0 = 99999, x1 = -99999, y1 = -99999;
     const char *q;
     lc_rec_t *r;
+    lc_words(s);
     if (lc_mute || lc_loose || !lc_enabled() || lc_n >= 160u || !*s)
         return;
     for (q = s; *q; q++) {
@@ -411,6 +425,15 @@ static void lc_keep(uint32_t x, uint32_t y)
         memcpy(lc_fb + (y + r) * 240u + x, cv_px + r * cv_w, (x + cv_w > 240u ? 240u - x : cv_w) * 2u);
 }
 #define LC_KEEP(x, y) lc_keep(x, y)
+static void lc_said(const char *s, void *ra)   /* (app_say's line, whole) */
+{
+    if (s && strlen(s) > 23u && lc_enabled()) {
+        fprintf(lc_f, "SAID\tpage %u\t0,0 0x0\t%d 23\t\"%s\"\t0\t%ld\n", (unsigned)lc_page(), (int)strlen(s), s,
+                (long)((char *)ra - (char *)lc_note));
+        fflush(lc_f);
+    }
+}
+#define LC_SAID(s) lc_said(s, __builtin_return_address(0))
 #else
 #define LC_NOTE(x, y, f, s, n) ((void)0)
 #define LC_BOX(x0, y0, x1, y1, s, l) ((void)0)
@@ -421,6 +444,7 @@ static void lc_keep(uint32_t x, uint32_t y)
 #define LC_CHECK(sy) ((void)0)
 #define LC_DROP() ((void)0)
 #define LC_KEEP(x, y) ((void)0)
+#define LC_SAID(s) ((void)0)
 #endif
 #if defined(__GNUC__)                    /* (the canvas's pixels two at a time: the fills below, rows_send's sums) */
 typedef uint32_t lb_px2 __attribute__((__may_alias__));
@@ -1128,7 +1152,12 @@ static const uint16_t DR_COL[4] = {RGB(255, 88, 72), RGB(255, 180, 56), RGB(80, 
 static const char *const BKF_NAME[BKF_N] = {"R8", "R16", "R32", "REV", "FRZ", "HLF", "VNL", "GAT", "RND", "FLT", "DUB",
                                             "ARP", "KIL", "DST", "SUB", "DRV", "X2", "X4", "TRI", "SDR", "KBR", "CHS", "SPL",
                                             "KCK", "SNR", "HAT", "CLP", "XSB", "MOT", "PEQ", "KDR", "KSN", "KHH", "KCP", "SHR", "SCH", "BSQ", "BTM",
-                                            "HRM", "SCR", "SCK", "D+", "WRK", "MBD", "DEN", "PNC", "GRT", "CLK", "BMX", "NTE"};
+                                            "HRM", "SCR", "SCK", "D+", "WRK", "MBD", "DEN", "PNC", "GRT", LB_KM2 ? "HIT" : "CLK", "BMX", "NTE", "MEQ"
+#if LB_KM2
+                                            , "MOD", "AIR", "CRK", "RSB"
+#endif
+                                            , "GLT"
+                                            };
 static const char *const BKF_LONG[BKF_N] = {"ROLL 1/8", "ROLL 1/16", "ROLL 1/32", "REVERSE", "FREEZE", "HALF SPEED",
                                             "VINYL BREAK", "GATE", "RANDOM", "FILTER", "DUB", "ARP (OVERLAY)",
                                             "KICKS OFF", "DISTO", "SUB FX", "DRIVE", "KICKS X2",
@@ -1137,7 +1166,12 @@ static const char *const BKF_LONG[BKF_N] = {"ROLL 1/8", "ROLL 1/16", "ROLL 1/32"
                                             "KILL DRUMS", "KILL SNARE", "KILL HAT", "KILL CLAP", "SHRED MOVE",
                                             "SHRED SCHEME", "BRK SEQ", "BREAK TIME", "HARMONICS", "SCREAM",
                                             "SCREECH", "DISTO +", "WRECK", "MB DRIVE", "DRIVE ENV", "PUNCH LAYER",
-                                            "GRIT LAYER", "CLICK LAYER", "BREAK MIX", "NOTE"};
+                                            "GRIT LAYER", LB_KM2 ? "HIT LAYER" : "CLICK LAYER", "BREAK MIX", "NOTE", "MID EQ"
+#if LB_KM2
+                                            , "KICK MODES", "KICK AIR", "KICK CRACK", "ROLL SUB"
+#endif
+                                            , "GLITCH"
+                                            };
 static const char *const BKP_NAME[BKP_N] = {"CLASSIC", "WASP LAYOUT", "CUSTOM"};
 static const uint8_t WK[16] = PLAT_WHITE_KEYS, BK[11] = PLAT_BLACK_KEYS;
 /* UPSTREAM: what the TUTORIAL (tutor.c) watches, counted where it happens: white keys pressed, black keys pressed
@@ -1201,54 +1235,57 @@ static const uint8_t KDR_BIT[3] = {1u << PV_SNARE, 1u << PV_HAT, 1u << PV_CLAP};
                                           * off while held) */
 
 static struct {
-    uint32_t keys, btn;
-    uint8_t page, fx_focus;              /* fx_focus: the FX chain's slot the FX page tunes (0..3) */
-    char msg[2][24];
-    uint32_t msg_until;
-    uint32_t tap_t;                      /* SEL went down then: a tap if it comes up alone */
-    uint8_t tap_pend, tap_combo;         /* SEL down as a tap; something else touched while it was held */
-    uint32_t oct_t, oct_rep;             /* OCT- / OCT+ held: repeats that speed up */
-    int32_t last_step, last_slice;
-    uint32_t last_pads, last_keys, last_hdr;
-    uint32_t kick_t;                     /* a TEST: when the kick last hit (the header's flash) */
-    uint32_t kick_seen;
-    uint32_t kscope_drawn;
+    /* (23 Dec 2026, for the code's size: the order of the fields is how short the FM-1's instructions that reach them are:
+     * the most used first (a byte up to 15 and a word up to 60 in 2 bytes), then the bytes (4 bytes up to 255, 8 past
+     * it), the words last. RAM only, never saved: any order does) */
+    uint32_t redraw;                     /* RG_* bits: the regions to draw again */
+    uint8_t page;
+    uint8_t kpage;
+    uint8_t opage;               /* UPSTREAM: the ARP page's tab (0 ARP EFFECTS, 1 BLACK KEYS, 2 MORE;
+                                          * BEGINNER: the first only), the key BLACK KEYS edits (0..10) */
+    uint8_t seq_lane;
+    uint8_t gpage;                       /* the GLOBAL page's part: 0 MIDI and Bluetooth, 1 pitch, 2 BT audio */
+    uint8_t tpage;                       /* UPSTREAM: ENV's part: 0 TRACKS, 1 PLAY, 2 DROP, 3 KNOB */
+    uint8_t fx_page;                     /* the focused slot's part: MAIN, MORE, MOD (an MB COMP: MBP_*) */
+    uint8_t bk_sel;
+    uint8_t chpg;                        /* (0.9.95: HOME's CHAOS page: 0 CHAOS, 1 CHAOS+; 2 SHRED, 3 POLY: PATTERN's BRK SEQ) */
+    uint8_t pvoice;
+    uint8_t mpage;                       /* the MIXER's half: 0 LEVELS (break, kick, perc, FX), 1 GROOVE */
+    uint8_t einst;                       /* EDIT, the drums' design: DR_*: the kick (PG_KICK), the snare, the hat, the
+                                          * clap (PG_PERC) */
+    uint32_t keys;
+    uint32_t btn;
+    uint32_t panel_drawn;                /* the GLOBAL panel's, the MB COMP meter's last frame */
+    uint32_t pad_since;
     uint32_t aud_t;                      /* UPSTREAM: a drum played on its key (the classic view, the drums' pages):
                                           * when, which */
+    uint32_t lobo_t;                     /* RESET ALL done: the lobotomy screen, since then (0: not showing) */
+    uint32_t rst_ask;                    /* (UPSTREAM, 0.239: the clicks done, GLO asked for: since when, |1; 0 none) */
+    uint32_t msg_until;
+    uint32_t kick_t;                     /* UPSTREAM TEST: when the kick last hit (the header's flash) */
+    uint32_t drop_t;
+    uint32_t rst_arm;                    /* (the last click of K2-K4: when; RST_TURNS clicks, each within 2 s, the reset) */
+    uint8_t fx_focus;              /* fx_focus: the FX chain's slot the FX page tunes (0..3) */
+    uint8_t tap_pend, tap_combo;         /* SEL down as a tap; something else touched while it was held */
     uint8_t aud_d;
-    uint8_t chpg;                        /* (0.9.95: HOME's CHAOS page: 0 CHAOS, 1 CHAOS+; 2 SHRED, 3 POLY: PATTERN's BRK SEQ) */
     uint8_t sppg, spgrid, spbar;         /* (8 Dec 2026: HOME's SPLIT: 0 SPLIT, 1 SPLIT+; SPLIT's PRESETS the GRID mode;
                                           * the grid's bar on the keys) */
     uint8_t plane;                       /* (30 Nov 2026: POLY's row ALGORITHM picks: 0 KICK, 1 SNARE, 2 HAT, 3 MIX) */
-    uint8_t opage, bk_sel;               /* UPSTREAM: the ARP page's tab (0 ARP EFFECTS, 1 BLACK KEYS, 2 MORE;
-                                          * BEGINNER: the first only), the key BLACK KEYS edits (0..10) */
     uint8_t pad_more;                    /* UPSTREAM: the ARP key's knobs: 0 MAIN, 1 MORE (FX while it is held) */
     uint8_t pbig;                        /* UPSTREAM: the drums' page in its big view (SELECT from the KICK menu's big
                                           * view); 0: the classic one (SEL + EDIT) */
-    uint32_t intro_t0;                   /* the start screen: when it began (0: over) */
     uint8_t intro, intro_drawn;          /* showing it; blocks drawn so far */
     uint8_t touched;                     /* a key, button or encoder moved since app_frame last looked */
-    uint32_t panel_drawn;                /* the GLOBAL panel's, the MB COMP meter's last frame */
     int8_t pad_focus;                    /* the pad held last (its animation, K1-K4 tune it); -1 none */
     int8_t key_focus;                    /* the white key held that loops (its view, K1-K4 tune it); -1 none */
     uint8_t key_layer;                   /* K1-K4 on a key held: 0 its loop, 1 its slice's effect (FX flips) */
     uint8_t key_turned;                  /* a knob turned while it is held: its view at once */
-    uint32_t key_since;                  /* when it was pressed */
-    int16_t shown;                       /* the strip shows: -1 the blocks, 0..10 a pad, 100 + k white key k */
-    uint8_t gpage;                       /* the GLOBAL page's part: 0 MIDI and Bluetooth, 1 pitch, 2 BT audio */
-    uint8_t kpage, klayer, kpreset;      /* the KICK page: its sub-page (KP_*), the layer it edits, the preset */
-    uint8_t mpage;                       /* the MIXER's half: 0 LEVELS (break, kick, perc, FX), 1 GROOVE */
-    uint8_t seq_lane, seq_step;          /* the SEQ page: the lane (SL_*) and the break step (0..31) it edits */
-    uint8_t pvoice, ppage, ppreset[PERC_VOICES];   /* the SNARE / HAT page: its voice, sub-page, presets */
-    uint8_t einst;                       /* EDIT, the drums' design: DR_*: the kick (PG_KICK), the snare, the hat, the
-                                          * clap (PG_PERC) */
+    uint8_t klayer, kpreset;      /* the KICK page: its sub-page (KP_*), the layer it edits, the preset */
+    uint8_t seq_step;          /* the SEQ page: the lane (SL_*) and the break step (0..31) it edits */
     uint8_t rec;                         /* REC: white keys and MIDI notes write into the pattern as it plays */
     uint8_t help;                        /* SEL pressed alone: the SEL combinations on the strip, until the next press */
-    uint32_t help_t;                     /* when the card opened */
-    uint32_t sel_t;                      /* UPSTREAM (0.258): when SEL went down (held a moment: the foot its knobs) */
     uint8_t sel_foot;                    /* (the foot showing SEL + K1-K4's, drawn so) */
     uint8_t drawn_page;                  /* the page last drawn (TAP takes the whole screen: leaving it redraws all) */
-    uint32_t lobo_t;                     /* RESET ALL done: the lobotomy screen, since then (0: not showing) */
     uint8_t hkick;                       /* (18 Dec 2026, a TEST: HOME's KICKS tab, PG_HOME) */
     uint8_t hvox;                        /* (WASP: HOME's VOICE tab, PG_HOME; code 10) */
     int8_t vox_was;                      /* (its slice sounding when last drawn, -1 none) */
@@ -1257,21 +1294,13 @@ static struct {
     uint8_t home_hold, home_combo;       /* HOME held on its page (up alone: its other part); PLAY pressed meanwhile */
     uint8_t cdj, cdj_skip, blocks;       /* UPSTREAM: the CDJ view up (PERFORM / GENERATOR's default); this HOME
                                           * press done with it; the slice blocks instead (HOME held: either) */
-    uint32_t home_t;                     /* (when HOME went down) */
     uint8_t fx_hold, fx_turned;          /* FX held on the FX page (up alone: the slot's next part); a knob turned meanwhile */
-    uint8_t fx_page;                     /* the focused slot's part: MAIN, MORE, MOD (an MB COMP: MBP_*) */
-    float mb_hold[3];                    /* its bands' reduction peaks held (dB), and since when */
-    uint32_t mb_hold_t[3];
-    uint32_t reset_t;                    /* GLOBAL's RESET ALL: when it was last turned */
-    uint32_t drop_t, build_said;         /* UPSTREAM: the DROP's flash since (0: not); the build's last word */
     uint8_t drop_seen;                   /* the drops shown (drop_n's) */
     uint8_t drop_pat;                    /* the pattern the drop moves to (0xFF: none) */
     uint8_t drop_early, drop_asked;      /* (crossbreed) the drop asked early; its break asked for */
     uint8_t note_key, note_turned;
     uint8_t fx_open;
     uint8_t keq_part;                    /* (the KICK EQ page: 0 its bands, 1 their shape) */                     /* (FX pressed off its page: the page at its release, if not held) */       /* (crossbreed) SEQ, a kick lane: the key held + 1 (0 none); K1 turned since */
-    uint8_t tpage;                       /* UPSTREAM: ENV's part: 0 TRACKS, 1 PLAY, 2 DROP, 3 KNOB */
-    float radio;                         /* UPSTREAM: ENV PLAY's dial: where its needle is (eased to the track) */
     uint8_t kil_focus;                   /* UPSTREAM: KIL held (its K1: LATCH) */
     uint8_t x2_focus;                    /* (0.9.48: X2 held, its K1: LATCH; 0.9.55: 1 X2, 2 X4, 3 TRI) */
     uint8_t seq_brk;                     /* UPSTREAM (0.234): EXPERT's SEQ on its BREAK entry (above the lanes): K4
@@ -1281,20 +1310,13 @@ static struct {
     uint8_t seqv;                        /* (29 Nov 2026, a TEST) SEQ's view: 0 the grid (FULL / DRUMS, set.brkv), 1 BAR,
                                           * 2 LANE (seq.c SV_*); RAM only */
     uint8_t meter_on;                    /* (TEST) SYSTEM › MIDI K3 METER (EXPERT): the load, once a second in the header */
-    uint8_t ksect, kpos[9], kks;         /* (kks: KNOBS' K SET, the knob 0..3; UPSTREAM: six sections, LAB) */
     uint8_t kview;                       /* (UPSTREAM: the KICK menu's picture: 0 RGB, 1 WAVE; EDIT held, then CLASSIC) */
     uint8_t kclassic, edit_hold;         /* (EDIT held on the KICK menu: the view as it was, the drums' shapes; EDIT
                                           * down: when, and whether it has done its hold) */
-    uint32_t edit_t;              /* UPSTREAM: the KICK menu's section (SOUND SYNTH DIRT TONE), each one's part */
     uint8_t env_hold;                    /* UPSTREAM: ENV down on TRACKS: 1 waiting (let go: the next part), 2 held
                                           * (a gap made) */
-    uint32_t env_t;
     uint8_t rst_sel;                     /* UPSTREAM: ENV's RESET: what it resets (RST_*) */
-    uint32_t rst_arm;                    /* (the last click of K2-K4: when; RST_TURNS clicks, each within 2 s, the reset) */
     uint8_t rst_n;                       /* (the clicks so far) */
-    uint32_t rst_ask;                    /* (UPSTREAM, 0.239: the clicks done, GLO asked for: since when, |1; 0 none) */
-    uint32_t rst_done;                   /* (UPSTREAM: a reset done, when: the RESET page's knobs do nothing for
-                                          * RST_COOL ms after, the clicks past the last one lost, DONE left to read) */
     uint8_t lfo_hold;                    /* UPSTREAM: LFO down (1), a level turned with it (2): no page then */
     uint8_t sfx_cur;                     /* UPSTREAM: GLO EFFECTS: the effect K1 points at (SFX_CRT..SFX_8BIT) */
     uint8_t sel_lock, sel_raw;           /* UPSTREAM: SEL locked down (SEL x2; pressed again: free); SEL's
@@ -1306,17 +1328,46 @@ static struct {
     uint8_t trk_on;                      /* a track playing (2: starting, not yet heard) */
     uint8_t trk_pos, trk_loops, trk_cnt; /* its item, the loops it played, this loop counted */
     uint8_t trk_drop, trk_stop;          /* the item a drop of it goes to (0xFF none); the stop at the loop's end */
-    int16_t trk_prev;                    /* the step seen last (a wrap: a new loop) */
     uint8_t sel_clicks;                  /* SEL's clicks in a row (three: the build) */
-    uint32_t sel_click_t;
-    uint8_t reset_n;                     /* UPSTREAM: its turns so far, each within 3 s of the last (it wants 15) */
-    uint32_t mix_drawn;                  /* its faders' meters: when last drawn */
+    uint8_t reset_n;                     /* GLOUPI BREAKS: its turns so far, each within 3 s of the last (it wants 15) */
+    int16_t shown;                       /* the strip shows: -1 the blocks, 0..10 a pad, 100 + k white key k */
+    int16_t trk_prev;                    /* the step seen last (a wrap: a new loop) */
     int16_t meter_x;                     /* the header's level meter: where (0: not shown now, a message is) */
+    uint32_t tap_t;                      /* SEL went down then: a tap if it comes up alone */
+    uint32_t oct_t, oct_rep;             /* OCT- / OCT+ held: repeats that speed up */
+    int32_t last_step, last_slice;
+    uint32_t last_pads, last_keys, last_hdr;
+    uint32_t kick_seen;
+    uint32_t kscope_drawn;
+    uint32_t intro_t0;                   /* the start screen: when it began (0: over) */
+    uint32_t key_since;                  /* when it was pressed */
+    uint32_t help_t;                     /* when the card opened */
+    uint32_t sel_t;                      /* UPSTREAM (0.258): when SEL went down (held a moment: the foot its knobs) */
+    uint32_t home_t;                     /* (when HOME went down) */
+    uint32_t reset_t;                    /* GLOBAL's RESET ALL: when it was last turned */
+    uint32_t build_said;         /* UPSTREAM: the DROP's flash since (0: not); the build's last word */
+    float radio;                         /* UPSTREAM: ENV PLAY's dial: where its needle is (eased to the track) */
+    uint32_t edit_t;              /* UPSTREAM: the KICK menu's section (SOUND SYNTH DIRT TONE), each one's part */
+    uint32_t env_t;
+    uint32_t rst_done;                   /* (UPSTREAM: a reset done, when: the RESET page's knobs do nothing for
+                                          * RST_COOL ms after, the clicks past the last one lost, DONE left to read) */
+    uint32_t sel_click_t;
+    uint32_t mix_drawn;                  /* its faders' meters: when last drawn */
     uint32_t meter_drawn;
-    uint32_t pad_since, fx_drawn;        /* when it was pressed; the animation's last frame */
+    uint32_t fx_drawn;        /* when it was pressed; the animation's last frame */
     float reel;                          /* the tape stop's reels, turns */
-    uint8_t redraw;                      /* RG_* bits: the regions to draw again */
+    char msg[2][24];
+    uint8_t ppage, ppreset[PERC_VOICES];   /* the SNARE / HAT page: its voice, sub-page, presets */
+    float mb_hold[3];                    /* its bands' reduction peaks held (dB), and since when */
+    uint32_t mb_hold_t[3];
+    uint8_t ksect, kpos[9], kks;         /* (kks: KNOBS' K SET, the knob 0..3; UPSTREAM: six sections, LAB) */
 } ui;
+#if LB_CUSTOM                            /* (22 Dec 2026, for room: a track playing, never in the CUSTOM: what follows from it
+                                          * folded away there) */
+#define TRK_ON 0
+#else
+#define TRK_ON ui.trk_on
+#endif
 #if defined(PLAT_HOST) && !defined(PLAT_WEB) && !LB_BIG
 static uint32_t lc_page(void) { return ui.page; }
 #endif
@@ -1376,6 +1427,8 @@ static void tenths_text(int32_t v, char *b)   /* 1700 -> "170.0" */
 void app_say(const char *a, const char *b)
 {
     uint32_t i;
+    LC_SAID(a);
+    LC_SAID(b);
     for (i = 0; i < 23u && a && a[i]; i++)
         ui.msg[0][i] = a[i];
     ui.msg[0][i] = 0;

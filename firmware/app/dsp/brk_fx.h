@@ -236,10 +236,25 @@ void brk_fx_tempo(float bpm);
 float brk_fx_dj_now(void);               /* where the DJ filter is right now, -1..1 (for the screen) */
 void brk_fx_add_dry(float *l, float *r, const float *xl, const float *xr, uint32_t n);   /* UPSTREAM: xl, xr
                                           * into l and r after it all, then the limiter (brk_fx_late_limit's) */
+#if LB_AG
+/* (23 Dec 2026) AUTO GAIN, the render's, before brk_fx_pre / _process: the kick's gain and the rest's, after that
+ * limiter (1 and 1: none); apart: the kick joins around the chain, brk_fx_add_dry not there; 1: one of them at work, the
+ * limiter left to brk_fx_even_out, to be called then; brk_fx_even_on: one of them not 1, or still on its way there;
+ * brk_fx_even_out: the limiter and the gains with the kick already in l and r (xl, xr: what joined; less: the snare, hat
+ * and clap in it, the rest's, or 0) */
+uint32_t brk_fx_even(float kick, float rest, uint32_t apart);
+uint32_t brk_fx_even_on(void);
+void brk_fx_even_out(float *l, float *r, const float *xl, const float *xr, const float *less, uint32_t n);
+float brk_ear(const float *x, uint32_t n, float g);   /* how loud a block of the kick's bus is to an ear, x g: summed over
+                                          * a beat, over its samples, 3.01 log2 of it is dB */
+#endif
 void brk_fx_kill_echo(uint32_t t);       /* UPSTREAM (0.9.60): KILL BREAK's echo: 0 off, 1 + its time (DUB's divisions) */
+/* SPACE (MIX › SPACE): the break into the echo after the chain (gain E, the DUB key's time) and the plate (gain V, SIZE 0..1);
+ * SOME: only the slices brk_space takes */
+void brk_fx_sends(float e, float v, float size, uint32_t some);
 void brk_fx_tail(uint32_t on);           /* UPSTREAM (0.9.58): 1: KILL BREAK's reverb tail rings (the plate alone, no REVERB in the chain) */
 void brk_fx_late_limit(uint32_t on);     /* UPSTREAM (0.9.31): 1: brk_fx_process leaves its limiter to brk_fx_add_dry */
-void brk_fx_kick_dj(float *x, uint32_t n, float pos);   /* UPSTREAM: the kick's filter, in place (render).
+void brk_fx_kick_dj(float *x, uint32_t n, float pos);   /* GLOUPI BREAKS: the kick's filter, in place (render).
                                           * UPSTREAM: high-pass alone, 0 off .. 1 (below 0: off) */
 /* UPSTREAM: HOME's KICK EQ, the chain's EQ on the kick alone (p: LOW, MID, HIGH, FREQ, LO FREQ, MID Q, HI FREQ,
  * LEVEL, 0..1, 0.5 flat), in place (render) */
@@ -248,11 +263,12 @@ void brk_fx_set_kick_eq_q(int32_t lo, int32_t hi);   /* (2 Dec 2026) its LOW and
 void brk_fx_kick_eq(float *x, uint32_t n);
 void brk_fx_kick_eq_on(float *x, uint32_t n, float *st);   /* (17 Dec 2026) the same on a state of its own (6 floats, 0 to
                                           * begin): KICK › MORE › LEVEL's measure */
+float brk_fx_kick_eq_gain(void);         /* MOTEUR 2: dirt: its gain on the kick's peaks, for LAST (LB_KM2) */
 float brk_fx_kweight(const float *x, uint32_t n, float *st);   /* x K-weighted (BS.1770), st 4 floats: its squares' sum */
 /* UPSTREAM: KICK FX, the kick's own slots (their extras and MB COMP detail: brk_fx_set_fxx / _mbc, slots 4, 5),
  * from the main loop; the render runs them on the kick (mono), after its EQ. A REVERB or DELAY there passes it on */
 void brk_fx_set_kick_slot(uint32_t i, const brk_fxslot_t *s);
-void brk_fx_kick(float *x, uint32_t n);
+void brk_fx_kick(float *x, uint32_t n, uint32_t hit);   /* hit: a kick begins at x[hit - 1] (0: none here): TREMOLO from its top */
 void brk_fx_drums_dj(float *kick, float *perc, uint32_t n, float pos);   /* UPSTREAM: that filter on the kick
                                           * and on the snare, hat and clap (either 0: not that one) */
 /* UPSTREAM (0.9.67): its kind, from the main
@@ -277,6 +293,13 @@ float brk_fx_drum_hz(float pos, uint32_t t);   /* its cutoff at pos (-1 .. 1; 0 
  * the chain; 0 for none). pads: brk_status_t.pads */
 void brk_fx_process(const float *in, const float *thru, const float *echo, const float *verb, const float *post,
                     float *l, float *r, uint32_t n, uint32_t pads);
+/* (21 Dec 2026, the CUSTOMs, LB_CPU2K) brk_fx_process in two passes, the drums around the chain (no thru): brk_fx_pre
+ * on the second core while the first makes the kick, then brk_fx_post with the drums (post) once it is made; the same
+ * samples as brk_fx_process, bit for bit. brk_fx_pre keeps its share in its own buffers (each sample's once read: the
+ * dry in in, the throws in echo and verb, the chain in l and r): brk_fx_post's in, echo, verb, l, r are those same */
+void brk_fx_pre(float *in, float *echo, float *verb, float *l, float *r, uint32_t n, uint32_t pads);
+void brk_fx_post(const float *in, const float *echo, const float *verb, const float *post, float *l, float *r,
+                 uint32_t n);
 #if LB_BIG
 void brk_fx_tap(float *b);               /* (3 Dec 2026, the VST only) the break after HOME's DJ filter written there (0: none) */
 #endif

@@ -44,6 +44,7 @@ typedef struct {
 } brk_break_t;
 #define BRK_WR_SH 5u                     /* (wr's unit, 32 samples: the VST's breaks of up to 2^21 samples in 16 bits) */
 enum { BRK_ROLE_KICK, BRK_ROLE_SNARE, BRK_ROLE_HAT, BRK_ROLE_PERC };
+void brk_space(uint32_t roles, float e, float v);   /* SPACE on some drums alone: ROLES (1 << BRK_ROLE_*, 0 none so) into the echo and the reverb */
 
 /* one step of a pattern (PRD B-21); slice BRK_NO_SLICE follows the loop */
 typedef struct {
@@ -154,6 +155,17 @@ typedef struct {
 extern const char *const BRK_KEY_MODE_NAME[BRK_KEY_MODES];
 extern const char *const BRK_GATE_DIV_NAME[BRK_GATE_DIVS];
 
+/* GLITCH (29 Dec 2026, CHOPPAH's of 1.10, by Laurens Profittlich): the bar cut into parts on the grid (1/16, 1/8, 1/4),
+ * each treated its own way: its first 1/32 or 1/64 again and again, crushed, bent an octave down or up, backwards, or
+ * left as it is, which one a pattern of 99 says. w: 0 off, else BRK_GLT(grid, amount %, pattern). From the next part of
+ * the grid; off: the break where it would be */
+enum { GK_CLEAN, GK_STUTTER, GK_STUTTER2, GK_CRUSH, GK_BEND_DOWN, GK_BEND_UP, GK_REVERSE, BRK_GK };
+#define BRK_GLT_GRIDS 3u
+#define BRK_GLT(g, amt, pat) ((uint32_t)(g) | 1u << 8 | (uint32_t)(amt) << 16 | (uint32_t)(pat) << 24)
+void brk_glitch(uint32_t w);
+uint32_t brk_glitch_parts(uint32_t w);   /* its parts in a bar */
+uint32_t brk_glitch_kind(uint32_t w, uint32_t part);   /* GK_* */
+
 /* what the UI shows (a copy, read any time) */
 typedef struct {
     int32_t step;                        /* in the pattern, -1 stopped before the first */
@@ -189,6 +201,8 @@ typedef struct {
     float phase16;                       /* (16 Dec 2026) how far into the tempo's 16th, 0..1: bar16's, bar64's, pat_pos's
                                           * (phase is the break's step's: two 16ths in HALF, half of one in DOUBLE;
                                           * NORMAL the same number) */
+    uint8_t glt, glt_kind, glt_part, glt_ph;   /* GLITCH: 1 a part playing, its treatment (GK_*), its number in the
+                                          * bar, how far into it (0..255) */
 } brk_status_t;
 
 void brk_init(void);
@@ -242,6 +256,7 @@ void brk_vinyl(int on);
 /* UPSTREAM (8 Dec 2026, UPSTREAM): the split's DISPO, a bit a 16th of the loop (1 B, 0 A; on 0: the loop as it
  * lies), and B's level (1 as it is) */
 void brk_split_disp(int on, uint32_t mask, float lv);
+uint32_t brk_split_now(void);
 void brk_swing(float s);                 /* 0.5 straight .. 0.75 */
 /* the gate (PRD B-30): how much of each slice the loop plays sounds, 0.05..1 (1: all of it). A slice gated at g
  * fades out once it has played g of its own length (at whatever speed), so it follows the tempo and the pitch. For

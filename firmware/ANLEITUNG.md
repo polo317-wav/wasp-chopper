@@ -59,6 +59,8 @@ Original-Firmware von M-VAVE zurück. Gebaut wird die .fwsc bei jeder Änderung 
   - FREE: Tasten spielen sofort, ohne Raster
 - **K4 LEVEL:** Lautstärke der Stimme. Alle Stimmen werden beim Laden auf eine ähnliche Lautheit gebracht.
 - **Effekte:** Die Stimme läuft durch dieselben Filter und Effekte wie der Break.
+- **GLITCH:** Die Taste GLT halten zerlegt auf VOICE die Stimme statt den Break. K1 bis K4 stellen GRID, AMOUNT, PATTERN und LATCH
+  ein. Sie liegt auf SEL + der letzten schwarzen Taste; mit ARP › BLACK legst du sie auf jede andere.
 - **Speichern:** Die Einstellungen werden mit SAVE gespeichert.
 - **Slices am Gerät schneiden:** Im Stopp auf VOICE eine weiße Taste **gedrückt halten** und drehen: **K1 START**, **K2 END**
   (je 5 ms), **K3 FINE** (Start in 0,5-ms-Schritten), **K4 BACK** (wie zuletzt gespeichert). Der Slice klingt bei jeder Drehung

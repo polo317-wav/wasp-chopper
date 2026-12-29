@@ -631,9 +631,9 @@ static void test_adpcm(void)
         static const uint8_t LEN[16] = {3, 3, 4, 4, 5, 5, 6, 6, 3, 3, 3, 4, 5, 5, 6, 6};
         static uint8_t hb[40000u * ADPCM_HUF_W / 8u + 1u];
         static int16_t got[40000];
-        uint8_t t[1u << ADPCM_HUF_W];
+        static adpcm_huf_t h;
         uint32_t code[16], c = 0, l, s, j, k, bits = 0, mid = n / 2u + 1u, mbit = 0, bad[3] = {0, 0, 0}, r = 7u, pass;
-        adpcm_state_t smid = {0, 0, 0};
+        adpcm_state_t smid = {0, 0, 0, 0};
         for (l = 1; l <= ADPCM_HUF_W; l++, c <<= 1)   /* (the codes by length, then by nibble) */
             for (s = 0; s < 16u; s++)
                 if (LEN[s] == l) {
@@ -643,10 +643,14 @@ static void test_adpcm(void)
                 }
         for (s = 0; s < 16u; s++)
             for (k = 0; k < 1u << (ADPCM_HUF_W - LEN[s]); k++)
-                t[code[s] | k << LEN[s]] = (uint8_t)(s | (uint32_t)LEN[s] << 4);
+                for (j = 0; j < ADPCM_HUF_K; j++)   /* (the codes of the K tables: the same ones, another nibble each) */
+                    h.tab[j][code[s] | k << LEN[s]] = (uint8_t)((s ^ j) | (uint32_t)LEN[s] << 4);
+        for (k = 0; k < 256u; k++)
+            h.pick[k] = (uint8_t)((k * 7u + (k >> 4)) % ADPCM_HUF_K);
         memset(hb, 0, sizeof hb);
         st.pred = 0;
         st.index = 0u;
+        st.was = 0u;
         for (i = 0; i < n; i++) {
             s = a[i >> 1] >> (4u * (i & 1u)) & 15u;
             if (i == mid) {
@@ -654,11 +658,14 @@ static void test_adpcm(void)
                 smid = st;
             }
             adpcm_at(&st, a, i);
+            c = s;
+            s ^= h.pick[st.was];
+            st.was = (uint8_t)(st.was << 4 | c);
             for (j = 0; j < LEN[s]; j++, bits++)
                 hb[bits >> 3] |= (uint8_t)((code[s] >> j & 1u) << (bits & 7u));
         }
         for (pass = 0; pass < 3u; pass++) {  /* plain, coded, coded from the middle */
-            adpcm_state_t sr = {0, 0, 0};
+            adpcm_state_t sr = {0, 0, 0, 0};
             const uint8_t *p = pass ? hb : a;
             uint32_t at = 0;
             if (pass == 2u) {
@@ -673,11 +680,11 @@ static void test_adpcm(void)
                 k = 1u + (r >> 16) % 97u;
                 k = k < n - at ? k : n - at;
                 if ((r >> 8) % 3u == 0u) {
-                    adpcm_read(&sr, &p, pass ? t : 0, 0, k);
+                    adpcm_read(&sr, &p, pass ? &h : 0, 0, k);
                     for (j = 0; j < k; j++)
                         got[at + j] = dec[at + j];
                 } else
-                    adpcm_read(&sr, &p, pass ? t : 0, got + at, k);
+                    adpcm_read(&sr, &p, pass ? &h : 0, got + at, k);
                 at += k;
             }
             for (i = pass == 2u ? mid : 0u; i < n; i++)
@@ -690,6 +697,152 @@ static void test_adpcm(void)
         CHECK(bad[0] == 0u && bad[1] == 0u && bad[2] == 0u,
               "adpcm_read: adpcm_decode's %u samples, plain (%u differ), coded (%u), coded from %u (%u)", n, bad[0],
               bad[1], mid, bad[2]);
+    }
+}
+
+/* GLITCH (brk_glitch): each part what its pattern says, on the grid; let go, the break back where a dry run is */
+static void test_glitch(void)
+{
+    static float dry[44100 * 8], wet[44100 * 8];
+    const uint32_t bar = (uint32_t)(44100.0f * 240.0f / BPM), blk = bar / BLOCK * BLOCK;
+    uint32_t g, k, i, kinds = 0, seen = 0;
+    float pk;
+    for (k = 0; k < 100u * 16u; k++)
+        kinds |= 1u << brk_glitch_kind(BRK_GLT(0, 60, 1u + k / 16u), k % 16u);
+    CHECK(kinds == (1u << BRK_GK) - 1u, "GLITCH: every treatment comes in the 99 patterns (%x)", kinds);
+    CHECK(brk_glitch_parts(BRK_GLT(0, 60, 1)) == 16u && brk_glitch_parts(BRK_GLT(1, 60, 1)) == 8u &&
+              brk_glitch_parts(BRK_GLT(2, 60, 1)) == 4u, "GLITCH: 16, 8, 4 parts a bar");
+    fresh(1);
+    brk_glitch(0u);
+    brk_play(1);
+    pk = render(dry, 4u * blk, 0, 0, 0);
+    for (g = 0; g < 3u; g++)
+        for (k = 1; k < 100u; k += 7u) {     /* held through the second bar, from its first step on */
+            uint32_t w = BRK_GLT(g, 100, k), n, bad = 0;
+            float d = 0.0f, e = 0.0f, jump = 0.0f, jd = 0.0f, top = 0.0f;
+            brk_status_t st;
+            fresh(1);
+            brk_glitch(0u);
+            brk_play(1);
+            (void)render(wet, blk - 2u * BLOCK, 0, 0, 0);
+            brk_glitch(w);
+            for (n = blk - 2u * BLOCK; n < 2u * blk - 4u * BLOCK; n += BLOCK) {
+                brk_render(wet + n, BLOCK);
+                brk_status(&st);
+                if (st.glt) {
+                    seen |= 1u << st.glt_kind;
+                    bad += st.glt_kind != brk_glitch_kind(w, st.glt_part) || (uint32_t)st.step / (1u << g) != st.glt_part;
+                }
+            }
+            brk_glitch(0u);
+            (void)render(wet + n, 4u * blk - n, 0, 0, 0);
+            CHECK(bad == 0u, "GLITCH: grid %u pattern %u: %u blocks in another part than the step's", g, k, bad);
+            for (i = 3u * blk; i < 4u * blk; i++) {   /* (a bar after it was let go: the dry run's samples) */
+                d += (wet[i] - dry[i]) * (wet[i] - dry[i]);
+                e += dry[i] * dry[i];
+            }
+            CHECK(d <= e * 1e-6f, "GLITCH: grid %u pattern %u: back in place once let go (%g of %g)", g, k, (double)d, (double)e);
+            for (i = blk; i < 2u * blk; i++) {
+                float j = wet[i] - wet[i - 1u], h = dry[i] - dry[i - 1u];
+                jump = j > jump ? j : -j > jump ? -j : jump;
+                jd = h > jd ? h : -h > jd ? -h : jd;
+                top = wet[i] > top ? wet[i] : -wet[i] > top ? -wet[i] : top;
+            }
+            CHECK(top < 1.6f * pk, "GLITCH: grid %u pattern %u: peaks at %g, the break's %g", g, k, (double)top, (double)pk);
+            CHECK(jump < 2.0f * jd + 4200.0f, "GLITCH: grid %u pattern %u: no click (a step of %g, the break's %g)", g, k, (double)jump, (double)jd);
+        }
+    CHECK(seen == ((1u << BRK_GK) - 2u), "GLITCH: at 100 %% every part is treated, each way heard (%x)", seen);
+    fresh(1);
+}
+
+/* SPACE (29 Dec 2026): off, the chain's samples as they were; on, the echo and the reverb after the break stops, all of
+ * it or its snares alone; turned up and down while it plays, no click; out, silence again */
+static float space_run(float e, float v, uint32_t role, float *busy)
+{
+    static int16_t line[32768];
+    static float ec[BLOCK], vb[BLOCK];
+    brk_fx_t p;
+    uint32_t s = brk_step_len_samples(), n = s * 16u, i, j;
+    float tail = 0.0f;
+    memset(line, 0, sizeof line);
+    fresh(1);
+    brk_auto_roles(&brk);
+    brk_fx_init();
+    brk_fx_defaults(&p);
+    brk_fx_set(&p);
+    brk_fx_delay_buffer(line, 32768u);
+    brk_fx_tempo(BPM);
+    brk_fx_sends(e, v, 0.6f, role);
+    brk_space(role, e, v);
+    brk_play(1);
+    *busy = 0.0f;
+    for (i = 0; i < n; i += BLOCK) {
+        memset(ec, 0, sizeof ec);
+        memset(vb, 0, sizeof vb);
+        brk_sends(ec, vb);
+        brk_render(buf + i, BLOCK);
+        for (j = 0; j < BLOCK; j++)
+            *busy += fabsf(ec[j]) + fabsf(vb[j]);
+        brk_fx_process(buf + i, 0, ec, vb, 0, bl + i, br + i, BLOCK, 0u);
+    }
+    memset(ec, 0, sizeof ec);
+    for (i = 0; i < s * 6u; i += BLOCK) {
+        float tl[BLOCK], tr[BLOCK];
+        brk_fx_process(ec, 0, ec, ec, 0, tl, tr, BLOCK, 0u);
+        for (j = 0; j < BLOCK; j++)
+            tail = fabsf(tl[j]) > tail ? fabsf(tl[j]) : tail;
+    }
+    brk_sends(0, 0);
+    brk_space(0u, 0.0f, 0.0f);
+    brk_fx_sends(0.0f, 0.0f, 0.6f, 0u);
+    brk_fx_delay_buffer(0, 0u);
+    return tail;
+}
+static void test_space(void)
+{
+    static float off[44100 * 4];
+    uint32_t n = brk_step_len_samples() * 16u, i, r;
+    float busy, t, d = 0.0f, j0 = 0.0f, j1 = 0.0f;
+    if (n > 44100u * 4u)
+        n = 44100u * 4u;
+    t = space_run(0.0f, 0.0f, 0u, &busy);
+    CHECK(t < 1e-6f && busy == 0.0f, "SPACE OFF: silence after the break (%g), nothing sent (%g)", (double)t, (double)busy);
+    memcpy(off, bl, n * sizeof *off);
+    t = space_run(0.6f, 0.0f, 0u, &busy);
+    CHECK(t > 0.02f && t < 1.0f, "SPACE: the echo rings on (%g)", (double)t);
+    t = space_run(0.0f, 0.5f, 0u, &busy);
+    CHECK(t > 0.02f && t < 1.0f, "SPACE: the reverb rings on (%g)", (double)t);
+    for (i = 0; i < n; i++)
+        d += fabsf(bl[i] - off[i]);
+    CHECK(d > 1.0f, "SPACE: heard under the break (%g)", (double)d);
+    for (r = 0; r < 3u; r++) {
+        t = space_run(0.6f, 0.5f, 1u << r, &busy);
+        CHECK(busy > 1.0f && t > 0.01f, "SPACE on role %u alone: sent (%g), rings on (%g)", r, (double)busy, (double)t);
+    }
+    {                                    /* a low sine, the two turned hard up and out: no step above the sine's own */
+        static int16_t line[32768];
+        brk_fx_t p;
+        brk_fx_init();
+        brk_fx_defaults(&p);
+        brk_fx_set(&p);
+        brk_fx_delay_buffer(line, 32768u);
+        brk_fx_tempo(BPM);
+        for (i = 0; i < 44100u * 2u / BLOCK * BLOCK; i++)
+            buf[i] = 0.3f * sinf(6.2831853f * 110.0f * (float)i / 44100.0f);
+        for (i = 0; i < 44100u * 2u / BLOCK * BLOCK; i += BLOCK) {
+            uint32_t on = i / 8192u & 1u;
+            brk_fx_sends(on ? 1.0f : 0.0f, on ? 0.6f : 0.0f, 0.8f, 0u);
+            brk_fx_process(buf + i, 0, 0, 0, 0, bl + i, br + i, BLOCK, 0u);
+        }
+        for (i = 1; i < 44100u * 2u / BLOCK * BLOCK; i++) {
+            float a = fabsf(bl[i] - bl[i - 1u]), b = fabsf(buf[i] - buf[i - 1u]);
+            j0 = b > j0 ? b : j0;
+            j1 = a > j1 ? a : j1;
+        }
+        CHECK(j1 < 6.0f * j0, "SPACE turned while it plays: no click (a step of %g, the sine's %g)", (double)j1, (double)j0);
+        brk_fx_sends(0.0f, 0.0f, 0.6f, 0u);
+        brk_fx_delay_buffer(0, 0u);
+        brk_fx_init();
     }
 }
 
@@ -2568,7 +2721,7 @@ static void test_overload_kick(void)
     mb_fresh();
     brk_fx_set(&p);
     brk_fx_set_kick_slot(0u, &ks);
-#define OVK_BLOCK() do { for (i = 0; i < BLOCK; i++) kx[i] = buf[i]; brk_fx_kick(kx, BLOCK); \
+#define OVK_BLOCK() do { for (i = 0; i < BLOCK; i++) kx[i] = buf[i]; brk_fx_kick(kx, BLOCK, 0u); \
                          brk_fx_process(buf, 0, 0, 0, 0, bl, br, BLOCK, 0u); } while (0)
     for (b = 0; b < 400u; b++)
         OVK_BLOCK();
@@ -2990,6 +3143,48 @@ static void test_kick_lab(void)
         }
         memset(&w, 0, sizeof w);
         kick_set_wr(&w);
+    }
+    {                                    /* (19 Dec 2026) MID EQ and GLUE: all 0 the
+                                          * kick bit for bit; a band of the MID EQ, GLUE HARD and SOFT each another kick,
+                                          * bounded; the screen's curve at a band's frequency its gain */
+        kick_me_t m;
+        uint32_t same = 1u, b;
+        float h0 = 0.0f;
+        memset(&m, 0, sizeof m);
+        m.f[1] = 5;
+        m.q[2] = 4;
+        m.push = 20u;                    /* (CLIP OFF: nothing heard) */
+        kick_set_me(&m);
+        kick_run(&k, BRK_SR / 2, 0u);
+        for (i = 0; i < BRK_SR / 2; i++)
+            same &= kick_buf[i] == ref[i];
+        CHECK(same, "MID EQ at 0 dB, GLUE OFF: the kick bit for bit");
+        for (i = 0; i < BRK_SR / 5; i++)
+            h0 += ref[i] * ref[i];
+        for (b = 0; b < 6u; b++) {
+            float h1 = 0.0f, pk;
+            memset(&m, 0, sizeof m);
+            if (b < 4u)
+                m.g[b] = (int8_t)(b & 1u ? -12 : 12);
+            else {
+                m.clip = (uint8_t)(b == 4u ? KICK_GL_HARD : KICK_GL_SOFT);
+                m.push = 18u;
+                m.out = -3;
+            }
+            kick_set_me(&m);
+            pk = kick_run(&k, BRK_SR / 2, 0u);
+            for (i = 0; i < BRK_SR / 5; i++)
+                h1 += (kick_buf[i] - ref[i]) * (kick_buf[i] - ref[i]);
+            CHECK(h1 > h0 * 0.002f && pk < 1.6f, "MID EQ / GLUE %u: another kick (%.3f changed of %.1f), bounded (peak %.2f)",
+                  (unsigned)b, h1, h0, pk);
+        }
+        memset(&m, 0, sizeof m);
+        m.g[2] = 9;
+        CHECK(fabsf(kick_me_db(&m, -1, 1000.0f) - 9.0f) < 0.05f && fabsf(kick_me_db(&m, -1, 30.0f)) < 0.5f,
+              "MID EQ's curve: +9 dB at its 1 kHz, flat far from it (%.2f, %.2f)", kick_me_db(&m, -1, 1000.0f),
+              kick_me_db(&m, -1, 30.0f));
+        memset(&m, 0, sizeof m);
+        kick_set_me(&m);
     }
     {                                    /* (9 Dec 2026, UPSTREAM) DISTO's shaper the wavetable: untagged (an older save)
                                           * D+ TYPE's curve, CLASSIC at the same place the kick bit for bit; each of the
@@ -3650,7 +3845,7 @@ static void test_kick_fx(void)
         for (b = 0; b < 8u; b++) {
             for (i = 0; i < BLOCK; i++)
                 x[i] = y[i] = 0.5f * sinf(6.2831853f * 60.0f * (float)(b * BLOCK + i) / (float)BRK_SR);
-            brk_fx_kick(x, BLOCK);
+            brk_fx_kick(x, BLOCK, 0u);
             for (i = 0; i < BLOCK; i++)
                 df[m] += fabsf(x[i] - y[i]);
         }
@@ -4436,6 +4631,8 @@ int main(int argc, char **argv)
     test_adpcm();
     test_key_decay();
     test_perc_sample();
+    test_glitch();
+    test_space();
     test_pad_settings();
     test_dub();
     test_styles();

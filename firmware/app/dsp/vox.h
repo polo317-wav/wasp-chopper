@@ -52,6 +52,9 @@ void vox_pads(uint32_t mask);
 /* main loop: their settings (the break's pads', K1-K4 while one is held), the FILTER pad's throw (-1 low-pass .. 1
  * high-pass, its resonance, its speed), HALF keeping the pitch (1) or dropping it */
 void vox_padcfg(const brk_padset_t *p, float flt_target, float flt_res, float flt_speed, int half_keep);
+/* WASP (29 Dec 2026): GLITCH on the voice, brk_glitch's word (0 off): each part of the bar its first 1/32 or 1/64 again and
+ * again (of the slice the sequence has there), crushed, bent an octave, backwards, or as it is */
+void vox_glitch(uint32_t w);
 /* WASP (22 Dec 2026, DJ Poloch 23: "ein Extra Tab neben Voice ... Effekte wie Slicer/Delay"): HOME › VOICE FX, always
  * on the voice: SLICER (0 off, 1..6: 1/4 1/8 1/16 1/32 1/8T 1/16T, half of each open), DELAY (its send into the delay,
  * 0..1), FILTER (-1 low-pass .. 1 high-pass, 0 off), CRUSH (0..1: fewer bits, a lower rate) */

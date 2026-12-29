@@ -7,7 +7,8 @@
 #include "brk_math.h"
 #include "kick_wt.h"
 
-const char *const KICK_LAYER_NAME[KICK_LAYERS] = {"SUB", "PUNCH", "GRIT", "CLICK"};
+const char *const KICK_LAYER_NAME[KICK_LAYERS] = {"SUB", "PUNCH", "GRIT", LB_KM2 ? "HIT" : "CLICK"};   /* (22 Dec 2026,
+                                          * MOTEUR 2: CLICK is the HIT's first mode) */
 const char *const KICK_FX_NAME[KICK_FX] = {"OFF", "DRIVE", "CRUNCH", "FILTER", "RING MOD"};
 const char *const KICK_PRESET_NAME[KICK_PRESETS] = {"909", "TECHNO", "EARLY HC", "ROTTERDAM", "INDUSTRIAL", "DISTORTO",
                                                      "TERROR", "SPINE", "909 DRIVE", "GABBER", "MILLENNIUM",
@@ -55,6 +56,44 @@ typedef struct {
                                           * an offset followed */
     float dm, hen, hdc;                  /* (2 Dec 2026) DRIVE ENV's gain now (-1: taken at the first sample); HARMONICS:
                                           * the level followed, its offset */
+    float me[4][2];                      /* (19 Dec 2026) the MID EQ's bells */
+#if LB_KM2
+    float cyc, px, sdc;                  /* (22 Dec 2026, MOTEUR 2) the SUB's whole waves since the hit, its last phase, its
+                                          * offset followed */
+    float pz, pf, pr, pw, ri;            /* MOTEUR 2: punch. Its height now (0: over), its fall a sample, RIP's chance, the
+                                          * time to its next event, a roll's hurry (1: none) */
+    uint32_t pn, pmh;                    /* RIP's noise (the same at every hit); the mode this hit began with */
+    uint32_t lf;                         /* GRAVEL's own noise (the same at every hit) */
+    float ckf;                           /* CRACK: the kick's level into the drive, followed */
+    /* MOTEUR 2: hit */
+    float hu, hw, hq, hl, hh, hr;        /* HIT: its level and the step back's, 1 falling to 0; the step back as heard, the
+                                          * hit's highs rounded; the kick's height so far; its share in a roll (1 whole) */
+    uint32_t hp;                         /* where it is in its samples (16.16) */
+    uint8_t hm;                          /* it sounds */
+    float shl, fg, prv, pol;             /* MOTEUR 2: subfat: the lows followed, the gain (1 at the hit), the last sample
+                                          * before VOLUME (sdc: the offset, summed from it), which way round the dirt
+                                          * leaves the wave (>= 0 as it goes in) */
+    float sda, sdt;                      /* SAW: this wave's offset so far, where sdc slides to (a step a wave) */
+    /* MOTEUR 2: subtorn */
+    float tl, tp, te, tg;                /* GROWL, MOTOR, GRAVEL: the kick's lows, their tops and their bottoms followed, the
+                                          * mode's share */
+    float tl2;                           /* GROWL's colour; MOTOR: samples since its last pulse; GRAVEL: tz, its edges eased */
+    float tt, tq, tw;                    /* GROWL, GRAVEL: their offset; MOTOR: samples from that pulse to the next, where it was */
+    float tz;                            /* GRAVEL: this piece's level, the samples left of it */
+    int32_t tn;
+    float tu, tv, tx, wg, wb;            /* (24 Dec 2026) CRACKLE, GRIND: five more */
+    float sa, sb;                        /* (24 Dec 2026) KICK_FIX_SPLIT: the SUB's sine and cosine in the kick, followed */
+#endif
+#if LB_HQ
+    float hq_u[2][6], hq_d[2][6];        /* (20 Dec 2026, the CUSTOMs' HQ) the half-bands up and down: each section's last
+                                          * input [0] and output [1] */
+    uint8_t hql;                         /* (1: they hold HQ's last sample; 0: cleared, HQ off) */
+#endif
+#if LB_KM2
+    /* MOTEUR 2: dirt (last: the voice's code is ~300 B longer with HQ's arrays pushed further) */
+    float sw, sf, slp, sof;              /* SCREAM's HIT and FADE since the hit; what is above its sub, a little darker;
+                                          * its offset, followed */
+#endif
 } kv_t;
 
 /* the block's settings, mapped */
@@ -91,6 +130,11 @@ typedef struct {
     float sp_k, dr_k;                    /* its fade's step a sample; DIRTY: its rise's step (0: no DIRTY) */
     uint32_t ch_n;                       /* (0.9.80) TAIL MODE CHOP: where the tail is chopped (0: no CHOP) */
     float ch_k;                          /* its fall's step a sample */
+#if LB_KM2
+    uint32_t sq_n;                       /* (24 Dec 2026) sp_n with KICK_FIX_SPLIT (sp_n 0 then): the fade before the grain */
+    float am, ah, ak, ae;                /* MOTEUR 2: live: AIR in a roll, samples from ch_n: the hole before its next kick, its
+                                          * middle, half its length, its fades' step a sample (0: no hole), and the kick's end */
+#endif
     float tok_lvl, tok_f1, tok_fd, tok_pdec, tok_edec, tok_k;   /* (0.9.45) TOK: level (0 off), its end frequency and
                                           * the drop above it (cycles a sample), their falls, NOISE's band coefficient */
     uint8_t tok_type;
@@ -105,6 +149,27 @@ typedef struct {
     float xa1, xa2, xa3, xg, xn, xdec;   /* the split's low-pass (LR4: two Butterworths), the lows' drive and their
                                           * make-up, their fall a sample (1: as the kick) */
     float xw;                            /* (0.9.92) the split's weight: 1 on, down to 0 as X FREQ goes OFF (a fade) */
+#if LB_KM2
+    uint8_t ck;                          /* CRACK: the snare waits in the voice's own out[] (22 Dec 2026) */
+    uint8_t sm, pmd;                     /* (22 Dec 2026, MOTEUR 2) the SUB's and PUNCH's modes (kick_src_t) */
+    float s1, s2, s3, s4;                /* the SUB mode's settings (kc_make) */
+    float pH, pT, p0, pk, po, pe;        /* MOTEUR 2: punch. Height (cycles a sample), time to an event (samples), its fall a
+                                          * sample at first and once let go, own, where it is over */
+    /* MOTEUR 2: hit */
+    uint8_t hm;                          /* HIT on */
+    uint32_t hf;                         /* its samples a sample (16.16) */
+    float hg, hk, hv, hd;                /* its gain; its fall and the step back's a sample; how far the kick steps back */
+    float fk[5];                         /* MOTEUR 2: subfat: what SAW, DEEP and REESE lay on the sine (src_make) */
+    uint8_t fat;                         /* MOTEUR 2: subfat: which of the three (0 none) */
+    /* MOTEUR 2: subtorn */
+    uint8_t tm;                          /* TN_*: GROWL, MOTOR, GRAVEL, after the dirt (tn_make) */
+    float t1, t2, t3, t4, t5, t6, t7, t8, t9;
+    float wv1, wv2, ow, oq;              /* (24 Dec 2026) CRACKLE, GRIND: four more (tw_make) */
+#endif
+    uint8_t me_on;                       /* (19 Dec 2026) the MID EQ: a bit a band not at 0 dB (none: no work) */
+    uint8_t gl_clip;                     /* GLUE: KICK_GL_* (0 off) */
+    float me_a1[4], me_a2[4], me_a3[4], me_m1[4];   /* the MID EQ's bells (Simper's SVF) */
+    float gl_push, gl_out;               /* GLUE's gains */
     uint8_t wtype;                       /* (2 Dec 2026) WRECK: KICK_WR_* (0 off) */
     float wa, wmix, wg, wk, wk2, wb, wlev;   /* its amount, mix, drive, filters' coefficients, bias or knee, levels */
     float tpos, tscan;                   /* (9 Dec 2026) DISTO's wavetable: its position (0..8), SCAN (on the hit) */
@@ -115,6 +180,22 @@ typedef struct {
     float de0, de1, dek;                 /* DRIVE ENV: the drive's factor on the hit, where it goes, its step a sample */
     float sub_k1, sg_c, wbs;             /* (10 Dec 2026) worked out once a block, not a sample (the same values: the kick
                                           * bit for bit): 1 + sub_sat, CLEAN's soft(g), WRECK BIAS's soft(wb wg) */
+#if LB_HQ
+    uint8_t hq;                          /* (20 Dec 2026, the CUSTOMs) DISTO and SCREAM at twice the rate (kick_set_hq) */
+    float hq_trel, hq_tsub, hq_tfz, hq_t2sub, hq_t2scr, hq_sa1, hq_sa2, hq_sa3;   /* their filters at that rate */
+#endif
+#if LB_KM2
+    /* MOTEUR 2: dirt */
+    uint8_t sl, s1x, last;               /* SCREAM with its HIT, FADE, TAME (or D+ TAIL's highs); SCREAM at 1x; LAST (after
+                                          * the voice: here for LEVEL, which measures a kick again when its kc_t moves) */
+    float st_c, st_g1, st_m0, st_m1, st_w1, st_wk;   /* the sub taken off what it folds; HIT: its drive, the mix (and what
+                                          * it adds to it), its level, its fall */
+    float st_lo, st_hp, st_fk, st_ta, st_tb, st_q;   /* the sub under, the low-pass over; FADE's fall; TAME, its make-up; the
+                                          * lows it folds out */
+    float cs_o, cs_i;                    /* CLEAN SUB: the kick's own lows out, its sine in */
+    float wl0, wf, wd, wq, wsq, wlo;     /* WRECK's amps: the lows' pole, the bell's f and damping, the level, the second
+                                          * stage, the lows back */
+#endif
 } kc_t;
 static volatile kick_x2_t p_x2;          /* (0.9.45) kick_set_x2 */
 BRK_COLD void kick_set_x2(const kick_x2_t *x) { *(kick_x2_t *)&p_x2 = *x; }
@@ -123,8 +204,45 @@ static uint8_t xo_last;                  /* (0.9.92) the SUB SPLIT's last X FREQ
 BRK_COLD void kick_set_px(const kick_px_t *x) { *(kick_px_t *)&p_px = *x; }
 static volatile kick_wr_t p_wr;          /* (2 Dec 2026) kick_set_wr */
 BRK_COLD void kick_set_wr(const kick_wr_t *w) { *(kick_wr_t *)&p_wr = *w; }
+#if LB_KM2
+static volatile kick_src_t p_src;        /* (22 Dec 2026) kick_set_src */
+static volatile uint8_t p_new;           /* (moves on as the kick's settings come again, a key, a knob; bit 0: the kick uses
+                                          * something of MOTEUR 2; kick_last) */
+BRK_COLD void kick_set_src(const kick_src_t *x)
+{
+    uint32_t i, a = p_wr.type >= KICK_WR_GAB2;
+    for (i = 0; i < sizeof *x; i++)
+        a |= ((const uint8_t *)x)[i];
+    *(kick_src_t *)&p_src = *x;
+    p_new = (uint8_t)(((p_new & 0xFEu) + 2u) | (a != 0u));
+}
+BRK_COLD static int scr_new(const kick_t *k)   /* (SCREAM's new travel: HIT, FADE or TAME set, or KICK_FIX_SCREAM) */
+{
+    return p_src.sc[0] || p_src.sc[1] || p_src.sc[2] || ((p_src.fix & KICK_FIX_SCREAM) && KICK_TERROR2(k) > 12u);
+}
+#endif
 static volatile kick_wv_t p_wv;          /* (9 Dec 2026) kick_set_wv */
 BRK_COLD void kick_set_wv(const kick_wv_t *w) { *(kick_wv_t *)&p_wv = *w; }
+#if LB_HQ
+static volatile uint8_t p_hq;            /* (20 Dec 2026, the CUSTOMs) kick_set_hq */
+BRK_COLD void kick_set_hq(uint32_t on) { p_hq = (uint8_t)(on != 0u); }
+/* a one-pole's step k (y += (x - y) k) at twice the rate, the same time: 1 - (1 - k)^(1/2), as k / (1 + (1 - k)^(1/2))
+ * (no cancellation for a small k); the root by three of Newton's steps from the exponent halved (float's precision) */
+BRK_COLD static float hq_sqrt(float x)
+{
+    union { float f; uint32_t u; } a;
+    float y;
+    if (!(x > 0.0f))
+        return 0.0f;
+    a.f = x;
+    a.u = (a.u >> 1) + 0x1FBD1DF5u;
+    y = a.f;
+    y = 0.5f * (y + x / y);
+    y = 0.5f * (y + x / y);
+    return 0.5f * (y + x / y);
+}
+BRK_COLD static float hq_half(float k) { return k >= 1.0f ? 1.0f : k / (1.0f + hq_sqrt(1.0f - k)); }
+#endif
 #if !LB_CUT_WT
 /* (9 Dec 2026) DISTO's wavetable: curve c read at x (0 .. KICK_WT_N - 1, between two points; KICK_WT_ONE's scale); x from
  * the drive's input h: a folder over its period, a saturation over h / (1 + |h|) (make_wavetable.py; wt_at). (16 Dec
@@ -239,6 +357,7 @@ static volatile int8_t p_asyn[KS_N];
 static volatile kick_lab_t p_alab;
 static volatile uint8_t p_aon, p_solo;
 static kv_t kv2;                         /* the attack's voice */
+static uint8_t st_on;
 BRK_COLD void kick_set_lab(const kick_lab_t *l) { *(kick_lab_t *)&p_lab = *l; }
 BRK_COLD void kick_set_stack(const kick_t *k, const int8_t *syn, const kick_lab_t *l)
 {
@@ -280,6 +399,7 @@ BRK_COLD float kick_lab_ms(uint32_t what, uint32_t v)
         return 440.0f * brk_exp2f_c((f + 22.0f - 69.0f) * (1.0f / 12.0f));
     }
 }
+int16_t kick_rum_line[KICK_RUM_LEN] BRK_SPARE;   /* (23 Dec 2026: app.c's rum_line, in the SRAM's top) the RUMBLE's line, 93 ms */
 static int16_t *rum_buf;                 /* the rumble's line (the app's), its length (where it is: the voice's rpos) */
 static uint32_t rum_cap;
 void kick_set_synth(const int8_t *s)
@@ -350,7 +470,583 @@ BRK_COLD static void bell_make(uint32_t b, int32_t gd, int32_t fs, int32_t qs, f
     m1[b] = k * (A * A - 1.0f);
 }
 static volatile kick_ps_t p_ps;          /* (2 Dec 2026) kick_set_ps */
+static volatile kick_me_t p_me;          /* (19 Dec 2026) kick_set_me */
+BRK_COLD void kick_set_me(const kick_me_t *x) { *(kick_me_t *)&p_me = *x; }
+static const float ME_F0[4] = {100.0f, 300.0f, 1000.0f, 3000.0f};
+BRK_COLD static void me_make(uint32_t b, const kick_me_t *m, float *a1, float *a2, float *a3, float *m1)
+{                                        /* (19 Dec 2026) a MID EQ bell, as bell_make: Simper's SVF bell */
+    int32_t gd = m->g[b], qs = m->q[b];
+    float A, g, k, q, hz;
+    gd = gd < -KICK_ME_DB ? -KICK_ME_DB : gd > KICK_ME_DB ? KICK_ME_DB : gd;
+    qs = qs < -8 ? -8 : qs > 16 ? 16 : qs;
+    q = 0.8f * brk_exp2f_c((float)qs * 0.25f);
+    hz = brk_clampf(ME_F0[b] * brk_exp2f_c((float)m->f[b] * (1.0f / 12.0f)), 20.0f, 16000.0f);
+    A = brk_exp2f_c((float)gd * 0.0830482f);
+    g = brk_tan_pi_c(hz / (float)BRK_SR);
+    k = 1.0f / (q * A);
+    a1[b] = 1.0f / (1.0f + g * (g + k));
+    a2[b] = g * a1[b];
+    a3[b] = g * a2[b];
+    m1[b] = k * (A * A - 1.0f);
+}
+BRK_COLD float kick_me_db(const kick_me_t *m, int band, float hz)   /* (the bells' gain at hz, the analog bell's:
+                                          * |H|^2 = ((1 - w^2)^2 + (w A / Q)^2) / ((1 - w^2)^2 + (w / (A Q))^2), w = hz / f0) */
+{
+    float db = 0.0f;
+    uint32_t b;
+    for (b = 0; b < 4u; b++) {
+        int32_t gd = m->g[b], qs = m->q[b];
+        float a, q, f0, w, u, nu, de;
+        if ((band >= 0 && (int)b != band) || !gd)
+            continue;
+        gd = gd < -KICK_ME_DB ? -KICK_ME_DB : gd > KICK_ME_DB ? KICK_ME_DB : gd;
+        qs = qs < -8 ? -8 : qs > 16 ? 16 : qs;
+        q = 0.8f * brk_exp2f_c((float)qs * 0.25f);
+        f0 = brk_clampf(ME_F0[b] * brk_exp2f_c((float)m->f[b] * (1.0f / 12.0f)), 20.0f, 16000.0f);
+        a = brk_exp2f_c((float)gd * 0.0830482f);
+        w = hz / f0;
+        u = (1.0f - w * w) * (1.0f - w * w);
+        nu = u + (w * a / q) * (w * a / q);
+        de = u + (w / (a * q)) * (w / (a * q));
+        db += 3.0103f * brk_log2f_c(nu / (de > 1e-9f ? de : 1e-9f));
+    }
+    return db;
+}
+#if LB_KM2
+/* MOTEUR 2: live (22 Dec 2026) ROLL SUB, AIR, DARK / RAW (kick_src_t roll, air, dark). Each hit takes them for itself: whatever he
+ * turns, nothing moves in a tail (no click, no zipper) */
+static struct {
+    uint32_t now, at, was, beat;         /* the render's samples, counted; the last hit's, the gap before it, the last beat's */
+    float cap, e;                        /* this hit's: how long its note falls at ROLL SUB 100 (ms; 0: as set), where the next kick is
+                                          * awaited (samples from it; below 0: no roll's) */
+    float w;                             /* (and the even rhythm it is in, a gap; 0: none, or by hand: tn_make) */
+    int8_t dk;                           /* and its DARK / RAW, its ROLL SUB, its AIR */
+    uint8_t roll, air, any, on;          /* any of the three on; the render at work (else the pictures, LEVEL) */
+    uint8_t xo;                          /* (the SUB SPLIT waits for the next hit to leave, or to come: kc_make) */
+} lv;
+void kick_beat(uint32_t at) { lv.beat = lv.now + at; }
+/* a kick at sample t (hand: KCK, MIDI, key 16: whole, and no part of the rhythm): 1 when the block's settings are to be made again. A
+ * roll's kick is one less than ~5/8 of a beat after the last and off the beat: the nearest to it stays whole */
+BRK_COLD static uint32_t live_hit(uint32_t t, uint32_t hand)
+{
+    kick_src_t x = *(const kick_src_t *)&p_src;
+    uint32_t any = lv.any;
+    float b = brk_clampf(p_spb, 2000.0f, 60000.0f);
+    lv.cap = lv.w = 0.0f;
+    lv.e = -b;
+    if (!hand) {
+        float i = (float)(t - lv.at), w = (float)lv.was, p = (float)(int32_t)(t - lv.beat), q = brk_absf(p);
+        lv.was = t - lv.at;
+        lv.at = t;
+        if (q > b * 0.5f)
+            q = brk_absf(b - q);
+        lv.w = w = brk_absf(i - w) < i * 0.125f && i < b * 4.1f ? i : 0.0f;   /* (an even rhythm: the next as long after; else a beat) */
+        if (i > b * 0.62f) {
+            if (w > 0.0f && brk_absf(i - b * 1.5f) > b * 0.4f)   /* (6 4 6 steps look even too) */
+                lv.e = -w;
+        } else if (q > i * 0.5f && !ks_sp) {
+            lv.cap = 0.0102f * i;        /* (down before half the time it has) */
+            if (w > 0.0f)
+                lv.e = w;
+        }
+    }
+    lv.dk = x.dark;
+    lv.roll = x.roll;
+    lv.air = x.air;
+    lv.any = (uint8_t)(x.roll || x.air || x.dark);
+    return any | lv.any | lv.xo;
+}
+/* the three on the block's settings, made (kc_make) */
+BRK_COLD static void live_make(kc_t *c, const volatile int8_t *syn, float sb)
+{
+    kick_src_t x = *(const kick_src_t *)&p_src;
+    float u = (float)(lv.on ? lv.dk : x.dark) * 0.01f, a = brk_absf(u), tm = brk_clampf((float)syn[KS_TIME], -50.0f, 50.0f);
+    float ms = 120.0f * brk_exp2f_c(tm * 0.04f), own = ms, e = lv.on ? lv.e : -sb;
+    uint32_t air = lv.on ? lv.air : x.air, raw = u > 0.0f, b;
+    if (a > 0.0f) {                      /* DARK (below 0): the note falls from lower, the drive lets go after the hit. RAW: from higher
+                                          * and down sooner, more of 300 Hz. Both: the tail closes, the highs left to the hit */
+        float d = decay_factor(100.0f), f = 1.0f - brk_exp2f_c(-2.4666f * brk_exp2f_c(a * (raw ? -2.4f : -3.0f)));
+        float w = c->tmix + c->t2mix;
+        c->sdrop *= brk_exp2f_c(u * 0.8f);
+        if (!c->filt) {                  /* (the TAIL FILTER, to 2.3 kHz or 1.5; the kick's own when it closes further) */
+            c->filt = 1u;
+            c->f_dec = d;
+            c->fa_end = 1.0f;
+        }
+        c->fa_end = c->fa_end < f ? c->fa_end : f;
+        if (raw) {
+            float q = 1.5f * (1.0f - a) * (1.0f - a) + 3.0f * w;
+            kick_me_t m;
+            if (tm > -42.0f)
+                ms *= brk_exp2f_c((-42.0f - tm) * 0.04f * u);
+            for (b = 0; b < 3u && (c->me_on >> b & 1u); b++)
+                ;
+            if (!(c->me_on >> b & 1u)) { /* (a bell on the first free band of the MID EQ, to +8 dB; +10 on a kick already torn) */
+                c->me_on |= (uint8_t)(1u << b);
+                m.g[b] = (int8_t)(a * (w > 0.8f ? 10.0f : 8.0f) + 0.5f);
+                m.f[b] = (int8_t)(19 - 20 * (int32_t)b);
+                m.q[b] = 0;
+                me_make(b, &m, c->me_a1, c->me_a2, c->me_a3, c->me_m1);
+            }
+            if (!c->gl_clip && q < 2.0f) {   /* (no DISTO to hold its peaks: GLUE's clip, down to 0 dB) */
+                c->gl_clip = KICK_GL_HARD;
+                c->gl_out = brk_exp2f_c(q);
+                c->gl_push = 1.0f / c->gl_out;
+            }
+        } else {                         /* (DRIVE ENV, to a third; w: how clean the kick is: its SUB louder and longer instead) */
+            w = 1.0f - brk_clampf(w + c->g * 0.3f, 0.0f, 1.0f);
+            c->lvl[KL_SUB] *= 1.0f + 0.8f * a * w;
+            c->dec[KL_SUB] = 1.0f - (1.0f - c->dec[KL_SUB]) / (1.0f + 2.0f * a * w);
+            if (!c->de_on) {
+                c->de_on = c->de_d = c->de_x = 1u;
+                c->dek = d;
+            }
+            c->de1 /= 1.0f + 2.0f * a * a * (1.0f - w);
+        }
+    }
+    if (lv.on && lv.cap > 0.0f) {        /* (ROLL SUB: its speed from its own to that; a RUMBLE's echoes, which beat against the
+                                          * lows it brings (one hit full, the next thin), down as it goes up) */
+        float r = (float)lv.roll * 0.01f;
+        if (ms > lv.cap)
+            ms /= 1.0f + (ms / lv.cap - 1.0f) * r;
+        r = 1.01f - r;
+        c->rum *= r < 1.0f ? r * r : 1.0f;
+    }
+    if (ms != own) {
+        c->pe_dec = decay_factor(ms);
+        c->pl_step = 1.0f / (ms * 0.5f * 44.1f);
+    }
+    c->ak = 0.0f;
+    if (air) {                           /* AIR: the kick ends before the next one (as CHOP ends it), up to half the time it has. In a
+                                          * roll, a hole before its next kick (its share of a beat, cubed); none comes: the tail is
+                                          * back, and ends a beat later */
+        float g = (float)(air > 100u ? 100u : air) * 0.01f, E = e > 0.0f ? sb : -e, r = brk_clampf(E * 0.1f, 200.0f, 1200.0f), s;
+        s = E - E * g * 0.5f - r + (e > 0.0f ? e : 0.0f);
+        if (!c->ch_n || s < (float)c->ch_n) {   /* (CHOP's cut first: CHOP's) */
+            c->ch_n = (uint32_t)s;
+            c->ch_k = 1.0f / r;
+        }
+        if (e > 0.0f) {
+            r = brk_clampf(e * 0.1f, 200.0f, 1200.0f);
+            s = e - r - e * e * e / (sb * sb) * g;
+            s = s > 400.0f ? s : 400.0f;
+            if (s < (float)c->ch_n) {
+                c->ae = (float)c->ch_n - s;
+                c->ch_n = (uint32_t)s;
+                c->ah = (e + 100.0f - s - r) * 0.5f;
+                c->am = r + c->ah;
+                c->ak = 1.0f / r;
+            }
+        }
+    }
+}
+#endif
 BRK_COLD void kick_set_ps(const kick_ps_t *x) { *(kick_ps_t *)&p_ps = *x; }
+#if LB_KM2
+/* MOTEUR 2: hit */
+/* HIT (22 Dec 2026): an attack laid over the finished kick (hit_over, after GLUE, END and the GATE), the kick stepping
+ * back under it. Its samples (kick_hit_load) at 22 kHz or the break's own rate, 8 bits: driven into a clip, they need no
+ * more. As loud whichever the mode and the break: the gain by the mean of its first 25 ms */
+#define HIT_N 1700u
+#define HIT_W 551u                       /* (25 ms) */
+#if defined LB_BIG && LB_BIG             /* (23 Dec 2026, the VST: its breaks at 44.1 kHz; the hit taken at 22 as on the FM-1, else
+                                          * half as long, its lows cut an octave higher) */
+static uint32_t hit_sk = 1u;
+#define HIT_SK hit_sk
+#define HIT_AT(p, i) (hit_sk > 1u ? ((float)(p)[2u * (i)] + (float)(p)[2u * (i) + 1u]) * 0.5f : (float)(p)[i])
+#else
+#define HIT_SK 1u
+#define HIT_AT(p, i) (float)(p)[i]
+#endif
+static int8_t hit_pcm[HIT_N];
+static volatile float hit_rate, hit_gain;   /* (its samples a sample at PITCH 50, 16.16; its drive at LEVEL 100) */
+static volatile uint8_t hit_of;          /* (the mode they are for, 0 none made yet) */
+BRK_COLD static void hit_make(kc_t *c, const kick_src_t *x)   /* (LEVEL, PITCH, LENGTH, DUCK) */
+{
+    float h[4], k;
+    uint32_t i;
+    for (i = 0; i < 4u; i++)
+        h[i] = (float)(x->h[i] > 100u ? 100u : x->h[i]);
+    c->hm = x->hit && x->hit < KHM_N && x->h[0] && hit_of;   /* (LEVEL 0: none, the kick as it was) */
+    c->hg = c->hd = 0.0f;
+    c->hk = c->hv = 1.0f;                /* (one sounding meanwhile: over at once) */
+    if (!c->hm)
+        return;
+    c->lvl[KL_CLICK] *= h[0] < 20.0f ? 1.0f - 0.05f * h[0] : 0.0f;   /* (CLICK's place) */
+    c->hd = h[0] * 0.01f;
+    c->hg = c->hd * hit_gain;
+    k = hit_rate * brk_exp2f_c(h[1] * 0.03f - 1.5f);   /* (18 semitones down .. up) */
+    c->hf = (uint32_t)k;
+    k *= 1.0f / (65536.0f * (float)(HIT_N - 2u));
+    c->hk = 1.0f / (353.0f + 14.1f * h[2]);   /* (8 .. 40 ms, never past its samples) */
+    c->hk = c->hk > k ? c->hk : k;
+    if (h[3] < 50.0f) {                  /* (DUCK: 0 the kick doesn't step back, both at once .. 50 back as the hit goes ..
+                                          * 100 in 2.3 times its LENGTH: a gap) */
+        c->hd *= 0.02f * h[3];
+        h[3] = 50.0f;
+    }
+    c->hv = c->hk * brk_exp2f_c((50.0f - h[3]) * 0.024f);
+}
+BRK_COLD static float hit_take(const int16_t *p, uint32_t m, uint32_t n, float t)   /* (n samples made: from p, from where
+                                          * they pass t; or KNOCK's, CRACK's; the sum of their first 25 ms) */
+{
+    float e = 16.0f, g = 1.3f, l = 0.0f, x = 0.0f, y, sum = 0.0f;
+    uint32_t i, j = 0u, q = 0x2545F491u, a = 0x40000000u;
+    for (i = 0; j < n; i++) {
+        if (m == KHM_KNOCK) {            /* (a low note falling from 420 Hz, a click from 5.5 kHz before it) */
+            x = brk_absf((float)(int32_t)a) * (1.0f / 32768.0f) - 32768.0f;
+            a += (uint32_t)((e + g) * (320.0f * 4294967296.0f / 22050.0f));
+            e *= 0.9702f;
+            g *= 0.9985f;
+        } else if (p)
+            x = HIT_AT(p, i);
+        else if (!(i % 5u))              /* (noise in steps, 4.4 kHz: rough, few highs, no snare's) */
+            x = (float)((int32_t)brk_rand(&q) >> 16);
+        l += (x - l) * 0.12f;            /* (its lows out: the kick's own there) */
+        y = brk_clampf((x - l) * (1.0f / 258.0f), -127.0f, 127.0f);
+        if (!j && i < HIT_W && brk_absf(y) < t)
+            continue;
+        if (j < HIT_W)
+            sum += brk_absf(y);
+        hit_pcm[j++] = (int8_t)y;
+    }
+    return sum;
+}
+BRK_COLD int kick_hit_load(const brk_break_t *b, int again)
+{
+    uint32_t m = ((const kick_src_t *)&p_src)->hit, k;
+    const int16_t *p = 0;
+    float s, t = 0.0f;
+    if (!m || m >= KHM_N || (m >= KHM_BKICK && !b) || kv.hu > 0.0f || (m == hit_of && !again))
+        return 0;
+    hit_of = 0u;                         /* (a kick begun while they are made: its CLICK, never half of each) */
+#if defined LB_BIG && LB_BIG
+    hit_sk = b && b->rate > 33000u ? 2u : 1u;
+#endif
+    for (k = 0; m >= KHM_BKICK && k < b->nslices; k++)
+        if (b->roles[k] >> (m - KHM_BKICK) & 1u && b->slice[k] + (HIT_N + HIT_W) * HIT_SK <= b->len) {   /* (BRK_ROLE_KICK, _SNARE) */
+            s = hit_take(b->pcm + b->slice[k], m, HIT_W, 0.0f);
+            if ((b->roles[k] & 3u) == 3u)
+                s *= 0.25f;              /* (a kick and a snare at once: for want of one alone, else both modes are it) */
+            if (s > t) {
+                t = s;
+                p = b->pcm + b->slice[k];
+            }
+        }
+    s = hit_take(p, m, HIT_N, t * (1.5f / (float)HIT_W));
+    hit_gain = 1400.0f / (s > 200.0f ? s : 200.0f);   /* (never a silence raised to the sky) */
+    hit_rate = p ? (float)(b->rate / HIT_SK) * (65536.0f / 44100.0f) : 32768.0f;
+    hit_of = (uint8_t)m;
+    return 1;
+}
+/* MOTEUR 2: punch. How the SUB's note comes down on the hit: added to its own fall (SYNTH's DROP), of which DEPTH takes a
+ * share away, and PUNCH's own sine with it (DEPTH 0: the 909, as it was). HEIGHT from .. its octaves (Hz; the 808's: times the
+ * note, over it), TIME from (ms) .. its octaves */
+static const float KPM_K[KPM_N - 1][4] = {
+    {0.4f, 2.5f, 18.0f, 2.1f},           /* 808 */
+    {130.0f, 1.8f, 11.0f, 1.4f},         /* WOOD */
+    {3000.0f, 1.8f, 0.5f, 2.3f},         /* WHIP */
+    {260.0f, 1.6f, 23.0f, 0.85f},        /* STAIRS */
+    {5000.0f, 1.7f, 3.3f, 1.15f},        /* RIP */
+    {320.0f, 1.6f, 14.3f, 0.9f}};        /* DOUBLE */
+static float punch_at(uint32_t m, uint32_t t, float p) { return KPM_K[m][t * 2u] * brk_exp2f_c(p * KPM_K[m][t * 2u + 1u]); }
+BRK_COLD float kick_punch_unit(uint32_t m, uint32_t k, uint32_t v)   /* (kick.h: for the screen) */
+{
+    float p = (float)v * 0.01f;
+    if (!m || m >= KPM_N)
+        return 0.0f;
+    if (k < 3u)
+        return punch_at(m - 1u, k - 1u, p);
+    return m == KPM_808 ? 50.0f * p * p : m == KPM_WOOD ? 0.4f + 8.2f * p * p : m == KPM_STAIRS ? 2.0f + 4.0f * p * p
+           : m == KPM_RIP ? 0.05f * brk_exp2f_c(p * 4.8f) : p * 100.0f;
+}
+BRK_COLD static void punch_make(kc_t *c, const kick_src_t *x)
+{
+    float p[4], h, ms, keep = 0.5f;
+    uint32_t i;
+    c->pmd = x->p[0] && x->punch < KPM_N ? x->punch : 0u;
+    if (!c->pmd)
+        return;
+    for (i = 0; i < 4u; i++)
+        p[i] = (float)(x->p[i] > 100u ? 100u : x->p[i]) * 0.01f;
+    h = punch_at(c->pmd - 1u, 0u, p[1]) * (1.0f / (float)BRK_SR);
+    ms = 44.1f * punch_at(c->pmd - 1u, 1u, p[2]);
+    c->pT = 1e9f;
+    c->p0 = c->pk = 1.0f / ms;
+    c->po = 0.0f;
+    c->pe = 1e-4f;
+    switch (c->pmd) {
+    case KPM_808:                        /* (own: how long it hangs before it falls, 0 .. 50 ms) */
+        h *= (float)BRK_SR * c->f[KL_SUB];
+        c->pT = 2205.0f * p[3] * p[3];
+        c->p0 = 0.0f;
+        keep = 0.0f;
+        break;
+    case KPM_WOOD:                       /* (a tone held, then let go; own: how softly) */
+        c->pT = ms;
+        c->p0 = 0.0f;
+        c->pk = 1.0f / (44.1f * (0.4f + 8.2f * p[3] * p[3]));
+        break;
+    case KPM_WHIP:                       /* (own: how much of the SUB's own fall stays under it) */
+        keep = 0.15f + 0.85f * p[3] * p[3];
+        break;
+    case KPM_STAIRS: {                   /* (down by equal steps; own: 2 .. 6 of them, 3 at 50, the last a part of one) */
+        float n = 2.0f + 4.0f * p[3] * p[3], r = h / c->f[KL_SUB];
+        c->pT = ms / n;
+        c->p0 = 0.0f;
+        r = r > 2.0f ? r : 2.0f;
+        c->po = brk_exp2f_c(-brk_log2f_c(r) / n);
+        c->pe = 1.01f / r;
+        break;
+    }
+    case KPM_DOUBLE:                     /* (again after TIME, a little lower; own: as WHIP's) */
+        c->pT = ms;
+        c->p0 = 3.2f / ms;
+        keep = 0.08f + 0.5f * p[3] * p[3];
+        break;
+    default:                             /* (RIP: by chance, a grain at a time; own: the grain, 0.05 .. 1.4 ms) */
+        c->pT = 2.2f * brk_exp2f_c(p[3] * 4.8f);
+        break;
+    }
+    c->pH = h * p[0];
+    c->sdrop *= 1.0f - (1.0f - keep) * p[0];
+    h = 2.0f * c->lvl[KL_SUB];           /* (a SUB turned down: PUNCH's sine stays, else the kick has no hit left) */
+    c->lvl[KL_PUNCH] *= 1.0f - p[0] * (h < 1.0f ? h : 1.0f);
+}
+/* MOTEUR 2: subtorn (22 Dec 2026). GROWL, MOTOR, GRAVEL (): made after the dirt, from the finished kick's own lows. Before it the drive
+ * squares whatever is torn (measured: less of it left, brighter, its sub thinner); after it the sub goes on underneath.
+ * t1 the lows' pole, from the SUB's note; t2 the gain they are clipped with, at their own level; t3 the note's share taken
+ * off again: what is left is the grain of a torn sub, no louder sub. COLOUR (a, 0 .. 1):
+ * GROWL: that grain, darkened (t7), its level t5, with the dirt turned down (t4).
+ * MOTOR: what is over the lows let through in pulses, a wave of the SUB long (t7; half the way to the next at most), every
+ * t6 samples from the hit: in the tempo (23 Dec 2026; one
+ * wave of the SUB in 2, 3 or 4 before, so as fast as the note, off the beat in a tail alone). COLOUR 1/32, 1/16T, 1/16,
+ * 1/8T, 1/8 (TN_RATE), then an engine that stalls (t6 below 0): 1/32 to an 8th, then twice as slow each time it has gone
+ * twice as far, so each pulse still falls on the beat's grid. t4 a pulse, t5 between two, t8 the grain's own knock with it
+ * on a clean kick.
+ * GRAVEL: the grain broken by chance in pieces of about t7 (30 .. 3 ms), in the dirt's place; t5 its level, t4 how uneven.
+ * Those two cut at t6 times the lows' own level: no peak for the limiter to turn the kick down for */
+enum { TN_OFF, TN_GROWL, TN_MOTOR, TN_GRAVEL, TN_PITCHDN, TN_PITCHUP, TN_MOTORUP, TN_CRACKLE, TN_GRIND };   /* (KSM_*'s order) */
+#define TN_TP(m) ((uint32_t)(m) - TN_PITCHDN < 3u)   /* (the three in the tempo: PITCHDN, PITCHUP, MOTORUP) */
+#define TP_N 32u                         /* (tp_seg's piece, in samples) */
+#define TN_HOLD 1323u                    /* (30 ms: nothing of the three before: the hit is the kick's own) */
+#define TN_POLE(hz) (1.0f - brk_exp2f_c(-9.0647203f * (hz) / (float)BRK_SR))
+/* CRACKLE's COLOUR (kick.h, the screen's too): its knocks a second, 22 to 16 */
+BRK_COLD float kick_knocks(uint32_t col) { return 22.0f * brk_exp2f_c(-0.005f * (float)(col > 100u ? 100u : col)); }
+BRK_COLD static void tw_make(kc_t *c, uint32_t m, float sb)   /* (after tn_make: its t8 is how dirty the kick is) */
+{
+    float a = (float)(p_src.col > 100u ? 100u : p_src.col) * 0.01f, f = c->f[KL_SUB], f0 = f * (float)BRK_SR, x, y;
+    float u = brk_log2f_c(f0 * (1.0f / 38.0f));
+    c->t1 = TN_POLE(5.0f * f0);          /* (kv_wave's slow part runs at every other sample: twice the speed) */
+    c->t9 = 0.008f;                      /* (in over ~6 ms) */
+    c->oq = 1.0f - c->t8;                /* (how clean the kick is: that much of the grain its lows' own, ow its level) */
+    c->t8 = 1.0f;
+    if (m == TN_GRIND) {                /* GRIND (u: a high note's grain is louder to the ear) */
+        static const uint8_t GR_RATE[6] = {24, 18, 12, 9, 6, 8};   /* (thirds of its turns a beat, from each beat: 1/32 .. 1/8, 3+3+2) */
+        c->t7 = 2.4f * brk_exp2f_c(-0.2f * u);
+        c->t4 = (float)GR_RATE[kick_motor_rate(p_src.col)] * (1.0f / 3.0f);
+        c->wv2 = 1.0f / brk_clampf(sb, 2000.0f, 60000.0f);
+        c->t2 = 0.024f;
+        c->wv1 = TN_POLE(3400.0f);
+        c->ow = 0.91f;
+    } else {                             /* CRACKLE: its knocks at four times the note, at 100 eight times */
+        u = brk_exp2f_c(-0.5f * u);
+        c->t4 = 256.0f * f0 / kick_knocks(p_src.col);   /* (between two throws, 1/256 waves) */
+        x = 8.0f * brk_exp2f_c(a) * f;
+        x = x < 2400.0f / (float)BRK_SR ? x : 2400.0f / (float)BRK_SR;
+        y = brk_exp2f_c(-1.4427f / (6.0f * 44.1f));   /* (it rings 12 ms) */
+        c->t2 = y * brk_sin_turns(x + 0.25f);
+        c->t3 = y * brk_sin_turns(x);
+        c->t7 = 1.364f * u;
+        c->ow = 1.37f;
+        c->wv1 = 0.61f * u;              /* (the dirt, with a knock; none between two) */
+        c->wv2 = brk_exp2f_c(-1.4427f / 0.2f * f);   /* (0.4 of a wave) */
+    }
+}
+uint32_t kick_motor_rate(uint32_t col) { return (col >= 8u) + (col >= 20u) + (col >= 50u) + (col >= 78u) + (col >= 92u); }
+BRK_COLD static void tn_make(kc_t *c, uint32_t m, float sb)   /* (sb: the beat, in samples) */
+{
+    float a = (float)(p_src.col > 100u ? 100u : p_src.col) * 0.01f, f0 = c->f[KL_SUB] * (float)BRK_SR;
+    float q = brk_clampf(0.098f + 0.05f * c->g + 1.4f * (c->tmix + c->t2mix) +
+                          (c->wtype || c->fx[KL_SUB] == KFX_DRIVE ? 1.0f : 0.0f), 0.0f, 1.0f);
+    c->tm = (uint8_t)m;                  /* (q: how dirty the kick is. A clean one has nothing to hide a grain behind:
+                                          * less of it there, or the sub is no longer what is heard first) */
+    c->t1 = TN_POLE(2.5f * f0);
+    c->t2 = 3.0f;
+    c->t3 = 1.3f;
+    c->t6 = 1.1f;
+    c->t8 = q;
+    c->t9 = 0.0007f;                     /* (in over ~25 ms: the hit is PUNCH's) */
+    if (m == TN_GROWL) {
+        float e = brk_exp2f_c(1.75f * a);
+        c->t1 = TN_POLE(2.2f * f0 * e);
+        c->t2 = 4.0f;
+        c->t3 = 1.42f + 0.3f * a;
+        c->t4 = 0.42f - 0.36f * a;
+        c->t5 = 4.0f - 2.4f * a;
+        c->t7 = TN_POLE(160.0f * e * e);
+    } else if (m == TN_MOTOR) {
+        c->t4 = 0.3f;
+        c->t5 = -1.0f;
+        {
+            static const int8_t TN_RATE[6] = {8, 6, 4, 3, 2, -8};   /* (pulses a beat) */
+            c->t6 = brk_clampf(sb, 2000.0f, 60000.0f) / (float)TN_RATE[kick_motor_rate(p_src.col)];
+            c->oq = 2.5f - c->t8;        /* (over a repaired SPLIT's sine, no dirt there: its knock whole) */
+        }
+        c->t7 = 1.0f / c->f[KL_SUB];
+        c->t8 = (2.0f + 1.667f * a) * (1.0f - q);
+        c->t9 = 0.025f;                  /* (~1 ms) */
+    } else if (TN_TP(m)) {
+        static const uint8_t TP_RUN[3][6][3] = {   /* (t5, t6, runs a beat; 0 0: STALL, steps of a 16th to begin with) */
+            {{8, 0, 1}, {6, 0, 1}, {4, 0, 1}, {3, 0, 1}, {2, 0, 1}, {0, 0, 4}},
+            {{8, 0, 1}, {6, 0, 1}, {4, 0, 1}, {3, 0, 1}, {2, 0, 1}, {1, 2, 1}},   /* (even steps; three, each shorter) */
+            {{1, 2, 1}, {0, 4, 1}, {4, 2, 1}, {0, 2, 2}, {0, 3, 2}, {1, 1, 3}}};   /* (3, 4, 6 strokes closing in; 2 + 2, 3 + 3, 2 + 2 + 2) */
+        const uint8_t *r = TP_RUN[m - TN_PITCHDN][kick_motor_rate(p_src.col)];
+        sb = brk_clampf(sb, 2000.0f, 60000.0f);
+        if (m == TN_MOTORUP && lv.on && lv.w > 0.0f && lv.w < 0.62f * sb)
+            sb = lv.w;                   /* (in a roll: closing in until its next kick) */
+        c->t4 = (float)r[2] / sb;
+        c->t5 = (float)r[0];
+        c->t6 = (float)r[1];
+        c->t8 = 2.8f * (1.0f - q);
+        c->t9 = (float)TP_N / 1323.0f;   /* (30 ms) */
+    } else if (m == TN_GRAVEL) {
+        c->t2 = 10.0f;
+        c->t3 = 2.05f;
+        c->t8 = q - 0.045f - 0.017f * a; /* (the brightest of the three: a clean kick takes less of it) */
+        c->t5 = 1.0f;
+        c->t4 = 0.00109482f;
+        c->t7 = 1.34714f * brk_exp2f_c(-3.6f * a);
+    }
+}
+BRK_INL void tn_set(kc_t *c, uint32_t m, float sb)   /* (one after the other, not one in the other: the interrupts' stack) */
+{
+    tn_make(c, m, sb);
+    if (m >= TN_CRACKLE)
+        tw_make(c, m, sb);
+}
+/* (22 Dec 2026, MOTEUR 2) the kick playing's sources (kick_set_src), after everything else is set */
+BRK_COLD static void src_make(kc_t *c, const volatile int8_t *syn, float sb)
+{
+    kick_src_t x = *(const kick_src_t *)&p_src;
+    float a = (float)(x.col > 100u ? 100u : x.col) * 0.01f;
+    c->sm = x.sub < KSM_N ? x.sub : 0u;
+    c->s1 = c->s2 = c->s3 = c->s4 = 0.0f;
+    c->fat = 0u;                         /* MOTEUR 2: subfat */
+    if (c->sm && c->sm < KSM_GROWL)      /* (TONE's knob is the mode's COLOUR: SHAPE alone saturates) */
+        c->sub_sat = brk_exp2f_c(brk_clampf((float)syn[KS_SHAPE], -50.0f, 50.0f) * 0.06f);
+    switch (c->sm) {
+    /* MOTEUR 2: subfat: the three fat SUBs. The drive squares the wave: only where it crosses zero is heard, and it must
+     * spend as long above as below (else an offset). So each lays a few low partials on the SUB's sine, which move its
+     * crossings, all from one more wave h (a sine by a parabola, half its period a wave) and its square u: SAW the octave
+     * and a little of the 3rd (the SUB's own sine x (k0 + k1 u + k2 u u): waves that lean, long and short), DEEP the half,
+     * 1.5 and 2.5 (h x (..): one wave in two is another, a second SUB an octave under the first, locked to it), REESE a
+     * second SUB 4 % above the first with its own 3rd and 5th (9 % at COLOUR 100: the two turn against each other, faster;
+     * odd ones alone: a wave's two halves stay alike, no offset that wanders as they turn). COLOUR goes from a row's first
+     * five numbers to the next five: k0 k1 k2, the lows given back after the dirt, the level that adds taken off again as
+     * it comes in (the kick no louder into the master's limiter than without; its hit whole) */
+    case KSM_SAW:
+    case KSM_DEEP:
+    case KSM_REESE: {
+        static const int16_t K[3][10] = {   /* (x 1024) */
+            {729, 245, -2396, 500, 150, 1260, -856, -2192, 700, 200},
+            {2240, -1801, -652, 307, 184, 2838, 406, -3898, 307, 215},
+            {2379, -3657, 206, 1133, 159, -536, 5374, -6355, 490, 194}};
+        const int16_t *k = K[c->sm - KSM_SAW];
+        float cl = 1.0f / (1.0f + c->lvl[KL_SUB] * c->g * (1.0f + c->tdrive));   /* (a clean kick: every partial heard as
+                                          * it is: less of them, and the level they add taken back) */
+        float hb = c->sm == KSM_REESE ? 1.1f : 0.5f;
+        uint32_t i;
+        if (c->sm == KSM_DEEP)           /* (its first quarter turn did more than all the rest) */
+            a *= 0.6f + 0.4f * a;
+        a *= 1.0f - 1.2f * cl;
+        for (i = 0; i < 5u; i++)
+            c->fk[i] = ((float)k[i] + (float)(k[i + 5u] - k[i]) * a) * (1.0f - hb * cl) * (1.0f / 1024.0f);
+        c->fk[4] *= 1.0f - (2.1f - hb) * cl;
+        c->fat = c->lvl[KL_SUB] > 0.0f ? c->sm : 0u;
+        c->s1 = 1.0f;                    /* (h's speed, half turns a wave; s4 where it starts) */
+        c->s2 = c->sm == KSM_SAW ? 0.0f : 0.0013f;   /* (how fast the wave is moved until its offset is 0: kv_tick_in) */
+        if (c->sm == KSM_REESE) {
+            c->s1 = 2.0778f + 0.11f * a;
+            c->s4 = 8.7652f - 3.0f * c->s1;   /* (where the second is on the third wave, whatever its speed) */
+        }
+        c->s3 = 1.0f - (0.35f + 0.55f * c->fk[3]) * cl;
+        c->sub_sat *= c->s3;             /* (the wave x s3 into SHAPE's clip: sub_k1 below) */
+        break;
+    }
+    default:
+        break;
+    }
+    /* MOTEUR 2: subtorn */
+    c->tm = TN_OFF;
+    if (c->sm >= KSM_GROWL) {            /* (the SUB itself as at 909, TONE's own saturation too) */
+        tn_set(c, c->sm - KSM_GROWL + TN_GROWL, sb);
+        if (c->sm != KSM_GRIND)          /* (its waves early and late: kv_src) */
+            c->sm = KSM_909;
+    }
+    hit_make(c, &x);
+    punch_make(c, &x);
+}
+/* MOTEUR 2: dirt. SCREAM with HIT, FADE or TAME set, or KICK_FIX_SCREAM: up to 12 as it always was; from there to 60 (its
+ * top) what lay between 12 and ~17, spread out: the sub little by little taken off what it folds (a texture, no whistling), what it folds down
+ * there out too (it came out against the sub: a hole in the middle of the travel), its top octaves cut.
+ * HIT: the attack alone (20 .. 40 ms) nearly all scream, louder, driven further, its top octave closed; FADE: the highs
+ * whole on the hit, then falling (from 200 ms on, from 80 at 50, 13 at 100; 40 dB down in 6.6 times that), the sub they
+ * leave growling; TAME: the highs out at the top of each of the sub's waves, so they scratch behind it. D+ TAIL repaired
+ * (KICK_FIX_TAIL): the same FADE, SCREAM as it was */
+BRK_COLD static void dirt_make(kc_t *c, const kick_t *k)
+{
+    kick_src_t x = *(const kick_src_t *)&p_src;
+    float h, f, v = (float)(int8_t)KICK_T_TAIL(k) * -0.02f;
+    uint32_t i;
+    for (i = 0; i < 3u; i++)
+        if (x.sc[i] > 100u)
+            x.sc[i] = 100u;
+    h = (float)x.sc[0] * 0.01f;
+    f = (float)x.sc[1] * 0.01f;
+    c->sl = (uint8_t)scr_new(k);
+    c->st_c = 0.0f;
+    c->st_q = 1.0f;
+    c->st_m0 = c->t2mix;
+    if ((x.fix & KICK_FIX_TAIL) && v > 0.0f) {
+        c->sl |= 2u;
+        f = f > v ? f : v;
+    }
+    v = (float)KICK_TERROR2(k) - 12.0f;
+    if ((c->sl & 1u) && v > 0.0f) {
+        v = v > 48.0f ? 1.0f : v * (1.0f / 48.0f);
+        c->st_c = v;
+        c->st_q = 1.0f + (v < 0.3f ? v * (1.0f / 0.3f) : 1.0f) / c->t2push;   /* (they'd come out against the sub) */
+        c->st_m0 = 0.48f + 0.52f * v;
+        c->t2g = 4.152f + 2.0f * v;
+    }
+    if (c->sl) {
+        c->t2mix = 0.0f;
+        c->st_g1 = 2.4f * h;
+        c->st_w1 = 0.875f * h;
+        c->st_m1 = 0.9f * (1.0f - c->st_m0) * h;
+        c->st_wk = brk_exp2f_c(-1.0f / (612.0f * (1.0f + h)));   /* (to 1/e in 20 .. 40 ms) */
+        c->st_fk = f > 0.0f ? brk_exp2f_c(-0.00011f * brk_exp2f_c(f * (1.4f + 2.6f * f))) : 1.0f;   /* (even as heard) */
+        c->st_ta = (float)x.sc[2] * 0.01f;
+        c->st_tb = 1.0f + 0.3f * c->st_ta;   /* (between the peaks a little louder: the level kept) */
+        c->st_lo = 1.1f + 0.3f * c->st_m0;
+        c->st_hp = 1.0f - 0.5f * c->st_c - 0.3f * h;
+    }
+    c->s1x = (uint8_t)(c->sl || c->t2mix > 0.0f);
+    c->last = x.last;
+#if LB_HQ
+    if (c->hq) {                         /* (at 2x: DISTO alone, the new SCREAM after it at 1x) */
+        c->hq = (uint8_t)(c->tmix > 0.0f || c->t2mix > 0.0f);
+        c->s1x = c->sl;
+    }
+#endif
+    c->cs_o = c->cs_i = c->csub;
+    if (x.fix & KICK_FIX_CSUB) {         /* (its own lows up, nothing taken out) */
+        c->cs_o = -2.5f * c->csub;
+        c->cs_i = 0.0f;
+    }
+}
+#endif
 BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *syn, const kick_lab_t *lab, float sb)
 {
     uint32_t i;
@@ -488,6 +1184,24 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
         c->t2scr = brk_clampf(0.085f * brk_exp2f_c(brk_clampf(b, -50.0f, 50.0f) * 0.04f), 0.01f, 0.6f);
         c->t2push = 1.2f * brk_exp2f_c(brk_clampf(e, -50.0f, 50.0f) * 0.03f);
     }
+#if LB_HQ
+    c->hq = (uint8_t)(p_hq && (c->tmix > 0.0f || c->t2mix > 0.0f));   /* (20 Dec 2026, the CUSTOMs' HQ: DISTO's and
+                                          * SCREAM's filters at 88.2 kHz, the same times; SCREECH's band where it was) */
+    if (c->hq) {
+        c->hq_trel = hq_half(c->trel);
+        c->hq_tsub = hq_half(c->tsub);
+        c->hq_tfz = hq_half(c->tfz);
+        c->hq_t2sub = hq_half(c->t2sub);
+        c->hq_t2scr = hq_half(c->t2scr);
+        if (c->sgain > 0.0f) {           /* (its g, tan(pi f / fs), at fs x 2: tan(t / 2) = g / (1 + (1 + g^2)^(1/2))) */
+            float g = c->sa2 / c->sa1, kq = 1.0f / 6.0f;
+            g = g / (1.0f + hq_sqrt(1.0f + g * g));
+            c->hq_sa1 = 1.0f / (1.0f + g * (g + kq));
+            c->hq_sa2 = g * c->hq_sa1;
+            c->hq_sa3 = g * c->hq_sa2;
+        }
+    }
+#endif
     c->vol = brk_clampf(k->volume, 0.0f, 4.0f);   /* (to 4 since 17 Dec 2026: VOLUME x the kick's LEVEL TRIM) */
     c->csub = brk_clampf(p_csub, 0.0f, 1.0f);
     {                                    /* UPSTREAM: the KICK LAB */
@@ -521,6 +1235,9 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
         }
         c->tdrive = (float)(lab->drive > 100u ? 100u : lab->drive) * 0.08f;
         c->sp_n = c->sp_f = c->ch_n = 0u;
+#if LB_KM2
+        c->sq_n = 0u;
+#endif
         c->sp_k = c->dr_k = c->ch_k = 0.0f;
         if (lab->mode == KTM_SPLIT) {    /* (0.9.71, UPSTREAM) SPLIT: the body as CLASSIC, then the tail a clean sine on
                                           * the SUB's note, faded in over half the time */
@@ -528,6 +1245,12 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
             c->sp_n = (uint32_t)(ms * (float)(BRK_SR / 1000u));
             c->sp_f = (uint32_t)(ms * 0.5f * (float)(BRK_SR / 1000u)) + 1u;
             c->sp_k = 1.0f / (float)c->sp_f;
+#if LB_KM2
+            if (p_src.fix & KICK_FIX_SPLIT) {
+                c->sq_n = c->sp_n;
+                c->sp_n = 0u;
+            }
+#endif
         } else if (lab->mode == KTM_DIRTY)   /* DIRTY: the drive low on the attack, rising through the tail */
             c->dr_k = 1.0f / (kick_lab_ms(KLM_RISE, lab->amt) * (float)(BRK_SR / 1000u));
         else if (lab->mode == KTM_CHOP) {    /* (0.9.80) CHOP: as CLASSIC, then from CHOP AT a short curved fall */
@@ -565,10 +1288,23 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
             c->g_fade_k = fn > 0.0f ? 1.0f / fn : 0.0f;
         }
     }
+    {                                    /* (19 Dec 2026) the MID EQ and GLUE: the kick playing's (kick_set_me) */
+        kick_me_t m = *(const kick_me_t *)&p_me;
+        uint32_t b;
+        c->me_on = 0u;
+        for (b = 0; b < 4u; b++)
+            if (m.g[b]) {
+                c->me_on |= (uint8_t)(1u << b);
+                me_make(b, &m, c->me_a1, c->me_a2, c->me_a3, c->me_m1);
+            }
+        c->gl_clip = (uint8_t)(m.clip < KICK_GL_N ? m.clip : 0u);
+        c->gl_push = brk_exp2f_c((float)(m.push > 36u ? 36u : m.push) * 0.16609640f);   /* (10^(dB / 20)) */
+        c->gl_out = brk_exp2f_c((float)(m.out < -24 ? -24 : m.out > 12 ? 12 : m.out) * 0.16609640f);
+    }
     {                                    /* (2 Dec 2026) WRECK: the kick playing's (kick_set_wr) */
         kick_wr_t w = *(const kick_wr_t *)&p_wr;
         float a = (float)(w.amt > 100u ? 100u : w.amt) * 0.01f, t = (float)(w.tone > 100u ? 100u : w.tone) * 0.01f;
-        c->wtype = (uint8_t)(w.type < KICK_WR_TYPES && w.mix ? w.type : 0u);
+        c->wtype = (uint8_t)(w.type < KICK_WR_N && w.mix ? w.type : 0u);
         c->wmix = (float)(w.mix > 100u ? 100u : w.mix) * 0.01f;
         c->wa = a;
         c->wg = 1.0f;
@@ -611,6 +1347,39 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
             c->wg = 1.0f + 9.0f * a;
             c->wb = 0.9f - 0.7f * t;
             break;
+        case KICK_WR_GABBER:             /* (19 Dec 2026: 4x (12 dB) more into a soft stage, then AMOUNT's drive; its
+                                          * square, the even buzz, TONE of it; a hard clip) */
+            c->wg = 4.0f * (1.0f + 7.0f * a);
+            c->wb = 0.9f * t;
+            break;
+#if LB_KM2
+        case KICK_WR_GAB2:               /* MOTEUR 2: dirt. The two amps (kv_tick_in): AMOUNT blends them in up to 50
+                                          * (DESK 60: its drive says less), then drives them; TONE their cabinet,
+                                          * dark to open. GABBER: the third and fourth harmonics of the lows lifted
+                                          * (a bell at 110 Hz) into the clip, their square; DESK: the lows held back,
+                                          * 400 Hz lifted, two stages, the lows back clean */
+        case KICK_WR_DESK: {
+            static const float A[2][14] = {
+                {0.0f, 0.0f, 0.015672f, 1.0977f, 2.7971f, 3.9f, 0.526f, 1.8f, 0.263f, 0.0f, 0.0510f, 3.9f, 1.063f, -0.06f},
+                {0.0111f, 0.6f, 0.0559f, 0.691f, 2.8f, 0.0f, 0.0f, 1.0f, -0.394f, 0.6553f, 0.2939f, 3.2224f, 1.53f, -0.6f}};
+            const float *q = A[c->wtype - KICK_WR_GAB2];
+            float in = c->wtype == KICK_WR_DESK ? 0.6f : 0.5f;
+            c->wmix *= a < in ? a / in : 1.0f;
+            a = a > in ? (a - in) / (1.0f - in) : 0.0f;
+            c->wl0 = q[0];
+            c->wa = q[1];
+            c->wf = q[2];
+            c->wd = q[3];
+            c->wlev = q[4] + q[5] * a;
+            c->wg = brk_exp2f_c(q[6] + q[7] * a);
+            c->wsq = brk_exp2f_c(q[8] + q[9] * a);
+            c->wk = 1.0f - brk_exp2f_c(-q[10] * brk_exp2f_c(q[11] * t));
+            c->wk2 = c->wtype == KICK_WR_DESK ? c->wk : 1.0f;
+            c->wq = q[12] + q[13] * a;
+            c->wlo = c->wtype == KICK_WR_DESK ? 0.95f : 0.0f;
+        }
+            break;
+#endif
         default:
             break;
         }
@@ -655,8 +1424,18 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
                                           * into the drive sample by sample) */
         if (x.xo)
             xo_last = x.xo;
+#if LB_KM2
+        /* (24 Dec 2026) and the split itself, its two sides summed, stays in the kick that sounds: that sum is the kick turned round
+         * X FREQ, so dropped (or let in) in a tail it was a step in the wave, a tick on his KICK 12. It leaves, and comes, at the
+         * next hit (live_hit). The render's alone: the pictures, LEVEL: the next kick */
+        if (lv.on && (lv.xo = kv.t && (kv.xw > 0.0f) != (x.xo != 0u)) != 0u) {
+            c->xw = x.xo ? 0.0f : 1e-6f;
+            x.xo = x.xo ? 0u : xo_last;
+        }
+#else
         else if (kv.xw > 0.002f || kv2.xw > 0.002f)
             x.xo = xo_last;
+#endif
         c->xo = x.xo && x.xo <= KICK_XO_N;
         if (c->xo) {
             float g = brk_tan_pi_c((40.0f + 5.0f * (float)(x.xo - 1u)) / (float)BRK_SR), k = 1.41421356f;
@@ -667,18 +1446,63 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
             c->xa3 = g * c->xa2;
             c->xg = (1.0f + 0.02f * (float)sg) * 1.6f * dr;   /* (as loud as the drive's make-up left it) */
             c->xn = 0.9f / brk_exp2f_c(brk_log2f_c(dr) * 0.5f);   /* (driven: about as loud, / sqrt) */
+#if LB_KM2
+            if (p_src.fix & KICK_FIX_SUBLVL) {   /* MOTEUR 2: dirt: SUB LEVEL after its clip, so it is a level */
+                c->xg = 1.6f * dr;
+                c->xn *= sg < 0 ? 1.0f + 0.02f * (float)sg : brk_exp2f_c(0.04f * (float)sg);
+            }
+#endif
             c->xdec = x.sdec ? decay_factor(30.0f * brk_exp2f_c((float)(x.sdec > 100u ? 100u : x.sdec) * 0.0606f))
                              : 1.0f;
         }
     }
+#if LB_KM2
+    c->ck = 0u;                          /* (kick_render's own voices: ck_live) */
+    live_make(c, syn, sb);               /* (MOTEUR 2: live) */
+    src_make(c, syn, sb);
+    dirt_make(c, k);
+#endif
     c->sub_k1 = 1.0f + c->sub_sat;
+#if LB_KM2
+    if (c->fat)                          /* MOTEUR 2: subfat */
+        c->sub_k1 += c->s3 - 1.0f;
+#endif
     c->sg_c = soft(c->g);
     c->wbs = soft(c->wb * c->wg);
 }
 
+#if LB_KM2
+BRK_COLD static void tn_clear(kv_t *v)   /* MOTEUR 2: subtorn: from nothing: a hit, or a mode let in */
+{
+    v->tl = v->te = v->tg = v->tl2 = v->tt = v->tp = v->tw = v->tz = 0.0f;
+    v->tq = 1.0f;
+    v->tn = 1;
+    v->tu = v->tv = v->tx = v->wg = v->wb = 0.0f;
+    v->lf = 0x1A7389F7u;                 /* (GRAVEL's pieces: the ones that say the most on his kick 12) */
+}
+#endif
+#if LB_HQ
+BRK_COLD static void hq_clear(kv_t *v)   /* (20 Dec 2026) HQ's half-bands from nothing: a hit, or HQ gone off */
+{
+    uint32_t i;
+    for (i = 0; i < 6u; i++)
+        v->hq_u[0][i] = v->hq_u[1][i] = v->hq_d[0][i] = v->hq_d[1][i] = 0.0f;
+}
+#endif
 BRK_COLD static void kv_hit(kv_t *v)
 {
     uint32_t i;
+#if LB_KM2
+    uint32_t t0 = v->t;
+    /* MOTEUR 2: hit */
+    v->hr = v == &kv2 ? kv.hr : v == &kv && v->hr > 0.0f ? brk_clampf((float)v->t * (1.0f / 7500.0f), 0.25f, 1.0f) : 1.0f;
+                                          /* (in a roll, under 170 ms since the last: the lower and the shorter, X4's sub
+                                          * kept; the pictures', LEVEL's: whole) */
+    v->hu = v->hw = 1.0f;
+    v->hq = v->hl = v->hh = 0.0f;
+    v->hp = 0u;
+    v->hm = 1u;
+#endif
     v->declick = v->last;                /* the kick still sounding fades out under the new one */
     for (i = 0; i < KICK_LAYERS; i++) {
         v->ph[i] = 0.0f;
@@ -700,16 +1524,50 @@ BRK_COLD static void kv_hit(kv_t *v)
     v->g_s = 1.0f;
     for (i = 0; i < 3u; i++)             /* (0.9.82: the PRE EQ and the split from the hit) */
         v->pq[i][0] = v->pq[i][1] = 0.0f;
+    for (i = 0; i < 4u; i++)             /* (19 Dec 2026: the MID EQ too) */
+        v->me[i][0] = v->me[i][1] = 0.0f;
     for (i = 0; i < 4u; i++)
         v->xl[i][0] = v->xl[i][1] = 0.0f;
     v->xe = 1.0f;
     v->xw = -1.0f;
     v->sp_env = v->sp_g = 0.0f;          /* (0.9.71: SPLIT from this hit) */
     v->sc1 = v->sc2 = 0.0f;              /* (24 Dec 2026: SCREECH's band: its last ringing made some hits another kick) */
+#if LB_KM2
+    v->sa = v->sb = 0.0f;
+#endif
     v->wph = v->whold = v->wlp = v->wlp2 = v->wprev = v->wenv = v->wrph = v->wdc = 0.0f;   /* (2 Dec 2026: WRECK) */
     v->wff = 1.0f;
     v->dm = -1.0f;                       /* (2 Dec 2026: DRIVE ENV from the hit; HARMONICS) */
     v->hen = v->hdc = 0.0f;
+#if LB_KM2
+    v->cyc = v->px = v->sdc = 0.0f;   /* (22 Dec 2026: MOTEUR 2) */
+    v->shl = v->prv = v->pol = v->sda = v->sdt = 0.0f;   /* MOTEUR 2: subfat */
+    v->fg = 1.0f;
+    /* MOTEUR 2: punch (from its first sample; a hit less than 130 ms after the last, a roll: its times shortened alike, so
+     * that the note is left its place) */
+    v->pz = 0.0f;
+    v->ri = v == &kv2 ? kv.ri : v->hr < 1.0f && t0 < 5733u ? 5733.0f / (float)(t0 > 1433u ? t0 : 1433u) : 1.0f;
+    tn_clear(v);                         /* MOTEUR 2: subtorn (GRAVEL's own noise too) */
+    v->sw = v == &kv2 ? kv.sw : 1.0f;    /* MOTEUR 2: dirt */
+    v->sf = 2.0f;                        /* (whole for its first 6 dB of fall) */
+    v->slp = v->sof = 0.0f;
+#endif
+    /* (24 Dec 2026) each kick as the first: nothing of the one before in what is followed: SCREECH's band (its last ringing turned
+     * WRECK SUB OCT over at some hits: another kick), the offsets of an uneven DISTO and of ASYM (what was left of them hung on
+     * the very sample the tail was cut at: one hit in five was another at 160 BPM), the subs that DISTO, SCREAM and CLEAN SUB keep (a
+     * step at the hit), HQ's half-bands. RUMBLE's echoes alone go on */
+    v->sc1 = v->sc2 = v->rdc = v->dc = v->clp = 0.0f;
+    v->tlo = v->tlp = v->tenv = v->t2lo = v->t2lp = v->t2env = 0.0f;
+#if LB_HQ
+    hq_clear(v);
+#endif
+}
+BRK_COLD static void kv_new(kv_t *v)     /* a voice of its own, struck (the pictures'): its noise from the start, no RUMBLE behind it */
+{
+    v->rng = 0x5eed1u;
+    v->rlp = v->rout = v->rlvl = v->last = 0.0f;
+    v->pm = 1.0f;
+    kv_hit(v);
 }
 
 static inline float noise(kv_t *v)
@@ -755,7 +1613,242 @@ static inline float layer_fx(kv_t *v, const kc_t *c, uint32_t i, float x)
     return x + (y - x) * c->wet[i];
 }
 
-BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
+#if LB_HQ
+/* (20 Dec 2026, the CUSTOMs' HQ) DISTO (TERROR, its SCREECH) and SCREAM (TERROR 2) worked out at twice the rate, each kick's switch
+ * (KICK › MORE › CPU K4): what their folds put past 22 kHz no longer comes back down as aliases. The kick goes up through
+ * a half-band (two paths of first-order all-passes, three sections each: flat to 19.8 kHz, -80 dB from 24.3 kHz), each
+ * of its two samples through the stages with their filters' steps for 88.2 kHz (kc_make's hq_*; the attacks, the
+ * offset's and SCREAM's release as constants: 1 - (1 - k)^(1/2) of 0.05, 0.002, 0.0012), then down through the same
+ * half-band. kv_hq2 is kv_tick_in's two stages as they are but those steps: change one, change the other. */
+#define HQ_S(i, k) {                                                                                             \
+        float y_ = (k) * (x - ym[i]) + xm[i];                                                                    \
+        xm[i] = x;                                                                                               \
+        ym[i] = y_;                                                                                              \
+        x = y_;                                                                                                  \
+    }
+BRK_INL float hq_p0(float *xm, float *ym, float x)   /* (the half-band's first path: its sections 0, 2, 4) */
+{
+    HQ_S(0, 0.0602973910f)
+    HQ_S(2, 0.4125907204f)
+    HQ_S(4, 0.7727156537f)
+    return x;
+}
+BRK_INL float hq_p1(float *xm, float *ym, float x)   /* (its second: 1, 3, 5) */
+{
+    HQ_S(1, 0.2159714446f)
+    HQ_S(3, 0.6043586265f)
+    HQ_S(5, 0.9238861387f)
+    return x;
+}
+#undef HQ_S
+BRK_INL float kv_hq2(kv_t *v, const kc_t *c, float out, float dirt, float em)
+{
+    if (c->tmix > 0.0f) {                /* UPSTREAM: TERROR: the sub (below ~110 Hz) kept, the rest driven into a
+                                          * triangle fold (it folds back instead of flattening: the scream), then
+                                          * clipped and its fizz rounded */
+        float h, z, a = brk_fabsf(out);
+        v->tenv += (a - v->tenv) * (a > v->tenv ? 2.532056552e-02f : c->hq_trel);   /* (the kick's level: fast up, ~20 ms down;
+                                          * TAIL: slower or faster) */
+        v->tlo += (out - v->tlo) * c->hq_tsub;
+        h = (out - v->tlo) * c->tg * dirt;   /* (DIRTY: the DISTO rising too) */
+        if (c->de_x)                     /* (DRIVE ENV) */
+            h *= em;
+        {                                /* (9 Dec 2026) the shaper: the wavetable (CLASSIC's curves D+'s TYPEs), SCAN
+                                          * moving it on the hit; an uneven curve's offset taken off */
+            float p = c->tpos;
+            int32_t fi;
+            if (c->tscan != 0.0f)
+                p = brk_clampf(p + c->tscan * v->pe, 0.0f, 8.0f);
+            z = wt_at(c->tbase, p, h);
+            fi = (int32_t)p;
+            if (((uint32_t)c->tdcb >> fi & 1u) || (p > (float)fi && ((uint32_t)c->tdcb >> (fi + 1) & 1u))) {
+                v->rdc += (z - v->rdc) * 1.000500501e-03f;
+                z -= v->rdc;
+            }
+        }
+        if (c->sgain > 0.0f) {           /* SCREECH: its band, resonant, on top */
+            float v3 = z - v->sc2, v1 = c->hq_sa1 * v->sc1 + c->hq_sa2 * v3,
+                  v2 = v->sc2 + c->hq_sa2 * v->sc1 + c->hq_sa3 * v3;
+            v->sc1 = 2.0f * v1 - v->sc1;
+            v->sc2 = 2.0f * v2 - v->sc2;
+            z = brk_clampf(z + v1 * c->sgain, -1.5f, 1.5f);
+        }
+        v->tlp += (z - v->tlp) * c->hq_tfz;
+        a = v->tenv * c->tsus;              /* (the fold follows the kick down: its punch and its tail kept, not a wall) */
+        z = brk_clampf(v->tlo * 1.2f + v->tlp * 0.85f * (a < 1.0f ? a : 1.0f), -1.0f, 1.0f);
+        out += (z - out) * c->tmix;
+    }
+    if (c->t2mix > 0.0f) {               /* UPSTREAM: TERROR 2: the whole kick driven into a sine folder (round
+                                          * and round: the screech), its mids pushed, clipped hard; the sub back under */
+        float a = brk_fabsf(out), z, m;
+        v->t2env += (a - v->t2env) * (a > v->t2env ? 2.532056552e-02f : 6.001801081e-04f);
+        v->t2lo += (out - v->t2lo) * c->hq_t2sub;   /* (~110 Hz) */
+        z = brk_sin_turns(out * (c->de_x ? c->t2g * em : c->t2g) * 0.25f);   /* (|x| up to 1: a sine; past it, folded back and forth) */
+        v->t2lp += (z - v->t2lp) * c->hq_t2scr;   /* (~600 Hz: what's above it pushed, the scream) */
+        z = brk_clampf((z + c->t2push * (z - v->t2lp)) * 1.3f, -1.0f, 1.0f);
+        m = v->t2env * 2.5f;
+        z = brk_clampf(v->t2lo * 1.3f + z * 0.8f * (m < 1.0f ? m : 1.0f), -1.0f, 1.0f);
+        out += (z - out) * c->t2mix;
+    }
+    return out;
+}
+BRK_INL float kv_hq(kv_t *v, const kc_t *c, float out, float dirt, float em)
+{
+    float s[2];
+    uint32_t j;
+    s[0] = hq_p0(v->hq_u[0], v->hq_u[1], out);   /* (up: the two samples, the first and the one between) */
+    s[1] = hq_p1(v->hq_u[0], v->hq_u[1], out);
+    for (j = 0; j < 2u; j++)
+        s[j] = kv_hq2(v, c, s[j], dirt, em);
+    return 0.5f * (hq_p0(v->hq_d[0], v->hq_d[1], s[1]) + hq_p1(v->hq_d[0], v->hq_d[1], s[0]));   /* (down) */
+}
+#endif
+#if LB_KM2
+/* MOTEUR 2: punch. What its mode adds to the note's step now (cycles), while the hit lasts */
+BRK_INL float kv_punch(kv_t *v, const kc_t *c)
+{
+    float a;
+    if (!v->t) {
+        v->pz = c->pmd == KPM_808 ? v->pm : 1.0f;   /* (the 808's follows the pattern's note, the others' stay put) */
+        v->pr = 1.0f;
+        v->pf = c->p0 * v->ri;
+        v->pw = c->pT;
+        v->pn = 0x5eed1u;
+        v->pmh = c->pmd;
+    } else if ((v->pw -= v->ri) <= 0.0f) {
+        v->pw = 1e9f;
+        if (c->pmd == KPM_RIP) {
+            v->pn = v->pn * 1664525u + 1013904223u;
+            v->pr = (float)(int32_t)v->pn * (1.0f / 2147483648.0f);
+            v->pw = c->pT;
+        } else if (c->pmd == KPM_DOUBLE) {
+            v->pz = 0.8f;
+        } else if (c->pmd == KPM_STAIRS) {
+            v->pz *= c->po;
+            v->pw = c->pT;
+        } else
+            v->pf = c->pk * v->ri;
+    }
+    a = v->pz * v->pr * c->pH;
+    v->pz -= v->pz * v->pf;
+    if (v->pz < c->pe)
+        v->pz = 0.0f;
+    return a;
+}
+/* (22 Dec 2026, MOTEUR 2) the SUB's sample by its mode and PUNCH's: its wave, and how its note falls. ss its sine now, dr
+ * the drop's factor; its phase moved on */
+BRK_INL float kv_src(kv_t *v, const kc_t *c, float ss, float dr)
+{
+    float p = v->ph[KL_SUB], z = ss, inc;
+    if (p < v->px - 0.5f) {              /* (a wave begins) */
+        v->cyc += 1.0f;
+        v->sdt += v->sda;                /* MOTEUR 2: subfat: (SAW) */
+        v->sda = 0.0f;
+        if (c->tm == TN_GRIND) {         /* (how long this wave is: in the kick's own dirt that much shorter, in the other longer) */
+            float h = v->t < 2u * TN_HOLD ? (v->t < TN_HOLD ? 0.0f : (float)(v->t - TN_HOLD) * (1.0f / (float)TN_HOLD)) : 1.0f, e;
+            e = (v->tw > 0.0f ? -0.075f : 0.075f) * h * (1.0f - v->pe * v->pe);
+            v->tq = 1.0f / (1.0f + v->tt - e);
+            v->tt = e;
+        }
+    } else if (p > v->px + 0.5f && v->cyc > 0.0f)
+        v->cyc -= 1.0f;                  /* (RIP: back into the one before) */
+    v->px = p;
+    if (c->fat) {                 /* MOTEUR 2: subfat: SAW, DEEP, REESE (src_make) */
+        float P = v->cyc + p, x = p, h = ss, u;   /* (x h's place in its half turn, its sine a parabola) */
+        if (c->fat == KSM_SAW) {
+            x *= 4.0f - 4.0f * x;
+        } else {
+            int32_t n;
+            x = P * c->s1 + c->s4;
+            n = (int32_t)x;
+            x -= (float)n;
+            x *= 4.0f - 4.0f * x;
+            h = n & 1 ? -x : x;
+        }
+        u = x * x;
+        h *= c->fk[0] + u * (c->fk[1] + u * c->fk[2]);
+        if (P < 3.0f) {                  /* (in over the first three waves: the hit PUNCH's) */
+            h *= P * (1.0f / 3.0f);
+            v->fg = 1.0f - c->fk[4] * P * (1.0f / 3.0f);
+        }
+        z += h;
+    }
+    inc = dr * c->f[KL_SUB] * v->pm;
+    if (c->tm == TN_GRIND)              /* (tm: not while the mode before it fades out) */
+        inc *= v->tq;
+    v->ph[KL_SUB] += inc < 0.45f ? inc : 0.45f;
+    return soft(z * c->sub_sat) * c->sub_k1 / c->sub_sat;
+}
+#endif
+#if LB_KM2
+/* (24 Dec 2026) CRACKLE, GRIND after the dirt */
+BRK_INL float kv_wave(kv_t *v, const kc_t *c, float out, float ss, float op)
+{
+    float b = v->wb, x;
+    if (v->t & 1u) {                     /* (all they follow and make is under ~2 kHz: at every other sample, a line between) */
+        float l = v->tl + (out - v->tl) * c->t1, p = v->tp * 0.9996f, n = v->te * 0.9996f, g = 0.0f, e = l, y = 1.1f * l;
+        v->tl = l;
+        v->tp = p = p > y ? p : y;       /* (the lows' tops and a tenth: the kick's limits) */
+        v->te = n = n < y ? n : y;
+        v->tg += ((v->t < TN_HOLD ? 0.0f : c->t8) * (1.0f - v->pe * v->pe) - v->tg) * c->t9;
+        op += c->oq;
+        y = 3.0f * l;
+        y = y < p ? y : p;
+        y = (y > n ? y : n) - 1.42f * l;   /* (the lows' own grain, their tops squared) */
+        if (op > 0.0f)                   /* (a clean kick, or SPLIT: no dirt there: that in its place) */
+            e += c->ow * (op < 1.0f ? op : 1.0f) * y;
+        if (c->tm == TN_GRIND) {         /* GRIND: two dirts by turns, on the tempo's grid from the hit: half a step the kick's own,
+                                          * its fizz off, half that grain, darkened: never nothing between */
+            if ((v->t & 63u) == 1u) {    /* (the place in the beat, then in its step) */
+                float q = (float)v->t * c->wv2;
+                q = (q - (float)(uint32_t)q) * c->t4;
+                v->tw = q - (float)(uint32_t)q < 0.5f ? c->t7 : 0.0f;
+            }
+            v->tz += (v->tw - v->tz) * c->t2;
+            v->tv += (out - e - v->tv) * c->wv1;
+            v->tl2 += (y - v->tl2) * 0.05f;
+            x = 2.0f - 1.6f * v->tz;
+            x = v->tv * v->tz + (x > 0.0f ? x : 0.0f) * v->tl2;
+        } else {                         /* CRACKLE: the SUB throws a loose part, one half of a wave in so many: it knocks at its
+                                          * own note, and the dirt opens that long. On the SUB's way up, or down and the other way
+                                          * round, whichever evens them out: no offset */
+            if ((ss > 0.0f) != (v->tq > 0.0f) && (v->tn -= 128) <= 0 && (v->tw > 0.0f) != (ss > 0.0f)) {
+                uint32_t r = brk_rand(&v->lf) * 1016164993u;   /* (of a hundred, the throws that growl most on UPSTREAM's kicks) */
+                v->tn += (int32_t)(c->t4 * (0.4f + (float)(r >> 3 & 255u) * (1.2f / 255.0f)));
+                v->tu = 0.45f + (float)(r >> 21 & 255u) * (0.55f / 255.0f);
+                y = ss > 0.0f ? v->tu : -v->tu;
+                v->tw += y;
+                v->tl2 += y * (p - n);
+            }
+            v->tq = ss;
+            v->tu *= c->wv2;
+            v->tv += (v->tu - v->tv) * 0.0975f;
+            y = v->tl2 * c->t2 - v->tt * c->t3;
+            v->tt = v->tl2 * c->t3 + v->tt * c->t2;
+            v->tl2 = y;
+            g = c->wv1 * v->tv;
+            x = v->tt * c->t7;
+        }
+        x += l - e * g;                  /* (the kick's dirt at g, its lows, what is laid on them) */
+        v->wg = g;
+        b = 0.5f * (b + x);
+        v->wb = x;
+    }
+    x = out * v->wg + b;
+    x = x < v->tp ? x : v->tp;
+    x = (x > v->te ? x : v->te) - out;
+    v->tx += (x - v->tx) * 0.0008f;      /* (the offset it adds off again) */
+    return out + (x - v->tx) * v->tg;
+}
+#endif
+#if LB_KM2                                /* (the CUSTOMs': CRACK's snare, read with c->ck alone) */
+#define KV_SIDE , const float *side
+#define KV_SIDE_AT(p) , p
+#else
+#define KV_SIDE
+#define KV_SIDE_AT(p)
+#endif
+BRK_INL float kv_tick_in(kv_t *v, const kc_t *c KV_SIDE)
 {
     float x[KICK_LAYERS], y = 0.0f, d, out, dirt = 1.0f, xlow = 0.0f, em = 1.0f;
     float ss = c->csub > 0.0f || c->lvl[KL_SUB] != 0.0f ? brk_sin_turns(v->ph[KL_SUB]) : 0.0f;   /* (10 Dec 2026: the
@@ -763,6 +1856,9 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
     float clean = c->csub > 0.0f ? ss * v->env[KL_SUB] : 0.0f;   /* (CLEAN SUB: the SUB's sine, this sample, before
                                           * anything drives it) */
     uint32_t i;
+#if LB_KM2
+    float own = 0.0f, op = 0.0f;         /* (KICK_FIX_SPLIT: what the SUB's mode lays on the sine; how far the dirt is shut) */
+#endif
     /* UPSTREAM LAB: the drop's shape: EXP as always, LINEAR or SNAP a ramp landing on the note */
     float pv = v->pe;
     if (c->curve) {
@@ -774,9 +1870,30 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
      * its noise still drawn (the other layers' the same as ever) */
 #define KL_ON(i) (c->lvl[i] != 0.0f)   /* (undefined after kv_tick_in) */
     /* SUB: a sine dropping an octave and a half to its pitch, saturated by its tone */
+#if LB_KM2
+    if (c->sm) {                         /* (22 Dec 2026: MOTEUR 2's modes) */
+        x[KL_SUB] = kv_src(v, c, ss, 1.0f + c->sdrop * pv);
+        own = x[KL_SUB] - ss;
+    } else
+#endif
+    {
     x[KL_SUB] = KL_ON(KL_SUB) ? soft(ss * c->sub_sat) * c->sub_k1 / c->sub_sat
                               : 0.0f;
+#if LB_KM2
+    if (TN_TP(c->tm)) {                  /* (PITCH DN, PITCH UP, MOTOR UP: the note on its way: tp_seg) */
+        v->ph[KL_SUB] += c->f[KL_SUB] * v->pm * (1.0f + c->sdrop * pv) * (1.0f + v->tl2);
+        v->tl2 += v->tt;
+    } else
+#endif
     v->ph[KL_SUB] += c->f[KL_SUB] * v->pm * (1.0f + c->sdrop * pv);   /* (SYNTH: its DROP) */
+    }
+#if LB_KM2
+    if (c->pmd && (v->pz > 0.0f || !v->t)) {   /* MOTEUR 2: punch */
+        v->ph[KL_SUB] += kv_punch(v, c);
+        if (v->ph[KL_SUB] < 0.0f)        /* (RIP: backwards) */
+            v->ph[KL_SUB] += 1.0f;
+    }
+#endif
     if (v->hold == 0xFFFFFFFFu)
         v->hold = c->hold_n;
     /* PUNCH: a sine swept down fast from far above */
@@ -912,7 +2029,28 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         xlow = lo * v->xw;               /* (going OFF: the lows back into the drive) */
         y = hi + lo * (1.0f - v->xw);
     }
+#if LB_KM2
+    if (c->fat) {                        /* MOTEUR 2: subfat: the wave moved until the kick heard is as long above 0 as
+                                          * below: its offset summed, the other way where the dirt turns the wave over
+                                          * (else it would be pushed ever further off, and held there). SAW's a whole wave
+                                          * at a time (sdt, kv_src): summed all along, it would bend the wave itself */
+        float e = v->pol >= 0.0f ? v->prv : -v->prv;
+        y -= v->sdc * v->env[KL_SUB];
+        v->pol += (y * v->prv - v->pol) * 0.002f;
+        v->sda += e * c->f[KL_SUB];
+        v->sdc += c->s2 > 0.0f ? e * c->s2 : (v->sdt - v->sdc) * 0.01f;
+    }
+#endif
     /* the sum: a drive into a clip, soft and then (INTENSITY over half) hard: the distorted kick */
+#if LB_KM2
+    if (c->ck) {                         /* (22 Dec 2026) CRACK: the break's snare into the drive with the kick, at the
+                                          * level the kick itself has there (its peaks followed): the same share of it
+                                          * whatever DRV, PEQ, XSB and the layers do */
+        float a = brk_fabsf(y);
+        v->ckf += (a - v->ckf) * (a > v->ckf ? 0.03f : 0.001f);
+        y += *side * v->ckf;
+    }
+#endif
     d = y * c->g;
     if (c->de_on) {                      /* (2 Dec 2026, UPSTREAM) DRIVE ENV: the drive (and / or the DISTOs) following time */
         if (v->dm < 0.0f)
@@ -939,6 +2077,25 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         v->dc += (out - v->dc) * 0.0005f;
         out -= v->dc;
     }
+    if (c->me_on)                        /* (19 Dec 2026) the MID EQ: between the drive's clip and DISTO */
+        for (i = 0; i < 4u; i++) {
+            float *q = v->me[i], v1, v2, v3;
+            if (!(c->me_on >> i & 1u))
+                continue;
+            v3 = out - q[1];
+            v1 = c->me_a1[i] * q[0] + c->me_a2[i] * v3;
+            v2 = q[1] + c->me_a2[i] * q[0] + c->me_a3[i] * v3;
+            q[0] = 2.0f * v1 - q[0];
+            q[1] = 2.0f * v2 - q[1];
+            out += c->me_m1[i] * v1;
+        }
+    if (c->me_on)                        /* (its boost bounded: the bells stacked, nothing after it to clip) */
+        out = brk_clampf(out, -4.0f, 4.0f);
+#if LB_HQ
+    if (c->hq)                           /* (20 Dec 2026, the CUSTOMs' HQ: the two stages at twice the rate) */
+        out = kv_hq(v, c, out, dirt, em);
+    else {
+#endif
     if (c->tmix > 0.0f) {                /* UPSTREAM: TERROR: the sub (below ~110 Hz) kept, the rest driven into a
                                           * triangle fold (it folds back instead of flattening: the scream), then
                                           * clipped and its fizz rounded */
@@ -973,6 +2130,7 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         z = brk_clampf(v->tlo * 1.2f + v->tlp * 0.85f * (a < 1.0f ? a : 1.0f), -1.0f, 1.0f);
         out += (z - out) * c->tmix;
     }
+#if !LB_KM2
     if (c->t2mix > 0.0f) {               /* UPSTREAM: TERROR 2: the whole kick driven into a sine folder (round
                                           * and round: the screech), its mids pushed, clipped hard; the sub back under */
         float a = brk_fabsf(out), z, m;
@@ -985,9 +2143,68 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         z = brk_clampf(v->t2lo * 1.3f + z * 0.8f * (m < 1.0f ? m : 1.0f), -1.0f, 1.0f);
         out += (z - out) * c->t2mix;
     }
+#endif
+#if LB_HQ
+    }
+#endif
+#if LB_KM2
+    if (c->s1x) {                        /* UPSTREAM: TERROR 2: the whole kick driven into a sine folder (round
+                                          * and round: the screech), its mids pushed, clipped hard; the sub back under */
+        float a = brk_fabsf(out), z, m, x = out, g = c->t2g;
+        v->t2env += (a - v->t2env) * (a > v->t2env ? 0.05f : 0.0012f);
+        v->t2lo += (out - v->t2lo) * c->t2sub;   /* (~110 Hz) */
+        m = v->t2env * 2.5f;
+        m = m < 1.0f ? m : 1.0f;
+        if (c->sl) {                     /* MOTEUR 2: dirt: HIT; the sub off what it folds */
+            g += c->st_g1 * v->sw;
+            m += c->st_w1 * v->sw * m;
+            x -= v->t2lo * c->st_c;
+        }
+        z = brk_sin_turns(x * (c->de_x ? g * em : g) * 0.25f);   /* (|x| up to 1: a sine; past it, folded back and forth) */
+        v->t2lp += (z * c->st_q - v->t2lp) * c->t2scr;   /* (~600 Hz: what's above it pushed, the scream) */
+        z = brk_clampf((z + c->t2push * (z - v->t2lp)) * 1.3f, -1.0f, 1.0f);
+        z = brk_clampf(v->t2lo * 1.3f + z * 0.8f * m, -1.0f, 1.0f);
+        if (!c->sl)
+            out += (z - out) * c->t2mix;
+        else {                           /* MOTEUR 2: dirt: FADE and TAME, on what is above the sub it kept */
+            float lo = v->t2lo;
+            out += (z - out) * (c->st_m0 + c->st_m1 * v->sw);
+            v->sw *= c->st_wk;
+            m = v->t2env * 2.5f;
+            m = m < 1.0f ? m : 1.0f;
+            a = v->sf < 1.0f ? v->sf : 1.0f;   /* (the highs: whole on the hit, then falling) */
+            v->sf *= c->st_fk;
+            x = lo * c->st_lo;
+            v->slp += (out - x - v->slp) * c->st_hp;
+            z = lo * lo * 4.0f;
+            z = v->slp * (c->st_tb - c->st_ta * (1.0f - v->pe2) * (z < 1.0f ? z : 1.0f));
+            lo = soft(lo * 10.0f) * m;   /* (the sub growls as they leave) */
+            out = lo + (z + x - lo) * a;
+            v->sof += (out - v->sof) * 0.0015f;   /* (its offset off) */
+            out -= v->sof;
+        }
+    }
+#endif
     if (c->wtype) {                      /* (2 Dec 2026, UPSTREAM) WRECK: after the DISTOs, its amount its own; the SUB
                                           * SPLIT's lows still come back clean under it */
         float z = out;
+#if LB_KM2
+        if (c->wtype >= KICK_WR_GAB2) {  /* MOTEUR 2: dirt. An amp: the lows held back (DESK), a bell, a soft stage into a
+                                          * hard one, a low-pass, the lows back; the hit as it comes, the amp in ~5 ms later */
+            float x;
+            v->wenv += (out - v->wenv) * c->wl0;
+            x = out - v->wenv * c->wa;
+            v->wph += c->wf * v->whold;
+            v->whold += c->wf * (x - v->wph - c->wd * v->whold);
+            x = brk_clampf(soft((x + v->whold * c->wlev) * c->wg) * c->wsq, -1.0f, 1.0f);
+            v->wlp += (x - v->wlp) * c->wk;
+            v->wlp2 += (v->wlp - v->wlp2) * c->wk2;
+            z = v->wlp2 * c->wq + v->wenv * c->wlo;
+            v->wdc += (z - v->wdc) * 0.0015f;   /* (its offset off) */
+            z -= v->wdc;
+            z += (out - z) * v->pe2;
+        } else
+#endif
         if (c->wtype == KICK_WR_DECIM) {
             v->wph += c->wg;
             if (v->wph >= 1.0f) {
@@ -1029,6 +2246,11 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         } else if (c->wtype == KICK_WR_TAPE) {
             v->wlp += (soft(out * c->wg) * 1.25f - v->wlp) * c->wk;
             z = v->wlp;
+        } else if (c->wtype == KICK_WR_GABBER) {
+            float x = soft(out * c->wg);
+            x += c->wb * (x * x - v->wdc);   /* (its square: the even buzz, its offset taken off) */
+            v->wdc += (x * x - v->wdc) * 0.002f;
+            z = brk_clampf(x * 1.2f, -1.0f, 1.0f);
         } else {                         /* DIODE */
             float x = out * c->wg, kn = c->wb, kl = c->wb * 0.5f;
             x = x > kn ? kn + (x - kn) * 0.12f : x < -kl ? -kl + (x + kl) * 0.05f : x;
@@ -1038,10 +2260,119 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         }
         out = brk_clampf(out + (z - out) * c->wmix, -1.2f, 1.2f);
     }
+#if LB_KM2
+    if (c->fat) {                        /* MOTEUR 2: subfat: what the new crossings took from the note's own level given
+                                          * back (under 80 Hz), the whole as loud as without */
+        v->shl += (out - v->shl) * 0.0114f;
+        out = (out + v->shl * c->fk[3]) * v->fg;
+    }
+#endif
     if (c->xo) {                         /* (0.9.82) the SUB SPLIT: the lows back, clean or driven on their own */
         out += soft(xlow * c->xg) * c->xn * v->xe;
         v->xe *= c->xdec;
     }
+#if LB_KM2
+    if (!(c->tm | c->sq_n))              /* (most kicks: neither of the two) */
+        goto plain;
+    if (c->sq_n) {                       /* (24 Dec 2026) SPLIT repaired (KICK_FIX_SPLIT), here, under what comes after it: the
+                                          * SUB's mode growls on over the sine; and the sine stands where the SUB stands in
+                                          * the kick (the dirt turns it: laid on it as it was, it took the lows away) */
+        float sn = brk_sin_turns(v->ph[KL_SUB]), cs = v->ph[KL_SUB] + 0.25f, a;
+        cs = brk_sin_turns(cs >= 1.0f ? cs - 1.0f : cs);
+        if (v->t < c->sq_n) {
+            a = brk_fabsf(out);
+            v->sp_env += (a - v->sp_env) * (a > v->sp_env ? 0.2f : 0.0015f);
+            v->sa += (out * sn - v->sa) * 0.0011f;
+            v->sb += (out * cs - v->sb) * 0.0011f;
+        } else {
+            if (v->t == c->sq_n) {       /* (its angle: the root of a a + b b, near and then nearer) */
+                float p = brk_fabsf(v->sa), q = brk_fabsf(v->sb), r = p > q ? p + 0.4f * q : q + 0.4f * p;
+                v->sp_g = v->sp_env / (v->env[KL_SUB] > 1e-4f ? v->env[KL_SUB] : 1e-4f);
+                if (c->sq_n < 2646u || r < 1e-3f) {   /* (under 60 ms: not found yet) */
+                    v->sa = 1.0f;
+                    v->sb = 0.0f;
+                } else {
+                    r = 0.5f * (r + (p * p + q * q) / r);
+                    v->sa /= r;
+                    v->sb /= r;
+                }
+            }
+            if (v->sp_g > 0.0f) {        /* (picked in a tail past it: from the next hit) */
+                op = (float)(v->t - c->sq_n) * c->sp_k;
+                op = op < 1.0f ? op : 1.0f;
+                a = (v->sa * sn + v->sb * cs + own) * v->env[KL_SUB] * v->sp_g;
+                out += (brk_clampf(a, -1.2f, 1.2f) - out) * op;
+            }
+        }
+    }
+    if (c->tm >= TN_CRACKLE)
+        out = kv_wave(v, c, out, ss, op);
+    else if (c->tm) {                    /* MOTEUR 2: subtorn: GROWL, MOTOR, GRAVEL (tn_make) */
+        float l = v->tl + (out - v->tl) * c->t1, p = v->tp * 0.9998f, n = v->te * 0.9998f, z = l * c->t2;
+        v->tl = l;
+        v->tp = p = p > l ? p : l;       /* (its tops and its bottoms apart: an uneven kick's grain has no offset) */
+        v->te = n = n < l ? n : l;
+        z = z < p ? z : p;
+        z = (z > n ? z : n) - l * c->t3;
+        if (TN_TP(c->tm)) {              /* (PITCH DN, PITCH UP, MOTOR UP: the gain on its way: tp_seg) */
+            float y = out, g = v->tg += v->tw;
+            out += g * (out - l);
+            if (g > 0.0f) {              /* (its dirt takes it no higher than it was, or than the lows' tops and a third: PITCH UP's peaks,
+                                          * twice a 909's, had the limiter turn the kick down) */
+                out -= g * c->t8 * z;
+                p *= 1.3f;
+                n *= 1.3f;
+                p = p > y ? p : y;
+                n = n < y ? n : y;
+                out = out < p ? out : p;
+                out = out > n ? out : n;
+            }
+        } else if (c->tm != TN_MOTOR) {
+            float y;
+            v->tg += (c->t8 - v->tg) * c->t9;
+            if (c->tm == TN_GROWL) {
+                v->tl2 = y = v->tl2 + (z - v->tl2) * c->t7;
+                y = out * c->t4 - y * c->t5;
+            } else {
+                if (--v->tn <= 0) {      /* (a piece ends: louder than t5 and softer in turn, by how much and how long by
+                                          * chance) */
+                    uint32_t r = brk_rand(&v->lf);
+                    float d = (float)(r & 1023u) * c->t4;
+                    v->tz = v->tz > c->t5 ? c->t5 - d : c->t5 + d;
+                    v->tn = (int32_t)((float)(512u + (r >> 12 & 1023u)) * c->t7);
+                }
+                v->tl2 += (v->tz - v->tl2) * 0.3f;   /* (an edge, no tick) */
+                y = l - z * v->tl2;
+            }
+            p *= c->t6;
+            n *= c->t6;
+            y = y < p ? y : p;
+            y = y > n ? y : n;
+            y -= out;                    /* (the offset this adds off again) */
+            v->tt += (y - v->tt) * 0.0003f;
+            out += v->tg * (y - v->tt);
+        } else {
+            float g = c->t6;
+            v->tl2 += 1.0f;
+            if (v->tl2 >= v->tq) {       /* (a pulse: the first on the hit; STALL's steps: twice as long, twice as far) */
+                v->tl2 -= v->tq;
+                v->tw += v->tq;
+                if (g < 0.0f) {
+                    g = v->tw < 2.0f ? -g : v->tq;
+                    if (v->tw >= 3.9f * g)
+                        g += g;
+                }
+                v->tq = g;
+            }
+            g = v->tl2 < c->t7 && v->tl2 < 0.5f * v->tq ? c->t4 : c->t5;   /* (less on the hit: it is PUNCH's) */
+            v->tg = g = v->tg + (g * (1.0f - v->pe * v->pe) - v->tg) * c->t9;
+            out += g * (out - l);
+            if (g > 0.0f)
+                out -= g * (c->t8 + c->oq * op) * z;
+        }
+    }
+plain:;
+#endif
     if (c->clean) {                      /* UPSTREAM LAB CLEAN: the SUB's fall, as loud as the clip made it */
         float et = v->env[KL_SUB] > 1e-4f ? v->env[KL_SUB] : 1e-4f, ge = et * c->g, eg = soft(ge) / c->sg_c;
         out *= eg * (1.0f - c->hard) + (ge < 1.0f ? ge : 1.0f) * c->hard;
@@ -1068,7 +2399,15 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
     if (c->csub > 0.0f) {                /* UPSTREAM: CLEAN SUB: the distorted kick's lows (~90 Hz down) out, a pure
                                           * sine at the SUB's note in: the round bass under the dirt */
         v->clp += (out - v->clp) * 0.013f;
+#if LB_KM2
+        out = brk_clampf(out - v->clp * c->cs_o + clean * 0.9f * c->cs_i, -1.2f, 1.2f);
+#else
         out = brk_clampf(out - v->clp * c->csub + clean * 0.9f * c->csub, -1.2f, 1.2f);
+#endif
+    }
+    if (c->gl_clip) {                    /* (19 Dec 2026) GLUE: the whole kick, its lows back in, pushed into a clip */
+        float x = out * c->gl_push;
+        out = (c->gl_clip == KICK_GL_HARD ? brk_clampf(x, -1.0f, 1.0f) : soft(x)) * c->gl_out;
     }
     if (c->sp_n) {                       /* (0.9.71) TAIL MODE SPLIT: from sp_n, the kick faded into a clean sine on the
                                           * SUB's phase, as loud as the kick was there, falling as the SUB does */
@@ -1087,7 +2426,15 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
     }
     if (c->ch_n && v->t >= c->ch_n) {    /* (0.9.80) TAIL MODE CHOP: (1 - x)^2 over KICK_CHOP_MS, down fast at first
                                           * (the chop heard), its end soft (no click, not END's cut) */
-        float x = (float)(v->t - c->ch_n) * c->ch_k;
+        float x = (float)(v->t - c->ch_n);
+#if LB_KM2
+        if (c->ak > 0.0f) {              /* (MOTEUR 2: live: AIR in a roll: shut before its next kick, open again when it doesn't come) */
+            float h = (brk_fabsf(x - c->am) - c->ah) * c->ak;
+            out *= h <= 0.0f ? 0.0f : h < 1.0f ? h * h : 1.0f;
+            x = x > c->ae ? x - c->ae : 0.0f;
+        }
+#endif
+        x *= c->ch_k;
         if (x >= 1.0f) {
             out = 0.0f;
             for (i = 0; i < KICK_LAYERS; i++)
@@ -1117,6 +2464,9 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         out *= v->g_s;
     }
     v->t++;
+#if LB_KM2
+    v->prv = out;                        /* MOTEUR 2: subfat */
+#endif
     out *= c->vol;
     v->last = out;
     out += v->declick;
@@ -1138,9 +2488,141 @@ BRK_RAM static void kv_run_ram(kv_t *v, const kc_t *c, float *out, uint32_t n)
 {
     uint32_t i;
     for (i = 0; i < n; i++)
-        out[i] = kv_tick_in(v, c);
+        out[i] = kv_tick_in(v, c KV_SIDE_AT(out + i));
 }
 static void (*volatile kv_run_p)(kv_t *, const kc_t *, float *, uint32_t) = kv_run_ram;
+#if LB_KM2
+/* MOTEUR 2: hit */
+/* (out, the kick's next n samples, the HIT laid over them and the kick stepping back; never past the kick's own height so
+ * far, so that the mix's limiter has no more to hold. From flash, once a hit; nothing once it is over) */
+BRK_COLD static void hit_over(kv_t *v, const kc_t *c, float *out, uint32_t n)
+{
+    float u = v->hu, w = v->hw, q = v->hq, l = v->hl, h = v->hh, x = 0.0f, y = 0.0f;
+    float r = v->hr, hg = c->hg * r, hd = c->hd * r, dk = c->hk / r, dv = c->hv / r, lk = 0.3f * r;
+    uint32_t at = v->hp;
+    if (!c->hm)                          /* (none, or gone off meanwhile: let go) */
+        u = w = 0.0f;
+    if (h < 0.7f * c->vol)               /* (about the built-in kicks' own) */
+        h = 0.7f * c->vol;
+    for (; n; n--, out++) {
+        float s = 0.0f;
+        if (u > 0.0f) {
+            s = (float)hit_pcm[at >> 16] * hg * u * (2.0f - u);
+            at += c->hf;
+            u -= dk;
+        }
+        x = *out;
+        y = brk_fabsf(x);
+        h = y > h ? y : h;
+        l += (brk_clampf(s, -1.0f, 1.0f) - l) * lk;
+        q += (w * (2.0f - w) * hd - q) * 0.08f;   /* (a quarter of a millisecond: no click) */
+        *out = y = brk_clampf(x - x * q + l * h, -h, h);
+        w = w > dv ? w - dv : 0.0f;
+        if (u <= 0.0f && w <= 0.0f && q < 1e-4f) {
+            v->hm = 0u;                  /* (over) */
+            break;
+        }
+    }
+    v->hu = u;
+    v->hw = w;
+    v->hq = q;
+    v->hl = l;
+    v->hh = h;
+    v->hp = at;
+    if (!n)
+        v->last += y - x;                /* (a hit meanwhile: from here down) */
+}
+/* MOTEUR 2: PITCH DN, PITCH UP, MOTOR UP (24 Dec 2026): SUBs that live
+ * in the tempo. Each is two travels in time with the beat, from the hit: how far the SUB's note is moved (before the dirt: where
+ * its wave crosses zero, never where it is squared off) and how much of the dirt goes through over the lows (after it: -1 the
+ * lows alone, 0 the kick as it is, 1 twice its dirt). Both are worked out here, in the flash, for the end of each TP_N samples
+ * since the hit, from v->t alone: on the grid whatever happens (a key, COLOUR, the tempo, a roll, the picture) and the same at
+ * every hit. The voice goes there in a straight line, an addition a sample: no jump, so no click.
+ * tl2 tt the note's share and its step a sample, tg tw the dirt's, tz how much of the type there is: none for 30 ms after the hit
+ * (it is PUNCH's), all of it at 60; let in in a tail, 30 ms; let out (t9 below 0), 30 ms down from where the two were */
+BRK_COLD static float tp_in(const kc_t *c, uint32_t t)   /* (tz t samples after the hit, 0 at the most. With STACK all of it only when
+                                          * the attack's voice has gone: a note beside one that moves off it made a hole, 15 dB of the
+                                          * SUB on KICK 20) */
+{
+    float h = st_on ? (float)c->x1 * (1.0f / 1323.0f) - 1.0f : 1.0f;
+    h = (float)t * (1.0f / 1323.0f) - (h > 1.0f ? h : 1.0f);
+    return h < 0.0f ? h : 0.0f;
+}
+BRK_COLD static void tp_seg(kv_t *v, const kc_t *c)
+{
+    float z = v->t ? v->tz : tp_in(c, 0u), h = z + c->t9, r = 0.0f, g = 0.0f;
+    h = h < 1.0f ? h : 1.0f;
+    if (c->t9 < 0.0f) {
+        h = h > 0.0f ? h : 0.0f;
+        if (z > 0.0f) {
+            r = v->tl2 * h / z;
+            g = v->tg * h / z;
+        }
+    } else if (h > 0.0f) {
+        float u = (float)(v->t + TP_N) * c->t4, q = u - (float)(uint32_t)u;
+        float d = c->t5 + 2.0f * q * c->t6, a = q * (c->t5 + q * c->t6), k = 1.0f;   /* (d how fast its steps go by, a the place in one) */
+        if (d > 0.0f) {
+            if (c->t5 >= 8.0f && ((uint32_t)a & 1u))
+                k = 0.3f;                /* (1/32: every other step a small one: a growl at 230 BPM too, not a buzz) */
+            a -= (float)(uint32_t)a;
+        } else {                         /* (STALL: 1 + u = n (1 + a), n 1, 2, 4 ..: each step as long as all before it) */
+            float n = 1.0f;
+            for (a = u; a >= n; n += n)
+                a -= n;
+            d = 1.0f;
+        }
+        d *= c->t4;                      /* (steps a sample) */
+        if (c->tm == TN_MOTORUP) {       /* strokes of dirt, one a step, a wave of the SUB long (half the step at most); over the
+                                          * whole run the note climbs a fifth */
+            float w = d / c->f[KL_SUB];
+            r = 0.5f * q * q;
+            g = a < (w < 0.5f ? w : 0.5f) ? 0.6f : -1.0f;
+        } else if (c->tm == TN_PITCHUP) {    /* the note climbs a fifth over each step, the dirt from none of it, faster and faster */
+            r = 0.5f * a * k;
+            g = 2.2f * a * a * k - 1.0f;
+        } else {                         /* PITCH DN: a fall onto the note from nearly three times as high, its time constant a quarter of
+                                          * the step (4.5 to 20 ms), a lump of dirt with it */
+            r = -1.4427f * a / (d * brk_clampf(0.25f / d, 200.0f, 882.0f));   /* (STALL's a goes on past 1: not under what
+                                          * brk_exp2f can do, a kick that rings 3 s) */
+            r = 1.8f * k * brk_exp2f_c(r > -100.0f ? r : -100.0f);
+            g = 1.8f * k * brk_exp2f_c(a < 20.0f ? -4.809f * a : -100.0f) - 1.0f;
+        }
+        z = h * (1.0f - v->pe * v->pe);
+        r *= z;
+        g *= z;
+    }
+    v->tz = h;
+    v->tt = (r - v->tl2) * (1.0f / (float)TP_N);
+    v->tw = (g - v->tg) * (1.0f / (float)TP_N);
+}
+BRK_COLD static void kv_go(kv_t *v, const kc_t *c, float *out, uint32_t n)   /* (n samples of the voice, its HIT over
+                                          * them) */
+{
+    uint32_t i = 0u, m;
+    if (TN_TP(c->tm))                    /* (a piece of its travels at a time) */
+        for (; i < n; i += m) {
+            m = TP_N - (v->t & (TP_N - 1u));
+            if (m == TP_N)
+                tp_seg(v, c);
+            m = m < n - i ? m : n - i;
+            kv_run_p(v, c, out + i, m);
+        }
+    else
+        kv_run_p(v, c, out, n);
+    if (v->hm)
+        hit_over(v, c, out, n);
+}
+static inline float kv_tick_one(kv_t *v, const kc_t *c, float x)   /* (x: CRACK's side, as kv_run_ram's out) */
+{
+    kv_go(v, c, &x, 1u);
+    return x;
+}
+#define kv_tick(v, c) kv_tick_one(v, c, 0.0f)
+#define KK_PAR , float side
+#define KK_ON , side
+#define KK_SIDE(x) , x
+#else
+#define kv_go(v, c, o, n) kv_run_p(v, c, o, n)
 static inline float kv_tick_one(kv_t *v, const kc_t *c)
 {
     float x;
@@ -1148,7 +2630,75 @@ static inline float kv_tick_one(kv_t *v, const kc_t *c)
     return x;
 }
 #define kv_tick(v, c) kv_tick_one(v, c)
+#define KK_PAR
+#define KK_ON
+#define KK_SIDE(x)
+#endif
 
+#if LB_KM2
+/* MOTEUR 2: dirt. LAST (GLUE's fourth knob): the whole kick, after its KICK EQ, into one round clip with its lows (~100 Hz
+ * down) pushed into it: the sub takes the clip's room, the highs pass only between its peaks; the push comes in over the
+ * first 15 ms after a hit, so the attack stays clear */
+static float la_st[3];
+__attribute__((noinline)) void kick_last_on(float *x, uint32_t n, float *st, float vol, const uint16_t *at, uint32_t nat)
+{
+    float d, s, k, c, o, z, lp = st[0], e = st[1], of = st[2];
+    uint32_t i, a = nat ? *at : n;
+    if (!p_src.last) {
+        st[0] = st[2] = 0.0f;
+        return;
+    }
+    d = (float)p_src.last;
+    d *= 0.21f - 0.00075f * d;           /* (dB: 13.5 at 100, as heard about even) */
+    s = brk_exp2f_c(d * 0.1661f) - 1.0f;
+    k = (d < 3.0f ? d * (1.0f / 3.0f) : 1.0f);
+    vol = vol < 0.01f ? 0.01f : vol;
+    o = brk_exp2f_c((0.4f - 0.12f * d) * 0.1661f * k);
+    c = 0.0015f * k;
+    k *= 4.0f / 27.0f / (vol * vol);
+    vol *= 1.5f;                         /* (where the round clip is flat) */
+    for (i = 0; i < n; i++) {
+        if (i >= a) {
+            e = 0.0f;
+            a = --nat ? *++at : n;
+        }
+        z = x[i];
+        lp = lp * 0.9858f + z * e;       /* (let go through the low-pass: no step at a hit in a roll) */
+        e = e * 0.9925f + 0.0142f * 0.0075f;
+        z = brk_clampf(z + lp * s, -vol, vol);
+        z -= z * z * z * k;
+        of = of * 0.9985f + z * c;       /* (its offset off, little by little with the clip) */
+        x[i] = (z - of) * o;
+    }
+    st[0] = lp;
+    st[1] = e;
+    st[2] = of;
+}
+/* (and the last thing done to the kick: a switch in the middle of it (SCR, WRK, DST ..; another kick) makes the wave jump:
+ * the jump fades in 1.5 ms, as the kick before does at a hit. After a silence, or right on a hit: nothing; nor on a kick
+ * that uses nothing of MOTEUR 2: as it was, live too) */
+static float la_out, la_d;               /* the last sample out, what is left of the jump */
+static uint8_t la_new;
+BRK_COLD void kick_last(float *x, uint32_t n, float eq, const uint16_t *at, uint32_t nat)
+{
+    uint32_t i;
+    kick_last_on(x, n, la_st, p_k.volume * eq, at, nat);
+    if (la_new != p_new) {
+        i = la_new;
+        la_new = p_new;
+        la_d = ((i | la_new) & 1u) && la_out != 0.0f && (!nat || *at) ? la_out - x[0] : 0.0f;
+    }
+    if (la_d != 0.0f) {
+        for (i = 0; i < n; i++) {
+            x[i] += la_d;
+            la_d *= 0.985f;
+        }
+        if (brk_absf(la_d) < 1e-4f)
+            la_d = 0.0f;
+    }
+    la_out = x[n - 1u];
+}
+#endif
 BRK_COLD void kick_init(void)
 {
     uint32_t i;
@@ -1156,10 +2706,7 @@ BRK_COLD void kick_init(void)
         kv.env[i] = 0.0f;
     kv.declick = kv.last = 0.0f;
     kv.rng = 0x5eed1u;
-    kv.tlo = kv.tlp = kv.tenv = 0.0f;
-    kv.t2lo = kv.t2lp = kv.t2env = 0.0f;
-    kv.sc1 = kv.sc2 = 0.0f;
-    kv.rlp = kv.rout = kv.rlvl = kv.dc = 0.0f;
+    kv.rlp = kv.rout = kv.rlvl = 0.0f;
     kv.hold = 0u;
     kv.pm = kv.pm_t = 1.0f;
     kv.rb_t = 0xFFFFFFFFu;
@@ -1172,52 +2719,250 @@ BRK_COLD void kick_init(void)
     hits_seen = p_hits;
 }
 
-BRK_COLD void kick_set(const kick_t *k) { *(kick_t *)&p_k = *k; }
+BRK_COLD void kick_set(const kick_t *k)
+{
+    *(kick_t *)&p_k = *k;
+#if LB_KM2
+    p_new = (uint8_t)(p_new + 2u);       /* (its render may come before kick_set_src) */
+#endif
+}
 void kick_hit(void) { p_hits++; }
+#if LB_AG
+uint32_t kick_hits(void) { return p_hits; }
+#endif
 void kick_speed(const float *sp) { ks_sp = sp; }
 static const float *ks_pm;               /* (crossbreed) the next render's hits' pitches (kick_pitches), 0 none */
 void kick_pitches(const float *pm) { ks_pm = pm; }
 
 /* UPSTREAM LAB: STACK, the attack's voice over the kick's own until the hand-over, then the kick alone (SOLO:
  * either alone) */
-static uint8_t st_on;
-static inline float kk_tick(const kc_t *c, const kc_t *c2)
+static inline float kk_tick(const kc_t *c, const kc_t *c2 KK_PAR)
 {
     uint32_t t = kv.t;
-    float b = kv_tick(&kv, c), a, x;
+    float b = kv_tick_one(&kv, c KK_ON), a, x;
     if (!st_on || t > c->x1 || kv2.t != t)   /* (past the hand-over, or not hit with the kick: STACK came on since) */
         return p_solo == 1u ? 0.0f : b;
     kv2.pm = kv.pm;
-    a = kv_tick(&kv2, c2);
+    a = kv_tick_one(&kv2, c2 KK_ON);
     x = t <= c->x0 ? 0.0f : (float)(t - c->x0) / (float)(c->x1 - c->x0);
     if (t == c->x1)                      /* (handed over: its voice left, nothing to fade in at the next hit) */
         kv2.last = kv2.declick = 0.0f;
     return (p_solo == 2u ? 0.0f : a * (1.0f - x)) + (p_solo == 1u ? 0.0f : b * x);
 }
+#if LB_HQ
+BRK_COLD static void hq_fresh(kv_t *v, const kc_t *c)   /* (the render's voices: HQ off, its half-bands cleared, once) */
+{
+    if (c->hq)
+        v->hql = 1u;
+    else if (v->hql) {
+        hq_clear(v);
+        v->hql = 0u;
+    }
+}
+#endif
+#if LB_KM2
+/* MOTEUR 2: dirt. The render's hit: a kick sooner than ~200 ms after the last tears less (a roll of whole HITs is all highs) */
+static uint32_t kr_age;                  /* (what kv.t doesn't count: the silence after a kick, a record stopped) */
+BRK_COLD static void kr_hit(void)
+{
+    uint32_t t = kv.t += kr_age;         /* (kv_hit's too: hit, punch) */
+    kr_age = 0u;
+    kv_hit(&kv);
+    if (t && t < 9000u)
+        kv.sw = (float)t * (1.0f / 9000.0f);
+}
+/* MOTEUR 2: subtorn: GROWL, MOTOR, GRAVEL turned on, off or changed while the kick plays (a black key): the one heard goes
+ * down to nothing first (~20 ms), then the other comes in: no click */
+static uint8_t tn_on;
+static float tn_p;                       /* (MOTOR's t6 as its pulses were last placed) */
+BRK_COLD static void tn_seek(kv_t *v, const kc_t *c)   /* MOTOR let in, or at another speed, in a tail: on the grid from its
+                                          * hit all the same */
+{
+    float t = (float)v->t, w = 0.0f, p = tn_p = c->t6;
+    if (p < 0.0f) {
+        for (p = -p; t - w >= p;) {
+            w += p;
+            if (w >= 3.9f * p)
+                p += p;
+        }
+    } else
+        w = p * (float)(uint32_t)(t / p);
+    v->tl2 = t - w;
+    v->tw = w + 2.0f;
+    v->tq = p;
+}
+BRK_COLD static void tn_run(kv_t *v, kc_t *c)
+{
+    if (c->tm == tn_on) {
+        if (tn_on == TN_MOTOR && brk_absf(c->t6 - tn_p) > 0.01f * brk_absf(tn_p))
+            tn_seek(v, c);
+        return;
+    }
+    if (tn_on && (TN_TP(tn_on) ? v->tz > 0.0f : brk_absf(v->tg) > 0.003f)) {
+        tn_set(c, tn_on, p_spb);
+        if (TN_TP(tn_on))
+            c->t9 = -c->t9;              /* (tp_seg: out) */
+        else if (tn_on == TN_MOTOR) {
+            c->t4 = c->t5 = 0.0f;
+        } else {
+            c->t8 = 0.0f;
+            c->t9 = tn_on < TN_CRACKLE ? 0.006f : 0.012f;
+        }
+        return;
+    }
+    tn_on = c->tm;
+    tn_clear(v);
+    if (tn_on == TN_MOTOR)
+        tn_seek(v, c);
+    else if (TN_TP(tn_on))               /* (tp_seg: in from here, never in the hit's own 30 ms) */
+        v->tz = tp_in(c, v->t);
+}
+static uint8_t ks_fat;                   /* MOTEUR 2: subfat: which of the three played last (another while the kick sounds:
+                                          * kick_last fades the jump) */
+/* (22 Dec 2026) CRACK (kick.h): the snare's side of each sample laid in the block kick_render is about to write, where the
+ * voice takes it into the DRIVE. The snare (over 180 Hz, under ~500, 12 dB an octave each) is held at one level (its peaks
+ * up in 1 ms, down in 60, so its ring comes up), times AMOUNT and TIME's fall, in over 12 ms (the kick's own attack
+ * leads), out over the last 14 ms before the next beat */
+#define CK_OUT 600u                      /* (its fade before the next beat) */
+static volatile uint8_t p_cka, p_ckt;
+static uint8_t ck_on, ck_live;           /* a kick cracking now; this block has a side */
+static struct {
+    float hp, hp2, l1, l2, e, pk, env, rise, gate, a;   /* (gate: 1, down to 0 in 5 ms when AMOUNT or the break goes) */
+    uint32_t left;                       /* samples to the next beat */
+} cks;
+BRK_COLD void kick_set_ck(uint32_t amt, uint32_t time)
+{
+    p_ckt = (uint8_t)time;
+    p_cka = (uint8_t)amt;
+}
+BRK_COLD uint32_t kick_crack(const float *brk, float *out, uint32_t n, const uint16_t *at, uint32_t nat, uint32_t mask,
+                             uint32_t heard)
+{
+    uint32_t i, j = 0u, amt = p_cka, go = heard && amt;
+    float dec;
+    const float khp = 6.2832f * 180.0f / (float)BRK_SR, up = 1.0f / 44.1f, dn = 1.0f / (60.0f * 44.1f),
+                rk = 1.0f / (12.0f * 44.1f), gk = 1.0f / (5.0f * 44.1f), k = 0.068f;
+    if (!go)
+        mask = 0u;
+    ck_live = (uint8_t)(ck_on || mask);
+    if (!ck_live) {
+        kv.ckf = kv2.ckf = 0.0f;
+        return 0u;
+    }
+    if (amt) {                           /* (against the kick's own level: the voice's ckf; less into a clean drive) */
+        float g = brk_clampf(p_k.intensity, 0.0f, 1.0f);
+        g = 1.0f + (0.3f + 30.0f * g * g) * (1.0f + 0.08f * (float)p_lab.drive);
+        cks.a = g / (g + 2.0f) * 6.0f * brk_exp2f_c(0.7f * brk_log2f_c((float)amt * 0.01f));
+    }
+    dec = brk_exp2f_c(-1.4427f / (0.040f * brk_exp2f_c((float)p_ckt * 0.0332193f) * (float)BRK_SR));
+    for (i = 0; i < n; i++) {
+        float h, f, s;
+        for (; j < nat && at[j] <= i; j++) {
+            if (!(mask >> j & 1u) && ck_on && cks.left > CK_OUT)
+                continue;                /* (a roll under the snare: it rings on over the hits) */
+            ck_on = mask >> j & 1u;
+            cks.hp = brk[i];
+            cks.hp2 = cks.l1 = cks.l2 = cks.e = cks.pk = cks.rise = 0.0f;
+            cks.env = cks.gate = 1.0f;
+            cks.left = (uint32_t)p_spb;
+        }
+        if (!go)
+            cks.gate -= gk;
+        if (!ck_on || !cks.left || cks.gate <= 0.0f) {
+            ck_on = 0u;
+            out[i] = 0.0f;
+            continue;
+        }
+        cks.hp += (brk[i] - cks.hp) * khp;
+        h = brk[i] - cks.hp;
+        cks.hp2 += (h - cks.hp2) * khp;
+        cks.l1 += (h - cks.hp2 - cks.l1) * k;
+        cks.l2 += (cks.l1 - cks.l2) * k;
+        f = brk_fabsf(cks.l2);
+        h = 0.12f * brk_fabsf(h - cks.hp2);   /* (a snare that is all noise on top: brought up less) */
+        f = f > h ? f : h;
+        cks.e += (f - cks.e) * (f > cks.e ? up : dn);
+        cks.pk = f > cks.pk ? f : cks.pk;
+        cks.rise = cks.rise + rk < 1.0f ? cks.rise + rk : 1.0f;
+        s = cks.l2 / (cks.e + 0.08f * cks.pk + 1e-4f) * cks.a * cks.env * cks.rise * cks.gate;
+        out[i] = cks.left < CK_OUT ? s * (float)cks.left * (1.0f / (float)CK_OUT) : s;
+        cks.env *= dec;
+        cks.left--;
+    }
+    return 1u;
+}
+#else
+#define kr_hit() kv_hit(&kv)
+#endif
 void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
 {
     kick_t k = *(const kick_t *)&p_k;
     kick_lab_t lab = *(const kick_lab_t *)&p_lab;
     kc_t c, c2;
-    uint32_t i, j = 0;
+    uint32_t i, j = 0, from = 0;         /* (from: a hit's sample, the block made again from there: MOTEUR 2: live) */
+#if LB_KM2
+    const uint32_t t0 = lv.now;          /* (MOTEUR 2: live) */
+    const uint8_t ck = ck_live;          /* (CRACK: this block's side, laid in out: this block's alone) */
+    lv.now += n;
+    ck_live = 0u;
+    if (p_hits != hits_seen) {
+        live_hit(t0, 1u);
+        la_st[1] = 0.0f;                 /* (dirt: LAST's push in after this hit too) */
+    }
+#endif
     st_on = p_aon && lab.src;
     if (p_hits != hits_seen) {           /* a MIDI note: now */
         hits_seen = p_hits;
-        kv_hit(&kv);
+        kr_hit();
         kv.pm = kv.pm_t = 1.0f;
         if (st_on)
             kv_hit(&kv2);
     } else if (!nat && kv.env[KL_SUB] < 3e-5f && kv.env[KL_PUNCH] < 3e-5f && kv.env[KL_GRIT] < 3e-5f &&
                kv.env[KL_CLICK] < 3e-5f && brk_absf(kv.declick) < 1e-5f && kv.rlvl < 1e-4f &&
+#if LB_KM2
+               !kv.hm &&                 /* MOTEUR 2: hit (none sounding still) */
+#endif
                (p_rbl <= 0.0f || kv.rb_t >= (uint32_t)p_spb)) {   /* (TEST: and no REVERSE BASS to come) */   /* (and the rumble
                                           * died away) */
+#if LB_KM2
+        kv.hr = 0.0f;                    /* MOTEUR 2: hit (the kick died away: the next one's no roll) */
+#endif
         for (i = 0; i < n; i++)          /* gone quiet, nothing coming: no work */
             out[i] = 0.0f;
+#if LB_KM2
+        if (p_src.fix && ks_last != 0.0f) {   /* (MOTEUR 2: dirt: the offset HARMONICS' even ones leave under a drive,
+                                          * down over this block: cut, it clicked) */
+            float s = 1.0f, d = 1.0f / (float)n;
+            for (i = 0; i < n; i++, s -= d)
+                out[i] = ks_last * s * s;
+        }
+        kr_age += n;                     /* (MOTEUR 2: dirt) */
+#endif
         kv.last = ks_last = 0.0f;
         ks_on = 0u;
+#if LB_KM2
+        tn_on = TN_OFF;                  /* MOTEUR 2: subtorn: (nothing to fade: the next hit's mode from its start) */
+#endif
         return;
     }
+#if LB_KM2
+again:                                   /* (MOTEUR 2: live: a hit, its own settings from there) */
+    lv.on = 1u;
+#endif
     kc_make(&k, &c, p_syn, &lab, p_spb);
+#if LB_KM2
+    c.ck = ck;
+    if (kv.pmh != c.pmd)                 /* MOTEUR 2: punch (another mode picked, or its key off: this hit's is over) */
+        kv.pz = kv2.pz = 0.0f;
+    if (c.fat != ks_fat)                 /* MOTEUR 2: subfat: the new mode in over three waves, as from a hit */
+        kv.cyc = 0.0f;
+    tn_run(&kv, &c);                     /* MOTEUR 2: subtorn */
+    if (!c.sl)                           /* (MOTEUR 2: dirt: HIT turned up in a tail: from the next kick) */
+        kv.sw = kv2.sw = 0.0f;
+#endif
+#if LB_HQ
+    hq_fresh(&kv, &c);
+#endif
     if (st_on) {                         /* (the attack's settings: no rumble, reverse bass or clean sub of its own) */
         kick_t ak = *(const kick_t *)&p_ak;
         kick_lab_t al = *(const kick_lab_t *)&p_alab;
@@ -1225,58 +2970,97 @@ void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
         c2.rum = c2.rb_lvl = c2.csub = 0.0f;
         c2.tok_lvl = 0.0f;               /* (0.9.45: TOK and the gate the tail kick's alone) */
         c2.g_len = 0u;
+#if LB_KM2
+        c2.tm = TN_OFF;                  /* MOTEUR 2: subtorn: the tail kick's alone */
+#endif
         c2.vol = c.vol;                  /* (at the kick's volume) */
+#if LB_KM2
+        c2.ck = c.ck;
+#endif
+#if LB_HQ
+        hq_fresh(&kv2, &c2);
+#endif
     } else
         c2 = c;
+#if LB_KM2
+    lv.on = 0u;
+#endif
     if (ks_sp && !ks_on) {               /* the vinyl begins: from the kick as it is */
         ks_a = ks_b = ks_last;
         ks_ph = 0.0f;
     }
     ks_on = ks_sp != 0;
+#if LB_KM2
+    if (ks_sp && ks_sp[n - 1u] < 0.5f)
+        kr_age += n;                     /* (MOTEUR 2: dirt: the first kick after a VINYL BREAK is no roll's) */
+#endif
     {
     float gk = p_glide > 0.5f ? 1.0f / (p_glide * 0.001f * (float)BRK_SR) : 1.0f;   /* (TEST) GLIDE's step a sample */
     if (!ks_sp && !st_on && gk >= 1.0f && p_solo != 1u) {   /* (10 Dec 2026) the kick alone, as ever: from hit to hit in
                                           * one go (the same samples, bit for bit) */
-        for (i = 0; i < n;) {
+        for (i = from; i < n;) {
             uint32_t e;
             for (; j < nat && at[j] <= i; j++) {
-                kv_hit(&kv);
+                kr_hit();
                 kv.pm_t = kv.pm = ks_pm ? ks_pm[j] : 1.0f;
+#if LB_KM2
+                kv.pm_t = kv.pm = brk_absf(kv.pm);   /* (MOTEUR 2: live: below 0, by hand) */
+                if (live_hit(t0 + i, ks_pm && ks_pm[j] < 0.0f)) {
+                    j++;
+                    from = i;
+                    goto again;
+                }
+#endif
             }
             e = j < nat && at[j] < n ? at[j] : n;
-            kv_run_p(&kv, &c, out + i, e - i);
+            kv_go(&kv, &c, out + i, e - i);
             i = e;
         }
+#if LB_KM2
+        ks_fat = c.fat;                  /* MOTEUR 2: subfat */
+#endif
         ks_last = out[n - 1u];
         return;
     }
-    for (i = 0; i < n; i++) {
+    for (i = from; i < n; i++) {
         while (j < nat && at[j] <= i) {  /* the steps' kicks, on their samples */
             float np = ks_pm ? ks_pm[j] : 1.0f;
-            kv_hit(&kv);
+            kr_hit();
             if (st_on)
                 kv_hit(&kv2);
+#if LB_KM2
+            np = brk_absf(np);
+#endif
             kv.pm_t = np;                /* (crossbreed: this step's note; TEST: GLIDE, slid to from the last) */
             if (gk >= 1.0f)
                 kv.pm = np;
             j++;
+#if LB_KM2
+            if (live_hit(t0 + i, ks_pm && ks_pm[j - 1u] < 0.0f)) {   /* (MOTEUR 2: live) */
+                from = i;
+                goto again;
+            }
+#endif
         }
         if (gk < 1.0f)
             kv.pm += (kv.pm_t - kv.pm) * gk;
         if (!ks_sp)
-            out[i] = kk_tick(&c, &c2);
+            out[i] = kk_tick(&c, &c2 KK_SIDE(out[i]));
         else {                           /* the vinyl: the kick's own time runs at the speed, read between */
             float s = ks_sp[i];
             ks_ph += s;
             if (ks_ph >= 1.0f) {
                 ks_ph -= 1.0f;
                 ks_a = ks_b;
-                ks_b = kk_tick(&c, &c2);
+                ks_b = kk_tick(&c, &c2 KK_SIDE(out[i]));
             }
             out[i] = (ks_a + (ks_b - ks_a) * ks_ph) * (s < 0.02f ? s * 50.0f : 1.0f);
         }
     }
     }
+#if LB_KM2
+    ks_fat = c.fat;                      /* MOTEUR 2: subfat */
+#endif
     ks_last = out[n - 1u];
 }
 
@@ -1291,16 +3075,7 @@ BRK_COLD void kick_shape(const kick_t *k, uint8_t *px, uint32_t n, uint32_t ms, 
     }
     c.rum = 0.0f;                        /* (the picture: no rumble, its line is the kick's playing) */
     c.rb_lvl = 0.0f;                     /* (nor the REVERSE BASS) */
-    v.rng = 0x5eed1u;
-    v.sc1 = v.sc2 = 0.0f;
-    v.rlp = v.rout = v.rlvl = v.dc = 0.0f;
-    v.tlo = v.tlp = v.tenv = 0.0f;
-    v.t2lo = v.t2lp = v.t2env = 0.0f;
-    v.pm = 1.0f;
-    v.last = v.declick = 0.0f;
-    v.rdc = v.clp = 0.0f;               /* (the offset followed, CLEAN SUB's lows: kv_hit leaves them) */
-    kv_hit(&v);
-    v.declick = 0.0f;
+    kv_new(&v);
     for (i = 0; i < n; i++) {
         uint32_t s;
         float pk = 0.0f;
@@ -1326,16 +3101,7 @@ BRK_COLD void kick_rgb(const kick_t *k, uint8_t (*col)[4], uint32_t n, uint32_t 
     }
     c.rum = 0.0f;
     c.rb_lvl = 0.0f;
-    v.rng = 0x5eed1u;
-    v.tlo = v.tlp = v.tenv = 0.0f;
-    v.t2lo = v.t2lp = v.t2env = 0.0f;
-    v.sc1 = v.sc2 = 0.0f;
-    v.rlp = v.rout = v.rlvl = v.dc = 0.0f;
-    v.pm = 1.0f;
-    v.last = v.declick = 0.0f;
-    v.rdc = v.clp = 0.0f;               /* (the offset followed, CLEAN SUB's lows: kv_hit leaves them) */
-    kv_hit(&v);
-    v.declick = 0.0f;
+    kv_new(&v);
     for (i = 0; i < n; i++) {
         uint32_t s;
         float pk[4] = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -1369,16 +3135,7 @@ BRK_COLD void kick_wave(const kick_t *k, int8_t *px, uint32_t n, uint32_t ms, ui
     }
     c.rum = 0.0f;
     c.rb_lvl = 0.0f;
-    v.rng = 0x5eed1u;
-    v.tlo = v.tlp = v.tenv = 0.0f;
-    v.t2lo = v.t2lp = v.t2env = 0.0f;
-    v.sc1 = v.sc2 = 0.0f;
-    v.rlp = v.rout = v.rlvl = v.dc = 0.0f;
-    v.pm = 1.0f;
-    v.last = v.declick = 0.0f;
-    v.rdc = v.clp = 0.0f;               /* (the offset followed, CLEAN SUB's lows: kv_hit leaves them) */
-    kv_hit(&v);
-    v.declick = 0.0f;
+    kv_new(&v);
     for (i = 0; i < n; i++) {
         uint32_t s;
         float best = 0.0f;
@@ -1399,12 +3156,20 @@ BRK_COLD void kick_wave(const kick_t *k, int8_t *px, uint32_t n, uint32_t ms, ui
  * voice measured with every stage on, each taken out in turn (host instructions, 10 Dec 2026): DISTO 167 and SCAN 24
  * on it, SCREAM 87, SCREECH 33, a PRE EQ band 28, SUB SPLIT 80, HARMONICS 60, WRECK 61, DRIVE ENV 16, RUMBLE 64, CLEAN
  * SUB 19, TAIL SPLIT 55, a layer's effect 21, TAIL FILTER 21, ASYM 19; the voice the rest, 476 */
+#if LB_HQ
+#define KICK_CO_HQ 110u                  /* (20 Dec 2026) HQ's half-bands and its own work, a sample (host instructions, as
+                                          * the rest: DISTO alone +214 with HQ, SCREAM alone +188, both +290) */
+#endif
 BRK_COLD static uint32_t kc_cost(const kc_t *c, uint16_t *w)
 {
     uint32_t i, t = 0u, n;
     for (i = 0; i < KICK_CO_N; i++)
         w[i] = 0u;
     w[KICK_CO_VOICE] = 476u;
+#if LB_KM2
+    if (c->fat || c->tm)                 /* (MOTEUR 2: a SUB mode, whichever) */
+        w[KICK_CO_VOICE] = 530u;
+#endif
     if (c->tmix > 0.0f) {
         w[KICK_CO_DISTO] = (uint16_t)(c->tscan != 0.0f ? 191u : 167u);
         if (c->sgain > 0.0f)
@@ -1412,6 +3177,10 @@ BRK_COLD static uint32_t kc_cost(const kc_t *c, uint16_t *w)
     }
     if (c->t2mix > 0.0f)
         w[KICK_CO_SCREAM] = 87u;
+#if LB_KM2
+    if (c->sl)                           /* (MOTEUR 2: dirt: with HIT, FADE, TAME, one weight, whichever) */
+        w[KICK_CO_SCREAM] = 150u;
+#endif
     for (i = n = 0; i < 3u; i++)
         n += c->pq_n && (c->pq_on >> i & 1u);
     w[KICK_CO_PREEQ] = (uint16_t)(28u * n);
@@ -1421,6 +3190,10 @@ BRK_COLD static uint32_t kc_cost(const kc_t *c, uint16_t *w)
         w[KICK_CO_HARM] = 60u;
     if (c->wtype)
         w[KICK_CO_WRECK] = 61u;
+#if LB_KM2
+    if (c->wtype >= KICK_WR_GAB2)        /* (MOTEUR 2: dirt: the two amps) */
+        w[KICK_CO_WRECK] = 77u;
+#endif
     if (c->de_on)
         w[KICK_CO_DENV] = 16u;
     if (c->rum > 0.0f && c->rlen)
@@ -1429,6 +3202,10 @@ BRK_COLD static uint32_t kc_cost(const kc_t *c, uint16_t *w)
         w[KICK_CO_CSUB] = 19u;
     if (c->sp_n)
         w[KICK_CO_SPLIT] = 55u;
+#if LB_KM2
+    if (c->sq_n)
+        w[KICK_CO_SPLIT] = 75u;
+#endif
     for (i = n = 0; i < KICK_LAYERS; i++)
         n += c->lvl[i] != 0.0f && c->fx[i] != KFX_OFF;
     w[KICK_CO_LFX] = (uint16_t)(21u * n);
@@ -1436,6 +3213,17 @@ BRK_COLD static uint32_t kc_cost(const kc_t *c, uint16_t *w)
         w[KICK_CO_TFILT] = 21u;
     if (c->asym > 0.0f)
         w[KICK_CO_ASYM] = 19u;
+#if LB_HQ
+    if (c->hq) {                         /* (20 Dec 2026, the CUSTOMs' HQ: the two stages twice, the half-bands with the
+                                          * first) */
+        uint32_t f = w[KICK_CO_DISTO] ? KICK_CO_DISTO : KICK_CO_SCREAM;
+        w[KICK_CO_DISTO] = (uint16_t)(2u * w[KICK_CO_DISTO]);
+        if (c->t2mix > 0.0f)             /* (not SCREAM with HIT, FADE, TAME: at 1x) */
+            w[KICK_CO_SCREAM] = (uint16_t)(2u * w[KICK_CO_SCREAM]);
+        w[KICK_CO_SCREECH] = (uint16_t)(2u * w[KICK_CO_SCREECH]);
+        w[f] = (uint16_t)(w[f] + KICK_CO_HQ);
+    }
+#endif
     for (i = 0; i < KICK_CO_N; i++)
         t += w[i];
     return t;
@@ -1467,6 +3255,11 @@ typedef struct {
     uint8_t (*col)[4];
     uint8_t *px;
     int8_t *wv;
+#if LB_KM2
+    uint8_t *hz;                         /* (22 Dec 2026, MOTEUR 2) the SUB's note as it falls (kick_pic_note), its phase last
+                                          * seen, a column's turns */
+    float ph, hzs;
+#endif
 } kp_t;
 float brk_pic_mem[BRK_PIC_WORDS] BRK_POOL __attribute__((aligned(8)));   /* (2 Dec 2026: kp here, perc.c's pp too) */
 _Static_assert(sizeof(kp_t) <= sizeof brk_pic_mem, "the kick's picture's work fits brk_pic_mem");
@@ -1479,16 +3272,7 @@ BRK_COLD void kick_pic_start(const kick_t *k, uint32_t rgb, uint8_t (*col)[4], u
     kc_make(k, &kp.c, p_syn, &lab, p_spb);
     kp.c.rum = 0.0f;                     /* (the picture: no rumble, no REVERSE BASS, as kick_rgb) */
     kp.c.rb_lvl = 0.0f;
-    kp.v.rng = 0x5eed1u;
-    kp.v.sc1 = kp.v.sc2 = 0.0f;
-    kp.v.rlp = kp.v.rout = kp.v.rlvl = kp.v.dc = 0.0f;
-    kp.v.tlo = kp.v.tlp = kp.v.tenv = 0.0f;
-    kp.v.t2lo = kp.v.t2lp = kp.v.t2env = 0.0f;
-    kp.v.pm = 1.0f;
-    kp.v.last = kp.v.declick = 0.0f;
-    kp.v.rdc = kp.v.clp = 0.0f;         /* (not the last picture's, nor perc.c's pp in the same words) */
-    kv_hit(&kp.v);
-    kp.v.declick = 0.0f;
+    kv_new(&kp.v);
     kp.n = n;
     kp.per = ms * (BRK_SR / 1000u) / (n ? n : 1u);
     kp.i = kp.s = 0u;
@@ -1501,7 +3285,15 @@ BRK_COLD void kick_pic_start(const kick_t *k, uint32_t rgb, uint8_t (*col)[4], u
     for (j = 0; j < 4u; j++)
         kp.e[j] = kp.pk[j] = 0.0f;
     kp.on = n && kp.per;
+#if LB_KM2
+    kp.hz = 0;
+    kp.ph = kp.hzs = 0.0f;
+#endif
 }
+#if LB_KM2
+BRK_COLD void kick_pic_note(uint8_t *hz) { kp.hz = hz; }
+#endif
+#if !LB_AG
 /* (17 Dec 2026) KICK › MORE › LEVEL: the kick
  * heard a slice at a time from the main loop (18 Dec 2026), as the engine has it now (its switches, LAB, SYNTH, its
  * RUMBLE, TOK, PRE EQ, WRECK ...; not STACK's attack voice) at VOLUME 1, one hit. Its kc_t made again for each slice
@@ -1537,10 +3329,7 @@ BRK_COLD void kick_hear_start(uint32_t rlen)
     uint32_t i, *w = (uint32_t *)brk_pic_mem;
     for (i = 0; i < sizeof(kh_t) / 4u; i++)
         w[i] = 0u;
-    kh.v.rng = 0x5eed1u;
-    kh.v.pm = 1.0f;
-    kv_hit(&kh.v);
-    kh.v.declick = 0.0f;
+    kv_new(&kh.v);
     kh.len = rlen & ~KICK_HEAR_RUM;
     kh.two = rlen >> 31;
 }
@@ -1554,7 +3343,7 @@ BRK_COLD void kick_hear(kick_hc_t *hc, float *out, uint32_t n, const kick_line_t
         cap += ln->n[j];
     if (!(rum > 0.0f) || !kh.len || cap < kh.len) {   /* (no RUMBLE; or no line for it: none heard) */
         c->rum = 0.0f;
-        kv_run_p(&kh.v, c, out, n);
+        kv_go(&kh.v, c, out, n);
         c->rum = rum;
         return;
     }
@@ -1569,7 +3358,7 @@ BRK_COLD void kick_hear(kick_hc_t *hc, float *out, uint32_t n, const kick_line_t
         c->rbuf = ln->p[j];
         c->rlen = ln->n[j];
         kh.v.rpos = o;
-        kv_run_p(&kh.v, c, out, m);
+        kv_go(&kh.v, c, out, m);
         out += m;
         n -= m;
         kh.g = kh.g + m >= kh.len ? 0u : kh.g + m;
@@ -1588,12 +3377,18 @@ BRK_COLD void *kick_hear_room(uint32_t *bytes)
     *bytes = (uint32_t)sizeof brk_pic_mem - o;
     return (uint8_t *)brk_pic_mem + o;
 }
+#endif
 BRK_COLD int kick_pic_step(uint32_t ticks)   /* 1: done (or nothing begun) */
 {
     static const float G[4] = {300.0f, 380.0f, 520.0f, 255.0f};
     uint32_t j;
     while (kp.on && ticks--) {
         float x = kv_tick(&kp.v, &kp.c);
+#if LB_KM2
+        float dp = kp.v.ph[KL_SUB] - kp.ph;
+        kp.ph = kp.v.ph[KL_SUB];
+        kp.hzs += brk_absf(dp > 0.5f ? dp - 1.0f : dp < -0.5f ? dp + 1.0f : dp);
+#endif
         if (kp.rgb) {                    /* (kick_rgb's bands, each followed ~15 ms down) */
             float b[4];
             kp.l1 += (x - kp.l1) * 0.0285f;
@@ -1621,6 +3416,12 @@ BRK_COLD int kick_pic_step(uint32_t ticks)   /* 1: done (or nothing begun) */
             kp.px[kp.i] = (uint8_t)(brk_clampf(kp.pk[0], 0.0f, 1.0f) * kp.h + 0.5f);
             kp.wv[kp.i] = (int8_t)(brk_clampf(kp.pk[1], -1.0f, 1.0f) * kp.h);
         }
+#if LB_KM2
+        if (kp.hz)                       /* (30 Hz 0 .. 30 x 2^KICK_PIC_OCT Hz 255) */
+            kp.hz[kp.i] = (uint8_t)(brk_clampf(brk_log2f_c(kp.hzs * ((float)BRK_SR / 30.0f) / (float)kp.per + 1e-6f) *
+                                               (1.0f / KICK_PIC_OCT), 0.0f, 1.0f) * 255.0f);
+        kp.hzs = 0.0f;
+#endif
         for (j = 0; j < 4u; j++)
             kp.pk[j] = 0.0f;
         kp.s = 0u;

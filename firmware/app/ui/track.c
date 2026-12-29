@@ -59,7 +59,7 @@ static const char *const RST_WHAT[NRST] = {"BUILD 4 BARS, NEXT PATTERN, SAME BRE
 #endif
                                           "SKIN RED, SCREEN FX OFF AND 50%, WAVE ZOOM 1 BAR, DRUM ZOOM AUTO, LIGHTS",
                                           "ALL WASP CHOPPER SAVES ERASED, FOR ANOTHER FIRMWARE: INSTALL IT NEXT",
-                                          "EVERYTHING AS IT CAME, ALL 64 PATTERNS, SAVED AT ONCE: 15 TURNS"};
+                                          "EVERYTHING AS IT CAME, ALL 64 PATTERNS, SAVED AT ONCE"};
 /* UPSTREAM (0.263, UPSTREAM): WIPE MEMORY, before installing another firmware: every sector UPSTREAM saves in
  * (its objects: 0xB6000..0xDBFFF, 0xDE000..0xDFFFF; the panel's calibration, 0xDC000, every fm1-base firmware's, kept)
  * erased, one a frame (wipe_step, main.c), the settings left unreadable (a first start's, if it comes back); then no
@@ -96,7 +96,7 @@ static void wipe_step(void)              /* (main.c, each frame: a sector) */
     }
     wipe_at = 0u;
     wiped = 1u;
-    app_say("MEMORY WIPED", "INSTALL THE OTHER FIRMWARE");
+    app_say("MEMORY WIPED", "NOW THE OTHER FIRMWARE");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 #define RST_TURNS 5u                     /* UPSTREAM: the clicks that reset (K2, K3 or K4), each within 2 s of the last */
@@ -165,10 +165,11 @@ static void reset_do(uint32_t w)
         memset(set2.skx, 0, 4u);
         set.selk_hi &= 112u;             /* (the knobs alone: TER's, DRV's and SUB's state kept) */
     } else if (w == RST_KTONE) {           /* KICK TONE: its EQs flat, its FX slots empty, their memory forgotten (24 Dec
-                                          * 2026: the PRE EQ's GAINs too;
+                                          * 2026: the PRE EQ's and the MID EQ's GAINs too, on the same page as the KICK EQ;
                                           * where their bands sit, the SUB SPLIT and GLUE kept) */
         uint32_t k;
         memset(kpx_at(set.kslot)->eq_g, 0, 3u);
+        memset(kme_at(set.kslot)->g, 0, 4u);
         for (k = 0; k < 8u; k++)
             set.keq[k] = 0.5f;
         for (k = 0; k < BRK_KFX_SLOTS; k++) {
@@ -197,6 +198,9 @@ static void reset_do(uint32_t w)
         kx_all();
         klab_defaults();                 /* (UPSTREAM: their KICK LAB off) */
         kx2_defaults();                  /* (0.9.45: their TOK and TAIL GATE off) */
+#if LB_AG
+        ag_came = 1u;                    /* (23 Dec 2026: none heard yet) */
+#endif
         kmem_extras();                   /* (0.9.33: KICK 7 TERROR, KICK 8 SPINE, whole; the one selected's EQ too) */
         kfx_get(set.kslot);
         changed_fx();
@@ -213,6 +217,7 @@ static void reset_do(uint32_t w)
     } else if (w == RST_MIX) {           /* MIX: the MIXER's four parts as they start */
         brk_fx_t f;
         perc_t d;
+        memset(set2.space, 0, sizeof set2.space);
         brk_fx_defaults(&f);
         perc_defaults(&d);
         set.brk_level = 100u;
@@ -254,6 +259,9 @@ static void reset_do(uint32_t w)
         kx2.rsv[KB_RSV] = kx2.rsv[KB_RSV + 1u] = 0u;   /* (0.9.58: KILL BREAK: FADE 1/4, no LATCH, REVERB 60 %) */
         set.rsv6[0] = 0u;                /* (0.9.60: its ECHO 3/16) */
         kbrk_hold = 0u;
+#if LB_KM2
+        k2_keys_clear();                 /* (22 Dec 2026: AIR 60 %, CRACK 50 %, their LATCH as it was) */
+#endif
     } else if (w == RST_ARP) {           /* (0.9.52, UPSTREAM) ARP: the 16 effects' amounts, each one's THRU, RATE, SWEEP,
                                           * LATCH off, every ARP key one effect again */
         uint32_t k;
@@ -333,6 +341,9 @@ static void reset_do(uint32_t w)
                                           * kept; its memory with it */
         float vol = set.kick.volume;
         uint32_t j;
+#if LB_KM2
+        mk_home();                       /* (22 Dec 2026: MAKE: from its own, its KICK EQ kept) */
+#endif
         kick_defaults(&set.kick);
         set.kick.volume = vol;
         for (j = 0; j < KS_N; j++)
@@ -349,7 +360,14 @@ static void reset_do(uint32_t w)
         memset(kpx_at(set.kslot), 0, sizeof(kick_px_t));   /* (0.9.82: its PRE EQ and SUB SPLIT off) */
         memset(&set2.kwr[set.kslot % KICK_MEMS], 0, sizeof(kick_wr_t));   /* (2 Dec 2026: its WRECK off) */
         memset(kwv_at(set.kslot), 0, sizeof(kick_wv_t));   /* (9 Dec 2026: its WAVE off) */
+        memset(kme_at(set.kslot), 0, sizeof(kick_me_t));   /* (19 Dec 2026: its MID EQ, GLUE off) */
+#if LB_KM2
+        memset(k2_at(set.kslot), 0, sizeof(kick_src_t));   /* (22 Dec 2026: its modes off, MOTEUR 2) */
+#endif
         memset(&set2.kps[set.kslot % KICK_MEMS], 0, sizeof(kick_ps_t));   /* (its POST stages too) */
+#if LB_AG
+        ag_made(0u);
+#endif
         (*klmem_at(set.kslot % KICK_MEMS)) = klab.cur;
     }
     changed();
@@ -438,7 +456,7 @@ static int trk_where(const brk_status_t *st, uint32_t *done, uint32_t *total, in
 {
     const track_t *t = trk_now();
     uint32_t i, b = 0u, lb = pat_len() / 16u, pos = ui.trk_pos % TRK_ITEMS, n = trk_len(t), in, item;
-    if (!ui.trk_on || !n)
+    if (!TRK_ON || !n)
         return 0;
     if (!lb)
         lb = 1u;
@@ -511,6 +529,7 @@ static const pat_t *pat_of(uint32_t pi)  /* (24 Dec 2026) pattern pi (0..63) of 
     pat_t *tp = (pat_t *)(void *)cv_px;
     if (p)
         return &p[sl];
+    lcd_sync();
     if (!st_skip(OBJ_PG0 + g) && plat_store_head(OBJ_PG0 + g, tp, n) == (int)n)
         return &tp[sl];
     memset(tp, 0, sizeof(pat_t));
@@ -572,9 +591,10 @@ static int chain_land(uint32_t need, uint16_t *at)   /* need: the build's 16ths 
     uint32_t n, k, b, full;
     int brk = chain_brk();
     brk_status(&bs);
-    if (ui.trk_on || (ch_pend >= 0 && chain_ok((uint32_t)ch_pend)) ||   /* (24 Dec 2026: a chain with nothing to play, the
+    if (TRK_ON || (ch_pend >= 0 && chain_ok((uint32_t)ch_pend)) ||   /* (24 Dec 2026: a chain with nothing to play, the
                                           * wheel's place alone, no matter; nor a BRK CHAIN asked beside the patterns') */
-        (brk && bch_pend >= 0 && chain_after(kfxm.bchn, (uint32_t)bch_pend, 7u) >= 0) || bs.bar64 < 0 || (n = chain_rows(rows, &o)) == 0u ||
+        (brk && bch_pend >= 0 && chain_after(kfxm.bchn, (uint32_t)bch_pend, 7u) >= 0) ||
+        bs.bar64 < 0 || (n = chain_rows(rows, &o)) == 0u ||
         o < 0 || (brk && n != 4u && n != 8u))   /* (BRK CHAIN any length: a drop on its places with 4 or 8 only) */
         return -1;
     if (brk) {                           /* (its place's bars, in the tempo's 16ths: BREAK TIME's bar) */
@@ -676,7 +696,7 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
 /* SEL clicked three times: the drop, into DROP's AFTER (a track playing: its next pattern, the track on from it) */
 static void build_click(void)
 {
-    if (ui.trk_on && build_p < 0.0f && !build_wait) {
+    if (TRK_ON && build_p < 0.0f && !build_wait) {
         const track_t *t = trk_now();
         int i = trk_pat_from(t, ui.trk_pos + 1u, t->end == 0u);
         if (i >= 0) {
@@ -792,10 +812,10 @@ static void track_next(void)
 /* the main loop, each frame: the loops counted (one as its last bar begins), the next item asked for */
 static void track_poll(const brk_status_t *st)
 {
-    if (!ui.trk_on)
+    if (!TRK_ON)
         return;
     if (!st->playing) {
-        if (ui.trk_on == 1u)
+        if (TRK_ON == 1u)
             track_stop("STOPPED");
         return;
     }
@@ -831,7 +851,7 @@ static void track_poll(const brk_status_t *st)
 /* the break a drop brings in, + 1 (0: none): a track's, the pattern dropped into's own; else DROP's DROP BREAK */
 static uint32_t trk_drop_brk(void)
 {
-    uint32_t b = ui.trk_on && ui.trk_drop != 0xFFu ? *trk_brk(ui.trk_drop) : 0u;
+    uint32_t b = TRK_ON && ui.trk_drop != 0xFFu ? *trk_brk(ui.trk_drop) : 0u;
     if (!b || b > n_breaks)
         b = set.drop_brk == DBRK_NEXT && n_breaks ? bord_step(set.brk, 1) + 1u   /* (0.9.71, UPSTREAM: NEXT, the break
                                           * after the one playing, round) */
@@ -841,7 +861,7 @@ static uint32_t trk_drop_brk(void)
 /* the drop came (the main loop, drop_n): a track's on from the pattern it went to */
 static void track_dropped(void)
 {
-    if (ui.trk_drop == 0xFFu)
+    if (LB_CUSTOM || ui.trk_drop == 0xFFu)
         return;
     ui.trk_pos = ui.trk_drop;
     ui.trk_drop = 0xFFu;
@@ -859,7 +879,20 @@ static void track_dropped(void)
 /* UPSTREAM (10 Nov 2026, early next gen): 15 PITCH DROP (SYNTH's DROP, its TIME), 16 RUMBLE (its amount, its
  * time), 17 PUNCH (MACRO's), 18 DRUM FLT (the drums' filter, HOME's K3), 19 HOLD (SYNTH's), 20 KICK FX (the
  * kick's two FX slots' mix) */
-#define SK_N 34u                         /* (0.9.62, UPSTREAM: 21 SUB DRV, the SUB layer's DRIVE gain; 0.9.85: 22-24 PRE LOW, MID,
+#if LB_KM2                                /* (22 Dec 2026, MOTEUR 2: DARK / RAW, the SUB mode's COLOUR, AIR, ROLL SUB, each
+                                          * live: k2_*, kick2.c) */
+#define SK_N 38u
+#define SK_K2 34u
+static uint32_t sk_k2(uint32_t f, int i)   /* (knob i of function f, one of MOTEUR 2's: its K2_*; 0 not one: SCREAM's HIT,
+                                          * FADE, TAME; PUNCH its mode's DEPTH while one is on) */
+{
+    return f >= SK_K2 ? (i ? K2_N : f == SK_K2 ? K2_DARK : f == SK_K2 + 1u ? K2_COL : f == SK_K2 + 2u ? K2_AIR : K2_ROLL)
+         : f == 1u && i ? K2_SC0 + (uint32_t)i - 1u : f == 17u && !i && k2_mode(1u) ? K2_P0 : 0u;
+}
+#else
+#define SK_N 34u
+#endif
+                                         /* (0.9.62, UPSTREAM: 21 SUB DRV, the SUB layer's DRIVE gain; 0.9.85: 22-24 PRE LOW, MID,
                                           * HIGH (their gains), 25-27 their frequencies, 28 BRK FLT (the break's DJ filter)) */
 #define SK_PRE 22u                       /* (the first PRE EQ function: 22 + b a gain, 25 + b a frequency) */
 #define SK_BFLT 28u
@@ -875,23 +908,43 @@ static const char *const SK_NAME[SK_N] = {"DUCK", "SCREAM", "COMP", "DISTO", "DI
                                           "D+ SCREECH", "D+ TAIL", "TUNE", "DECAY", "REV BASS", "GLIDE", "CLEAN SUB",
                                           "MORPH", "PITCH DROP", "RUMBLE", "PUNCH", "DRUM FLT", "HOLD", "KICK FX", "SUB DRIVE",
                                           "PRE LOW", "PRE MID", "PRE HIGH", "PRE LO FREQ", "PRE MID FREQ", "PRE HI FREQ",
-                                          "BRK FLT", "XSUB FREQ", "GATE", "PRE LOW Q", "PRE MID Q", "PRE HIGH Q"};
+                                          "BRK FLT", "XSUB FREQ", "GATE", "PRE LOW Q", "PRE MID Q", "PRE HIGH Q"
+#if LB_KM2
+                                          , "DARK RAW", "COLOUR", "AIR", "ROLL SUB"
+#endif
+                                          };
 static const char *const SK_SHORT[SK_N] = {"DUCK", "SCREAM", "COMP", "DISTO", "D+ DRIVE", "DRIVE", "D+ TYPE", "SCRCH",
                                            "D+ TAIL", "TUNE", "DECAY", "REV B", "GLIDE", "C SUB", "MORPH", "P DROP",
                                            "RUMBLE", "PUNCH", "D FLT", "HOLD", "K FX", "SUB DRV", "P LOW",
                                            "P MID", "P HIGH", "P LO F", "P MID F", "P HI F", "B FLT", "X FREQ", "GATE",
-                                           "P LO Q", "P MID Q", "P HI Q"};
+                                           "P LO Q", "P MID Q", "P HI Q"
+#if LB_KM2
+                                           , LB_KICKER ? "DARK" : "DARK RAW", "COLOUR", "AIR", "ROLL SUB"
+#endif
+                                           };
 /* (18 Dec 2026, for room: each name once in SKN_NAME, SK_KNOB's cells a byte each, SKN_*) */
 enum { SKN_AMOUNT, SKN_ATTACK, SKN_RELEASE, SKN_DUCKS, SKN_SUB, SKN_SCREAM, SKN_PUSH, SKN_RATIO, SKN_FIZZ,
        SKN_SUSTAIN, SKN_DRIVE, SKN_TYPE, SKN_SCREECH, SKN_TAIL, SKN_EMPTY, SKN_SEMITONES, SKN_SUB_DECAY, SKN_START,
        SKN_CURVE, SKN_TIME, SKN_TO_KICK, SKN_FILTER, SKN_HOLD, SKN_FX_1_MIX, SKN_FX_2_MIX, SKN_GAIN, SKN_FREQ,
-       SKN_GATE, SKN_Q, SKN_N };
+       SKN_GATE, SKN_Q,
+#if LB_KM2
+       SKN_HIT, SKN_FADE, SKN_TAME,
+#endif
+       SKN_N };
 static const char *const SKN_NAME[SKN_N] = {"AMOUNT", "ATTACK", "RELEASE", "DUCKS", "SUB", "SCREAM", "PUSH", "RATIO",
                                             "FIZZ", "SUSTAIN", "DRIVE", "TYPE", "SCREECH", "TAIL", "", "SEMITONES",
                                             "SUB DECAY", "START", "CURVE", "TIME", "TO KICK", "FILTER", "HOLD",
-                                            "FX 1 MIX", "FX 2 MIX", "GAIN", "FREQ", "GATE", "Q"};
+                                            "FX 1 MIX", "FX 2 MIX", "GAIN", "FREQ", "GATE", "Q"
+#if LB_KM2
+                                            , "HIT", "FADE", "TAME"
+#endif
+                                            };
 static const uint8_t SK_KNOB[SK_N][4] = {{SKN_AMOUNT, SKN_ATTACK, SKN_RELEASE, SKN_DUCKS},
+#if LB_KM2                                /* (22 Dec 2026: SCREAM's HIT, FADE, TAME) */
+                                         {SKN_AMOUNT, SKN_HIT, SKN_FADE, SKN_TAME},
+#else
                                          {SKN_AMOUNT, SKN_SUB, SKN_SCREAM, SKN_PUSH},
+#endif
                                          {SKN_AMOUNT, SKN_RATIO, SKN_ATTACK, SKN_RELEASE},
                                          {SKN_AMOUNT, SKN_SUB, SKN_FIZZ, SKN_SUSTAIN},
                                          {SKN_DRIVE, SKN_TYPE, SKN_SCREECH, SKN_TAIL},
@@ -923,12 +976,23 @@ static const uint8_t SK_KNOB[SK_N][4] = {{SKN_AMOUNT, SKN_ATTACK, SKN_RELEASE, S
                                          {SKN_GATE, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY},
                                          {SKN_Q, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY},
                                          {SKN_Q, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY},
-                                         {SKN_Q, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY}};
+                                         {SKN_Q, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY}
+#if LB_KM2
+                                         , {SKN_AMOUNT, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY},
+                                         {SKN_AMOUNT, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY},
+                                         {SKN_AMOUNT, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY},
+                                         {SKN_AMOUNT, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY}
+#endif
+                                         };
 /* what a SEL + knob can be given (KNOB, PRESETS), in that order: its code 1..15 is its place + 1 (0: the knob's own) */
-#define SK_CODES 31u                     /* (codes past 15: selk_hi's fifth bit; 0.9.62 SUB DRIVE, 22; 0.9.85 the PRE EQ's
+#define SK_CODES (LB_KM2 ? 35u : 31u)                     /* (codes past 15: selk_hi's fifth bit; 0.9.62 SUB DRIVE, 22; 0.9.85 the PRE EQ's
                                           * six and BRK FLT, 23-29: the fifth bit holds them, 31 at most) */
 static const uint8_t SK_CODE[SK_CODES] = {31u, 1u, 32u, 3u, 4u, 6u, 7u, 8u, 5u, 33u, 10u, 11u, 12u, 13u, 14u, 15u, 16u,
-                                          17u, 18u, 19u, 20u, 21u, 22u, 23u, 24u, 25u, 26u, 27u, 28u, 29u, 30u};   /* (code 31, the last a knob's five bits hold) */
+                                          17u, 18u, 19u, 20u, 21u, 22u, 23u, 24u, 25u, 26u, 27u, 28u, 29u, 30u
+#if LB_KM2
+                                          , 34u, 35u, 36u, 37u
+#endif
+                                          };   /* (code 31, the last a knob's five bits hold) */
 static const uint8_t SK_OWN[4] = {5u, 1u, 7u, 3u};   /* K1 DRIVE, K2 TERROR 2, K3 T+ SCREECH, K4 TERROR (UPSTREAM:
                                           * DUCK and COMP no more: the MIXER's MASTER has them) */
 static const char *sk_short(uint32_t f) { return SK_SHORT[f % SK_N]; }
@@ -953,7 +1017,7 @@ static uint32_t home_k4(void)
 }
 static void home_k4_set(uint32_t f)
 {
-    kx2.rsv[HK4_RSV] = (uint8_t)(f >= SK_PREQ ? 0xC0u | (f - SK_PREQ) : HK4_TAG | ((f + 1u) & 0x1Fu));   /* (an older
+    kx2.rsv[HK4_RSV] = (uint8_t)(LB_KM2 && f >= 34u ? HK4_TAG | 11u : f >= SK_PREQ ? 0xC0u | (f - SK_PREQ) : HK4_TAG | ((f + 1u) & 0x1Fu));   /* (an older
                                           * firmware's) */
     set2.hk4 = (uint8_t)(f + 1u);
     set_dirty = 1u;
@@ -1023,6 +1087,12 @@ static void selk_value(uint32_t f, int i, char *t)
     uint8_t v;
     int32_t sv;
     t[0] = 0;
+#if LB_KM2                                /* (22 Dec 2026: MOTEUR 2's, and SCREAM's HIT, FADE, TAME) */
+    if (sk_k2(f, i)) {
+        k2_value(sk_k2(f, i), t);
+        return;
+    }
+#endif
     if (f >= SK_PRE) {                   /* (0.9.85: the PRE EQ's gains and frequencies, BRK FLT; 0.9.86 X FREQ) */
         const kick_px_t *x = kpx_at(set.kslot);
         uint32_t b = (f - SK_PRE) % 3u;
@@ -1165,6 +1235,10 @@ static void selk_value(uint32_t f, int i, char *t)
 static float sk_norm(uint32_t f, int i)  /* a setting 0..1, as its bar */
 {
     uint8_t v;
+#if LB_KM2
+    if (sk_k2(f, i))
+        return k2_norm(sk_k2(f, i));
+#endif
     if (f >= SK_PRE) {                   /* (0.9.85: the PRE EQ's, BRK FLT) */
         const kick_px_t *x = kpx_at(set.kslot);
         uint32_t b = (f - SK_PRE) % 3u;
@@ -1209,9 +1283,21 @@ static void sk_off_v(uint32_t f, int i, char *t) { selk_value(f, i, t); }
 static uint8_t sk_home;                 /* (17 Dec 2026, UPSTREAM: SUB DECAY on HOME K4 twice as fast (2.5 until 18 Dec), both ways:
                                          * set by main.c knob_turn round its call) */
 
+#if LB_KM2
+static int32_t sk_top(uint32_t f, int i) { return !sk_quiet && ((f == 1u && !i) || (f == 4u && i == 2)) ? 60 : 100; }
+#endif
 static void selk_turn(uint32_t f, int i, int32_t d)
 {
     char t[16], n[20];
+#if LB_KM2
+    uint32_t cs0 = set.csub;             /* (CLEAN SUB before this turn: its repair below) */
+#endif
+#if LB_KM2                                /* (22 Dec 2026: MOTEUR 2's, their own say and safety at OFF) */
+    if (sk_k2(f, i)) {
+        k2_turn(sk_k2(f, i), d);
+        return;
+    }
+#endif
     if (f != 18u && f != SK_BFLT && !sk_quiet && off_turn(f, f, i, d, sk_off_t, sk_off_v))
         return;                          /* (4 Dec 2026: back from OFF, its value; the filters' OFF is their middle) */
     if (f == 18u) {                      /* UPSTREAM: DRUM FLT: HOME K3's own (its say, its change) */
@@ -1320,8 +1406,31 @@ static void selk_turn(uint32_t f, int i, int32_t d)
         else if (f == 2u && i == 1)
             *b = (uint8_t)clamp((int32_t)*b + (d > 0 ? 1 : -1), 0, 7);
         else
+#if LB_KM2                                /* (22 Dec 2026, UPSTREAM's: SCREAM stops at 60, SCREECH too; a value saved past it
+                                          * stays, and only comes down) */
+            *b = (uint8_t)clamp((int32_t)*b + d * 2, 0, sk_top(f, i) > *b ? sk_top(f, i) : *b);
+#else
             *b = (uint8_t)clamp((int32_t)*b + d * 2, 0, 100);
+#endif
     }
+#if LB_KM2                                /* (22 Dec 2026: two knobs repaired, D+ TAIL that did nothing and CLEAN SUB that took the
+                                          * sub away under a SUB SPLIT: once turned on a kick; until then as it was saved) */
+    if (sk_quiet)                        /* (a hand's turn alone: a motion, a preset saved before as they were; 23 Dec 2026,
+                                          * D+ TAIL and CLEAN SUB too: such a motion changed the kick at its first PLAY) */
+        ;
+    else if (f == 4u && i == 3) {
+        uint8_t *b = sk_byte(f, i);
+        if ((int8_t)*b > 0)              /* (over 0 it does nothing: D+ TAIL ends there) */
+            *b = 0u;
+        k2_cur()->fix |= KICK_FIX_TAIL;
+    } else if (f == 13u) {               /* (24 Dec 2026: as it leaves 0 alone, as SCREAM: a kick that uses it already keeps
+                                          * its sound; its first detent made it 3 to 8 dB louder, and turning back didn't
+                                          * undo it) */
+        if (!cs0 && set.csub)
+            k2_cur()->fix |= KICK_FIX_CSUB;
+    } else if (f == 1u && !i)
+        k2_scream();
+#endif
     if (!sk_quiet) {
         selk_value(f, i, t);
         n[0] = 0;
@@ -1356,7 +1465,7 @@ static void selk_assign_k(uint32_t kn, int32_t d)   /* (ENV KNOB's knob, or EDIT
                 if (j != 0u && j != 2u && j != 9u)
                     p++;
         }
-    if (f >= SK_PREQ)
+    if (f >= SK_PREQ && (!LB_KM2 || f < SK_PREQ + 3u))
         p = n_ + (f - SK_PREQ);
     p = (uint32_t)clamp((int32_t)p + (d > 0 ? 1 : -1), 0, (int32_t)SK_CODES - 1);
     if (p >= n_)
@@ -1476,7 +1585,8 @@ static int kpre_store(void)              /* UPSTREAM: SAVE on STYLE, PRESET n pi
     uint8_t *p = steps.kpre[(uint32_t)(kstyle_at - KSTYLES) % KPRESETS];
     int kp = ui.page == PG_KICK ? ui.kpage : ui.page == PG_OVL && ui.opage == 3u ? KP_KNOBS : 0;   /* (24 Dec 2026: an
                                           * empty one wherever PRESETS says EMPTY: SAVE STORES, KNOBS and ARP › ASSIGN
-                                          * too; a stored one written over on STYLE alone, which names it) */
+                                          * too; a stored one written over on STYLE alone, which names it: the kick may
+                                          * have changed since PRESETS turned, and SAVE is every page's) */
     if (kstyle_at < KSTYLES || (kp != KP_STYLE && (kp != KP_KNOBS || p[8])))
         return 0;
     kpre_take(p);
@@ -1516,7 +1626,7 @@ static uint8_t chn_c, chn_r;             /* the place edited (both tabs) */
 static void chain_poll(void)             /* each frame: the patterns' chain playing, what it brings next */
 {
     int32_t p = (int32_t)pat_cur(), r;
-    if (ui.trk_on) {
+    if (TRK_ON) {
         ch_run = ch_pend = -1;
         ch_next = -1;
         ch_seen = p;
@@ -2083,7 +2193,7 @@ static void track_gap(void)
         }
         t->it[TRK_ITEMS - 1u] = TI_END;
         *trk_brk(TRK_ITEMS - 1u) = *trk_kick(TRK_ITEMS - 1u) = 0u;
-        if (ui.trk_on && ui.trk_pos > c)
+        if (TRK_ON && ui.trk_pos > c)
             ui.trk_pos--;
         if (ui.trk_drop != 0xFFu && ui.trk_drop > c)
             ui.trk_drop--;
@@ -2113,7 +2223,7 @@ static void track_gap(void)
     t->rep[c + 1u] = 0u;
     *trk_brk(c + 1u) = *trk_kick(c + 1u) = 0u;
     ui.trk_cur = (uint8_t)(c + 1u);
-    if (ui.trk_on && ui.trk_pos > c && ui.trk_pos + 1u < TRK_ITEMS)
+    if (TRK_ON && ui.trk_pos > c && ui.trk_pos + 1u < TRK_ITEMS)
         ui.trk_pos++;                    /* (a track playing: on where it was) */
     if (ui.trk_drop != 0xFFu && ui.trk_drop > c && ui.trk_drop + 1u < TRK_ITEMS)
         ui.trk_drop++;
@@ -2157,7 +2267,7 @@ static void radio_picture(void)
     int32_t x, k;
     float a;
     char s[24], u[8];
-    int on_air = ui.trk_on && 1;
+    int on_air = TRK_ON && 1;
     /* the dial: a lit window, a scale, the stations */
     cv_rect(6, 2, 228, 44, C_BLOCK);
     cv_rect(10, 6, 220, 36, RGB(40, 26, 12));
@@ -2414,7 +2524,7 @@ static void track_picture(int32_t top)
     text_cat(s, " BARS  ");
     text_cat(s, TRK_END_NAME[t->end % 3u]);
     cv_text(234 - text_w(&FONT_XS, s), 6, &FONT_XS, s, C_GRAY);
-    if (ui.trk_on && ui.tpage == 1u)
+    if (TRK_ON && ui.tpage == 1u)
         cv_text(100, 6, &FONT_XS, "PLAYING", C_HI);
     if (!ui.tpage && TRK_FROM && TRK_FROM < n) {   /* (UPSTREAM: where PLAY starts it) */
         char f[12] = "FROM ";
@@ -2424,7 +2534,7 @@ static void track_picture(int32_t top)
     for (i = 0; i < TRK_ITEMS; i++) {
         int32_t x = 1 + (int32_t)(i % 8u) * 30, y = TK_GY + (int32_t)(i / 8u) * TK_CH;
         int mark = ui.tpage ? i == TRK_FROM : i == ui.trk_cur;
-        int now = ui.trk_on && i == ui.trk_pos;
+        int now = TRK_ON && i == ui.trk_pos;
         uint16_t bg = now ? C_HI : i < n ? (t->it[i] == TI_DROP ? C_AMB : C_BLOCK) : C_BLACK;
         if (i > n)
             cv_rect(x + 10, y + 13, 8, 1, C_LINE);   /* (past the END: nothing) */
@@ -2689,7 +2799,7 @@ static void mo_frame(const brk_status_t *st)   /* each frame: a new step, the pa
             mo_write(m, k, s);
             continue;
         }
-        if (mo_off() || !f || v == MO_NONE || (mo_hand[k] && now - mo_hand[k] < 400u))
+        if (mo_off() || !f || f > SK_N || v == MO_NONE || (mo_hand[k] && now - mo_hand[k] < 400u))
             continue;
         mo_put(f - 1u, (float)v * (1.0f / 254.0f));
     }
@@ -2963,15 +3073,28 @@ static const uint8_t AS_ORD[] = {30u, 28u, 18u};
 static const uint8_t AS_FAM_AT[AS_FAM] = {0u};
 #define AS_N (sizeof AS_ORD / sizeof AS_ORD[0])
 #else
+#if LB_KM2                                /* (22 Dec 2026: MAKE: DARK / RAW, COLOUR, AIR, ROLL SUB) */
+#define AS_FAM 6u
+static const char *const AS_FAM_NAME[AS_FAM] = {"DIST", "SHAPE", "PRE EQ", "XSUB", "HOME", "MAKE"};
+#else
 #define AS_FAM 5u
 static const char *const AS_FAM_NAME[AS_FAM] = {"DIST", "SHAPE", "PRE EQ", "XSUB", "HOME"};
+#endif
 static const uint8_t AS_ORD[] = {3u, 1u, 5u, 21u, 4u, 6u, 7u, 8u,            /* (DIST: DISTO, SCREAM, DRIVE, SUB DRIVE, D+ ..) */
                                  17u, 10u, 15u, 16u, 19u, 13u, 11u, 12u, 14u, 20u,   /* (SHAPE) */
                                  22u, 25u, 31u, 23u, 26u, 32u, 24u, 27u, 33u,   /* (PRE EQ: each band's gain, frequency, Q) */
                                  29u,                                        /* (XSUB) */
-                                 30u, 28u, 18u};                             /* (HOME, its K1-K3: GATE, BRK FLT, DRUM FLT) */
+                                 30u, 28u, 18u                             /* (HOME, its K1-K3: GATE, BRK FLT, DRUM FLT) */
+#if LB_KM2
+                                 , 34u, 35u, 36u, 37u
+#endif
+                                 };
 #define AS_N (sizeof AS_ORD / sizeof AS_ORD[0])
-static const uint8_t AS_FAM_AT[AS_FAM] = {0u, 8u, 18u, 27u, 28u};   /* (each family's first place in AS_ORD) */
+static const uint8_t AS_FAM_AT[AS_FAM] = {0u, 8u, 18u, 27u, 28u
+#if LB_KM2
+                                          , 31u
+#endif
+                                          };   /* (each family's first place in AS_ORD) */
 #endif
 static uint8_t as_foc;                   /* (the knob touched last) */
 static uint8_t as_rec;                   /* (0.9.93: ARP › REC ASN, the same page for REC + K1-K4: ovl.c sets it) */

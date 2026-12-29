@@ -315,7 +315,9 @@ static void knob_turn(int k, int32_t d)
     }
     if (ui.page == PG_MIX) {             /* LEVELS: break, kick, the drums; SENDS: FX, the drums' route (UPSTREAM 0.201) */
         char t[16];
-        if (ui.mpage == 6u)              /* (5 Dec 2026, UPSTREAM: crossbreed) CROSS */
+        if (ui.mpage == 7u)
+            sp_turn(k - EN_K1, d);
+        else if (ui.mpage == 6u)         /* (5 Dec 2026, UPSTREAM: crossbreed) CROSS */
             xb_turn(k - EN_K1, d);
         else if (ui.mpage == 5u)         /* (5 Dec 2026, UPSTREAM) BRK MIX: K1 KICK, K2 SNARE, K3 HAT, K4 ACTIVE */
             bmx_turn(k - EN_K1, d);
@@ -332,8 +334,8 @@ static void knob_turn(int k, int32_t d)
                 say_int("RESO", set2.freso, "%");
             } else {
                 ksw_put((uint32_t)clamp((int32_t)ksw_mode() + (d > 0 ? 1 : -1), 0, KSW_N - 1));
-                app_say("KICK SWITCH", ksw_mode() == KSW_SMART ? "SMART: FILTER SET DURING KIL STAYS"
-                        : ksw_mode() == KSW_OFF ? "FILTER OFF AT KICKS BACK" : "FILTER ALWAYS KEPT");
+                app_say("KICK SWITCH", ksw_mode() == KSW_SMART ? "SMART: SET IN KIL STAYS"
+                        : ksw_mode() == KSW_OFF ? "KICKS BACK: FILTER OFF" : "FILTER ALWAYS KEPT");
             }
             set_dirty = 1u;
         } else if (ui.mpage == 3u) {     /* DYNAMICS: COMP's attack and release, DUCK's release, D SPARE */
@@ -344,7 +346,10 @@ static void knob_turn(int k, int32_t d)
             else {                       /* (5 Dec 2026, UPSTREAM: what the DUCK leaves out of the break, a choice) */
                 set2.ptest[5] = (uint8_t)(DS_TAG | (uint32_t)clamp((int32_t)dspare() + (d > 0 ? 1 : -1), 0, DSP_N - 1));
                 set_dirty = 1u;
-                app_say("DUCK SPARE", dspare() == 4u ? "RAISED IN BRK MIX" : dspare() ? DSP_NAME[dspare()] : "OFF: ALL DUCKED");
+                if (dspare() >= DSP_LOW)  /* (20 Dec 2026: LOW n, the break's lows alone ducked) */
+                    say_int("DUCK LOWS UNDER", (int32_t)DSP_HZ[dspare() - DSP_LOW], " HZ");
+                else
+                    app_say("DUCK SPARE", dspare() == 4u ? "RAISED IN BRK MIX" : dspare() ? DSP_NAME[dspare()] : "OFF: ALL DUCKED");
             }
         } else if (ui.mpage == 2u) {     /* MASTER: COMP, its RATIO, DUCK, MAX OUT */
             if (k == EN_K1 || k == EN_K2)
@@ -397,7 +402,7 @@ static void knob_turn(int k, int32_t d)
             vox_knob(k, d);
         else if (k == EN_K1 && ui.hkick) {    /* (18 Dec 2026, UPSTREAM: KICKS's K1 LATCH, the white keys' rhythms kept) */
             kk_lat = (uint8_t)(d > 0);
-            app_say("LATCH", kk_lat ? "ON: A KEY KEEPS ITS KICKS" : "OFF: WHILE HELD");
+            app_say("LATCH", kk_lat ? "ON: A KEY KEEPS PLAYING" : "OFF: WHILE HELD");
             ui.redraw |= RG_BLOCKS | RG_FOOT;
         } else if (k == EN_K1)           /* the gate: how much of every slice sounds (complexity: GENERATOR); the knob
                                           * function's own code (4 Dec 2026: back from OFF, its value) */
@@ -420,7 +425,7 @@ static void knob_turn(int k, int32_t d)
                     kk_rkil() ? "R KILL: KIL MUTES KEYS" :
 #endif
                     kk_mode == 1u ? "REPLACE WHILE HELD" : kk_mode == 2u ? "KEYS ONLY, NO SEQ" :
-                    kk_mode == 3u ? "ADDED TO THE SEQ" : kk_mode == 4u ? "CHAIN: UP TO 4 KEYS, A BAR EACH" :
+                    kk_mode == 3u ? "ADDED TO THE SEQ" : kk_mode == 4u ? "CHAIN: 4 KEYS, BAR EACH" :
                     "OFF: THE SLICES");
             ui.redraw |= RG_BLOCKS | RG_FOOT;
         } else if (k == EN_K2)           /* the break's DJ filter (UPSTREAM: a low-pass alone) */
@@ -466,6 +471,8 @@ static void edit_open(void)
     ui.redraw |= RG_FOOT | RG_BLOCKS;
     if (ui.einst)
         ui.pvoice = (uint8_t)(ui.einst - 1u);
+    ui.pbig = (uint8_t)!ui.kclassic;     /* (0.231: in the view the kick has; 24 Dec 2026: here, whichever way it is
+                                          * opened: from SEQ's lane of a drum it was the CLASSIC one) */
     page_say();
 }
 
@@ -643,6 +650,9 @@ static void break_ask(uint32_t i)
     }
     if (kfxm.spc && i != set.brk && set.brk >= n_synth && brk_next < 0 && !spv_on && playing_now() && !held && !gl.stage)
         spv_a = (uint8_t)(set.brk + 1u);   /* (8 Dec 2026, SPLIT+ CHANGE BY SPLIT: a loop of the old as A, the new as B) */
+    if (spv_on && i != set.brk)          /* (20 Dec 2026: another break during a BLEND: the loop playing its last, then
+                                          * that break) */
+        spv_l = 0u;
     set.brk = (uint8_t)i;                /* turning on fast just moves the target */
     wk_follow();                         /* (0.9.71, UPSTREAM: the white keys, the break's own) */
     brk_next = (int32_t)i;
@@ -655,6 +665,10 @@ static void break_ask(uint32_t i)
 static void reset_all(void)
 {
     uint8_t ble_was_off = set.ble_off;
+    bk_release_all();                    /* (22 Dec 2026: whatever a black key had latched lets go: X2, X4 or TRI left on, its
+                                          * key gone with the layout, kept the kicks doubled, and the save made here keeps
+                                          * it over a power-off) */
+    drum_mute = 0u;                      /* (KDR KSN KHH KCP: the drums back) */
     settings_defaults();
     wk_fill();                           /* (0.9.71: every break's white keys as they start) */
     memset(kx2.sp, 0, sizeof kx2.sp);   /* (0.9.71: no split on any break) */
@@ -673,6 +687,9 @@ static void reset_all(void)
     set2_defaults();                     /* (0.9.95: set2's, CHAOS+ too) */
     klab_defaults();                     /* (UPSTREAM: the KICK LAB off on every kick) */
     kx2_defaults();                      /* (0.9.45: TOK and the TAIL GATE off on every kick) */
+#if LB_KM2
+    k2_keys_clear();
+#endif
     selk_clear();                        /* (0.9.49: no SEL layer) */
     kx2.rsv[KB_RSV] = kx2.rsv[KB_RSV + 1u] = 0u;   /* (0.9.58: KILL BREAK as it starts) */
     memset(&kx2.rsv[RL_RSV], 0, 16u);    /* (0.9.93: REC MODE CLASSIC, no REC layer) */
@@ -715,6 +732,9 @@ static void reset_all(void)
  * break, after a split): the old way, the old break on until just before the loop's end, muted as late as the decode
  * allows (brk_ld_ms, brk_fr_ms: the frame's gap and the decode measured on the machine); stopped or in the GAP, at once */
 static uint16_t brk_ld_ms = 40u, brk_fr_ms = 20u;
+#if LB_KM2
+static uint8_t hit_new;                  /* MOTEUR 2: hit (another break since its samples were taken) */
+#endif
 /* (the new break whole: its roles, then the strip's pictures. 9 Dec 2026: done in the frame it came in, on the loop's first beat, they held the keys' reading;
  * now the roles the frame after, the pictures a few ms a frame: post_poll, from break_poll each frame) */
 static const brk_break_t *post_b;
@@ -730,6 +750,9 @@ static void post_poll(void)
     uint32_t t0;
     if (post_st == 1u) {
         brk_auto_roles((brk_break_t *)post_b);
+#if LB_KM2
+        hit_new = 1u;                    /* MOTEUR 2: hit */
+#endif
         wave_later(post_b);
         post_st = 2u;
         return;
@@ -743,11 +766,26 @@ static void post_poll(void)
     post_st = 0u;
     ui.redraw |= RG_WAVE | RG_BLOCKS;
 }
+#if LB_KM2
+/* MOTEUR 2: hit */
+static void hit_poll(void)               /* (HIT's samples again: another mode, another break) */
+{
+    const brk_break_t *b = gl.stage || post_st == 1u ? 0 : post_b ? post_b : brk_get_break();
+    if (kick_hit_load(b, hit_new)) {
+        hit_new = 0u;
+        kv_sig = kv_job = 0u;            /* (the kick's picture again, one half made with the former ones too) */
+        ui.redraw |= RG_BLOCKS;
+    }
+}
+#endif
 static void break_poll(void)
 {
     static uint32_t mark, last;
     static uint8_t muting;
     uint32_t now = plat_ms();
+#if LB_KM2
+    hit_poll();                          /* MOTEUR 2: hit (the roles the frame before: post_poll) */
+#endif
     post_poll();
     if (brk_pick >= 0 && (!playing_now() || now - brk_pick_t >= BRK_PICK_MS)) {   /* (the break browsed: asked now) */
         uint32_t i = (uint32_t)brk_pick;
@@ -786,7 +824,22 @@ static void break_poll(void)
         if (spv_hold) {                  /* (CHANGE BY SPLIT: the loop old + new once round, then the new) */
             if (!st.playing || (st.step >= 0 && st.step < n / 2))
                 spv_hold = 0u;
+            spv_ps = (uint8_t)(st.step > 0 ? st.step : 0);
             return;
+        }
+        if (spv_on && spv_l && spv_j + 1u < spv_l) {   /* (20 Dec 2026, CHANGE BLEND: more loops old + new to come:
+                                          * the new break's next share as the loop comes round; stopped, the new at once) */
+            if (!st.playing)
+                spv_l = 0u;
+            else if (st.step >= 0) {
+                if ((uint32_t)st.step < spv_ps) {
+                    spv_j++;
+                    split_push();
+                }
+                spv_ps = (uint8_t)st.step;
+                return;
+            } else
+                return;
         }
         if (st.playing && build_on() && !gap && !build_last_bar())
             return;                      /* (29 Nov 2026: a build on its way: the GAP's silence, or the drop) */
@@ -806,6 +859,7 @@ static void break_poll(void)
                         glide_now();
                     spv_on = spv_a != 0u;
                     spv_hold = spv_on;
+                    spv_begin();
                     if (!spv_a)
                         brk_next = -1;
                     spv_a = 0u;
@@ -836,6 +890,7 @@ static void break_poll(void)
                                           * decode's time, kept as the next one's guess) */
         spv_on = spv_a != 0u;
         spv_hold = spv_on;
+        spv_begin();
         if (!spv_a)                      /* (CHANGE BY SPLIT: the new one asked again, for the loop after) */
             brk_next = -1;
         spv_a = 0u;
@@ -1359,10 +1414,12 @@ static void ctl_leds(void)
  * next SAVE / AUTO SAVE); the press does nothing else */
 static uint8_t news_drawn;
 static uint32_t pb_paged(void);
+static uint32_t news_nov(void);
 static uint32_t news_up(void)
 {
-    return !LB_NOBRK && !LB_NOKICK && set2.news < NEWS_V && pb_paged() && set.tut != 0xFDu && !ui.intro && !ui.lobo_t &&
-           !ctl_on;                      /* (the editions: their own pages, not the public's news) */
+    return !LB_CUSTOM && set2.news < NEWS_V && (pb_paged() || news_nov()) &&
+           set.tut != 0xFDu && !ui.intro && !ui.lobo_t && !ctl_on;   /* (the editions: their own pages, not the public's
+                                          * news; 23 Dec 2026: BEGINNER too, its KICK pages changed) */
 }
 static void news_done(void)
 {
@@ -1374,46 +1431,39 @@ static void news_done(void)
         set_dirty = 1u;
     lcd_fill(0, 0, 240, 240, C_BLACK);
     ui.redraw = RG_ALL;
-    app_say("PAGES", "HOME HELD: PAGE 2");
+    app_say("THE KICK", "EDIT");
 }
-static void news_draw(void)
+static void news_draw(void)              /* (23 Dec 2026: MOTEUR 2, the kick; the second pages' words until 0.9.137). EXPERT's
+                                          * words, then BEGINNER's: seven names, a line each, then six lines */
 {
-    static const char *const B[7] = {"HOME", "HELD", "SEQ", "ENV", "LFO", "GLO", "ARP"};
-    static const char *const P[7] = {"PERFORM KICKS SPLIT GEN BSQ DISP", "SPL+ CHAOS CHS+ SHRED",
-#if LB_CUSTOM                            /* (no TRACKS, PLAY, MOTION, M SET there) */
-                                     "KICK KEYS: THE KEYS' KICKS", "CHAIN BRK CHAIN", "FILTERS BRK MIX CROSS",
-                                     "DISPLAY SCREEN FX SCREEN SET", "ASSIGN HOME K4"};
-#else
-                                     "KICK KEYS: THE KEYS' KICKS", "TRACKS PLAY CHAIN BRK CHAIN", "FILTERS BRK MIX CROSS",
-                                     "DISPLAY SCREEN FX SCREEN SET", "ASSIGN MOTION M SET HOME K4"};
-#endif
+    static const char *const X[2][20] = {
+        {"SUB", "PUNCH", "HIT", "BASE", "DIRT", "DICE", "KEYS",
+         "SAW DEEP REESE GROWL MOTOR", "808 WOOD WHIP STAIRS RIP", "KNOCK SNAP, OR THE BREAK'S", "MAKE: WHAT IT IS MADE OF",
+         "MAKE: WHAT IS DONE TO IT", "MAKE: RIGHT, ANOTHER KICK", "ARP, BLACK: MOD AIR CRK RSB",
+         "A NEW KICK ENGINE: EDIT, P", "ALGORITHM: ITS SECOND PART, MAKE", "YOUR KICKS SOUND AS THEY DID",
+         "GLITCH: SEL + THE LAST BLACK KEY", "SPACE: LFO TWICE, THE LAST TAB", "PRESS ANY BUTTON"},
+        {"KICK", "BASE", "DIRT", "DICE", "SOUND", "DIST", "MIX",
+         "PRESET, THEN:", "WHAT IT IS MADE OF", "WHAT IS DONE TO IT", "RIGHT, ANOTHER KICK", "SUB PUNCH HIT, DARK OR RAW",
+         "DRIVE DISTO SCREAM WRECK", "ITS FOUR LAYERS",
+         "THE KICK HAS NEW PAGES", "EDIT: KICK SOUND SHAPE DIST EQ MIX", "YOUR KICKS SOUND AS THEY DID",
+         "THE REST IS IN EXPERT: SYSTEM, SETUP", "THE MANUAL: THE KICK", "PRESS ANY BUTTON"}};
+    static const uint8_t LY[6] = {38, 50, 180, 192, 204, 225};
+    const char *const *t = X[NOVICE != 0u];
     uint32_t band, i;
     for (band = 0; band < 4u; band++) {
         int32_t top = (int32_t)band * 60;
         cv_begin(240, 60, C_BLACK);
         cv_oy = -top;
         cv_text2((240 - text2_w(&FONT_B, "WHAT'S NEW")) / 2, 4, &FONT_B, "WHAT'S NEW", C_HI);
-        cv_text((240 - text_w(&FONT_XS, "A PAGE BUTTON PRESSED AGAIN")) / 2, 38, &FONT_XS,
-                "A PAGE BUTTON PRESSED AGAIN", C_WHITE);
-        cv_text((240 - text_w(&FONT_XS, "OPENS ITS SECOND PAGE")) / 2, 50, &FONT_XS, "OPENS ITS SECOND PAGE", C_WHITE);
         cv_rect(20, 64, 200, 1, C_HI);
         for (i = 0; i < 7u; i++) {
             int32_t y = 72 + 15 * (int32_t)i;
             cv_rect(8, y - 2, 44, 13, C_BLOCK);
-            text_in(8, y - 2, 44, 13, B[i], C_HI, 0, 0);
-            cv_text(58, y, &FONT_XS, P[i], C_WHITE);
+            text_in(8, y - 2, 44, 13, t[i], C_HI, 0, 0);
+            cv_text(58, y - 3, &FONT_XS, t[7u + i], C_WHITE);
         }
-        cv_text((240 - text_w(&FONT_XS, "SELECT: THE PAGE'S OWN TABS")) / 2, 178, &FONT_XS,
-                "SELECT: THE PAGE'S OWN TABS", C_AMB);
-#if LB_CUSTOM                            /* (19 Dec 2026: SELECT HOME's tabs too, the tempo SEL + SELECT) */
-        cv_text((240 - text_w(&FONT_XS, "THE TEMPO: SEL + SELECT")) / 2, 189, &FONT_XS, "THE TEMPO: SEL + SELECT", C_AMB);
-#else
-        cv_text((240 - text_w(&FONT_XS, "ON HOME: HOME + SELECT")) / 2, 189, &FONT_XS, "ON HOME: HOME + SELECT", C_AMB);
-#endif
-        cv_text((240 - text_w(&FONT_XS, "1/2 2/2 AT THE TABS' RIGHT: THE PAGE")) / 2, 200, &FONT_XS,
-                "1/2 2/2 AT THE TABS' RIGHT: THE PAGE", C_AMB);
-        cv_text((240 - text_w(&FONT_XS, "THE MANUAL: WHAT MOVED")) / 2, 211, &FONT_XS, "THE MANUAL: WHAT MOVED", C_AMB);
-        cv_text((240 - text_w(&FONT_XS, "PRESS ANY BUTTON")) / 2, 225, &FONT_XS, "PRESS ANY BUTTON", C_DIM);
+        for (i = 0; i < 6u; i++)
+            cv_text((240 - text_w(&FONT_XS, t[14u + i])) / 2, LY[i], &FONT_XS, t[14u + i], i < 2u ? C_WHITE : i < 5u ? C_AMB : C_DIM);
         cv_oy = 0;
         cv_blit(0, (uint32_t)top);
     }
@@ -1518,6 +1568,7 @@ static const char *dom_name(void);
 static uint8_t pb_last[PB_N][2] = {{0u, 0u}, {0u, 3u}, {0u, 10u}, {2u, 0u}, {0u, 4u}, {0u, GLO_HSET}, {0u, 3u}};
 static uint32_t pb_split(void) { return !HM_BIG && !NOVICE && !tut_on(); }   /* (the tabs drawn by page) */
 static uint32_t pb_paged(void) { return pb_split() && !home_flat; }   /* (a button again: its other page) */
+static uint32_t news_nov(void) { return NOVICE && !HM_BIG && !tut_on() && !home_flat; }   /* (BEGINNER, the FM-1) */
 static uint32_t pb_dom(void)
 {
     if (ui.page == PG_SEQ || (ui.page == PG_GLOBAL && ui.gpage == GP_FILL))
@@ -1773,11 +1824,10 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         return;
     }
 #if LB_CUSTOM && !LB_BIG
-    if (k == EN_SELECT && home_here()) {   /* (19 Dec 2026, UPSTREAM, the CUSTOMs: "pour changer le BPM, ce soit SEL +
-                                      * Select ... la molette select va être libérée dans Home et va servir ... à
-                                      * naviguer dans les différents onglets comme sur les autres"): SELECT on every
+    if (k == EN_SELECT && home_here() && !rec_mod()) {   /* (19 Dec 2026): SELECT on every
                                       * HOME tab (BRK SEQ too: its bar by ALGORITHM) HOME's tabs, as HOME held + SELECT;
-                                      * the tempo SEL + SELECT, above */
+                                      * the tempo SEL + SELECT, above; REC + SELECT BREAK TIME, below, as on every page
+                                      * (21 Dec 2026) */
         if (home_paged())
             pb_turn(d);
         else
@@ -1854,7 +1904,6 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
             ui.einst = d > 0 ? DR_SNARE : DR_CLAP;   /* (29 Nov 2026: past the KICK's last tab, the SNARE's
                                       * first; before its first, the CLAP's last) */
             ui.pvoice = (uint8_t)(ui.einst - 1u);
-            ui.pbig = (uint8_t)!ui.kclassic;
             perc_pg_set(PSECT_PG0[d > 0 ? 0u : psects() - 1u]);
             edit_open();
             ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
@@ -1900,10 +1949,9 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         ui.einst = (uint8_t)((ui.einst + (d > 0 ? 1u : NDRUMS - 1u)) % NDRUMS);   /* UPSTREAM: the big view:
                                       * SELECT goes from drum to drum (the KICK, SNARE, HAT, CLAP), each in
                                       * it (not the tempo here) */
-        if (ui.einst) {
-            ui.pbig = (uint8_t)!ui.kclassic;   /* (0.231: the view the kick has) */
+        if (ui.einst)
             edit_open();
-        } else
+        else
             kick_open();
         ui.redraw |= RG_BLOCKS | RG_FOOT;
         return;
@@ -1942,7 +1990,8 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
     }
     if (k == EN_SELECT && ui.page == PG_MIX) {   /* (0.9.2, UPSTREAM: MIX, SELECT its tabs: LEVELS, SENDS, MASTER,
                                       * DYNAMICS; BEGINNER the first two) */
-        uint32_t n = NOVICE ? 2u : 7u;   /* (0.9.97: FILTERS, the fifth; 5 Dec 2026: BRK MIX, the sixth, CROSS) */
+        uint32_t n = NOVICE ? 2u : 8u;   /* (0.9.97: FILTERS, the fifth; 5 Dec 2026: BRK MIX, the sixth, CROSS;
+                                      * 29 Dec 2026: SPACE) */
         ui.mpage = (uint8_t)((ui.mpage % n + (d > 0 ? 1u : n - 1u)) % n);
         ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS;
         page_say();
@@ -2166,6 +2215,10 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         set_dirty = 1u;
         app_say(ui.x2_focus == 1u ? "X2 LATCH" : ui.x2_focus == 2u ? "X4 LATCH" : "TRI LATCH", d > 0 ? "ON" : "OFF");
         ui.redraw |= RG_FOOT;
+#if LB_KM2
+    } else if (ui.x2_focus && k == EN_K2) {   /* (22 Dec 2026: X2, X4 or TRI held, K2: ROLL SUB) */
+        k2_turn(K2_ROLL, d);
+#endif
     } else if (ui.kil_focus && k == EN_K1) {   /* UPSTREAM: KIL held, K1: its LATCH, right on (held now: it
                                       * stays quiet), left off */
         set.half_mt_off = (uint8_t)(d > 0 ? set.half_mt_off | 4u : set.half_mt_off & ~4u);
@@ -2315,6 +2368,10 @@ static void input(void)
     kdn = keys & ~ui.keys;
     kup = ui.keys & ~keys;
     bdn = btn & ~ui.btn;
+#if LB_AG
+    if (kdn | bdn)
+        ag.t = now;                      /* (23 Dec 2026: LEVEL hears the kicks in silence once nothing is touched) */
+#endif
     if (lu_all && (kdn || bdn)) {        /* (18 Dec 2026: KICK › MORE › LEVEL's MATCH ALL on a kick of its own: a press
                                           * stops it first, back on the player's kick, which the press then acts on) */
         lus = lu_all;
@@ -2743,6 +2800,42 @@ static void input(void)
         app_say("PRE EQ", x->xoff & 2u ? "OFF" : "ON");
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
+    if (kdn & PAD_BIT(BKF_MEQ)) {        /* (20 Dec 2026): MEQ, as PEQ, the kick's MID EQ flat or back, nothing changed */
+        kick_px_t *x = kpx_at(set.kslot);
+        x->xoff2 ^= KO2_MEQ;
+        changed_kick();
+        set_dirty = 1u;
+        app_say("MID EQ", x->xoff2 & KO2_MEQ ? "OFF" : "ON");
+        ui.redraw |= RG_FOOT | RG_BLOCKS;
+    }
+#if LB_KM2
+    if (kdn & PAD_BIT(BKF_MOD)) {        /* (22 Dec 2026): MOD, a switch: the kick's
+                                          * modes of SUB, PUNCH and HIT heard, or its 909 back, nothing changed */
+        kick_px_t *x = kpx_at(set.kslot);
+        const kick_src_t *s = k2_at(set.kslot);
+        if (!(s->sub || s->punch || s->hit)) {
+            x->xoff2 &= (uint8_t)~KO2_MOD;
+            app_say("NO MODE YET", "HOLD: SUB PUNCH HIT");
+        } else {
+            x->xoff2 ^= KO2_MOD;
+            app_say("KICK MODES", x->xoff2 & KO2_MOD ? "OFF" : "ON");
+        }
+        changed_kick();
+        ui.redraw |= RG_FOOT | RG_BLOCKS;
+    }
+    /* (AIR: the kick's tail over before the next one while held; LATCH: a press each. CRACK: the kick that falls with a snare of the break takes it into its dirt; a press
+     * each, or LATCH OFF while held) */
+    k2_hold(kdn, keys, BKF_AIR, &k2_air, k2_air_key(), dx.airl & 1u, "ON");
+    k2_hold(kdn, keys, BKF_CRK, &k2_crk, k2_crk_key(), !(dx.airl & 2u), "ON THE BREAK'S SNARES");
+    if (kdn & PAD_BIT(BKF_RSB)) {        /* (23 Dec 2026): RSB,
+                                          * a switch for every kick; from the next kick on */
+        dx.rs = k2_roll() ? RS_OFF : RS_ON;
+        app_say("ROLL SUB", dx.rs == RS_ON ? "ON" : "OFF");
+        changed_kick();
+        set_dirty = 1u;
+        ui.redraw |= RG_FOOT;
+    }
+#endif
     {                                    /* (4 Dec 2026): HRM SCR SCK D+ WRK MBD DEN PNC GRT CLK, switches of the kick
                                           * playing (each kick its own: kx2.px xoff, xoff2), nothing of its settings changed */
         static const uint8_t KO_B[10] = {KO_HRM, KO_SCR, KO_SCK, KO_DPL, KO_WRK, KO_MBD, KO2_DEN, KO2_PNC, KO2_GRT, KO2_CLK};
@@ -2881,6 +2974,19 @@ static void input(void)
                 ui.redraw |= RG_BLOCKS;
             }
     }
+    if (kdn & PAD_BIT(BKF_GLT)) {        /* (29 Dec 2026) GLITCH: held, or with LATCH a press on, the next off */
+        uint8_t m = vox_page() ? 2u : 1u;   /* (on HOME › VOICE: the voice's) */
+        glt_hold = (uint8_t)(dx.glt[3] & 1u ? glt_hold ^ m : glt_hold | m);
+        glt_push();
+        ui.pad_focus = (int8_t)BKF_GLT;
+        ui.pad_since = now;
+        app_say("GLITCH", !(glt_hold & m) ? "OFF" : m == 2u ? "THE VOICE" : "THE BREAK");
+        ui.redraw |= RG_FOOT;
+    } else if (!(keys & PAD_BIT(BKF_GLT)) && glt_hold && !(dx.glt[3] & 1u)) {
+        glt_hold = 0u;
+        glt_push();
+        ui.redraw |= RG_FOOT;
+    }
     if (kdn & PAD_BIT(BKF_KBR)) {        /* UPSTREAM (0.9.58, UPSTREAM): KILL BREAK: the break out (FADE, CUT, or at the
                                           * bar's end into the reverb), back when let go; LATCH: a press out, the next back */
         kbrk_mode = (uint8_t)kb_mode();
@@ -2971,10 +3077,14 @@ static void input(void)
     }
     {                                    /* (3 Dec 2026): the keys a
                                           * press switches, held: their settings on the knobs (bk_more_*) */
-        static const uint8_t HF[20] = {BKF_DST, BKF_DRV, BKF_SDR, BKF_XSB, BKF_PEQ, BKF_SPL, BKF_BRC, BKF_SCH, BKF_PLY,
+        static const uint8_t HF[21u + 4u * LB_KM2] = {BKF_DST, BKF_DRV, BKF_SDR, BKF_XSB, BKF_PEQ, BKF_SPL, BKF_BRC, BKF_SCH, BKF_PLY,
                                        BKF_BTM, BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_DEN, BKF_PNC,
-                                       BKF_GRT, BKF_CLK, BKF_BMX};
-        for (i = 0; i < 20u; i++)
+                                       BKF_GRT, BKF_CLK, BKF_BMX, BKF_MEQ
+#if LB_KM2
+                                       , BKF_MOD, BKF_AIR, BKF_CRK, BKF_RSB
+#endif
+                                       };
+        for (i = 0; i < 21u + 4u * LB_KM2; i++)
             if (kdn & PAD_BIT(HF[i])) {
                 ui.pad_focus = (int8_t)HF[i];
                 ui.pad_since = now;
@@ -3072,8 +3182,7 @@ static void input(void)
                                           * ...). SEL + EDIT: the next source: KICK, DRUMS, BREAK (0.201; the MELODY
                                           * out in 0.209) */
         int kickp = ui.page == PG_KICK || KEQ_PG || IS_KFX();
-        if (btn & 1u << B_SEL) {         /* (BREAK v2: the drums and the BREAK round, kick_open the SNARE) */
-            ui.pbig = (uint8_t)!ui.kclassic;   /* (the drums in the view the kick has) */
+        if (btn & 1u << B_SEL) {         /* (UPSTREAM BREAK v2: the drums and the BREAK round, kick_open the SNARE) */
             if (kickp && LB_CUT_DRUMS)     /* (the CUSTOM: KICK, BREAK) */
                 global_part(GP_BREAK);
             else if (kickp) {
@@ -3143,7 +3252,6 @@ static void input(void)
         else if (!LB_CUT_DRUMS && ui.edit_hold == 1u && (IS_PERC || !NOVICE)) {   /* (a drum: the next one; EXPERT's
                                           * KICK: the SNARE; BEGINNER, SNARE HAT CLAP round, UPSTREAM 0.227) */
             ui.einst = (uint8_t)(NOT_PERC ? DR_SNARE : ui.einst >= DR_CLAP ? DR_SNARE : ui.einst + 1u);
-            ui.pbig = (uint8_t)!ui.kclassic;   /* (in the view the kick has) */
             edit_open();
         } else if (ui.edit_hold == 1u)
             kick_sect_next();            /* (BEGINNER's KICK: KICK, SHAPE, MIX) */
@@ -3459,7 +3567,11 @@ static void input(void)
         int32_t d = plat_enc(k);
         if (!d)
             continue;
-        if (lu_all && !(k >= EN_K1 && k <= EN_K4 && !btn && !keys && !rec_mod() && ui.page == PG_KICK && lu_page())) {
+#if LB_AG
+        ag.t = now;
+#endif
+        if (lu_all && (LB_AG ||
+                       !(k >= EN_K1 && k <= EN_K4 && !btn && !keys && !rec_mod() && ui.page == PG_KICK && lu_page()))) {
             lus = lu_all;                /* (18 Dec 2026: MATCH ALL: LEVEL's own K1-K4 alone wait for its end, lu_turn;
                                           * any other turn stops it first, as a press) */
             lu_all_stop();
@@ -4072,12 +4184,12 @@ static void draw_tabs(void)
     else if (ui.page == PG_GLOBAL && ui.gpage != GP_FILL)   /* (SEQ's SETTINGS: SEQ's tabs, below) */
         glo_tabs(x, ui.gpage);
     else if (ui.page == PG_MIX) {
-        static const char *const MP[7] = {"LEVELS", "ROUTING", "MASTER", "DYNAMICS", "FILTERS", "BRK MIX", "CROSS"};   /* (DYNAMICS:
+        static const char *const MP[8] = {"LEVELS", "ROUTING", "MASTER", "DYNAMICS", "FILTERS", "BRK MIX", "CROSS", "SPACE"};   /* (DYNAMICS:
                                           * COMP's and DUCK's timing, what DUCK ducks; 0.9.97 FILTERS) */
-        static const char *const MS[7] = {"LEVEL", "ROUTE", "MASTER", "DYN", "FILTER", "BRK MIX", "CROSS"};   /* (5 Dec
+        static const char *const MS[8] = {"LEVEL", "ROUTE", "MASTER", "DYN", "FILTER", "BRK MIX", "CROSS", "SPACE"};   /* (5 Dec
                                           * 2026: seven, the short names unless the long ones fit) */
-        static const uint8_t MC[7] = {0u, 1u, 2u, 3u, 4u, 5u, 6u};
-        pb_tabs(x, PB_LFO, MC, MS, MP, NOVICE ? 2u : 7u, (int32_t)ui.mpage);
+        static const uint8_t MC[8] = {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u};
+        pb_tabs(x, PB_LFO, MC, MS, MP, NOVICE ? 2u : 8u, (int32_t)ui.mpage);
     } else if (ui.page == PG_SEQ || (ui.page == PG_GLOBAL && ui.gpage == GP_FILL)) {
         char pn[24] = "P", ps[16] = "P", bp[24];   /* UPSTREAM: the pattern and (3 Dec 2026) its
                                           * BRK SEQ pattern, then SELECT's tabs (seq.c pat_tab_pos) */
@@ -4173,6 +4285,7 @@ static void draw_tabs(void)
         sel_hint = 1;
     } else {                             /* (29 Nov 2026, UPSTREAM: EXPERT, the drum's sections, as the KICK menu's; the
                                           * part when it fits) */
+#if !LB_CUT_DRUMS                        /* (the CUSTOM: no drums' pages) */
         x = tab_prev(x, psect_cur() == 0u);
         for (i = 0; i < psects(); i++)
             x = tab_pad(x, PSECT_NAME[i], i == psect_cur(), 2, 2);   /* (the
@@ -4182,6 +4295,7 @@ static void draw_tabs(void)
             text_cat(part, ppage_name(ui.pvoice, perc_pg()));
         if (x + text_w(&FONT_T, part) + 16 > 236)
             part[0] = 0;
+#endif
     }
     cap_part(ui.page == PG_KICK || KEQ_PG || IS_KFX() ? "KICK" : IS_PERC ? "DRUMS"
              : ui.page == PG_GLOBAL && ui.gpage == GP_BREAK ? "BREAK" : dom_name(), part);
@@ -4210,7 +4324,7 @@ static void page_say(void)
     case PG_HSET: text_cat(t, "DISPLAY"); break;
     case PG_KEQ: text_cat(t, ui.keq_part ? "KICK EQ SHAPE" : "KICK EQ BANDS"); break;
     case PG_GLOBAL: text_cat(t, ui.gpage == GP_FILL ? "GROOVE" : ui.gpage == GP_BREAK ? "BREAK" : GPART[ui.gpage % NGPART]); break;
-    case PG_MIX: text_cat(t, ui.mpage == 6u ? "CROSS" : ui.mpage == 5u ? "BREAK MIX" : ui.mpage == 4u ? "FILTERS" : ui.mpage == 3u ? "DYNAMICS" : ui.mpage == 2u ? "MASTER" : ui.mpage ? "ROUTING" : "LEVELS"); break;
+    case PG_MIX: text_cat(t, ui.mpage == 7u ? "SPACE" : ui.mpage == 6u ? "CROSS" : ui.mpage == 5u ? "BREAK MIX" : ui.mpage == 4u ? "FILTERS" : ui.mpage == 3u ? "DYNAMICS" : ui.mpage == 2u ? "MASTER" : ui.mpage ? "ROUTING" : "LEVELS"); break;
     case PG_SEQ: text_cat(t, ui.seqv == SV_KK ? "KICK KEYS" : SEQ_BRK ? "BREAK" : SEQ_LANE_NAME[ui.seq_lane % NSEQL] ? SEQ_LANE_NAME[ui.seq_lane % NSEQL] : ""); break;
     case PG_TRACK: text_cat(t, TPART[ui.tpage % NTPART]); break;
     case PG_OVL: text_cat(t, ui.opage == 8u ? "REC KNOB ASSIGN" : ui.opage == 7u ? "REC BLACK" : ui.opage == 6u ? "MOTION SETTINGS" : ui.opage == 4u ? "HOME K4" : ui.opage == 3u ? "KNOB ASSIGN" : ui.opage == 2u ? "SEL BLACK" : ui.opage == 1u ? "BLACK" : ui.opage % 9u ? OPAGE_NAME[ui.opage % 9u] : "EFFECTS"); break;   /* (UPSTREAM: its tabs;
@@ -4231,29 +4345,32 @@ static void page_say(void)
         text_cat(t, " ");
         kick_part_name(kick_part(), t);
         break;
+#if !LB_CUT_DRUMS
     default:
         text_cat(t, PERC_VOICE_NAME[ui.pvoice % PERC_VOICES]);
         text_cat(t, perc_pg() >= 4u ? " LAB " : " ");
         text_cat(t, ppage_name(ui.pvoice, perc_pg()));
         break;
+#endif
     }
     app_say(dom_name(), t);
 }
 
-/* SEL held alone: its combinations, on the strip (FX page: its own two) */
+/* SEL held alone: its combinations, on the strip */
 static void draw_help(void)
 {
-    /* a TEST: above, SEL's combinations on any page; below, this page's own ("+": with SEL; on HOME and the
-     * pages with no shortcuts of their own: SEL + K1..K4, the functions EDIT KICK's KNOBS gave them) */
-    static const char *const G[8][2] = {{"+EDIT", "NEXT SOURCE"}, {"+SEQ", "COPY / PASTE"}, {"+ENV", "BUILD / DROP"},
-                                        {"+ARP", "GROOVE"}, {"+REC", "CLEAR"}, {"+SAVE", "UNDO"}, {"+ALGO", "BREAK"},
-                                        {"+SELECT", "TEMPO"}};   /* (UPSTREAM 0.201: SEL + a button, one
+    /* UPSTREAM TEST: above, SEL's combinations on any page; below, this page's own ("+": with SEL; on HOME and the
+     * pages with no shortcuts of their own: SEL + K1..K4, the functions EDIT KICK's KNOBS gave them). (24 Dec 2026: SEL +
+     * PRESETS and SEL x2 with the others; GROOVE's, SYSTEM's and the TRACK's lines no longer true out) */
+    static const char *const G[10][2] = {{"+EDIT", "NEXT SOURCE"}, {"+SEQ", "COPY / PASTE"}, {"+ENV", "BUILD / DROP"},
+                                         {"+ARP", "GROOVE"}, {"+REC", "ON SEQ ONLY"}, {"+SAVE", "UNDO"},
+                                         {"+ALGO", "BREAK"}, {"+PRESETS", "KICK"}, {"+SELECT", "TEMPO"},
+                                         {"SEL x2", "LOCKED"}};   /* (UPSTREAM 0.201: SEL + a button, one
                                           * table: its domain's second function) */
-    static const char *const P[10][4][2] = {
+    static const char *const P[7][4][2] = {
         {{"EDIT HELD", "BIG / CLASSIC VIEW"}, {"EDIT", "NEXT SOUND"}, {"PRESETS", "KICK 1-20"},
-         {"SELECT", "NEXT SECTION"}},   /* (0.9.2: EDIT round the sounds (0.266), SELECT the sections (0.264)) */
-        {{"EDIT HELD", "BIG / CLASSIC VIEW"}, {"EDIT", "NEXT SOUND"}, {"PRESETS", "MEMORY / INSTRUMENT"},
-         {"SELECT", "NEXT DRUM"}},
+         {"SELECT", "NEXT SECTION"}},   /* (0.9.2: EDIT round the sounds (0.266), SELECT the sections (0.264); the
+                                          * drums' alike since 29 Nov 2026) */
         {{"SEQ + KEY 1-4", "COPY THE BAR THERE"}, {"SEQ + K1", "SHIFT THE LANE"}, {"SEQ + REC", "CLEAR THE DRUMS"},
          {"+ SAVE", "UNDO"}},
         {{"+ FX", "BYPASS SLOT"}, {"FX + ALGO", "MOVE SLOT"}, {"+ REC", "RESET EFFECT"}, {"PRESETS", "EFFECT TYPE"}},
@@ -4261,44 +4378,44 @@ static void draw_help(void)
         {{"", ""}, {"", ""}, {"", ""}, {"", ""}},
 #else
         {{"+ PLAY", "START ITEM (TRACKS)"}, {"PLAY", "PLAY THE TRACK"}, {"PRESETS", "THE TRACK"},
-         {"WHITE KEYS", "PATTERNS / TRACKS"}},
+         {"ENV HELD", "ITEM IN / OUT (TRACKS)"}},
 #endif
         {{"LFO + K1", "BREAK LEVEL"}, {"LFO + K2", "KICK LEVEL"}, {"LFO + K3", "DRUMS LEVEL"}, {"LFO + K", "LEVELS ANYWHERE"}},
-        {{"SETUP: K1", "BEGINNER / EXPERT"}, {"RESET", "ONE PART AT A TIME"}, {"RESET: ALL", "EVERYTHING, 15 TURNS"},
-         {"SEL x2", "SEL LOCKED, LIT"}},
-        {{"+ K1", ""}, {"+ K2", ""}, {"+ K3", ""}, {"+ K4", ""}},
         {{"ALGO", "THE BREAK"}, {"K1 - K3", "PITCH, GRAIN, SNAP"}, {"K4", "ITS LEVEL"}, {"+ EDIT", "THE KICK"}},
-        {{"ARP", "FILL (LATCH: ON / OFF)"}, {"ALGO", "SEQ'S LANES"}, {"K1", "SWING"}, {"K2 - K4", "THE FILL"}}};
-    uint32_t i, w = ui.page == PG_KICK ? 0u : IS_PERC ? 1u : ui.page == PG_SEQ ? 2u : ui.page == PG_FX ? 3u
-                    : ui.page == PG_TRACK ? 4u : ui.page == PG_MIX ? 5u : ui.page == PG_GLOBAL && ui.gpage == GP_BREAK
-                    ? 8u : ui.page == PG_GLOBAL && ui.gpage == GP_FILL ? 9u : ui.page == PG_GLOBAL ? 6u : 7u;
-    cv_begin(240, 52, C_BLACK);
-    for (i = 0; i < 4u; i++) {           /* (SEL + a button: two columns) */
-        cv_text(6, (int32_t)i * 13, &FONT_XS, G[i][0], C_HI);
-        cv_text(46, (int32_t)i * 13, &FONT_XS, i != 3u ? G[i][1] : IS_PERC ? "COPY DRUM"
-                : ui.page == PG_KICK || KEQ_PG || IS_KFX() ? "COPY KICK" : G[i][1], C_WHITE);
-        cv_text(124, (int32_t)i * 13, &FONT_XS, G[i + 4u][0], C_HI);
-        cv_text(170, (int32_t)i * 13, &FONT_XS, i == 0u
-                ? (ui.page == PG_SEQ ? "CLEAR LANE" : ui.page == PG_FX || (ui.page == PG_KICK && ui.kpage == KP_FX)
-                ? "RESET EFFECT"
-                : "ON SEQ ONLY") : G[i + 4u][1], C_WHITE);
+        {{"+ K1", ""}, {"+ K2", ""}, {"+ K3", ""}, {"+ K4", ""}}};
+    int kick = ui.page == PG_KICK || KEQ_PG || IS_KFX();
+    uint32_t i, w = ui.page == PG_KICK || IS_PERC ? 0u : ui.page == PG_SEQ && ui.seqv < SV_STEP ? 1u : ui.page == PG_FX ? 2u
+                    : !LB_CUSTOM && ui.page == PG_TRACK && ui.tpage < 2u ? 3u : ui.page == PG_MIX ? 4u
+                    : ui.page == PG_GLOBAL && ui.gpage == GP_BREAK ? 5u : 6u;
+    cv_begin(240, 55, C_BLACK);
+    for (i = 0; i < 10u; i++) {          /* (SEL + a button: two columns) */
+        int32_t x = i < 5u ? 6 : 124, y = (int32_t)(i % 5u) * 11 - 2;   /* (its letters 3 rows under y, 9 high) */
+        const char *b = i == 3u && IS_PERC ? "COPY DRUM" : i == 3u && kick ? "COPY KICK"
+                      : i == 3u && ui.page == PG_TRACK && ui.tpage == 7u ? "COPY DROP"
+                      : i == 3u && ui.page == PG_SEQ && ui.seqv == SV_KK ? "COPY BANK"
+                      : i == 4u && ui.page == PG_SEQ ? "CLEAR LANE"
+                      : i == 4u && (ui.page == PG_FX || (ui.page == PG_KICK && ui.kpage == KP_FX)) ? "RESET EFFECT"
+                      : i == 6u && ui.page == PG_HSET ? "VIEW 16/32"   /* (DISPLAY: BRK SEQ's) */
+                      : i == 7u && ui.page == PG_KICK && !kp_knobs() && ui.kpage != KP_STYLE ? "PATTERN" : G[i][1];
+        cv_text(x, y, &FONT_XS, G[i][0], C_HI);
+        cv_text(i < 5u ? 46 : 182, y, &FONT_XS, b, C_WHITE);
     }
     cv_blit(0, 88u);
-    cv_begin(240, 52, C_BLACK);
-    cv_rect(10, 0, 220, 1, C_LINE);      /* (this page's, under a line) */
+    cv_begin(240, 49, C_BLACK);
+    cv_rect(10, 1, 220, 1, C_LINE);      /* (this page's, under a line) */
     for (i = 0; i < 4u; i++) {
         const char *b = P[w][i][1];
-        if (w == 7u)                     /* (the knobs: what KNOBS gave them) */
+        if (w == 6u)                     /* (the knobs: what KNOBS gave them) */
             b = SK_NAME[selk_fn(i)];
-        if (w == 0u && i == 3u && ui.kpage == KP_FX) {
-            cv_text(10, 3 + (int32_t)i * 12, &FONT_XS, "+ REC", C_HI);
-            cv_text(104, 3 + (int32_t)i * 12, &FONT_XS, "RESET EFFECT", C_WHITE);
-            continue;
-        }
-        cv_text(10, 3 + (int32_t)i * 12, &FONT_XS, P[w][i][0], C_HI);
-        cv_text(104, 3 + (int32_t)i * 12, &FONT_XS, b, C_WHITE);
+        else if (!w && i == 2u && IS_PERC)
+            b = "MEMORY 1-10";
+        else if (!w && i & 1u && (NOVICE || LB_CUT_DRUMS))   /* (BEGINNER: EDIT the KICK's pages, SELECT the sounds; the
+                                          * CUSTOM: one sound) */
+            b = i == 1u && NOT_PERC ? "NEXT SECTION" : P[0][LB_CUT_DRUMS ? 3 : 1][1];
+        cv_text(10, 3 + (int32_t)i * 11, &FONT_XS, P[w][i][0], C_HI);
+        cv_text(104, 3 + (int32_t)i * 11, &FONT_XS, b, C_WHITE);
     }
-    cv_blit(0, 140u);
+    cv_blit(0, 143u);
 }
 
 /* (the knobs' arc, a TEST .. 0.9.81: the foot's cards' faders since, foot_card) */
@@ -4343,6 +4460,8 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
         return (float)set.ovl_amt[ovl_last & 15u] * 0.01f;
     if (ui.page == PG_MIX && ui.mpage == 1u && i == 0)
         return set.fx.wet;
+    if (ui.page == PG_MIX && ui.mpage == 7u)
+        return i & 1 ? -1.0f : (float)spc_at(i == 2) * 0.01f;
     if (ui.page == PG_MIX && ui.mpage == 6u)   /* (5 Dec 2026: CROSS) */
         return xb_norm(i);
     if (ui.page == PG_MIX && ui.mpage == 5u) {   /* (5 Dec 2026: BRK MIX's three levels from 0 dB, its ACTIVE) */
@@ -4414,7 +4533,7 @@ static const char *knob_name(int i)
                        ui.tpage ? KN_TRK[ui.tpage == 9u ? 7u : ui.tpage == 8u ? 6u : ui.tpage == 7u ? 5u : ui.tpage == 6u ? 4u : ui.tpage == 4u ? 2u : (ui.tpage - 1u) & 1u][i] : ui.page == PG_GLOBAL &&
                        ui.gpage >= 2u ? KN_MORE[(ui.gpage - 2u) % 3u][i] : ui.page == PG_GLOBAL && ui.gpage
                        ? KN_PITCH[i] : ui.page == PG_MIX && ui.mpage
-                       ? (ui.mpage == 6u ? XB_KNOB[i & 3] : ui.mpage == 5u ? BMX_KNOB[i & 3] : KN_GROOVE[ui.mpage >= 4u ? 3u : ui.mpage == 3u ? 2u : ui.mpage == 2u][i])
+                       ? (ui.mpage == 7u ? SP_KNOB[i & 3] : ui.mpage == 6u ? XB_KNOB[i & 3] : ui.mpage == 5u ? BMX_KNOB[i & 3] : KN_GROOVE[ui.mpage >= 4u ? 3u : ui.mpage == 3u ? 2u : ui.mpage == 2u][i])
                        : KN[ui.page][i];
     if (ui.page == PG_OVL && !ui.opage && i == 2)
         name = ovl_time_kind(ovl_last) == 1 ? "RATE" : ovl_time_kind(ovl_last) == 2 ? "SWEEP" : "";
@@ -4565,7 +4684,7 @@ static void draw_foot(const brk_status_t *st)
     for (i = 0; i < 4u; i++) {
         const char *name = knob_name((int)i);
         fc_ctx = (uint8_t)(ui.sel_foot == 2u && reck_fn(i) ? 3u : ui.sel_foot == 1u ? 2u :
-                           (ui.shown >= 100 && !NOVICE) || (ui.x2_focus && i == 0u) || ui.kil_focus ||
+                           (ui.shown >= 100 && !NOVICE) || (ui.x2_focus && i <= (LB_KM2 ? 1u : 0u)) || ui.kil_focus ||
                            (k16_down && i != 2u) ||
                            (foot_pad() >= 0 && pad_knob_name(foot_pad(), (int)i)) ? 1u : 0u);
         if (!fc_ctx && ui.page == PG_GLOBAL && ui.gpage == 2u && i == 2u && !ui.sel_foot)
@@ -4606,6 +4725,13 @@ static void draw_foot(const brk_status_t *st)
             foot_card(0u, "LATCH", C_HI, set.half_mt_off & (8u << ((ui.x2_focus - 1u) % 3u)) ? "OFF" : "ON", -1.0f, 0);
             continue;
         }
+#if LB_KM2
+        if (ui.x2_focus && i == 1u && ui.shown < 100) {   /* (22 Dec 2026: and K2 ROLL SUB) */
+            k2_value(K2_ROLL, t);
+            foot_card(1u, "ROLL SUB", C_HI, t, -1.0f, 0);
+            continue;
+        }
+#endif
         if (ui.kil_focus && ui.shown < 100) {   /* UPSTREAM: KIL held: K1 its LATCH, K2 MUTES (0.9.85), K4 LINK TO
                                           * (3 Dec 2026), K3 LINK FX (5 Dec 2026) */
             t[0] = 0;
@@ -4645,6 +4771,9 @@ void app_ui_init(void)
 #endif
     wasp_lay_fix(0);                   /* (0.9.58: UPSTREAM LAYOUT's key 5 RISE, once) */
     lu_reset();                          /* (18 Dec 2026: KICK › MORE › LEVEL: no measure going on, no reading) */
+#if LB_KM2
+    memset(mk_s, 0, sizeof mk_s);        /* (22 Dec 2026: MAKE: no kick's own kept) */
+#endif
     ab_take();                           /* (UPSTREAM: TOOLS' A/B: the kick as it was saved) */
     ui.kpreset = (uint8_t)kpre_mem(set.kslot);   /* (0.9.2: the PRESET page names the kick's own) */
     ui.blocks = (uint8_t)(set.bkeys.bk[BK_VIEW] & 1u);   /* (0.9.2: HOME's VIEW as it was left) */
@@ -4690,6 +4819,15 @@ static void bk_kick_knob(int pad, int k, int32_t d, char *t)
             selk_value(4u, i, t);
         return;
     }
+#if LB_KM2                                /* (22 Dec 2026: PUNCH or HIT a mode: its own level, what is heard) */
+    if ((pad == BKF_PNC && k2_mode(1u)) || (pad == BKF_CLK && k2_mode(2u))) {
+        if (d)
+            k2_turn(pad == BKF_PNC ? K2_P0 : K2_H0, d);
+        else
+            k2_value(pad == BKF_PNC ? K2_P0 : K2_H0, t);
+        return;
+    }
+#endif
     if (pad >= (int)BKF_PNC) {
         kick_layer_t *l = &set.kick.l[KL_PUNCH + (pad - (int)BKF_PNC)];
         char v[12];
@@ -4724,7 +4862,7 @@ static int bk_more(int pad, int k)
 {
     switch (pad) {
     case BKF_DST: case BKF_DRV: case BKF_SDR: case BKF_XSB: return k == 0;
-    case BKF_PEQ: case BKF_SPL: return k != 2;   /* (3 Dec 2026, UPSTREAM: K3 left to the page, HOME's DRUM FLT) */
+    case BKF_PEQ: case BKF_SPL: case BKF_MEQ: return k != 2;   /* (3 Dec 2026, UPSTREAM: K3 left to the page, HOME's DRUM FLT) */
     case BKF_CHS: return k >= 2;
     case BKF_BRC: return k != 2;         /* (5 Dec 2026: K4 WHERE; K3 the page's, HOME's DRUM FLT) */
     case BKF_SCH: case BKF_PLY: return 1;
@@ -4732,6 +4870,13 @@ static int bk_more(int pad, int k)
     case BKF_HRM: case BKF_BMX: return 1;
     case BKF_SCR: case BKF_SCK: case BKF_PNC: case BKF_GRT: case BKF_CLK: return k == 0;
     case BKF_DPL: case BKF_WRK: case BKF_DEN: return k != 2;   /* (K3 the page's) */
+#if LB_KM2
+    case BKF_MOD: return k != 2;         /* (22 Dec 2026) */
+    case BKF_AIR: return k == 0 || k == 3;
+    case BKF_CRK: return k != 2;
+    case BKF_RSB: return k == 0;
+    case BKF_X2: case BKF_X4: case BKF_TRI: return k == 1;
+#endif
     default: return 0;
     }
 }
@@ -4740,11 +4885,84 @@ static int32_t bk_more_sk(int pad, int k)   /* (the knob function it stands for,
     return pad == BKF_DST ? 3 : pad == BKF_DRV ? 5 : pad == BKF_SDR ? 21 : pad == BKF_XSB ? (int32_t)SK_XO :
            pad == BKF_PEQ ? (int32_t)SK_PRE + (k == 3 ? 2 : k) : pad == BKF_SCR ? 1 : pad == BKF_SCK ? 7 : -1;
 }
+static void bk_meq(int k, int32_t d, char *t)   /* (20 Dec 2026: MEQ held, K1 BAND, K2 GAIN, K4 FREQ: the page's code,
+                                          * the key's switch left as it is) */
+{
+    uint8_t pg = ui.kpage;
+    int i = k == 3 ? 2 : k;
+    ui.kpage = (uint8_t)KP_MEQ;
+    if (d)
+        me_turn(i, d);
+    else
+        me_value(i, t);
+    ui.kpage = pg;
+}
+#if LB_KM2
+static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR, CRACK, X2 X4 TRI's ROLL SUB held: d 0
+                                          * the value into t, else a turn; 0 not theirs) */
+{
+    uint32_t cr = pad == BKF_CRK;
+    char v[12];
+    if (pad == BKF_MOD || (pad >= (int)BKF_X2 && pad <= (int)BKF_TRI)) {
+        uint32_t id = pad == BKF_MOD ? K2_MSUB + (uint32_t)(k == 3 ? 2 : k) : K2_ROLL;
+        if (d)
+            k2_turn(id, d);
+        else
+            k2_value(id, t);
+        return 1;
+    }
+    if (pad == BKF_RSB) {                /* (its amount: the kick's own ROLL SUB when it has one, else the key's; the key
+                                          * does the off: 5 at least) */
+        kick_src_t *s = k2_at(set.kslot);
+        if (d) {
+            uint32_t r = s->roll ? s->roll : dx.rsa && dx.rsa <= 100u ? dx.rsa : 100u;
+            *(s->roll ? &s->roll : &dx.rsa) = (uint8_t)clamp((int32_t)r + d * 5, 5, 100);
+            dx.rs = RS_ON;
+            changed_kick();
+            set_dirty = 1u;
+        }
+        v[0] = 0;
+        pct_text((float)k2_roll() * 0.01f, d ? v : t);
+        if (d)
+            app_say("ROLL SUB", v);
+        return 1;
+    }
+    if (pad != BKF_AIR && !cr)
+        return 0;
+    if (d && k == 3)                     /* (LATCH: AIR's bit 0 on, CRACK's bit 1 off: on at first) */
+        dx.airl = (uint8_t)((dx.airl & ~(1u << cr)) | ((uint32_t)(d > 0) ^ cr) << cr);
+    else if (d && k == 1)                /* (CRACK's LENGTH) */
+        dx.crkt = (uint8_t)(1 + clamp((int32_t)k2_crk_time() + d * 5, 0, 100));
+    else if (d) {
+        uint8_t *on = cr ? &k2_crk : &k2_air, n = (uint8_t)clamp((int32_t)(cr ? k2_crk_key() : k2_air_key()) + d * 5, 5, 100);
+        *(cr ? &dx.crk : &dx.air) = n;
+        if (*on)
+            *on = n;
+    } else if (k == 3)
+        text_cat(t, (dx.airl >> cr & 1u) ^ cr ? "ON" : "OFF");
+    else if (k == 1)
+        ms_text(40.0f * brk_exp2f_c((float)k2_crk_time() * 0.0332193f), t);
+    else
+        pct_text((float)(cr ? k2_crk_key() : k2_air_key()) * 0.01f, t);
+    if (d) {
+        v[0] = 0;
+        (void)bk_k2(pad, k, 0, v);
+        app_say(k == 3 ? "LATCH" : k ? "LENGTH" : BKF_LONG[pad], v);
+        changed_kick();
+        set_dirty = 1u;
+    }
+    return 1;
+}
+#endif
 static void bk_more_value(int pad, int k, char *t)
 {
     int32_t f = bk_more_sk(pad, k);
     uint8_t pg = ui.chpg, pl = ui.plane;
     t[0] = 0;
+#if LB_KM2
+    if (bk_k2(pad, k, 0, t))
+        return;
+#endif
     if (f >= 0) {
         selk_value((uint32_t)f, 0, t);
         return;
@@ -4755,6 +4973,10 @@ static void bk_more_value(int pad, int k, char *t)
     }
     if (pad == BKF_HRM) {
         bk_kick_knob(pad, k, 0, t);
+        return;
+    }
+    if (pad == BKF_MEQ) {
+        bk_meq(k, 0, t);
         return;
     }
     if (pad == BKF_BMX)
@@ -4783,6 +5005,12 @@ static void bk_more_turn(int pad, int k, int32_t d)
 {
     int32_t f = bk_more_sk(pad, k);
     uint8_t pg = ui.chpg, pl = ui.plane;
+#if LB_KM2
+    if (bk_k2(pad, k, d, 0)) {
+        ui.redraw |= RG_FOOT;
+        return;
+    }
+#endif
     if (f >= 0) {
         xo_key = pad == BKF_XSB;         /* (9 Dec 2026: XSB's K1 down to OFF too) */
         selk_turn((uint32_t)f, 0, d);
@@ -4792,6 +5020,11 @@ static void bk_more_turn(int pad, int k, int32_t d)
     }
     if (pad == BKF_HRM || (pad >= (int)BKF_DPL && pad <= (int)BKF_CLK)) {
         bk_kick_knob(pad, k, d, 0);
+        ui.redraw |= RG_FOOT;
+        return;
+    }
+    if (pad == BKF_MEQ) {
+        bk_meq(k, d, 0);
         ui.redraw |= RG_FOOT;
         return;
     }
@@ -5228,6 +5461,13 @@ void app_frame(void)
     if (ui.page == PG_CHAOS && ui.chpg == 3u && now - ui.panel_drawn >= 50u) {   /* (POLY: the lanes' steps playing) */
         ui.redraw |= RG_BLOCKS;
         ui.panel_drawn = now;
+        if ((pl_scr_at ^ set2.pl_cur) == 128u && !ui.msg_until && !NOVICE) {   /* (24 Dec 2026: the built-in preset
+                                          * playing changed by hand: that isn't saved, said once, the edit's own words
+                                          * gone; BEGINNER, the presets alone, has no MIX row) */
+            pl_scr_at |= 64u;
+            app_say("PRESET EDITS NOT SAVED", "KEEP THEM: MIX, K4 COPY");
+            ui.msg_until += 1700u;       /* (3 s) */
+        }
     }
     if (ui.page == PG_GLOBAL && (!RST_ON || (!LB_CUT_SFX && set.sfx_on)) &&
         now - ui.panel_drawn >= (ui.gpage == GP_LIGHTS || !ui.gpage ? 50u : 200u))   /* the GLOBAL page's panel: five
@@ -5393,8 +5633,9 @@ void app_frame(void)
     }
     {                                    /* UPSTREAM: SEQ left, its grid's top goes: the waveform back */
         static uint8_t last_page;
-        if (ui.page != last_page && (last_page == PG_SEQ || last_page == PG_KICK || last_page == PG_GLOBAL))
-                                         /* (and the KICK menu's picture, GLOBAL's top) */
+        if (ui.page != last_page && (last_page == PG_SEQ || last_page == PG_KICK || last_page == PG_PERC ||
+                                     last_page == PG_GLOBAL))   /* (and the KICK menu's picture, the drums' (24 Dec
+                                          * 2026: theirs stayed on the next page until PLAY), GLOBAL's top) */
             ui.redraw |= RG_WAVE;
         last_page = ui.page;
     }
@@ -5534,8 +5775,14 @@ static void cu_reply(uint32_t cmd, uint32_t code, const uint8_t *d, uint32_t n)
 }
 /* (UPSTREAM 0.9.43, the Studio on a real FM-1: its requests in a buffer on the stack, never the canvas, so a read
  * redraws nothing; the screen drawn again only after a change, ed_turned) */
-static uint8_t *ed_o, *ed_f, *ed_ps, ed_turned;
-static void ed_reply(uint32_t cmd, uint32_t code, const uint8_t *d, uint32_t n) { cu_reply_in(ed_f, cmd, code, d, n); }
+static uint8_t *ed_o, ed_turned;
+/* (23 Dec 2026, the stack: the packed reply and another group's patterns, 2.3 KB, in the canvas: nothing in it lasts from
+ * a frame to the next, MODEL's own draw_foot writes there too; its last blit waited for) */
+static void ed_reply(uint32_t cmd, uint32_t code, const uint8_t *d, uint32_t n)
+{
+    lcd_sync();
+    cu_reply_in((uint8_t *)(void *)cv_px, cmd, code, d, n);
+}
 static uint32_t rd32(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
 void app_redraw(void)                    /* (UPSTREAM 0.9.43: the mirror lost a part: every row sent again) */
 {
@@ -5576,10 +5823,20 @@ static int ed_kpart(uint32_t p)          /* (kick_part_set's KICK menu, no messa
         ui.kpage = KP_CPU;
         return 1;
     }
+    if (p == KP_PART_MEQ || p == KP_PART_GLUE) {   /* (19 Dec 2026: MID EQ, GLUE) */
+        ui.kpage = p == KP_PART_MEQ ? KP_MEQ : KP_GLUE;
+        return 1;
+    }
     if (p == KP_PART_LOUD) {             /* (17 Dec 2026: LEVEL) */
         ui.kpage = KP_LOUD;
         return 1;
     }
+#if LB_KM2
+    if (p == KP_PART_MAKE) {             /* (22 Dec 2026: MAKE) */
+        ui.kpage = KP_MAKE;
+        return 1;
+    }
+#endif
     if (p == KP_PART_PS + 3u)            /* (MB DRIVE: out on 9 Dec 2026) */
         return 0;
     if (p == KP_PART_WRK || (p >= KP_PART_PS && p < KP_PART_PS + 6u)) {   /* (5 Dec 2026: WRECK, the KICK EQ's LOW MID
@@ -6018,7 +6275,7 @@ static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
     set.novice = 0u;
     ui.page = (uint8_t)pg;
     if (pg == PG_MIX)
-        ui.mpage = (uint8_t)(a % 7u);
+        ui.mpage = (uint8_t)(a % 8u);
     else if (pg == PG_TRACK) {
         ui.tpage = (uint8_t)(a == 6u ? 6u : a % 5u);   /* (0.9.50: 6 BREAK) */
         ui.trk_cur = (uint8_t)(b % TRK_ITEMS);
@@ -6163,7 +6420,8 @@ static uint32_t edx_bank(uint32_t g, uint8_t *o)   /* (16 patterns' pictures: th
     uint32_t k = 0u, i, d, b, j;
     g %= NGRP;
     if (g != set.pgrp % NGRP) {
-        ps = (pat_t *)(void *)ed_ps;
+        lcd_sync();                      /* (the canvas: ed_reply) */
+        ps = (pat_t *)(void *)cv_px;
         if (grp_parked(g))               /* (0.9.99: a parked group: from RAM) */
             memcpy(ps, grp_parked(g), sizeof pats.p);
         else if (!grp_has(g) || lbs_load(OBJ_PG0 + g, ps, sizeof pats.p) != (int)sizeof pats.p) {
@@ -6525,7 +6783,7 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
             m |= (uint32_t)(bk_fn(j) == BKF_ARP ? arpk_on(j) : bk_fn(j) == BKF_NTE ? ntk_on(j) : bkf_lit(bk_fn(j), &st)) << j;
         o[k++] = (uint8_t)m;
         o[k++] = (uint8_t)(m >> 8);
-        for (j = 0; j < 50u; j++) {
+        for (j = 0; j < BKG_R * 10u; j++) {   /* (its rows: as many as the families' names, table 6) */
             uint8_t g = BK_GRID[j / 10u][j % 10u];
             o[k++] = g == BKG_OWN ? 254u : g == BKG_NONE ? 255u : g;
         }
@@ -6671,7 +6929,7 @@ static uint32_t edx_names(uint32_t tb, uint8_t *o)
 {
     static const struct { const char *const *t; uint8_t n; } EX_TBL[9] = {
         {BKF_NAME, BKF_N}, {BKF_LONG, BKF_N}, {OVL_NAME, OVL_N}, {SK_NAME, SK_N}, {PL_FX_NAME, PL_FXN},
-        {SROLL_NAME, BRK_SROLL_N}, {BKG_FAM, 5u}, {BKP_NAME, BKP_N}, {MO_KIND_NAME, MO_KINDS}};
+        {SROLL_NAME, BRK_SROLL_N}, {BKG_FAM, BKG_R}, {BKP_NAME, BKP_N}, {MO_KIND_NAME, MO_KINDS}};
     uint32_t k = 0u, i, n = tb < 9u ? EX_TBL[tb].n : 0u;
     o[k++] = 11u;
     o[k++] = (uint8_t)tb;
@@ -6866,6 +7124,67 @@ static int kit_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
     cu_reply(0x20u | cmd, code, 0, 0u);
     return 1;
 }
+/* (23 Dec 2026, the stack: app_sysex's frame held all of these at once, 6.6 KB of the main loop's, under the Studio's deepest calls;
+ * each its own frame now, the Studio's request and answer 4 KB, the rest never beside them) */
+#if !LB_CUT_STUDIO
+static __attribute__((noinline)) int ed_status(const uint8_t *p, uint32_t n)   /* (the editor's STATUS: small, often; the
+                                          * canvas left alone) */
+{
+    uint8_t q[16], o[32u + 240u * 4u], f[8u + (32u + 240u * 4u) * 8u / 7u + 8u];
+    uint32_t m = unpack7(p + 4, n - 4u, q);
+    if (q[0] != 1u)
+        return 0;
+    ex_t = plat_ms();
+    cu_reply_in(f, 13u, 0u, o, edx_status(o, q, m));
+    return 1;
+}
+static __attribute__((noinline)) void ed_studio(uint32_t cmd, const uint8_t *p, uint32_t n)   /* (UPSTREAM 0.9.43: the
+                                          * Studio, any time; its bytes on the stack: the request 600, the answer 1120) */
+{
+    uint32_t buf[430], len;
+    uint8_t *b = (uint8_t *)buf, *e = b;
+    ed_o = b + 600;
+    len = unpack7(p + 4, n - 4u > 600u ? 600u : n - 4u, e);
+    ed_turned = (uint8_t)(cmd == 9u || cmd == 12u || (cmd == 8u && len >= 4u && e[3]) ||
+                          (cmd == 13u && len >= 2u && (e[0] == 4u || e[0] == 5u || (e[0] == 8u && e[1] != 4u) ||
+                                                      (e[0] == 2u && len >= 6u && e[5]) || (e[0] == 10u && len >= 3u && e[2]))));
+    if (ed_turned && lu_all && !(cmd == 8u && !(e[0] & 3u) && e[1] == KP_PART_LOUD))
+        lu_all_stop();                   /* (18 Dec 2026: MATCH ALL: an edit stops it first, as a press on the FM-1, back
+                                          * on the player's kick; LEVEL's own knobs wait for its end) */
+    if (cmd <= 10u)
+        (void)ed_sysex(cmd, e, len);
+    else if (cmd == 13u)                 /* (the rest: pages, tracks, the patterns, RGB, transport) */
+        (void)edx_sysex(e, len);
+    else if (cmd == 11u)                 /* (its sequencer) */
+        ed_seq(0u);
+    else if (len >= 5u)
+        ed_seq(ed_step(e) ? 0u : 2u);
+}
+#endif
+static __attribute__((noinline)) void cu_order(uint32_t cmd)   /* (1 Dec 2026) ORDER: the breaks as ALGORITHM plays them -> {1, n,
+                                          * the break playing, 1 the player's order (0 the FM-1's own), the order (n break
+                                          * numbers), every break's name (12 bytes each, by number)}; more than BORD_N: code 2 */
+{
+    uint8_t o[4u + BORD_N + 12u * BORD_N];
+    const uint8_t *bk;
+    uint32_t nb = n_breaks, i;
+    if (nb > BORD_N) {
+        cu_reply(cmd, 2u, 0, 0u);
+        return;
+    }
+    o[0] = 1u;
+    o[1] = (uint8_t)nb;
+    o[2] = (uint8_t)set.brk;
+    o[3] = (uint8_t)(set2.bord_tag == BORD_TAG);
+    (void)bord_list(o + 4);
+    for (i = 0; i < nb; i++) {
+        const bank_slot_t *sl = slot_of(i, &bk);
+        uint32_t k;
+        for (k = 0; k < 12u; k++)
+            o[4u + nb + 12u * i + k] = sl ? (uint8_t)sl->name[k] : (uint8_t)(k < 4u ? "AMEN"[k] : 0);
+    }
+    cu_reply(cmd, 0u, o, 4u + nb + 12u * nb);
+}
 int app_sysex(const uint8_t *p, uint32_t n)
 {
     uint8_t *u = (uint8_t *)(void *)cv_px, a[16];   /* (the canvas, its last blit done: lcd_sync) */
@@ -6883,68 +7202,18 @@ int app_sysex(const uint8_t *p, uint32_t n)
     if (z >= CU_NZ)
         return 0;
 #if !LB_CUT_STUDIO                       /* (CUSTOM without STUDIO: its commands 7-13 answered by nothing) */
-    if (!z && cmd == 13u && n >= 6u && n <= 20u) {   /* (the editor's STATUS: small, often; the canvas left alone) */
-        uint8_t q[16], o[32u + 240u * 4u], f[8u + (32u + 240u * 4u) * 8u / 7u + 8u];
-        uint32_t m = unpack7(p + 4, n - 4u, q);
-        if (q[0] == 1u) {
-            ex_t = plat_ms();
-            cu_reply_in(f, 13u, 0u, o, edx_status(o, q, m));
-            return 1;
-        }
-    }
-    if (!z && cmd >= 7u && cmd <= 13u) { /* (UPSTREAM 0.9.43: the Studio, any time; its bytes on the stack: the
-                                          * request 600, the answer 1120, then its frame or another group's patterns) */
-        uint32_t buf[1000];
-        uint8_t *b = (uint8_t *)buf, *e = b;
-        ed_o = b + 600;
-        ed_f = ed_ps = b + 1720;
-        len = unpack7(p + 4, n - 4u > 600u ? 600u : n - 4u, e);
-        ed_turned = (uint8_t)(cmd == 9u || cmd == 12u || (cmd == 8u && len >= 4u && e[3]) ||
-                              (cmd == 13u && len >= 2u && (e[0] == 4u || e[0] == 5u || (e[0] == 8u && e[1] != 4u) ||
-                                                          (e[0] == 2u && len >= 6u && e[5]) || (e[0] == 10u && len >= 3u && e[2]))));
-        if (ed_turned && lu_all && !(cmd == 8u && !(e[0] & 3u) && e[1] == KP_PART_LOUD))
-            lu_all_stop();               /* (18 Dec 2026: MATCH ALL: an edit stops it first, as a press on the FM-1, back
-                                          * on the player's kick; LEVEL's own knobs wait for its end) */
-        if (cmd <= 10u)
-            return ed_sysex(cmd, e, len) || 1;
-        if (cmd == 13u)                  /* (the rest: pages, tracks, the patterns, RGB, transport) */
-            return edx_sysex(e, len) || 1;
-        if (cmd == 11u) {                /* (its sequencer) */
-            ed_seq(0u);
-            return 1;
-        }
-        if (len >= 5u) {
-            int ok = ed_step(e);
-            ed_seq(ok ? 0u : 2u);
-        }
+    if (!z && cmd == 13u && n >= 6u && n <= 20u && ed_status(p, n))
+        return 1;
+    if (!z && cmd >= 7u && cmd <= 13u) {
+        ed_studio(cmd, p, n);
         return 1;
     }
 #endif
     lcd_sync();
     ui.redraw |= RG_ALL;                 /* (the canvas taken: the screen drawn again) */
     len = unpack7(p + 4, n - 4u > 600u ? 600u : n - 4u, u);
-    if (cmd == 14u && !z) {              /* (1 Dec 2026) ORDER: the breaks as ALGORITHM plays them -> {1, n, the break
-                                          * playing, 1 the player's order (0 the FM-1's own), the order (n break numbers),
-                                          * every break's name (12 bytes each, by number)}; more than BORD_N: code 2 */
-        uint8_t o[4u + BORD_N + 12u * BORD_N];
-        const uint8_t *bk;
-        uint32_t nb = n_breaks;
-        if (nb > BORD_N) {
-            cu_reply(p[3], 2u, 0, 0u);
-            return 1;
-        }
-        o[0] = 1u;
-        o[1] = (uint8_t)nb;
-        o[2] = (uint8_t)set.brk;
-        o[3] = (uint8_t)(set2.bord_tag == BORD_TAG);
-        (void)bord_list(o + 4);
-        for (i = 0; i < nb; i++) {
-            const bank_slot_t *sl = slot_of(i, &bk);
-            uint32_t k;
-            for (k = 0; k < 12u; k++)
-                o[4u + nb + 12u * i + k] = sl ? (uint8_t)sl->name[k] : (uint8_t)(k < 4u ? "AMEN"[k] : 0);
-        }
-        cu_reply(p[3], 0u, o, 4u + nb + 12u * nb);
+    if (cmd == 14u && !z) {
+        cu_order(p[3]);
         return 1;
     }
     if (cmd == 1u || cmd == 5u) {        /* INFO, READ: any time */
@@ -7095,9 +7364,33 @@ int app_host_fails(void) { return host_fails + soak_report(); }
 #else
 int app_host_fails(void) { return host_fails; }
 #endif
+#if LB_KM2
+static uint32_t hexv(char c) { return c >= 'a' ? (uint32_t)(c - 'a') + 10u : c >= 'A' ? (uint32_t)(c - 'A') + 10u : (uint32_t)(c - '0') & 15u; }
+static uint32_t host_khash(void)         /* (every byte of the kick playing's settings, store by store: make2.c MK_ST) */
+{
+    uint32_t h = 2166136261u, i, j;
+    for (i = 0; i < MS_N; i++)
+        for (j = 0; j < MK_ST[i].n; j++)
+            h = (h ^ mk_live(i)[j]) * 16777619u;
+    return h;
+}
+#endif
 int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d)
 {
     (void)a; (void)b; (void)c; (void)d;
+#if LB_KM2
+    if (!strcmp(cmd, "khash")) {         /* khash keep: the kick playing as it is now, every byte of its settings; khash same:
+                                          * it must be that kick again; khash other: it must not (22 Dec 2026, MOTEUR 2) */
+        static uint32_t kept;
+        uint32_t h = host_khash();
+        int bad = !strcmp(a, "keep") ? 0 : (h == kept) != !strcmp(a, "same");
+        if (!strcmp(a, "keep"))
+            kept = h;
+        host_fails += bad;
+        printf("%s kick %s\n", bad ? "FAIL" : "  ok", a);
+        return 1;
+    }
+#endif
     if (!strcmp(cmd, "expect_msg")) {    /* expect_msg TEXT: the message shown, its two lines as "A / B", has TEXT in it
                                           * (18 Dec 2026: KICK › MORE › LEVEL's) */
         char m[64], w[64];
@@ -7119,7 +7412,59 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         printf("%s message \"%s\" (wanted \"%s\")\n", n ? "  ok" : "FAIL", m, w);
         return 1;
     }
+    if (!strcmp(cmd, "kab")) {           /* kab keep: what TOOLS' A/B holds and which plays, as now; kab same: it must be
+                                          * that again; kab other: it must not (LEVEL's MATCH ALL leaves it as it was) */
+        static uint32_t kept;
+#if LB_KM2
+        uint32_t h = sig_of(ab_k, sizeof ab_k) * 2u + ab_b;
+#else
+        uint32_t h = (sig_of(&ab_k, sizeof ab_k) ^ sig_of(ab_syn, sizeof ab_syn) * 3u ^ sig_of(&ab_lab, sizeof ab_lab) * 5u) * 2u + ab_b;
+#endif
+        int bad = !strcmp(a, "keep") ? 0 : (h == kept) != !strcmp(a, "same");
+        if (!strcmp(a, "keep"))
+            kept = h;
+        host_fails += bad;
+        printf("%s A/B %s\n", bad ? "FAIL" : "  ok", a);
+        return 1;
+    }
+    if (!strcmp(cmd, "bkto")) {          /* bkto NAME: ARP's BLACK, SEL BLK or REC BLK shown, K3 turned right until the key
+                                          * picked does NAME (its short name, BKF_NAME; "OWN" its own): the scenarios that
+                                          * need a function on a key hold whatever the grid's order; bkto ?: what it does,
+                                          * nothing turned */
+        uint32_t n, f = 0u;
+        int bad = ui.page != PG_OVL || !(ui.opage == 1u || BK_SL_PAGE), q = !strcmp(a, "?");
+        const char *w = "-";
+        for (n = 0; !bad && n < 64u; n++) {
+            f = ui.opage == 2u ? selb_fn(ui.bk_sel) : ui.opage == 7u ? recb_fn(ui.bk_sel) : 1u + bk_fn(ui.bk_sel);
+            w = f ? BKF_NAME[f - 1u] : "OWN";
+            if (q || !strcmp(w, a))
+                break;
+            bk_turn(2, 1);
+        }
+        bad |= n >= 64u;
+        host_fails += bad;
+        printf("%s key %u %s (%u turns)\n", bad ? "FAIL" : "  ok", (unsigned)ui.bk_sel + 1u, w, (unsigned)n);
+        return 1;
+    }
 #if defined(PLAT_HOST) && !defined(PLAT_WEB) && !LB_BIG   /* (the framing check's copy of the screen: common.c lc_fb) */
+    if (!strcmp(cmd, "texts")) {         /* texts: from here on, the words drawn, for expect_text and expect_no_text */
+        lc_txt[lc_tn = 0u] = 0;
+        return 1;
+    }
+    if (!strcmp(cmd, "expect_text") || !strcmp(cmd, "expect_no_text")) {   /* expect_text TEXT: a text drawn on the screen
+                                          * since "texts" has TEXT in it; expect_no_text TEXT: none has (24 Dec 2026) */
+        char w[64];
+        const char *t = strstr(plat_host_line, cmd) + strlen(cmd);
+        int no = cmd[7] == 'n', hit;
+        while (*t == ' ')
+            t++;
+        snprintf(w, sizeof w, "%s", t);
+        w[strcspn(w, "\r\n")] = 0;
+        hit = (strstr(lc_txt, w) != 0) != no;
+        host_fails += hit ? 0 : 1;
+        printf("%s text \"%s\"%s\n", hit ? "  ok" : "FAIL", w, no ? " (none wanted)" : "");
+        return 1;
+    }
     if (!strcmp(cmd, "expect_lum")) {    /* expect_lum X Y X2 Y2 MIN: the screen's two pixels at least MIN apart in
                                           * brightness (0..255), so that one is told from the other at a glance (24 Dec
                                           * 2026: a key's tile, its kicks and the 16ths without one, in any skin) */
@@ -7164,6 +7509,14 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         plat_store_save(OBJ_SETTINGS, &z, sizeof z);
         return 1;
     }
+#if LB_KM2
+    if (!strcmp(cmd, "old_save")) {      /* old_save: the drums' bars 3-4 as a firmware before MOTEUR 2 SAVEs them (its part
+                                          * of the object alone: the kicks' modes, the motions' new functions gone); then
+                                          * reboot */
+        plat_store_save(OBJ_DX, &dx, DX_OLD);
+        return 1;
+    }
+#endif
     if (!strcmp(cmd, "bad_slx")) {       /* bad_slx N: the settings saved with every slice's effect type N (a byte no
                                           * page writes past BRK_SLX - 1: another firmware's, a damaged save); then reboot */
         static settings_t z;
@@ -7197,7 +7550,9 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                                           * EDIT from another page then SELECT and ALGORITHM bring it (tools/soak_wide.py:
                                           * from wherever the FM-1 is, the sections a round with no end to count from);
                                           * EXPERT's (BEGINNER's KICK has pages of its own): nothing in BEGINNER */
-        if (!NOVICE) {
+        if (!a[0])                       /* (alone: which part is shown) */
+            printf("  part %u\n", (unsigned)kick_part());
+        else if (!NOVICE) {
             ui.einst = 0u;
             kick_part_set((uint32_t)atoi(a));
             ui.redraw |= RG_FOOT | RG_BLOCKS | RG_WAVE;
@@ -7291,6 +7646,67 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         fclose(f);
         return 1;
     }
+#if LB_KM2
+    if (!strcmp(cmd, "mkdump")) {        /* mkdump: the kick selected as MAKE's two halves, every setting that is something: its
+                                          * id (make2.c MKB_*, MKD_*) and its value (tools/make_kicks.py --halves reads it) */
+        uint32_t f;
+        for (f = 0; f < MK_N; f++) {
+            uint8_t *d = mk_live(MK[f].st & 15u) + MK[f].off;
+            int32_t v0 = MK[f].st & MK_MID ? 50 : 0, v1 = MK[f].st & MK_F ? (int32_t)(*(float *)(void *)d * 100.0f + 0.5f)
+                       : f == MKD_WTAG ? *d : (int8_t)*d;
+            if (v1 != v0)
+                printf("  mk %u %d\n", (unsigned)f, (int)v1);
+        }
+        printf("  mk end\n");
+        return 1;
+    }
+    if (!strcmp(cmd, "kbytes")) {        /* kbytes: the kick selected whole, every byte ("kb I AT HEX": store I, 24 bytes a line
+                                          * at the most; its FX section and its switches last); kbytes I AT HEX: put back, heard at once */
+        uint32_t i, j, k = set.kslot % KICK_MEMS, one = a[0] >= '0' && a[0] <= '9';
+        kfx_put(k);
+        for (i = one ? (uint32_t)atoi(a) : 0u; i < (one ? (uint32_t)atoi(a) + 1u : MS_N + 2u) && i < MS_N + 2u; i++) {
+            uint8_t *l = i < MS_N ? mk_live(i) : i == MS_N ? (uint8_t *)&kfxm.k[k] : &set.selk_hi;
+            uint32_t n = i < MS_N ? MK_ST[i].n : i == MS_N ? (uint32_t)sizeof kfxm.k[0] : 1u;
+            if (one)
+                for (j = 0; (uint32_t)atoi(b) + j < n && c[2u * j] && c[2u * j + 1u]; j++)
+                    l[(uint32_t)atoi(b) + j] = (uint8_t)(hexv(c[2u * j]) << 4 | hexv(c[2u * j + 1u]));
+            else
+                for (j = 0; j < n; j++) {
+                    if (j % 24u == 0u)
+                        printf("%s  kb %u %u ", j ? "\n" : "", (unsigned)i, (unsigned)j);
+                    printf("%02x%s", l[j], j + 1u == n ? "\n" : "");
+                }
+        }
+        if (one) {
+            if ((uint32_t)atoi(a) == MS_N) {   /* (its FX; the KICK EQ as its own store has it, not the pack's 16 bits) */
+                float q[8];
+                memcpy(q, set.keq, sizeof q);
+                kfx_get(k);
+                memcpy(set.keq, q, sizeof q);
+            }
+            mk_forget(set.kslot);
+            changed_kick();
+            changed_fx();
+        }
+        return 1;
+    }
+    if (!strcmp(cmd, "mkput")) {         /* mkput ID VALUE: one of mkdump's settings back on the kick selected; mkput none:
+                                          * every one of them at nothing first (a kick given whole: none, then each) */
+        uint32_t f = (uint32_t)atoi(a), i, none = a[0] == 'n';
+        for (i = none ? 0u : f; i < (none ? (uint32_t)MK_N : f + 1u) && i < MK_N; i++) {
+            uint8_t *d = mk_live(MK[i].st & 15u) + MK[i].off;
+            int32_t v = none ? (MK[i].st & MK_MID ? 50 : 0) : atoi(b);
+            if (MK[i].st & MK_F)
+                *(float *)(void *)d = (float)v * 0.01f;
+            else
+                *d = (uint8_t)v;
+        }
+        mk_forget(set.kslot);
+        changed_kick();
+        changed_fx();
+        return 1;
+    }
+#endif
     if (!strcmp(cmd, "kset")) {          /* kset NAME VALUE: one of the kick's settings exactly as its knob shows it (the
                                           * listening pages of kicks UPSTREAM makes presets from): disto, disto2 0..100;
                                           * dtype 0..8 (FOLD ..); sw.dst, sw.drv, sw.xsb, sw.peq 1 heard / 0 off (the black keys' switches); drive, grit, punch, click, sub (levels) %; subdrv %
@@ -7301,14 +7717,15 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         float v = strtof(b, 0);
         int32_t n = atoi(b);
         if (!strcmp(a, "sw.dst") || !strcmp(a, "sw.drv"))   /* (the DST / DRV switches: 1 heard, 0 off; 2 Dec 2026) */
-            set.selk_hi = (uint8_t)((set.selk_hi & ~(a[3] == 's' ? 16u : 32u)) | (n ? 0u : a[3] == 's' ? 16u : 32u));
+            set.selk_hi = (uint8_t)((set.selk_hi & ~(a[4] == 's' ? 16u : 32u)) | (n ? 0u : a[4] == 's' ? 16u : 32u));
         else if (!strncmp(a, "sw.", 3) && a[3] && !a[3 + strspn(a + 3, "abcdefghijklmnopqrstuvwxyz+")] &&
                  strcmp(a, "sw.xsb") && strcmp(a, "sw.peq")) {   /* (4 Dec 2026: sw.hrm scr sck d+ wrk mbd den pnc grt clk) */
-            static const char *const SWN[10] = {"hrm", "scr", "sck", "d+", "wrk", "mbd", "den", "pnc", "grt", "clk"};
-            static const uint8_t SWB[10] = {KO_HRM, KO_SCR, KO_SCK, KO_DPL, KO_WRK, KO_MBD, KO2_DEN, KO2_PNC, KO2_GRT, KO2_CLK};
+            static const char *const SWN[12] = {"hrm", "scr", "sck", "d+", "wrk", "mbd", "den", "pnc", "grt", "clk", "meq", "mod"};
+            static const uint8_t SWB[12] = {KO_HRM, KO_SCR, KO_SCK, KO_DPL, KO_WRK, KO_MBD, KO2_DEN, KO2_PNC, KO2_GRT, KO2_CLK,
+                                            KO2_MEQ, KO2_MOD};
             kick_px_t *x = kpx_at(set.kslot);
             uint32_t j;
-            for (j = 0; j < 10u; j++)
+            for (j = 0; j < 12u; j++)
                 if (!strcmp(a + 3, SWN[j])) {
                     uint8_t *f = j >= 6u ? &x->xoff2 : &x->xoff;
                     *f = (uint8_t)((*f & ~SWB[j]) | (n ? 0u : SWB[j]));
@@ -7327,10 +7744,51 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                 dt_set(dt_table(), dt_pos());
                 kwv_at(set.kslot)->scan = (int8_t)clamp(n, -70, 70);
             }
+#if LB_KM2
+        } else if (!strcmp(a, "crk")) {        /* (22 Dec 2026: the CRACK key as pressed, its AMOUNT; 0 off) */
+            k2_crk = (uint8_t)clamp(n, 0, 100);
+            changed_kick();
+        } else if (!strncmp(a, "src.", 4)) {   /* (22 Dec 2026, MOTEUR 2: src.sub|punch|hit N; src.col, src.p0..3, src.h0..3,
+                                          * src.sc0..2, src.last|roll|air 0..100; src.dark -100..100; src.fix) */
+            kick_src_t *m = k2_at(set.kslot);
+            if (!strcmp(a, "src.sub")) m->sub = (uint8_t)n;
+            else if (!strcmp(a, "src.punch")) m->punch = (uint8_t)n;
+            else if (!strcmp(a, "src.hit")) m->hit = (uint8_t)n;
+            else if (!strncmp(a, "src.sc", 6) && a[6] >= '0' && a[6] <= '2') m->sc[a[6] - '0'] = (uint8_t)clamp(n, 0, 100);
+            else if (!strcmp(a, "src.last")) m->last = (uint8_t)clamp(n, 0, 100);
+            else if (!strcmp(a, "src.roll")) m->roll = (uint8_t)clamp(n, 0, 100);
+            else if (!strcmp(a, "src.air")) m->air = (uint8_t)clamp(n, 0, 100);
+            else if (!strcmp(a, "src.dark")) m->dark = (int8_t)clamp(n, -100, 100);
+            else if (!strcmp(a, "src.fix")) m->fix = (uint8_t)n;
+            else if (!strcmp(a, "src.col")) m->col = (uint8_t)clamp(n, 0, 100);
+            else (a[4] == 'p' ? m->p : m->h)[a[5] & 3] = (uint8_t)clamp(n, 0, 100);
+        } else if (!strncmp(a, "make.", 5)) {  /* (MAKE's K1, K2, K4 at place N: make.base, make.dirt, make.dice) */
+            uint32_t id = a[5] == 'b' ? K2_BASE : a[6] == 'i' && a[7] == 'r' ? K2_DIRT : K2_DICE;
+            int32_t g, c;
+            for (g = 0; g < 1000 && (c = !mk_here() ? 0 : (int32_t)(id == K2_DICE ? mk_here()->dice : mk_here()->half[id - K2_BASE])) != n; g++)
+                mk_turn(id, c < n ? 1 : -1);
+#endif
+        } else if (!strncmp(a, "me.", 3) && a[3] && (a[3] == 'p' || a[3] == 'c' || a[3] == 'o' ||
+                                                      (a[4] >= '0' && a[4] <= '3'))) {   /* (19 Dec 2026: the MID EQ's
+                                          * me.gN / me.fN / me.qN, GLUE's me.push / me.clip / me.out; the raw values) */
+            kick_me_t *m = kme_at(set.kslot);
+            uint32_t j = (uint32_t)(a[4] - '0') & 3u;
+            if (a[3] == 'g')
+                m->g[j] = (int8_t)clamp(n, -KICK_ME_DB, KICK_ME_DB);
+            else if (a[3] == 'f')
+                m->f[j] = (int8_t)clamp(n, -36, 36);
+            else if (a[3] == 'q')
+                m->q[j] = (int8_t)clamp(n, -8, 16);
+            else if (a[3] == 'p')
+                m->push = (uint8_t)clamp(n, 0, 36);
+            else if (a[3] == 'c')
+                m->clip = (uint8_t)clamp(n, 0, KICK_GL_N - 1);
+            else
+                m->out = (int8_t)clamp(n, -24, 12);
         } else if (!strncmp(a, "wr.", 3)) {   /* (2 Dec 2026: WRECK, wr.type 0..8, wr.amt / wr.tone / wr.mix 0..100) */
             kick_wr_t *w = &set2.kwr[set.kslot % KICK_MEMS];
             uint8_t *f = a[3] == 't' && a[4] == 'y' ? &w->type : a[3] == 'a' ? &w->amt : a[3] == 't' ? &w->tone : &w->mix;
-            *f = (uint8_t)clamp(n, 0, f == &w->type ? KICK_WR_TYPES - 1 : 100);
+            *f = (uint8_t)clamp(n, 0, f == &w->type ? KICK_WR_N - 1 : 100);
         } else if (!strncmp(a, "ps.", 3) && a[3] && a[4] >= '0' && a[4] <= '3') {   /* (2 Dec 2026: ps.qN the KICK EQ
                                           * shelves' Q (0 LOW, 1 HIGH), ps.hN HARMONICS, ps.eN DRIVE
                                           * ENV (MODE DEPTH TIME TARGET); the raw values) */
@@ -7477,12 +7935,32 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
 /* the scenarios' checks of the UI's state (expect WHAT VALUE) */
 int app_expect(const char *what, int *got)
 {
+#if LB_AG                                 /* (23 Dec 2026: LEVEL's AUTO GAIN: the kick's reading (half dBs, 81 0 dB; 0 none),
+                                          * to be heard as it plays, heard in silence, THIS KICK, its TRIM; AUTO GAIN; the
+                                          * kick heard in silence + 1; the gains as posted (hundredths of dB); the next kick
+                                          * to hear (20 none); the kick's bus silent; the gains at work in the render) */
+    {
+        static const char *const A[] = {"agread", "agold", "agsil", "agown", "klutrim", "agm", "agroll", "aggain", "agrest",
+                                        "agnext", "aghush", "agon"};
+        const kick_ps_t *ps = ag_ps(set.kslot);
+        const int v[] = {ps->old[3] & 127, ps->old[3] >> 7, ps->old[5], (int)ag_own(), (int)lu_trim(), (int)ag_mode(), ag.roll,
+                         (int)floorf(602.06f * brk_log2f_c(ag_kick) + 0.5f),
+                         (int)floorf(602.06f * brk_log2f_c(ag_rest) + 0.5f), (int)ag_next(), ag_hush, (int)brk_fx_even_on()};
+        uint32_t i;
+        for (i = 0; i < sizeof v / sizeof v[0]; i++)
+            if (!strcmp(what, A[i])) {
+                *got = v[i];
+                return 1;
+            }
+    }
+#endif
     static const char *const W[] = {"page", "gpage", "kpage", "seq_lane", "fx_focus", "fx_on", "lane_kick",
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
                                     "mb_solo", "mb_thr_low", "mb_slot2_thr_low", "trk_on", "trk_pos", "fx_p1", "kfx_fa", "kfx", "knotes", "comp", "knfn", "half_on", "intensity", "kpage", "t_type", "t_screech", "drop_style", "selk1", "selk3_fn", "khits", "trk_cur", "trk_it", "fx_type", "mb_kick", "mb_pre", "fill", "kbass1", "accel", "trk_from", "arp_fx", "arp_amt", "arp_more", "arp_thru", "ovl_rate", "kpreset", "aud_d", "kslot", "dirty", "brk_lvl", "kick_vol", "sfx_on", "sel_lock", "kick_dj", "csub", "kmorph", "kmorph_to", "ktune", "pbig", "playing", "kbar1", "kbar2", "kbar3", "selk1_fn", "selk4_fn", "kdrop", "ter_off", "terror", "mpage", "pgrp", "grp_dirty", "piano", "pcur", "hvn1", "hvn2", "hvn3", "minst", "mel_vol", "einst", "kpre", "kl_mode", "kl_note", "kl_src", "kl_end", "ab", "kview", "ksect", "wstyle", "kfocus", "rst_cool", "tut", "ezoom", "kv_ms", "beat", "lane_mask", "swing", "drop_bars", "ppre", "pfx", "pdirt", "proom", "lane_steps", "fx_scene", "keasy", "subdrv", "seq_brk", "brkview", "bk_pre", "bk_fn", "bk_key", "frz_len", "opage", "auto_save", "bhalf", "wiped", "skin", "bstut", "bgapm", "pads", "padlat", "fthru", "key", "key_n", "klen0", "rdiv0", "n_user", "n_breaks", "brk_dj", "rthru", "drv_off", "sub_off", "tok", "gate", "arp_bits", "bk_arpfx", "kit", "psmp", "kx2on", "selk", "swcat", "swval", "swfx", "building", "wslayer", "klen15", "kdec15", "broll", "stut", "fxwet", "tempo10", "kitsel", "kit0kick", "vthru", "dafter",
-                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx", "dppick", "rollv", "shown", "plpick", "fctx", "wrtype", "wramt", "psq0", "psmb2", "psh0", "psde0", "psany", "keqlo", "clkerr", "extrun", "alien", "lgrp", "ltok", "killink", "kilfx", "clkin", "pbp", "hblocks", "sculpt", "sculit", "bcev", "fxtype", "bmkick", "bmsnare", "bmhat", "bclw", "bmact", "octsel", "octrec", "xbamt", "xbhits", "dspare", "xbskip", "rstart", "plv16", "ntcur", "ntkf", "ntbs", "ntfoc", "chrun", "chpos", "bchrun", "bchpos", "plcur", "spd", "sppg", "spgrid", "spmask", "spl", "spc", "spv", "brklen", "spown", "bpick", "wvpos", "wvtab", "notesch", "comask", "cosel", "codisto", "cotot", "chdrop", "chland", "pposn", "subdk", "klu", "klu1", "klutrim", "klutgt", "kluall", "luon", "lubegun", "kabsig", "luclash", "luneed", "lufreed", "kkref", "kkact", "hpos", "kkoff", "k16", "k16dn", "pbs", "news", "kksel", "kkedit", "kkm", "kktri", "kkmode", "kkchain", "kkview", "vlane", "vslice", "voxi", "vsl4", "vsl5", "vdirty"};
-    int v[406];
+                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx", "dppick", "rollv", "shown", "plpick", "fctx", "wrtype", "wramt", "psq0", "psmb2", "psh0", "psde0", "psany", "keqlo", "clkerr", "extrun", "alien", "lgrp", "ltok", "killink", "kilfx", "clkin", "pbp", "hblocks", "sculpt", "sculit", "bcev", "fxtype", "bmkick", "bmsnare", "bmhat", "bclw", "bmact", "octsel", "octrec", "xbamt", "xbhits", "dspare", "xbskip", "rstart", "plv16", "ntcur", "ntkf", "ntbs", "ntfoc", "chrun", "chpos", "bchrun", "bchpos", "plcur", "spd", "sppg", "spgrid", "spmask", "spl", "spc", "spv", "brklen", "spown", "bpick", "wvpos", "wvtab", "notesch", "comask", "cosel", "codisto", "cotot", "chdrop", "chland", "pposn", "subdk", "klu", "klu1", "klutrim", "klutgt", "kluall", "luon", "lubegun", "kabsig", "luclash", "luneed", "lufreed", "kkref", "kkact", "hpos", "kkoff", "k16", "k16dn", "pbs", "news", "kksel", "kkedit", "kkm", "kktri", "kkmode", "kkchain", "kkview", "spheard", "meg0", "meband", "glclip", "glpush", "meqoff", "meqlit", "ducklw", "spvl", "spvj", "hq", "cjpre",
+                                    "k2sub", "k2punch", "k2hit", "k2col", "k2p0", "k2p1", "k2p2", "k2p3", "k2h0", "k2h1", "k2h2", "k2h3", "k2sc0", "k2sc1", "k2sc2", "k2last", "k2roll", "k2air", "k2dark", "k2airk", "kmod", "mkbase", "mkdirt", "mkdice", "khash", "scream", "kpitch", "k2crk", "crhits", "k2rsb", "k2fix", "vlane", "vslice", "voxi", "vsl4", "vsl5", "vdirty", "glt", "gltkind", "gltpart", "gltgrid", "gltamt", "gltpat", "glthold", "spcecho", "spctime", "spcverb", "spcon"};
+    int v[460];
     uint32_t i;
     v[0] = ui.page;
     v[1] = ui.gpage;
@@ -7676,14 +8154,29 @@ int app_expect(const char *what, int *got)
     v[180] = ui.page == PG_SEQ ? ui.seqv : -1;   /* (SEQ's view: 0 the grid, 1 BAR, 2 LANE, 3 STEP; "reckey" until 0.9.92) */
     v[181] = rec_step;                   /* (the step STEP, or REC stopped, writes next) */
     v[182] = ui.rec;
-    v[401] = (int)vox_slice();
-    v[402] = (int)vox_i;
-    v[403] = (int)vox_sl(4u);
-    v[404] = (int)vox_sl(5u);
-    v[405] = ve_dirty;
-    v[400] = 0;                          /* (WASP: the voice's keys in the pattern) */
+    v[444] = (int)vox_slice();
+    v[445] = (int)vox_i;
+    v[446] = (int)vox_sl(4u);
+    v[447] = (int)vox_sl(5u);
+    v[448] = ve_dirty;
+    {
+        brk_status_t gs;
+        brk_status(&gs);
+        v[449] = gs.glt;                 /* (29 Dec 2026: GLITCH) */
+        v[450] = gs.glt_kind;
+        v[451] = gs.glt_part;
+        v[452] = (int)glt_grid();
+        v[453] = (int)glt_amt();
+        v[454] = (int)glt_pat();
+        v[455] = glt_hold;               /* (bit 0 the break's, 1 the voice's) */
+        v[456] = (int)spc_at(0u);        /* (29 Dec 2026: SPACE) */
+        v[457] = set.fx.dub_div;
+        v[458] = (int)spc_at(1u);
+        v[459] = (int)spc_on();
+    }
+    v[443] = 0;                          /* (WASP: the voice's keys in the pattern) */
     for (i = 0; i < PAT_STEPS; i++)
-        v[400] += PAT_VOX(set.pattern) && pat_now()->st[i][2] >> 3 && pat_now()->st[i][2] >> 3 != VOX_OFF;
+        v[443] += PAT_VOX(set.pattern) && pat_now()->st[i][2] >> 3 && pat_now()->st[i][2] >> 3 != VOX_OFF;
     {                                    /* (0.9.63: SEL WHITE's TRACK waiting, + 1; the break's step; the track) */
         brk_status_t bs;
         brk_status(&bs);
@@ -7950,6 +8443,7 @@ int app_expect(const char *what, int *got)
     v[371] = ch_drow + 1;                /* (the place a chain's drop is on its way to, + 1) */
     v[372] = (int)brk_play_n();          /* (16 Dec 2026: the 16ths since PLAY, all 32 bits; -1 none yet) */
     v[373] = (int)(set.kick.l[KL_SUB].decay * 1000.0f + 0.5f);   /* (17 Dec 2026: SUB DECAY, thousandths) */
+#if !LB_AG
     v[374] = (int)lu_heard();            /* (17 Dec 2026: KICK › MORE › LEVEL: the kick as heard, at VOLUME 1, tenths of
                                           * LUFS; its TRIM in half dBs; the TARGET; MATCH ALL running) */
     v[375] = lu_l1;
@@ -7960,11 +8454,18 @@ int app_expect(const char *what, int *got)
                                           * 16 MATCH asked, 32 the reading not this kick's, 64 MATCH ALL asked, 128
                                           * waiting for room) */
     v[380] = (int)lu_begun;              /* (the measures begun since the start) */
+#endif
+#if LB_KM2
+    v[381] = (int)(sig_of(ab_k, sizeof ab_k) >> 2) + ab_b;
+#else
     v[381] = (int)((sig_of(&ab_k, sizeof ab_k) ^ sig_of(ab_syn, sizeof ab_syn) * 3u ^ sig_of(&ab_lab, sizeof ab_lab) * 5u) >>
                    2) + ab_b;            /* (TOOLS' A/B: what it holds, hashed, and which plays) */
+#endif
+#if !LB_AG
     v[382] = (int)lu_clash;              /* (a picture's work and LEVEL's measure in brk_pic_mem at once: 0) */
     v[383] = (int)lu_need;               /* (its RUMBLE's line last asked for, samples; 0 none) */
     v[384] = (int)lu_freed;              /* (the measures dropped as lb_bu_buf was wanted: a group parked, a restore) */
+#endif
     v[385] = (int)kk_ref;                /* (HOME › KICKS: the white keys lit as marks, a bit a key) */
     v[386] = kk_act + 1;                 /* (the key lit as playing, 1..16, 0 none) */
     v[387] = home_here() ? (int)home_pos() + 1 : 0;   /* (HOME's tab, 1 PERFORM .. 9 KICKS, 10 DISPLAY; 0 not HOME) */
@@ -7983,8 +8484,69 @@ int app_expect(const char *what, int *got)
     v[399] = (int)kkv_view();            /* (19 Dec 2026: HOME › KICKS's view, 0 TILES 1 TOP 2 SCROLL) */
     v[398] = (int)kk_cn * 10 + (kick_rcn ? (int)(kick_rci % kick_rcn) + 1 : 0);   /* (CHAIN: keys x 10 + the one
                                           * playing, 1..4; 0 none) */
+    v[400] = (int)brk_split_now();       /* (19 Dec 2026: the split's DISPO the engine plays, 0 none) */
+    v[401] = (int)kme_at(set.kslot)->g[0];   /* (19 Dec 2026: MID EQ's LOW GAIN, K1's band, GLUE's CLIP and PUSH) */
+    v[402] = (int)me_band;
+    v[403] = (int)kme_at(set.kslot)->clip;
+    v[404] = (int)kme_at(set.kslot)->push;
+    v[405] = (kpx_at(set.kslot)->xoff2 & KO2_MEQ) != 0u;   /* (20 Dec 2026: the MEQ key's switch, 1 off; lit) */
+    v[407] = (int)lw_on;                 /* (20 Dec 2026: D SPARE's LOW split heard in the last block) */
+    v[408] = (int)spv_l;                 /* (20 Dec 2026: CHANGE BLEND's loops, 0 none or BY SPLIT; the loop of it) */
+    v[409] = (int)spv_j;
+#if LB_HQ
+    v[410] = hq_on();                    /* (20 Dec 2026: the kick's HQ, the CUSTOMs') */
+#else
+    v[410] = 0;
+#endif
+#if LB_CPU2K
+    v[411] = (int)cj_pre;                /* (21 Dec 2026: the blocks the CUSTOMs' second core made the chain's first pass in) */
+#else
+    v[411] = 0;
+#endif
+    for (i = 412u; i < 439u; i++)
+        v[i] = 0;
+#if LB_KM2                                /* (22 Dec 2026: MOTEUR 2, the kick playing's; khash: every byte of its settings) */
+    {
+        const kick_src_t *s = k2_at(set.kslot);
+        v[412] = s->sub;
+        v[413] = s->punch;
+        v[414] = s->hit;
+        v[415] = s->col;
+        for (i = 0; i < 4u; i++) {
+            v[416u + i] = s->p[i];
+            v[420u + i] = s->h[i];
+        }
+        for (i = 0; i < 3u; i++)
+            v[424u + i] = s->sc[i];
+        v[427] = s->last;
+        v[428] = s->roll;
+        v[429] = s->air;
+        v[430] = s->dark;
+        v[431] = k2_air;
+        v[432] = (kpx_at(set.kslot)->xoff2 & KO2_MOD) != 0u;
+        v[433] = mk_here() ? mk_here()->half[0] : 0;
+        v[434] = mk_here() ? mk_here()->half[1] : 0;
+        v[435] = mk_here() ? mk_here()->dice : 0;
+        v[436] = (int)(host_khash() & 0xFFFFFu);
+    }
+#endif
+    v[437] = *sk_byte(1u, 0);
+    v[438] = (int)(set.kick.l[KL_SUB].pitch * 100.0f + 0.5f);
+#if LB_KM2
+    v[439] = k2_crk;
+    v[441] = (int)k2_roll();             /* (23 Dec 2026: the ROLL SUB heard, the RSB key's word in it) */
+    v[440] = (int)ck_hits;
+    v[442] = k2_at(set.kslot)->fix;      /* (23 Dec 2026: KICK_FIX_*, the repaired knobs a hand has turned on this kick) */
+#else
+    v[439] = v[440] = v[441] = v[442] = 0;
+#endif
+    {
+        brk_status_t bs;
+        brk_status(&bs);
+        v[406] = bkf_lit(BKF_MEQ, &bs);
+    }
     v[341] = (int)xb_skips;              /* (the first kicks after KIL CROSS left whole) */
-    v[340] = (int)dspare();              /* (D SPARE: 0 OFF, 1 SNARE, 2 HAT, 3 SN+HAT, 4 RAISED) */
+    v[340] = (int)dspare();              /* (D SPARE: 0 OFF, 1 SNARE, 2 HAT, 3 SN+HAT, 4 RAISED, 5..13 LOW 63..400) */
     v[329] = set2.bc[2];                 /* (5 Dec 2026: SHRED's EVERY, 7 OFF) */
     v[325] = set2.pbp[pat_cur() % 64u];   /* (3 Dec 2026: the pattern's BRK SEQ pattern, 1 + its code, 0 none) */
     v[161] = set.vinyl & 3u;             /* (0.9.54: VINYL BREAK's MODE, 0 BOTH 1 BREAK 2 KICK 3 SCRATCH) */

@@ -100,15 +100,18 @@ static uint32_t r_lst, r_pat;
 
 /* WASP: the black keys on the voice. Their settings (vox_padcfg), the pads held (vox_pads), the render's state */
 typedef struct {
-    float roll16[3], roll_lvl, roll_dec; /* each roll pad's length in 16ths; its repeats' level, their decay */
+    float roll16[4], roll_lvl, roll_dec; /* ([3]: GLITCH's stutter) each roll pad's length in 16ths; its repeats' level, their decay */
     float frz_pm, half, stop16, spin16;  /* FREEZE's pitch; HALF's speed; the tape's stop and spin back, in 16ths */
     float gate16, gate_len, rnd_amt, rnd_pit;   /* GATE's length in 16ths, how much of it open; RANDOM's chance, pitch */
     float flt_t, flt_r, flt_s;           /* the FILTER pad's throw */
     uint8_t frz_sh, keep;                /* FREEZE: the slice's 1 / 2^frz_sh; HALF keeps the pitch */
 } vpc_t;
-static volatile vpc_t pc = {{2.0f, 1.0f, 0.5f}, 1.0f, 0.0f, 1.0f, 0.5f, 16.0f, 2.0f, 1.0f, 0.5f, 0.5f, 0.0f, -0.6f, 0.5f,
+static volatile vpc_t pc = {{2.0f, 1.0f, 0.5f, 0.5f}, 1.0f, 0.0f, 1.0f, 0.5f, 16.0f, 2.0f, 1.0f, 0.5f, 0.5f, 0.0f, -0.6f, 0.5f,
                             0.5f, 0u, 1u};
 static volatile uint32_t p_pads;
+static volatile uint32_t p_gl;           /* GLITCH: its word; the part playing: its treatment; its bend now */
+static uint8_t gv_k;
+static float gv_pm = 1.0f;
 static volatile uint32_t fx_sl;          /* (VOICE FX) SLICER, DELAY, FILTER, CRUSH */
 static volatile float fx_dl, fx_fl, fx_cr;
 static uint32_t r_pads;                  /* the pads as the render last saw them */
@@ -355,6 +358,7 @@ BRK_COLD void vox_params(float level, float pitch, uint32_t mode, float gate)
     p_gate = gate < 0.05f ? 0.05f : gate > 1.0f ? 1.0f : gate;
 }
 void vox_pads(uint32_t mask) { p_pads = mask; }
+void vox_glitch(uint32_t w) { p_gl = w; }
 BRK_COLD void vox_fx(uint32_t slicer, float delay, float filter, float crush)
 {
     fx_sl = slicer < 7u ? slicer : 0u;
@@ -417,7 +421,7 @@ float vox_pos(void) { return s_pos; }
 
 /* the speeds a voice reads at now: the pitch's (its own pitch on top) and the tempo's; HALF and the tape on both,
  * HALF on the tempo's alone while it keeps the pitch */
-static float sp_p(const vv_t *v) { return r_rp * v->pm * r_tape * (pc.keep ? 1.0f : r_half); }
+static float sp_p(const vv_t *v) { return r_rp * v->pm * r_tape * gv_pm * (pc.keep ? 1.0f : r_half); }
 static float sp_s(void) { return r_rs * r_tape * r_half; }
 
 static void v_fade(vv_t *v, uint32_t over)
@@ -860,7 +864,7 @@ static BRK_COLD void roll_hit(float steplen)      /* (WASP) the roll's next repe
 {
     float amp = 1.0f, len = pc.roll16[r_roll] * steplen;
     uint32_t k;
-    if (r_rn) {                          /* (its repeats: their level, quieter each (DECAY > 0) or swelling up to full) */
+    if (r_rn && r_roll < 3) {            /* (its repeats: their level, quieter each (DECAY > 0) or swelling up to full) */
         float f = pc.roll_dec >= 0.0f ? 1.0f - pc.roll_dec : 1.0f - pc.roll_dec;
         amp = pc.roll_lvl;
         for (k = 1; k < r_rn && k < 64u && amp > 1e-3f && amp < 1.0f; k++)
@@ -884,6 +888,13 @@ static BRK_COLD void frz_turn(void)               /* (WASP) FREEZE's loop again 
         f_next = 64;
     v_trig(f_k, f_next, 1.0f, pc.frz_pm, 1);
 }
+static BRK_COLD void gv_end(void)        /* (GLITCH: its part over) */
+{
+    if (r_roll == 3)
+        r_roll = -1;
+    r_seq = 0xFFFFFFFFu;
+    gv_k = GK_CLEAN;
+}
 /* a 16th begins: a roll, FREEZE; the key held (from its first 16th, again each slice's length), else CHOP's sequence */
 static BRK_COLD void v_step(uint32_t step, float steplen)
 {
@@ -900,6 +911,26 @@ static BRK_COLD void v_step(uint32_t step, float steplen)
     } else if (ev && ev <= v_ns) {
         r_lkey = (int32_t)ev - 1;
         r_lst = step;
+    }
+    if (p_gl && step % (1u << (p_gl & 3u)) == 0u) {   /* (GLITCH: a part begins; a roll, FREEZE, a key pressed go first) */
+        uint32_t pos = step % loop;
+        if (r_roll == 3)
+            gv_end();
+        gv_k = (uint8_t)brk_glitch_kind(p_gl, step % 16u >> (p_gl & 3u));
+        if ((gv_k == GK_STUTTER || gv_k == GK_STUTTER2) && r_roll < 0 && f_k < 0 && r_pend < 0 && !(r_pads & PADS_HOLD)) {
+            int32_t k = r_key >= 0 ? r_key : r_lkey >= 0 ? r_lkey : r_lastk, j;
+            if (p_mode == VOX_CHOP && r_key < 0 && r_lkey < 0)   /* (the slice the sequence has there) */
+                for (j = 0; j < (int32_t)v_ns; j++)
+                    if ((v_bpm > 0.0f ? v_st[j] : (uint32_t)j * v_per(-1)) <= pos)
+                        k = j;
+            if (k >= 0) {
+                pc.roll16[3] = gv_k == GK_STUTTER ? 0.5f : 0.25f;
+                r_roll = 3;
+                r_rk = (int8_t)k;
+                r_rn = 0u;
+                r_rnext = 0;
+            }
+        }
     }
     if (r_roll >= 0) {                   /* (WASP: a roll: it starts on this 16th) */
         if (r_rnext < 0)
@@ -984,8 +1015,11 @@ static BRK_COLD void v_step(uint32_t step, float steplen)
 }
 static BRK_COLD void pads_edges(int sync, float steplen)   /* (WASP) the black keys pressed and let go since the last block */
 {
-    uint32_t now = p_pads, on, off, p;
+    uint32_t now, on, off, p;
     vv_t *v = &vv[vv_last];
+    if (gv_k && (!p_gl || !sync))        /* (GLITCH let go, or stopped) */
+        gv_end();
+    now = p_pads | (gv_k == GK_REVERSE ? PB(PAD_REVERSE) : 0u);
     sc_m = (uint8_t)((now & PB(PAD_TAPESTOP)) ? brk_scratch_mode() : 0u);
     if (sc_m)                            /* (SCRATCH: no tape stop, all runs on under it) */
         now &= ~PB(PAD_TAPESTOP);
@@ -999,7 +1033,7 @@ static BRK_COLD void pads_edges(int sync, float steplen)   /* (WASP) the black k
             r_rn = 0u;
             r_rnext = sync ? -1 : 0;
         }
-    if (r_roll >= 0 && off & PB(r_roll)) {   /* let go: another roll still held goes on, else the sequence back */
+    if (r_roll >= 0 && r_roll < 3 && off & PB(r_roll)) {   /* let go: another roll still held goes on, else the sequence back */
         int32_t q = -1;
         for (p = 3u; p-- > 0u;)
             if (now & PB(p)) {
@@ -1231,6 +1265,12 @@ static BRK_COLD void vox_play(float *x, uint32_t n, int playing, uint32_t step, 
         if (vv[j].gen != v_gen)
             vv[j].on = 0u;
     pads_edges(sync, steplen);
+    gv_pm = 1.0f;
+    if (gv_k == GK_BEND_DOWN || gv_k == GK_BEND_UP) {   /* (GLITCH's bend: an octave over its part) */
+        uint32_t gs = 1u << (p_gl & 3u);
+        float t = ((float)(step % gs) + phase16) / (float)gs;
+        gv_pm = brk_exp2f(gv_k == GK_BEND_DOWN ? -t : t);
+    }
     {                                    /* (WASP) HALF, the tape, GATE, FILTER, DUB: their state for this block */
         float sl = steplen > 1.0f ? steplen : 1.0f, ht = (r_pads & PB(PAD_HALF)) ? pc.half : 1.0f, t;
         r_half += (ht - r_half) * 0.3f;
@@ -1284,8 +1324,9 @@ static BRK_COLD void vox_play(float *x, uint32_t n, int playing, uint32_t step, 
         d_send += (t - d_send) * 0.3f;
         if (d_send < 1e-3f && t <= 0.0f)
             d_send = 0.0f;
-        cr_q = fx_cr > 0.005f ? brk_exp2f(-15.0f + 12.0f * fx_cr) : 0.0f;   /* (CRUSH: 15 bits down to 3, */
-        cr_n = 1u + (uint32_t)(fx_cr * 15.0f);   /* each sample held up to 16) */
+        t = gv_k == GK_CRUSH && fx_cr < 0.7f ? 0.7f : fx_cr;   /* (GLITCH's crush: 70 % at least) */
+        cr_q = t > 0.005f ? brk_exp2f(-15.0f + 12.0f * t) : 0.0f;   /* (CRUSH: 15 bits down to 3, */
+        cr_n = 1u + (uint32_t)(t * 15.0f);   /* each sample held up to 16) */
     }
     if (!sync)
         r_pend = -1;                     /* (stopped before its 16th came: not kept for the next PLAY) */

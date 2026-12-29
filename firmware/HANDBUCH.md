@@ -21,8 +21,8 @@ bis du loslässt. Spiel ein paar nacheinander, und du choppst.
 **3. Eine schwarze Taste halten.** Die schwarzen Tasten sind Live-Effekte: Rolls, Rückwärts, Bandstopp, Filter, Echo. Sie wirken,
 solange du sie hältst, und lassen sich kombinieren. Währenddessen stellen K1–K4 sie ein.
 
-**4. EDIT drücken.** Das ist der Kick, groß gezeichnet. Im BEGINNER: K1 ein eingebauter Kick (909 bis DOOMCORE), K2 sein DISTO,
-K3 sein SUB DRIVE, K4 sein DRIVE. EDIT noch einmal: die nächste Seite (DIST, SHAPE, TONE, SCULPT, EQ, MIX).
+**4. EDIT drücken.** Das ist der Kick, groß gezeichnet. Im BEGINNER: K1 ein eingebauter Kick (909 bis DOOMCORE), K2 woraus er
+gemacht ist (BASE), K3 was mit ihm passiert (DIRT), K4 der Würfel (DICE). EDIT noch einmal: die nächste Seite (SOUND, SHAPE, DIST, EQ, MIX).
 
 **5. Droppen.** **SEL** halten und **ENV** drücken: Der Break baut sich auf, wird still und droppt am Ende seiner Schleife.
 
@@ -128,7 +128,7 @@ Von oben nach unten:
 **BEGINNER** behält, was du zum Spielen und Formen eines Sounds brauchst:
 
 - HOME: PERFORM, GENERATOR und BRK SEQ nur mit Presets.
-- Den Kick auf sieben Seiten, EDIT geht sie der Reihe nach durch: KICK, DIST, SHAPE, TONE, SCULPT, EQ, MIX (§9).
+- Den Kick auf sechs Seiten, EDIT geht sie der Reihe nach durch: KICK, SOUND, SHAPE, DIST, EQ, MIX (§9).
 - Snare, Hi-Hat und Clap: jeweils PRESET, FX, LEVEL, DECAY (SELECT geht durch KICK SN HH CP).
 - SEQ: die Spuren des Patterns (jede Länge), ohne Einstellungen pro Schritt.
 - Die FX-Kette: zwei Slots, eine kurze Liste von Effekten.
@@ -153,7 +153,7 @@ Jede Seitentaste steht für einen **Bereich**, dessen Name auf dem Bildschirm st
 | EDIT | **SOUNDS** | Die Abschnitte des Kicks: P, ATTACK, BODY, TAIL, DIST, EQ, FX1, FX2, MORE (§9); EDIT noch einmal: Snare, Hi-Hat, Clap, Kick (§10) |
 | SEQ | **PATTERN** (die Reihe beginnt mit dem Namen des Patterns, P1+BP1) | Seite 1: BAR, LANE, FULL, STEP, GROOVE; SEQ noch einmal, Seite 2: KICK KEYS (die Kick-Rhythmen der weißen Tasten, §7) |
 | ENV | **SONG** | Seite 1: DROP, BUILD, BUILD BRK, DROP BANK; ENV noch einmal, Seite 2: TRACKS, PLAY, CHAIN, BRK CHAIN (§8) |
-| LFO | **MIX** | Seite 1: LEVELS, ROUTING, MASTER, DYNAMICS; LFO noch einmal, Seite 2: FILTERS, BRK MIX, CROSS (§11) |
+| LFO | **MIX** | Seite 1: LEVELS, ROUTING, MASTER, DYNAMICS; LFO noch einmal, Seite 2: FILTERS, BRK MIX, CROSS, SPACE (§11) |
 | FX | **EFFECTS** | Die vier Slots der FX-Kette (§12); FX noch einmal geht zurück zu HOME |
 | ARP | **ARP** | Seite 1: ARP, BLACK, SEL BLACK, (REC, REC K); ARP noch einmal, Seite 2: ASSIGN, HOME K4, MOTION, M SET (§6) |
 | GLO | **SYSTEM** | Seite 1: MIDI, SETUP, LIGHTS, RESET; GLO noch einmal, Seite 2: DISPLAY, SCREEN FX, SCREEN SET (§13) |
@@ -360,7 +360,7 @@ zusammenbleiben. Welches 16tel wem gehört, ist das **DISPO**. SPLIT und SPLIT+ 
 | --- | --- |
 | K1 SPLIT | OFF / ON: Am Ende der Schleife spielt sie A + B (die Kopfzeile zeigt „AMEN10+FOCUZ“) |
 | K2 BREAK B | Ein beliebiger Break, eingebaut oder deiner |
-| K3 DISPO | HALF (Takt von A, dann von B), QUARTER (je 8 16tel im Wechsel), 8TH (je 4), 16TH (je 2), B \| A (B zuerst), LAST QTR B, BAR END B (letzter Schlag jedes Takts B), EVERY 2ND (jedes zweite 16tel B), B SNARES (B auf der 2 und der 4), A KICKS (A auf den Plätzen der Kicks, sonst B), GRID (dein eigenes, siehe unten) |
+| K3 DISPO | HALF (Takt von A, dann von B), QUARTER (je 8 16tel im Wechsel), 8TH (je 4), 8TH SN A (AAAA ABBB: wie 8TH, die Snares auf 5 und 13 von A), 8TH SN B (BBBB BAAA, die Snares von B), 16TH (je 2), 16TH SN A (BBAA ABAA, Snares von A), 16TH SN B (AABB BABB, Snares von B), B \| A (B zuerst), LAST QTR B, BAR END B (letzter Schlag jedes Takts B), EVERY 2ND (jedes zweite 16tel B), B SNARES (B auf der 2 und der 4), A KICKS (A auf den Plätzen der Kicks, sonst B), GRID (dein eigenes, siehe unten) |
 | K4 B PITCH | LOCKED: B auf den Takt von A gestimmt; ITS OWN: B wie es ist, seine Slices auf den 16teln von A |
 
 | SPLIT+ | Stellt ein |
@@ -368,7 +368,7 @@ zusammenbleiben. Welches 16tel wem gehört, ist das **DISPO**. SPLIT und SPLIT+ 
 | K1 BAR OF A | Welcher Takt von A spielt: BAR 1, BAR 2 |
 | K2 BAR OF B | Welcher Takt von B spielt |
 | K3 B LEVEL | Die Lautstärke der Slices von B, 0–100 % |
-| K4 CHANGE | CUT: Ein neuer Break kommt allein. BY SPLIT: erst eine Schleife mit dem alten als A und dem neuen als B, dann der neue allein (gilt für alle Breaks) |
+| K4 CHANGE | CUT: Ein neuer Break kommt allein. BY SPLIT: erst eine Schleife mit dem alten als A und dem neuen als B, dann der neue allein. BLEND 2, BLEND 4, BLEND 8: Der neue Break kommt über so viele Schleifen herein, sein Anteil an jedem Takt wächst (BLEND 4: der letzte Schlag, dann zwei, dann drei, dann alles). Wählst du dabei schon den nächsten, endet der Übergang am Ende der Schleife; STOP holt den neuen sofort (gilt für alle Breaks) |
 
 **PRESETS auf SPLIT: das GRID.** Unter den Tabs stehen die zwei Takte der Schleife, ein Kästchen pro 16tel, grau gerahmt für A und rot für B.
 PRESETS schaltet das GRID ein: Die weißen Tasten sind die 16tel eines Takts (beleuchtet: B), eine Taste schaltet ihres zwischen A und B um, K3 wählt den
@@ -453,8 +453,8 @@ einen Takt in voller Breite).
 **PRESETS** wählt das Pattern: BP1–BP16, dann die **eingebauten Presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT, HALFTIME, GABBER, 3:3:2, STUTTER,
 TRIPLETS, BROKEN, DRILL, ROLLER; BOOM BAP, FOUR FLOOR, DEMBOW, FOOTWORK, SPEEDCORE, BREAKCORE; END ROLL, REV END, TAPE END, SNARE BUILD, CHOPPED, OCT JUMP,
 DIVE OUT, STUTTER END), dann die viertaktigen **Schemas** (AMEN CUT, RUSH, ODD 5/8, REVERSE, HALF DOUBLE, STUTTER 2, HARD CUT, SKIPPY, FLIP, STABS, DOUBLE,
-PITCH JUMP, KICK PUSH, SNARE SPRAY), im Kreis. Beim Spielen kommt der Wechsel am Ende des Takts. Ein Preset spielt, wie es ist; bearbeite es, und COPY
-(MIX K4) legt es in dein erstes leeres Pattern. **REC + PRESETS** lädt auf dieser Seite ein Preset direkt in das aktuelle BP-Pattern.
+PITCH JUMP, KICK PUSH, SNARE SPRAY), im Kreis. Beim Spielen kommt der Wechsel am Ende des Takts. Was du an einem Preset änderst, hörst du, es wird aber nicht
+gespeichert (das Display sagt es einmal): COPY (MIX K4) legt es samt PICK in dein erstes leeres Pattern. **REC + PRESETS** lädt auf dieser Seite ein Preset direkt in das aktuelle BP-Pattern.
 
 **Jedes Pattern hat sein eigenes Break-Pattern.** Wähl ein BRK SEQ-Pattern, während P1 läuft, und es gehört zu P1: Mit P1 kommt es wieder. Die
 Kopfzeile zeigt es daneben: P1 BP3, P2 AMEN. **REC + ALGORITHM** wählt es von jeder Seite aus.
@@ -517,7 +517,7 @@ Zusätzlich kann jede Taste eine **SEL-Funktion** haben (mit SEL gehalten oder e
 
 ### Alle Funktionen
 
-Es gibt fünf Familien, wie auf ARP › BLACK: **BREAK**, **LIVE**, **KICK**, **SCULPT**, **DRUMS**. Die Spalten K1–K4 gelten bei gehaltener Taste.
+Es gibt sechs Familien, wie auf ARP › BLACK: **BREAK**, **LIVE**, **KICK**, **SCULPT**, **DRUMS**, **KICK +**. Die Spalten K1–K4 gelten bei gehaltener Taste.
 
 **BREAK**
 
@@ -554,9 +554,9 @@ LATCH ON: ein Druck schaltet ein, der nächste aus. OFF: nur an, solange gehalte
 | Taste | Macht | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- | --- |
 | KIL | Die Kicks des Sequencers still, solange gehalten (oder die Drums oder beides); ein Kick-Roll spielt weiter | LATCH | MUTES: KICKS, DRUMS (Snare, Hi-Hat, Clap), ALL | LINK FX: OFF / ON | LINK TO: OFF, FX1–FX4 |
-| X2 | Die Kicks verdoppelt: ein Kick auf jedem ungeraden Schritt eines Takts mit Kicks | LATCH (ab Werk ON) | | | |
-| X4 | Ein Kick auf jedem Schritt eines Takts mit Kicks | LATCH | | | |
-| TRI | Die Kicks in Achteltriolen ab dem nächsten Schlag | LATCH | | | |
+| X2 | Die Kicks verdoppelt: ein Kick auf jedem ungeraden Schritt eines Takts mit Kicks | LATCH (ab Werk ON) | ROLL SUB (der des Kicks, §9) | | |
+| X4 | Ein Kick auf jedem Schritt eines Takts mit Kicks | LATCH | ROLL SUB | | |
+| TRI | Die Kicks in Achteltriolen ab dem nächsten Schlag | LATCH | ROLL SUB | | |
 | DST | Das DISTO des Kicks aus / ein (der Wert bleibt) | DISTO | | | |
 | DRV | Der DRIVE des Kicks aus / ein | DRIVE | | | |
 | SUB | Der Effekt der SUB-Schicht aus / ein | | | | |
@@ -582,7 +582,8 @@ zurück. Gehalten: die Werte, von jeder Seite aus.
 | D+ | DISTO + (klingt dann wie einfaches DISTO) | D+ DRIVE | D+ TYPE | | D+ TAIL |
 | WRK | WRECK | TYPE | AMOUNT | | MIX |
 | DEN | DRIVE ENV | MODE | DEPTH | | TIME |
-| PNC · GRT · CLK | Die Schicht PUNCH, GRIT oder CLICK | LEVEL | | | |
+| MEQ | MID EQ: seine vier Bänder flach, GLUE bleibt; ein Band auf seiner Seite gedreht holt ihn zurück | BAND | GAIN (des Bandes) | | FREQ (des Bandes) |
+| PNC · GRT · HIT | Die Schicht PUNCH, GRIT oder HIT | LEVEL | | | |
 
 **DRUMS**
 
@@ -591,6 +592,19 @@ zurück. Gehalten: die Werte, von jeder Seite aus.
 | KCK · SNR · HAT · CLP | Spielt diese Drum, auf jeder Seite; mit REC und PLAY schreibt sie in ihre Spur: ein Pattern mit den Fingern trommeln | |
 | KDR · KSN · KHH · KCP | Drums aus / ein: KDR Snare, Hi-Hat und Clap, die anderen je eine; das Pattern bleibt | LATCH (OFF: nur aus, solange gehalten) |
 | BMX | BREAK MIX aus / wieder ein (§11) | KICK · K2 SNARE · K3 HAT · K4 ACTIVE |
+
+**KICK +**: die Modi des Kicks, live (§9), und GLITCH.
+
+| Taste | Macht | K1 | K2 | K3 | K4 |
+| --- | --- | --- | --- | --- | --- |
+| MOD | Die Modi des Kicks aus / ein: erst die schlichte 909, dann wieder dein Kick | SUB | PUNCH | | HIT |
+| AIR | Solange gehalten, sind die Tails vor dem nächsten Kick zu Ende | AMOUNT | | | LATCH |
+| CRK | CRACK: Fällt ein Kick mit einer Snare des Breaks zusammen, zieht er sie mit in seine Verzerrung | AMOUNT | LENGTH | | LATCH (ab Werk ON) |
+| RSB | ROLL SUB aus / ein, für jeden Kick | AMOUNT | | | |
+| GLT | GLITCH: zerlegt den Takt. Einzelne Teile stottern, summen, zerbröseln, stürzen ab, steigen oder laufen rückwärts. Loslassen: Der Break ist wieder an seiner Stelle. Auf HOME › VOICE zerlegt GLT stattdessen die Stimme, der Break bleibt ganz | GRID: 1/16, 1/8, 1/4, wie lang ein Teil ist | AMOUNT: wie viele Teile es trifft | PATTERN: 1–99, jedes klingt immer gleich | LATCH |
+
+GLT liegt auf SEL + der letzten schwarzen Taste, außer du hattest dort schon etwas anderes. Mit ARP › BLACK legst du es auf jede andere. Solange du sie hältst, zeigt
+das Display die Teile des Takts und was mit jedem passiert: STUT, BUZZ, CRSH, DIVE, RISE, REV.
 
 **NOTE**: NTE spielt eine andere Note. Gehalten, wird der Kick (oder der Break oder beide) um die NOTE der Taste verstimmt; mit LATCH bleibt es, bis du
 dieselbe Taste noch einmal drückst. Leg NTE auf mehrere Tasten, jede mit eigener NOTE, eigenem TARGET und LATCH: Die zuletzt gedrückte gilt.
@@ -602,7 +616,7 @@ Es ist die letzte Funktion im Raster (ARP › BLACK, K3 links von R8).
 
 Beim Kick kommt die Note zur eigenen Note des Schritts dazu (NOTE auf SEQ), beim Break zu OCT− / OCT+. SAVE merkt sich NOTE, TARGET und LATCH jeder Taste.
 
-Jeder Kick (KICK 1–20) behält seine eigenen Schalter DST, DRV, SUB, XSB, PEQ und SCULPT. Wählst du einen eingebauten Kick, gehen DST, DRV und SUB wieder an,
+Jeder Kick (KICK 1–20) behält seine eigenen Schalter DST, DRV, SUB, XSB, PEQ, MEQ und SCULPT. Wählst du einen eingebauten Kick, gehen DST, DRV und SUB wieder an,
 wo er sie braucht. SAVE merkt sich auch, was eingerastet ist: KIL, KBR, X2, X4, TRI und die ausgeschalteten Drums.
 
 
@@ -667,7 +681,8 @@ Was **SEL + K1–K4** drehen. Links die vier Regler, der zuletzt berührte leuch
 - **HOME**: GATE, BRK FLT, DRUM FLT.
 
 Dreh K1–K4, um dem Regler eine Funktion zu geben (ein nicht beleuchteter leuchtet erst auf und bewegt sich 0,4 s später). ALGORITHM springt eine Familie weiter,
-PRESETS setzt alle vier auf einmal nach einem Stil (siehe unten). Jeder Kick behält seine eigenen vier (§9).
+PRESETS setzt alle vier auf einmal nach einem Stil oder aus deinen PRESET 1–4: SAVE speichert dort in ein leeres (§9, MORE). Jeder Kick
+behält seine eigenen vier.
 
 
 ### HOME K4
@@ -809,7 +824,7 @@ zurückgedreht, endet ein Slice an seinem Gate, und ein REST ist Stille. Läuft 
 - **SEL + SAVE**: rückgängig; noch einmal: wiederholen.
 
 **Beim Spielen folgen die Tasten dem laufenden Takt**, wenn eine Spur länger als 16 ist (GROOVE K2 FOLLOW): Du schreibst, wo du hörst. Wählst du mit ALGORITHM selbst eine
-Spur, bleibt sie, bis du stoppst.
+Spur, setzt einen Schritt oder drehst einen Regler der Spur, bleibt sie, bis du stoppst. Mit FOLLOW OFF folgen die Tasten nie.
 
 ---
 
@@ -919,7 +934,8 @@ zurück zu HOME; die Kopfzeile zeigt T1 … T8. Jedes Pattern kommt am Ende der 
 
 ## 9. Der Kick
 
-Ein synthetischer Kick für Hardcore: vier Schichten (SUB, PUNCH, GRIT, CLICK) in einen Drive, dann DISTO, SCREAM und die anderen Verzerrungen, zwei EQs und zwei eigene Effekte.
+Ein synthetischer Kick für Hardcore: vier Schichten (SUB, PUNCH, GRIT, HIT: sein Klick) in einen Drive, dann DISTO, SCREAM und die anderen Verzerrungen, drei EQs und zwei eigene Effekte.
+SUB, PUNCH und HIT lassen sich jeweils anders **erzeugen** (P, K2–K4), und **MAKE** baut einen ganzen Kick aus zwei Listen.
 Jede Einstellung hat ihren Platz auf **EDIT**; die wichtigsten liegen auf jeder Seite auf **SEL + K1–K4**.
 
 ### Kick-Speicher und eingebaute Kicks
@@ -961,14 +977,73 @@ wird im Tail rot), die fallende Tonhöhe weiß. Darunter stehen die Teile des Ab
 
 | Abschnitt | Teile |
 | --- | --- |
-| P | PRESET: K1 ein eingebauter Kick |
-| ATTACK | CLICK, CFX, PUNCH, PFX, STACK, TOK |
+| P | PRESET (ein eingebauter Kick, und wie SUB, PUNCH und HIT entstehen), MAKE (ein Kick aus zwei Listen) |
+| ATTACK | HIT (der Klick oder ein anderer Anschlag, siehe P), HFX, PUNCH, PFX, STACK, TOK |
 | BODY | MIX, SUB, SFX, GRIT, GFX, SYNTH, SYN+, MACRO, OUT |
 | TAIL | TAIL, TAIL+, BASS, MORPH, GATE |
-| DIST | DIST (DISTO), WT (die Wavetable von DISTO), D+ (DISTO +), SCR (SCREAM), HARM, XSUB (SUB SPLIT), D ENV, WRECK |
-| EQ | PRE L, PRE M, PRE H (vor der Verzerrung) · EQ L, EQ M, EQ H (der KICK EQ, danach) |
+| DIST | DIST (DISTO), WT (die Wavetable von DISTO), D+ (DISTO +), SCR (SCREAM), HARM, XSUB (SUB SPLIT), ENV (DRIVE ENV), WRK (WRECK), GLUE |
+| EQ | Die drei EQs in der Reihenfolge, in der sie wirken: PRE L, PRE M, PRE H (vor dem Drive) · MID EQ (zwischen Drive und DISTO) · EQ L, EQ M, EQ H (der KICK EQ, ganz am Ende) |
 | FX1, FX2 | Die zwei Effekte des Kicks (ALGORITHM: die Teile des Effekts, PRESETS: der Effekt, wie auf der Seite FX, §12) |
 | MORE | KNOBS, ASSIGN, K1, K2, K3, K4 (SET), TOOLS, CPU, LEVEL |
+
+### P: woraus der Kick besteht
+
+Auf **P** fängt ein Kick an. K1 legt einen eingebauten Kick hin; K2, K3 und K4 wählen, wie seine drei Quellen entstehen. Ganz links (909, 909, CLICK) klingt
+der Kick genau wie immer: An deinen vorhandenen Kicks ändert sich nichts, bis du drehst. Jeder Kick hat seine eigenen Modi, SAVE speichert sie, SEL + ARP kopiert sie mit.
+
+| K2 SUB | Der Bass ist | COLOUR (BODY › SUB K4) |
+| --- | --- | --- |
+| 909 | Rund, ein Sinus | – |
+| SAW | Fett, mit Kante | Wie schief die Welle ist |
+| DEEP | Jede zweite Welle anders: ein zweiter SUB eine Oktave tiefer | Wie viel davon |
+| REESE | Zwei SUBs dicht nebeneinander, die gegeneinander drehen | Wie weit auseinander |
+| GROWL | An jeder Welle aufgerissen: knurrt unter dem Kick | Wie stark |
+| MOTOR | Ein Motor, seine Stöße im Tempo | 1/32, 1/16T, 1/16, 1/8T, 1/8, STALL (er wird langsamer und stirbt ab) |
+| GRAVEL | An jeder Welle anders gerissen: wie brechender Beton | Wie stark |
+| PITCH DN | Fällt immer wieder auf seine Note: kleine Kicks rollen hinterher | Der Schritt, oder langsamer werdend |
+| PITCH UP | Note und Dreck steigen, immer wieder | Der Schritt, oder RUSH |
+| MOTOR UP | Stöße, die bis zum nächsten Kick schneller und höher werden | Wie viele |
+| CRACKLE | Klopfer, darüber verstreut | Wie oft |
+| GRIND | Der Dreck des Kicks und ein tiefes Knurren im Wechsel | Der Schritt, oder 3+3+2 |
+
+| K3 PUNCH | Die Note fällt | Eigener Regler (ATTACK › PUNCH K4) |
+| --- | --- | --- |
+| 909 | Der Schlag der 909 | – |
+| 808 | In einem langen, langsamen Bogen | HANG: erst oben gehalten, 0–50 ms |
+| WOOD | Ein kurzer tiefer Ton, dann losgelassen | FALL: wie weich |
+| WHIP | Von sehr weit oben, sofort | BODY: wie viel vom Fall des SUB darunter bleibt |
+| STAIRS | In Stufen | FLOORS: wie viele |
+| RIP | Beim Schlag zerrissen, bei jedem Schlag gleich | GRAIN |
+| DOUBLE | Zweimal, wie ein Flam | BODY |
+
+Mit einem PUNCH-Modus stellt ATTACK › PUNCH ihn ein: K1 **DEPTH** (0: wie die 909, 100 %: nur der Modus), K2 **HEIGHT** (von wo er fällt), K3 **TIME**, K4 sein eigener Regler.
+Die weiße Linie im Bild ist die Note, wie sie wirklich fällt.
+
+| K4 HIT | Ist |
+| --- | --- |
+| CLICK | Der Klick in der Verzerrung, wie immer |
+| KNOCK | Ein Klopfen über dem fertigen Kick |
+| SNAP | Ein trockenes Schnappen darüber |
+| BRK KICK | Der Kick des laufenden Breaks darüber |
+| BRK SNR | Die Snare des laufenden Breaks darüber |
+
+Mit einem dieser vier stellt ATTACK › HIT ein: K1 **LEVEL**, K2 **PITCH**, K3 **LENGTH**, K4 **DUCK** (wie weit der Kick dafür zurückweicht). Sie liegen über der
+Verzerrung, nicht darin: Man hört sie bei jedem DRIVE.
+
+### MAKE: ein Kick aus zwei Listen
+
+Der zweite Teil von **P** (ALGORITHM). Ein Kick ist eine **BASE** (woraus er besteht) durch einen **DIRT** (was mit ihm passiert): jede der zwölf BASEs durch jeden der zwölf
+DIRTs, alle so laut wie der Kick, von dem du kommst.
+
+| Regler | Macht |
+| --- | --- |
+| K1 BASE | OWN (die des Kicks selbst), dann 909, OLDSKOOL, TERROR, GRONDE, BETON, HAMMER, BOMB, DEEP, REESE, MOTOR, GROWL, GRAVEL |
+| K2 DIRT | OWN, dann CLEAN, BLAST, GRAS, BETON, HAVEN, SLEDGE, ROAR, BRUT, KICK 12, TERROR, FILTH, SHOT |
+| K3 DARK RAW | Links DARK (die Höhen zu), rechts RAW (offen, rauer) |
+| K4 DICE | Rechts: ein anderer Kick, eine BASE, ein DIRT und beide etwas verstellt. Links: der davor, bis zurück zu deinem |
+
+Dreh eine Liste zurück auf OWN, und diese Hälfte ist wieder deine. Lautstärke, NOTE, TUNE, END, GATE, FX1, FX2 und die Funktionen der Regler bleiben immer, wie sie sind. Was
+MAKE baut, ist ein normaler Kick: Jede Seite zeigt seine Werte, SAVE speichert ihn.
 
 ### ATTACK und BODY: die Schichten
 
@@ -977,13 +1052,13 @@ wird im Tail rot), die fallende Tonhöhe weiß. Darunter stehen die Teile des Ab
 | SUB | Der Bass: ein Sinus, der auf seine Tonhöhe fällt | 30–90 Hz | 60–1500 ms |
 | PUNCH | Schlag und Körper: ein schnell fallender Sinus | 50–200 Hz | 20–400 ms |
 | GRIT | Die dreckigen Mitten: FM durch einen Drive | 40–400 Hz | 20–800 ms |
-| CLICK | Der Anschlag: ein Klick und Rauschen | 1–12 kHz | 1–40 ms |
+| HIT (CLICK) | Der Anschlag: ein Klick und Rauschen | 1–12 kHz | 1–40 ms |
 
 | Teil | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- |
-| SUB · PUNCH · GRIT · CLICK | LEVEL | PITCH | DECAY | TONE (SUB: Sättigung; PUNCH: sein Fall; GRIT: mehr FM und Rauschen; CLICK: vom Klick zum Rauschen) |
-| SFX · PFX · GFX · CFX | EFFECT: OFF, DRIVE, CRUNCH, FILTER, RING MOD | Sein erster Wert | Sein zweiter | WET |
-| MIX | Pegel SUB | Pegel PUNCH | Pegel GRIT | Pegel CLICK |
+| SUB · PUNCH · GRIT · HIT | LEVEL | PITCH | DECAY | TONE (SUB: Sättigung; PUNCH: sein Fall; GRIT: mehr FM und Rauschen; HIT: vom Klick zum Rauschen) |
+| SFX · PFX · GFX · HFX | EFFECT: OFF, DRIVE, CRUNCH, FILTER, RING MOD | Sein erster Wert | Sein zweiter | WET |
+| MIX | Pegel SUB | Pegel PUNCH | Pegel GRIT | Pegel HIT |
 | SYNTH | DROP: wie weit über der Note die Tonhöhe beginnt | TIME: wie lange sie fällt, 30–480 ms | SHAPE: die Welle des SUB, vom Sinus bis fast eckig | HOLD: Der SUB bleibt voll stehen, bevor er fällt (das lange „Bwoom“ im Gabber) |
 | SYN+ | RUMBLE: der Kick in eine tiefe Rückkopplung darunter | LENGTH: das Echo des Rumble | ASYM: ein schiefer, wärmerer Drive | TUNE: der ganze Kick, ±12 Halbtöne |
 | MACRO | SUB (Pegel, Tail, Gewicht) | PUNCH (Pegel, Fall, Klick) | GRIT (Pegel, Dreck, Tail) | INTENSITY: wie stark es in den Clipper geht |
@@ -998,11 +1073,11 @@ Kicks übereinander: den Anschlag des einen, den Tail von diesem.
 
 | Teil | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- |
-| TAIL | MODE: CLASSIC, CLEAN, SPLIT, DIRTY, CHOP | NOTE: FREE oder der Tail auf einer Note (A#0 … A2) | CURVE: der Fall der Tonhöhe EXP, LINEAR, SNAP | END: Der Kick endet bei 40 ms … 3 s |
+| TAIL | MODE: CLASSIC, CLEAN, SPLIT, DIRTY, CHOP | NOTE: FREE oder der Tail auf einer Note (A#0 … A2) | CURVE: der Fall der Tonhöhe EXP, LINEAR, SNAP | END: Der Kick endet bei 40 ms … 3 s; links von OFF **AIR**: Der Tail ist vor dem nächsten Kick zu Ende, bei jedem Tempo |
 | TAIL+ | FILTER: ein Tiefpass, der sich mit dem Kick schließt | F TIME | DRIVE: der Tail stärker getrieben | SPLIT AT, DIRT RISE oder CHOP AT (je nach Modus) |
 | BASS | GLIDE: Die Tonhöhe gleitet zwischen den Noten der Schritte | REV BASS: der Rawstyle-Reverse-Bass zwischen den Kicks | START: wo im Schlag | CURVE: SLOW, SOFT, SHARP, SNAP |
 | MORPH | CLEAN SUB: ein sauberer Sinus unter der Verzerrung | MORPH: hin zu einem anderen Kick | TO KICK: zu welchem | |
-| GATE | DIVISION: der Tail im Takt zerhackt, 1/8 … 1/32 | LENGTH: wie viel davon klingt | FADE IN | |
+| GATE | DIVISION: der Tail im Takt zerhackt, 1/8 … 1/32 | LENGTH: wie viel davon klingt | FADE IN | ROLL SUB: In einem Roll von Kicks fällt jeder schneller, so hört man seinen Bass |
 
 Die Modi des Tails:
 
@@ -1020,29 +1095,35 @@ Die Modi des Tails:
 | DIST (DISTO) | AMOUNT: die Faltverzerrung | SUB: was darunter sauber bleibt | FIZZ: ihre Höhen, dunkler oder heller | SUSTAIN: stirbt mit dem Kick oder steht wie eine Wand |
 | WT (Wavetable) | POSITION: die Kurve von DISTO, gleitend von einer zur nächsten | DRIVE: der D+ DRIVE | SCAN: Schlag und Tail auf verschiedenen Kurven | TABLE: CLASSIC, FAT, FOLD, DIGITAL |
 | D+ (DISTO +) | DRIVE: der Gain der Faltung | TYPE: eine Kurve der Wavetable pro Raste (CLASSIC: FOLD, CLIP, CRUSH, RECT, TUBE, HALF, SINE, WRAP, FUZZ) | SCREECH: ein resonantes Pfeifen, 500 Hz–5 kHz | TAIL: stirbt schnell oder hält sich |
-| SCR (SCREAM) | AMOUNT | SUB: was darunter sauber bleibt | SCREAM: die Mitten, die es drückt | PUSH: wie hart |
+| SCR (SCREAM) | AMOUNT | HIT: der Anschlag allein fast nur Schrei | FADE: die Höhen beim Schlag ganz, dann fallend | TAME: die Höhen kratzen hinter den Wellen des SUB |
 | HARM | 2ND: eine Oktave höher | 3RD | 4TH | 5TH (je −100 … +100 %, Obertöne in den Drive) |
 | XSUB (SUB SPLIT) | X FREQ: OFF, 40–300 Hz: Die Bässe umgehen die Verzerrung | SUB LEVEL | SUB DIRT: CLEAN oder eigene Sättigung | SUB DECAY |
-| D ENV (DRIVE ENV) | MODE: OFF, ATTACK (dreckiger Schlag, sauberer Tail), TAIL (umgekehrt) | DEPTH | TIME: 10 ms–1 s | TARGET: ALL, DRIVE, DISTO |
-| WRECK | TYPE: OFF, DECIMATE, BITS, SUB OCT, RING, STAGES, BIAS, TAPE, DIODE | AMOUNT | TONE: die Farbe jedes Typs | MIX |
+| ENV (DRIVE ENV) | MODE: OFF, ATTACK (dreckiger Schlag, sauberer Tail), TAIL (umgekehrt) | DEPTH | TIME: 10 ms–1 s | TARGET: ALL, DRIVE, DISTO |
+| WRK (WRECK) | TYPE: OFF, DECIMATE, BITS, SUB OCT, RING, STAGES, BIAS, TAPE, DIODE, GABBER, DESK | AMOUNT | TONE: die Farbe jedes Typs | MIX |
+| GLUE | CLIP: OFF, HARD, SOFT | PUSH: 0–36 dB in den Clip | OUT: −24 … +12 dB danach | LAST: der fertige Kick, nach seinem KICK EQ, in einen letzten runden Clip, der SUB zuerst |
 
 **Der SUB SPLIT** hält die Bässe aus dem Dreck: Alles unter X FREQ umgeht den Drive und die DISTOs und kommt danach sauber dazu. Schnell zurückgedreht hält X FREQ bei 40 Hz; OFF
 ist nach einer kurzen Pause eine Raste weiter. Sein Bild zeigt die Frequenzen: Bässe blau, was in den Dreck geht, rot.
 
-**WRECK** ist eine eigene Verzerrung nach den DISTOs, hörbar auch bei wenig DRIVE und DISTO.
+**WRECK** ist eine eigene Verzerrung nach den DISTOs, hörbar auch bei wenig DRIVE und DISTO. **GABBER** treibt eine weiche Stufe hart an und clippt sie: das Mahlen des klassischen Gabber-Kicks.
+**DESK** ist ein übersteuertes Mischpult mit seiner Box.
+
+**GLUE** drückt den ganzen Kick mit seinen Bässen am Ende in einen Clip: Die Schichten werden ein Kick, lauter und dichter. OUT stellt danach den Pegel ein.
 
 
-### EQ: vor und nach der Verzerrung
+### EQ: vor, in und nach der Verzerrung
 
 **Der PRE EQ** (PRE L, PRE M, PRE H, orange) formt, was **in** die Verzerrung geht: Ein angehobenes tiefes Band treibt den Körper stärker, eine schmale Spitze in den Mitten gibt ihr
-etwas zum Schreien, eine Absenkung lässt ein Loch, das DISTO nicht füllt. **Der KICK EQ** (EQ L, EQ M, EQ H, blau) formt, was **herauskommt**, vor FX1 und FX2.
+etwas zum Schreien, eine Absenkung lässt ein Loch, das DISTO nicht füllt. **Der MID EQ** formt, worin DISTO beißt: vier Glocken nach dem DRIVE und vor DISTO. Was du dort anhebst, kommt
+verzerrt heraus (eine schmale Spitze bei 300–400 Hz wird zum Bellen des Kicks). **Der KICK EQ** (EQ L, EQ M, EQ H, blau) formt, was **herauskommt**, vor FX1 und FX2.
 
 | Teil | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- |
 | PRE L · PRE M · PRE H | DB: −18 … +18 (0: Band aus) | FREQ: 20 Hz–12 kHz, jedes Band überall | Q: schmal für eine Spitze, breit für eine Neigung | RESET: fünf Rasten rechts innerhalb von 2 s, das Band wieder flach |
+| MID EQ | BAND: LOW, LOW MID, HIGH MID, HIGH | GAIN: −24 … +24 dB | FREQ: um 100 Hz, 300 Hz, 1 kHz, 3 kHz (20 Hz–16 kHz) | Q: 0,2–12,7 |
 | EQ L · EQ M · EQ H | DB: −12 … +12 | FREQ (LOW 40–400 Hz, MID 200 Hz–5 kHz, HIGH 2–16 kHz) | Q | LEVEL: der Ausgang des KICK EQ |
 
-SYSTEM › SETUP K2 KICK EQ OFF nimmt den KICK EQ für alle Kicks heraus, zum Vergleichen. Die schwarze Taste PEQ schaltet den PRE EQ flach und zurück.
+SYSTEM › SETUP K2 KICK EQ OFF nimmt den KICK EQ für alle Kicks heraus, zum Vergleichen. Die schwarze Taste PEQ schaltet den PRE EQ flach und zurück, MEQ den MID EQ.
 
 
 ### MORE: die Live-Regler
@@ -1078,25 +1159,24 @@ sie in Bernstein.
   hält sie darunter. Soll der Kick führen, dreh lieber die Breaks leiser (MIX › LEVELS K1 BREAK) als das TARGET hoch.
 
 Diese Funktionen kann ein Regler haben: DRIVE, DISTO, SCREAM, SUB DRIVE, DISTO + (D+ DRIVE, D+ TYPE, D+ SCREECH, D+ TAIL), DECAY, PITCH DROP, RUMBLE, PUNCH, HOLD, CLEAN SUB, REV
-BASS, GLIDE, MORPH, KICK FX (der Mix von FX1 und FX2), Pegel, Frequenz und Q des PRE EQ, XSUB FREQ und GATE, BRK FLT und DRUM FLT von HOME. **ARP › ASSIGN** stellt sie mit der ganzen
+BASS, GLIDE, MORPH, KICK FX (der Mix von FX1 und FX2), Pegel, Frequenz und Q des PRE EQ, XSUB FREQ, DARK RAW von MAKE, COLOUR des SUB-Modus, AIR, ROLL SUB und GATE, BRK FLT und DRUM FLT von HOME. **ARP › ASSIGN** stellt sie mit der ganzen
 Liste ein (§6), **ARP › MOTION** nimmt sie auf (§6).
 
 
 ### Der Kick im BEGINNER
 
-Sieben Seiten, **EDIT** geht sie der Reihe nach durch (die Tabs oben):
+Sechs Seiten, **EDIT** geht sie der Reihe nach durch (die Tabs oben). **KICK** allein reicht für einen Kick: eine BASE durch einen DIRT, und DICE für eine Überraschung.
 
 | Seite | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- |
-| KICK | PRESET (die eingebauten Kicks) | DISTO | SUB DRIVE | DRIVE |
-| DIST | SCREAM | D+ DRIVE | D+ TYPE | WRECK |
+| KICK | PRESET (die eingebauten Kicks) | BASE (woraus der Kick besteht) | DIRT (was mit ihm passiert) | DICE (ein anderer; links: zurück) |
+| SOUND | SUB (sein Bass: 909, SAW, DEEP …) | PUNCH (wie er schlägt: 909, 808, WOOD …) | HIT (was darüber liegt) | DARK RAW |
 | SHAPE | P DROP (Fall der Tonhöhe) | DROP TIME | TAIL | TAIL MODE |
-| TONE | TUNE | PUNCH | RUMBLE | REV BASS |
-| SCULPT | PRE LOW | PRE MID | PRE HIGH | XSUB |
+| DIST | DRIVE | DISTO | SCREAM | WRECK |
 | EQ | LOW | MID | HIGH | LEVEL |
-| MIX | SUB | PUNCH | GRIT | CLICK |
+| MIX | SUB | PUNCH | GRIT | HIT |
 
-SCULPT und EQ zeigen die Frequenzen mit laufenden Kurven. SELECT geht durch KICK SN HH CP.
+EQ zeigt die Frequenzen mit laufender Kurve. SELECT geht durch KICK SN HH CP.
 
 
 ---
@@ -1185,7 +1265,7 @@ Jede Drum hat ein **LAB** (EXPERT), in dem du sie aus Einzelteilen baust. Ist al
 
 ## 11. MIX
 
-**LFO** öffnet den Mixer auf Seite 1: **SELECT** geht durch LEVELS, ROUTING, MASTER, DYNAMICS. **LFO noch einmal**: Seite 2, FILTERS, BRK MIX, CROSS; noch einmal: Seite 1 (BEGINNER: LEVELS, ROUTING,
+**LFO** öffnet den Mixer auf Seite 1: **SELECT** geht durch LEVELS, ROUTING, MASTER, DYNAMICS. **LFO noch einmal**: Seite 2, FILTERS, BRK MIX, CROSS, SPACE; noch einmal: Seite 1 (BEGINNER: LEVELS, ROUTING,
 LFO noch einmal geht zu HOME).
 
 **Von jeder Seite: LFO gehalten + K1–K4** regelt Break, Kick, Drums und (K4) den FX-Fader; die Seite bleibt.
@@ -1195,7 +1275,7 @@ LFO noch einmal geht zu HOME).
 | LEVELS | BREAK | KICK | PERC: Snare, Hi-Hat und Clap | SPEAKER: ON, USB OFF (stumm, solange ein Computer angeschlossen ist: per USB aufnehmen, ohne dass der Lautsprecher spielt), OFF |
 | ROUTING | FX: die FX-Kette, von trocken bis nass | DRUMS: AROUND, an der Kette vorbei (ab Werk), oder THRU, hindurch | DUCKS: was DUCK bei jedem Kick herunterdrückt: BREAK, PERC (nur die Drums), BOTH | ROLL: was R8 · R16 · R32 rollen: BREAK, KICK, BOTH |
 | MASTER | COMP: der Kompressor (mit Anzeige) | RATIO | DUCK: der Break weicht dem Kick aus | MAX OUT: wie laut MASTER wird, −12 … 0 dB (ab Werk −3) |
-| DYNAMICS | C ATTACK | C RELEASE | D RELEASE: von DUCK | D SPARE: was DUCK in Ruhe lässt: OFF, SNARE, HAT, SN+HAT, RAISED (was BRK MIX anhebt) |
+| DYNAMICS | C ATTACK | C RELEASE | D RELEASE: von DUCK | D SPARE: was DUCK in Ruhe lässt: OFF, SNARE, HAT, SN+HAT, RAISED (was BRK MIX anhebt), dann LOW 63 … LOW 400: Nur die Bässe des Breaks unter dieser Frequenz weichen aus, Snares und Hi-Hats bleiben ganz |
 | FILTERS | BREAK FLT: die Art des Break-Filters: CLASSIC, SMOOTH (wie im DJ-Mixer), SOFT (6 dB), RESO | DRUM FLT: dasselbe für die Drums | RESO: Resonanz für beide | KICK SW: was mit dem Filter der Drums passiert, wenn die Kicks nach KIL zurückkommen: SMART, FLT OFF, FLT KEEP |
 
 **Nichts übersteuert.** Egal was die Effekte tun, am Ende hält eine Sicherung jede Spitze unter Vollausschlag, indem sie leiser macht und nicht abschneidet.
@@ -1229,6 +1309,19 @@ Fällt ein Kick mit einem Snare-Slice des Breaks zusammen, wird der Anschlag des
 
 Fang mit AMOUNT 70 %, LENGTH 30 ms und RETURN 20 ms an. Der erste Kick nach KIL behält seinen Anschlag.
 
+### SPACE: Echo und Hall, immer dabei
+
+SPACE schickt den Break nach der Effektkette in ein Echo und einen Hall. Es belegt keinen FX-Slot. Steht alles auf OFF, klingt der Break wie vorher.
+
+| Regler | Macht |
+| --- | --- |
+| K1 ECHO | Wie viel ins Echo geht |
+| K2 TIME | 1/8, 3/16, 1/4 oder 3/8. Die Taste DUB benutzt dieselbe Zeit |
+| K3 REVERB | Vom kleinen Raum bis zur langen Halle |
+| K4 ON | ALL: der ganze Break. SNARE, KICK oder HAT: nur diese Schläge, der Rest bleibt trocken |
+
+Liegt REVERB oder DELAY in der Kette, übernimmt der Effekt dort seine Hälfte von SPACE. FX auf ROUTING (K1) dreht SPACE mit der Kette leiser. Wird es dem FM-1 zu viel, geht SPACE
+als Erstes aus und kommt nach zwei Sekunden wieder.
 
 ---
 
@@ -1346,10 +1439,10 @@ Danach steht dort DONE, und die Regler ruhen 3 Sekunden.
 | DROP, BUILD | Die Werte von Drop und Build (auch BUILD BRK) |
 | KNOB | Die Funktionen von SEL + K1–K4 des spielenden Kicks |
 | KICK | Den gewählten Kick: ROTTERDAM, die Lautstärke bleibt |
-| KICK TONE | Seine EQs flach (KICK EQ und PRE EQ), die zwei FX-Slots leer |
+| KICK TONE | Seine drei EQs flach (PRE EQ, MID EQ, KICK EQ), die zwei FX-Slots leer; SUB SPLIT und GLUE bleiben |
 | ALL KICKS | KICK 1–20 wie ab Werk |
 | DRUMS | Den spielenden Speicherplatz von Snare, Hi-Hat und Clap |
-| MIX | Den Mixer: Pegel, FX-Fader, Swing, COMP und DUCK aus, MAX OUT −3 dB |
+| MIX | Den Mixer: Pegel, FX-Fader, Swing, COMP, DUCK und SPACE aus, MAX OUT −3 dB |
 | FX CHAIN | Die vier Slots |
 | STEPS | Die Einstellungen der Drum-Schritte dieses Patterns (1 Schlag, ALWAYS, pünktlich), die Schritte bleiben |
 | BLACK KEYS | Ihre Werte und Rasten, das Layout bleibt |
@@ -1430,6 +1523,8 @@ Alle Seiten, Tasten und Regler auf einen Blick stehen in den Tabellen von §3 (d
 - **Eine gespeicherte Einstellung ändert sich beim Neustart nie.** Einzige Ausnahme: Die Tonhöhe des Breaks steht nach jedem Einschalten auf 0.
 - **Geschnittene Slices einer Stimme** speichert das FM-1 von selbst, sobald du die Taste loslässt und die Stimme verklungen ist.
 - **Updates behalten, was du gespeichert hast**; eine neue Einstellung beginnt mit ihrem Standardwert.
+- **Zurück zu einer älteren Version.** Auch sie liest dein Gespeichertes, nur ohne das, was sie nicht kennt: Ein Kick spielt dann ohne seine Modi SUB, PUNCH und HIT, DARK RAW, LAST, AIR und
+  ROLL SUB. Speicherst du dort nichts (AUTO SAVE aus), ist nach dem nächsten Update alles wieder da.
 - **Gespeichertes einer anderen Firmware.** Wechselst du zwischen CHOPPAH oder LOAF BREAKER und WASP CHOPPER (sie nutzen dieselben Speicherplätze), erkennt WASP CHOPPER sein eigenes: Fremdes wird nicht gelesen (das
   FM-1 startet wie neu und sagt ANOTHER FIRMWARE'S SAVE), und dein nächstes SAVE macht den Platz wieder zu dem von WASP CHOPPER.
 - **RESET ALL** (SYSTEM › RESET › EVERYTHING) fängt bewusst neu an; **WIPE MEMORY** löscht alles vor einer anderen Firmware.

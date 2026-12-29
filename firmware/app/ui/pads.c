@@ -242,7 +242,12 @@ enum { PK__, PK_RATE, PK_START, PK_DRUM_FLT, PK_DECAY, PK_SPEED, PK_LATCH, PK_LE
        PK_BREAK_B, PK_BAR_OF_A, PK_BAR_OF_B, PK_X_FREQ, PK_PRE_LOW, PK_PRE_MID, PK_PRE_HIGH, PK_MOVE, PK_EVERY,
        PK_WHERE, PK_PATTERN, PK_PICK, PK_VARY, PK_GAPS, PK_BREAK_TIME, PK_2ND, PK_3RD, PK_4TH, PK_5TH, PK_SCREAM,
        PK_SCREECH, PK_D_DRIVE, PK_D_TYPE, PK_D_TAIL, PK_TYPE, PK_DEPTH, PK_LEVEL, PK_KICK, PK_SNARE, PK_HAT,
-       PK_ACTIVE, PK_NOTE, PK_N };
+       PK_ACTIVE, PK_NOTE, PK_BAND, PK_GAIN, PK_FREQ,
+#if LB_KM2
+       PK_SUB, PK_PUNCH, PK_HIT, PK_AIR, PK_ROLL_SUB,
+#endif
+       PK_GRID,
+       PK_N };
 static const char *const PK_NAME[PK_N] = {0, "RATE", "START", "DRUM FLT", "DECAY", "SPEED", "LATCH", "LENGTH",
                                           "PITCH", "M. TEMPO", "THRU", "STOP", "SPIN UP", "AMOUNT", "TARGET", "RESO",
                                           "TIME", "FEEDBACK", "TONE", "MIX", "EFFECT", "MUTES", "LINK FX", "LINK TO",
@@ -251,7 +256,12 @@ static const char *const PK_NAME[PK_N] = {0, "RATE", "START", "DRUM FLT", "DECAY
                                           "PRE HIGH", "MOVE", "EVERY", "WHERE", "PATTERN", "PICK", "VARY", "GAPS",
                                           "BREAK TIME", "2ND", "3RD", "4TH", "5TH", "SCREAM", "SCREECH", "D+ DRIVE",
                                           "D+ TYPE", "D+ TAIL", "TYPE", "DEPTH", "LEVEL", "KICK", "SNARE", "HAT",
-                                          "ACTIVE", "NOTE"};
+                                          "ACTIVE", "NOTE", "BAND", "GAIN", "FREQ"
+#if LB_KM2
+                                          , "SUB", "PUNCH", "HIT", "AIR", "ROLL SUB"
+#endif
+                                          , "GRID"
+                                          };
 static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (UPSTREAM: by function, app.c BKF_*) */
     {PK_RATE, PK_START, PK_DRUM_FLT, PK_DECAY}, {PK_RATE, PK_START, PK_DRUM_FLT, PK_DECAY},
     {PK_RATE, PK_START, PK_DRUM_FLT, PK_DECAY},
@@ -269,8 +279,13 @@ static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (UPSTREAM: by function, app.c B
     /* (DST, SUB, DRV: a press each; 3 Dec 2026, UPSTREAM: held, the setting they switch on K1: DISTO, DRIVE; bk_more_*,
      * main.c) */
     {PK_DISTO, PK__, PK__, PK__}, {PK__, PK__, PK__, PK__}, {PK_DRIVE, PK__, PK__, PK__},
+#if LB_KM2                                /* (22 Dec 2026: K2 ROLL SUB, the
+                                          * low end kept while the kicks run) */
+    {PK_LATCH, PK_ROLL_SUB, PK__, PK__}, {PK_LATCH, PK_ROLL_SUB, PK__, PK__}, {PK_LATCH, PK_ROLL_SUB, PK__, PK__},
+#else
     {PK_LATCH, PK__, PK__, PK__}, {PK_LATCH, PK__, PK__, PK__},
     {PK_LATCH, PK__, PK__, PK__},              /* (X2, X4, TRI: their K1 LATCH, as KIL's) */
+#endif
     {PK_SUB_DRIVE, PK__, PK__, PK__},          /* (SDR: a press each; held, K1 SUB DRIVE) */
     {PK_MODE, PK_TIME, PK_REVERB, PK_LATCH},   /* (0.9.58: KILL BREAK) */
     /* (0.9.76: CHS, a press each; 0.9.95, UPSTREAM: K1 LATCH (OFF: CHAOS while held), K2 SEED, another variation; 3 Dec
@@ -297,8 +312,16 @@ static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (UPSTREAM: by function, app.c B
     {PK_TYPE, PK_AMOUNT, PK__, PK_MIX}, {PK__, PK__, PK__, PK__}, {PK_MODE, PK_DEPTH, PK__, PK_TIME},
     {PK_LEVEL, PK__, PK__, PK__}, {PK_LEVEL, PK__, PK__, PK__}, {PK_LEVEL, PK__, PK__, PK__},
     {PK_KICK, PK_SNARE, PK_HAT, PK_ACTIVE},
-    {PK_NOTE, PK_TARGET, PK__, PK_LATCH}};   /* (8 Dec 2026, UPSTREAM: NTE held, its own NOTE, TARGET, LATCH; K3 the
+    {PK_NOTE, PK_TARGET, PK__, PK_LATCH},   /* (8 Dec 2026, UPSTREAM: NTE held, its own NOTE, TARGET, LATCH; K3 the
                                             * page's) */
+    {PK_BAND, PK_GAIN, PK__, PK_FREQ}
+#if LB_KM2                                /* (22 Dec 2026: MOD held, how SUB, PUNCH and HIT are made; AIR's amount, LATCH) */
+    , {PK_SUB, PK_PUNCH, PK__, PK_HIT}, {PK_AIR, PK__, PK__, PK_LATCH},
+    {PK_AMOUNT, PK_LENGTH, PK__, PK_LATCH},   /* (CRACK) */
+    {PK_ROLL_SUB, PK__, PK__, PK__}      /* (23 Dec 2026: RSB) */
+#endif
+    , {PK_GRID, PK_AMOUNT, PK_PATTERN, PK_LATCH}   /* (29 Dec 2026: GLITCH) */
+    };   /* (20 Dec 2026: MEQ held, the MID EQ's BAND, its GAIN and FREQ; K3 the page's) */
 /* (5 Dec 2026, UPSTREAM: BMX held, MIX › BRK MIX's four) (4 Dec 2026: BTM held, K1 NORMAL / HALF / HALF FAST) (SCH, BSQ
  * held: BRK SEQ's pattern (BP1-BP16, its presets, round) and its MIX) (0.9.96: KDR KSN KHH KCP, a press each; 1 Dec
  * 2026, UPSTREAM: K1 LATCH, OFF: off while held) (KIL, X2: their LATCH, main.c; DST, SUB, DRV: a press each) */
@@ -310,7 +333,14 @@ static const char *const PAD_TITLE[BKF_N] = {"ROLL", "ROLL", "ROLL", "REVERSE", 
                                               "KILL HAT", "KILL CLAP", "SHRED MOVE",
                                               "SHRED SCHEME", "BRK SEQ", "BREAK TIME", "HARMONICS", "SCREAM",
                                               "SCREECH", "DISTO +", "WRECK", "MB DRIVE", "DRIVE ENV", "PUNCH",
-                                              "GRIT", "CLICK", "BREAK MIX", "NOTE"};
+                                              "GRIT", LB_KM2 ? "HIT" : "CLICK", "BREAK MIX", "NOTE", "MID EQ"
+#if LB_KM2
+                                              , "KICK MODES", "KICK AIR", "KICK CRACK", "ROLL SUB"
+#endif
+                                              , "GLITCH"
+                                              };
+static const char *const GLT_GRID_NAME[BRK_GLT_GRIDS] = {"1/16", "1/8", "1/4"}, *const GLT_TAG[BRK_GK] = {"", "STUT", "BUZZ",
+                                                                                        "CRSH", "DIVE", "RISE", "REV"};
 static const char *const FRZ_LEN_NAME[4] = {"SLICE", "1/2", "1/4", "1/8"};
 
 /* UPSTREAM: the ARP key's knobs (the OVERLAY page gone, its settings here). MAIN: K1 EFFECT, K2 its AMOUNT, K3
@@ -558,6 +588,17 @@ static void pad_knob_value(int pad, int k, char *t)
         else if (k == 2) kick_flt_text(t);
         else roll_decay_text(p->roll_decay, t);
         break;
+    case BKF_GLT:                        /* (29 Dec 2026) */
+        if (k == 0)
+            text_cat(t, GLT_GRID_NAME[glt_grid()]);
+        else if (k == 3)
+            text_cat(t, dx.glt[3] & 1u ? "ON" : "OFF");
+        else {
+            int_text((int32_t)(k == 1 ? glt_amt() : glt_pat()), t);
+            if (k == 1)
+                text_cat(t, "%");
+        }
+        break;
     case BKF_KBR: {                      /* (0.9.58: KILL BREAK: MODE, its fade's TIME, BAR END's REVERB, LATCH) */
         static const char *const KM[KB_N] = {"FADE", "CUT", "BAR END", "END FADE"}, *const KT[KB_TIMES] = {"1/16", "1/8", "1/4",
                                                                                                "1/2", "1 BAR", "2 BARS"};
@@ -731,6 +772,17 @@ static void pad_knob_turn(int pad, int k, int32_t d)
             return;
         }
         else p->roll_decay = knob_f(p->roll_decay, d, 0.02f, -0.9f, 0.9f);
+        break;
+    case BKF_GLT:                        /* (29 Dec 2026: from the next part on) */
+        if (k == 3)
+            dx.glt[3] = (uint8_t)(d > 0);
+        else if (k == 0)
+            dx.glt[0] = (uint8_t)(1 + clamp((int32_t)glt_grid() + (d > 0 ? 1 : -1), 0, (int32_t)BRK_GLT_GRIDS - 1));
+        else if (k == 1)
+            dx.glt[1] = (uint8_t)(1 + clamp((int32_t)glt_amt() + d * 5, 5, 100));
+        else
+            dx.glt[2] = (uint8_t)clamp((int32_t)glt_pat() + d, 1, 99);
+        glt_push();
         break;
     case BKF_KBR:                        /* (0.9.58: KILL BREAK) */
         if (k == 0)
@@ -1038,6 +1090,37 @@ static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t 
         cv_text(234 - text_w(&FONT_XS, t), 2, &FONT_XS, t, C_GRAY);
         break;
     }
+    case BKF_GLT: {                      /* (29 Dec 2026) GLITCH: the bar's parts side by side, each a piece of the break as its
+                                          * treatment plays it (a stutter's first bit again and again, a crush in blocks,
+                                          * a bend leaning, a reverse mirrored), its name on it; the one playing lit */
+        uint32_t w = glt_word(), np = brk_glitch_parts(w), cw = 240u / np, c;
+        for (i = 0; i < (int32_t)np; i++) {
+            uint32_t kind = brk_glitch_kind(w, (uint32_t)i), x0 = (uint32_t)i * cw;
+            int on = glt_hold & 2u ? st->playing && (uint32_t)st->bar16 >> glt_grid() == (uint32_t)i : st->glt && st->glt_part == i;
+            cv_rect((int32_t)x0, 22, (int32_t)cw - 1, 3, on ? C_WHITE : kind ? C_HI : C_LINE);
+            if (on)
+                cv_rect((int32_t)x0, 27, (int32_t)cw - 1, 67, C_BLOCK);
+            for (c = 0; c + 1u < cw; c++) {
+                uint32_t q = kind == GK_STUTTER ? c % (cw / 4u + 1u) : kind == GK_STUTTER2 ? c % (cw / 8u + 1u)
+                             : kind == GK_REVERSE ? cw - 1u - c : kind == GK_CRUSH ? c / 4u * 4u : c;
+                int32_t h = wave_px[(x0 + q) % 240u];
+                h = kind == GK_CRUSH ? h / 6 * 6 : kind == GK_BEND_DOWN ? h * (int32_t)(cw - c) / (int32_t)cw
+                    : kind == GK_BEND_UP ? h * (int32_t)(c + cw / 4u) / (int32_t)cw : h;
+                if (h > 23)              /* (clear of its name) */
+                    h = 23;
+                cv_rect((int32_t)(x0 + c), 69 - h, 1, 2 * h + 1, on ? C_WHITE : kind ? C_HI : C_DIM);
+            }
+            if (kind && cw >= 30u)
+                text_in((int32_t)x0, 29, (int32_t)cw - 1, 13, GLT_TAG[kind], on ? C_WHITE : C_GRAY, 0, 0);
+            if (on && !(glt_hold & 2u))
+                cv_rect((int32_t)(x0 + st->glt_ph * (cw - 3u) / 255u), 45, 2, 49, C_HI);
+        }
+        {
+            const char *w1 = glt_hold & 2u ? "VOICE" : st->glt ? "BREAK" : glt_hold ? "NEXT PART" : "OFF";
+            cv_text(234 - text_w(&FONT_XS, w1), 2, &FONT_XS, w1, glt_hold ? C_HI : C_GRAY);
+        }
+        break;
+    }
     case BKF_KBR: {                      /* (0.9.58: KILL BREAK: its shape, the break's level falling as its MODE says) */
         static const char *const KD[KB_N] = {"THE BREAK FADES OUT", "THE BREAK CUT AT ONCE", "OUT AT THE BAR'S END,",
                                              "TO ITS LOOP'S END, THEN FADES OUT"};
@@ -1340,6 +1423,8 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
         return (kick_x2 & 2u) != 0u;
     if (f == BKF_TRI)                    /* (0.9.55: in triplets) */
         return (kick_x2 & 4u) != 0u;
+    if (f == BKF_GLT)
+        return glt_hold != 0u;
     if (f == BKF_KBR)                    /* (0.9.58: KILL BREAK, the break out) */
         return kbrk_hold != 0u;
     if (f >= BKF_KCK && f <= BKF_CLP)    /* (0.9.81: a drum's key, lit while held) */
@@ -1372,8 +1457,33 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
         case BKF_WRK: return !(x->xoff & KO_WRK) && set2.kwr[set.kslot % KICK_MEMS].type && set2.kwr[set.kslot % KICK_MEMS].mix;
         case BKF_MBD: return 0;          /* (MB DRIVE out on 9 Dec 2026: a key still set to it does nothing) */
         case BKF_DEN: return !(x->xoff2 & KO2_DEN) && p->de[0];
-        default: return !(x->xoff2 & (KO2_PNC << (f - BKF_PNC))) && k->l[KL_PUNCH + (f - BKF_PNC)].level > 0.0f;
+        default:
+#if LB_KM2                                /* (22 Dec 2026: PUNCH or HIT a mode: its own level) */
+        {
+            const kick_src_t *s = k2_at(set.kslot);
+            if (f != BKF_GRT && !(x->xoff2 & KO2_MOD) && (f == BKF_PNC ? s->punch : s->hit))
+                return !(x->xoff2 & (KO2_PNC << (f - BKF_PNC))) && (f == BKF_PNC ? s->p[0] : s->h[0]);
         }
+#endif
+            return !(x->xoff2 & (KO2_PNC << (f - BKF_PNC))) && k->l[KL_PUNCH + (f - BKF_PNC)].level > 0.0f;
+        }
+    }
+#if LB_KM2
+    if (f == BKF_MOD) {                  /* (22 Dec 2026: a mode of SUB, PUNCH or HIT heard) */
+        const kick_src_t *s = k2_at(set.kslot);
+        return !(kpx_at(set.kslot)->xoff2 & KO2_MOD) && (s->sub || s->punch || s->hit);
+    }
+    if (f == BKF_AIR)
+        return k2_air != 0u;
+    if (f == BKF_CRK)
+        return k2_crk != 0u;
+    if (f == BKF_RSB)
+        return k2_roll() != 0u;
+#endif
+    if (f == BKF_MEQ) {                  /* (20 Dec 2026: the kick's MID EQ heard: a band's GAIN set, not switched off) */
+        const kick_px_t *x = kpx_at(set.kslot);
+        const kick_me_t *m = kme_at(set.kslot);
+        return !(x->xoff2 & KO2_MEQ) && (m->g[0] || m->g[1] || m->g[2] || m->g[3]);
     }
     if (f == BKF_PEQ) {                  /* (0.9.93: the kick's PRE EQ heard: a band set, not switched off) */
         const kick_px_t *x = kpx_at(set.kslot);

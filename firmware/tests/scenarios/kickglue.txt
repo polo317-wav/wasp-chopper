@@ -1,0 +1,77 @@
+# UPSTREAM (19 Dec 2026, GABBERKIX's ideas in LOAF's own engine): KICK › EQ's
+# MID EQ (kpage 36: four bells between the drive and DISTO, K1 BAND, K2 GAIN, K3 FREQ, K4 Q; between PRE H and EQ L
+# since 20 Dec 2026, the EQs in their order) and DIST's GLUE (kpage 37: the whole kick into a clip, K1 CLIP, K2 PUSH,
+# K3 OUT), after WRECK; WRECK's GABBER (10: MOTEUR 2's, the wheel passes over the first one, 9). Each kick its own (another
+# kick: off, back: kept); SAVE, a restart: kept.
+#   app/build/host/wasp-chopper_host tests/scenarios/kickglue.txt app/build/scenarios
+wait 4200
+tap EDIT
+wait 300
+turn SELECT 4 10
+wait 300
+expect ksect 4
+turn ALGO 7 10
+wait 300
+expect kpage 26
+turn K1 9 10
+wait 200
+expect wrtype 10
+expect wramt 50
+shot kickglue_gabber.png
+turn SELECT 1 10
+wait 300
+expect ksect 5
+turn ALGO 3 10
+wait 300
+expect kpage 36
+expect meg0 0
+turn K2 6 10
+wait 200
+expect meg0 6
+turn K1 2 10
+wait 200
+expect meband 2
+turn K2 -8 10
+wait 200
+turn K3 5 10
+wait 200
+turn K4 6 10
+wait 200
+shot kickglue_meq.png
+turn SELECT -1 10
+wait 300
+turn ALGO 1 10
+wait 300
+expect kpage 37
+expect glclip 0
+turn K1 2 10
+wait 200
+expect glclip 2
+expect glpush 9
+turn K2 6 10
+wait 200
+expect glpush 15
+shot kickglue_glue.png
+expect kslot 3
+turn PRESET 1 10
+wait 300
+expect kslot 4
+expect glclip 0
+expect meg0 0
+turn PRESET -1 10
+wait 300
+expect kslot 3
+expect glclip 2
+expect meg0 6
+tap PLAY
+wait 1500
+tap PLAY
+wait 300
+tap SAVE
+wait 800
+reboot
+wait 4200
+expect glclip 2
+expect glpush 15
+expect meg0 6
+expect wrtype 10

@@ -923,7 +923,19 @@ static void break_ask(uint32_t i);
  * Dec 2026. The settings by number: 0 ON, 1 BREAK B, 2 BAR OF A, 3 BAR OF B (the SPL key's K1 K2 K4: 1 2 3), 4
  * DISPO (GRID mode: the grid's bar), 5 B PITCH, 6 B LEVEL, 7 CHANGE. SPLIT K1-K4 0 1 4 5, SPLIT+ 2 3 6 7 */
 static const char *const SPD_NAME[SPD_N] = {"HALF", "QUARTER", "8TH", "16TH", "B | A", "LAST QTR B", "BAR END B",
-                                            "EVERY 2ND", "B SNARES", "A KICKS", "GRID"};
+                                            "EVERY 2ND", "B SNARES", "A KICKS", "GRID", "8TH SN A", "16TH SN B",
+                                            "8TH SN B", "16TH SN A"};
+static const uint8_t SPD_ORD[SPD_N] = {SPD_HALF, SPD_QTR, SPD_8TH, SPD_8SA, SPD_8SB, SPD_16TH, SPD_16SA,
+                                       SPD_16SB, SPD_BA, SPD_LASTQ, SPD_BAREND, SPD_ALT, SPD_SNARE, SPD_KICK, SPD_GRID};   /* (K3's round) */
+static uint32_t spd_next(uint32_t v, int32_t d)
+{
+    uint32_t p = 0;
+    while (p < SPD_N - 1u && SPD_ORD[p] != v)
+        p++;
+    return SPD_ORD[(p + (d > 0 ? 1u : SPD_N - 1u)) % SPD_N];
+}
+static const char *const SPC_NAME[SPC_N] = {"CUT", "BY SPLIT", "BLEND 2", "BLEND 4", "BLEND 8"};   /* (SPLIT+ K4
+                                          * CHANGE; 20 Dec 2026 the BLENDs: over 2, 4, 8 loops) */
 static const char *const SPLIT_NAME[8] = {"SPLIT", "BREAK B", "BAR OF A", "BAR OF B", "DISPO", "B PITCH", "B LEVEL",
                                           "CHANGE"};
 static int split_at(int k) { return ui.sppg ? (k < 2 ? 2 + k : 4 + k) : (k < 2 ? k : 2 + k); }
@@ -944,7 +956,7 @@ static void split_value(int i, char *t)
     else if (i == 6)
         pct_text((float)(kfxm.spl[a] ? kfxm.spl[a] - 1u : 100u) * 0.01f, t);
     else
-        text_cat(t, kfxm.spc ? "BY SPLIT" : "CUT");
+        text_cat(t, SPC_NAME[kfxm.spc < SPC_N ? kfxm.spc : 1u]);
 }
 static void split_turn(int i, int32_t d)
 {
@@ -955,14 +967,15 @@ static void split_turn(int i, int32_t d)
         return;
     }
     if (i == 7)
-        kfxm.spc = d > 0;                /* (CHANGE: every break's) */
+        kfxm.spc = (uint8_t)clamp((int32_t)(kfxm.spc < SPC_N ? kfxm.spc : 1u) + (d > 0 ? 1 : -1), 0, SPC_N - 1);   /*
+                                          * (CHANGE: every break's; 20 Dec 2026 the BLENDs) */
     else if (a >= WK_NB) {
         app_say("SPLIT", "NOT ON THIS BREAK");
         return;
     } else if (i == 4 && ui.spgrid)
         ui.spbar = d > 0;
     else if (i == 4)
-        kfxm.spd[a] = (uint8_t)((kfxm.spd[a] & 0xF0u) | (spd_of(a) + (d > 0 ? 1u : SPD_N - 1u)) % SPD_N);   /* (round,
+        kfxm.spd[a] = (uint8_t)((kfxm.spd[a] & 0xF0u) | spd_next(spd_of(a), d));   /* (round,
                                           * 9 Dec 2026) */
     else if (i == 6)
         kfxm.spl[a] = (uint8_t)(1 + clamp((int32_t)(kfxm.spl[a] ? kfxm.spl[a] - 1u : 100u) + 2 * d, 0, 100));
@@ -1196,6 +1209,9 @@ static int32_t pl_step_now(const brk_status_t *st, uint32_t l)   /* (the lane's 
 static void pl_changed(void)             /* (an edit: heard at once, POLY on again as a CHAOS knob turns CHAOS on) */
 {
     set2.pl_off &= (uint8_t)~1u;
+    if (pl_is_pre)                       /* (24 Dec 2026: heard until another preset is loaded, never saved: main.c says
+                                          * it once; CLEAR's 0xFF: loaded again below) */
+        pl_scr_at |= 128u;
     poly_push();
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -1402,7 +1418,10 @@ static void poly_turn(int i, int32_t d)
         ui.redraw |= RG_BLOCKS | RG_FOOT;
         return;
     }
+    s = pl_scr_at;
     pl_changed();
+    if (r >= PL_MIX && i == 2)           /* (PICK: saved, with the presets' or the pattern's) */
+        pl_scr_at = (uint8_t)s;
 }
 static void pl_row_say(void)
 {
@@ -2091,7 +2110,7 @@ static void chaos_print(void)            /* (CHAOS+'s PRINT: this loop's chaos i
     kx2.ch_sw = (uint8_t)(CH_SW | 1u);   /* (CHAOS off: the pattern plays it as written; CHS or a knob: on again) */
     chaos_push();
     set_dirty = 1u;
-    app_say("CHAOS", "PRINTED: SEL + SAVE UNDOES");
+    app_say("CHAOS", "PRINTED, SEL+SAVE: UNDO");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void chaos_preset_turn(int32_t d) /* PRESETS on the page: CHAOS the styles; CHAOS+ PRINT */
@@ -2163,7 +2182,7 @@ static void draw_chaos(void)
         cv_text(6, 24, &FONT_XS, set2.bc[1] ? (set2.bc[2] == BC_EV_OFF ? "OFF: THE SHR KEY, ITS KNOBS ALONE" :
                 set2.bc[2] ? "THE MOVE COMES BY ITSELF" : "THE SHR BLACK KEY FIRES THE MOVE") : "K1: A MOVE, K3 ITS LENGTH, K4 WHERE", set2.bc[1] || brk_bcore_moving() ?
                 C_AMB : C_DIM);
-        cv_text(6, 36, &FONT_XS, "THE SCHEMES: SEQ > BRK SEQ, PRESETS", C_DIM);
+        cv_text(6, 36, &FONT_XS, "THE SCHEMES: BRK SEQ'S PRESETS", C_DIM);
     } else if (ui.chpg) {
         t[0] = 0;
         if (ch_prn) {

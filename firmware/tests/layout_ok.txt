@@ -25,6 +25,9 @@ VCENTER @track_picture
 VCENTER @draw_list          # ARP › ASSIGN's empty knob, "-"
 TOUCH @big_card             # K1-K4 drawn as keys in the card's band
 HCENTER @big_card
+TOUCH "K2"                  # (the same in the CUSTOMs, where big_card is part of draw_foot)
+TOUCH "K3"
+TOUCH "K4"
 TOUCH @app_frame            # a big say over the page (the knob's value turned)
 TOUCH @draw_kick            # a part's name over the kick's picture
 HCENTER @draw_kick
@@ -32,3 +35,4 @@ TOUCH @mix_picture          # OFF on a fader's foot
 HCENTER @mix_picture        # BRK MIX's knob names over their fader
 TOUCH @draw_global          # the MIDI page's help line over the TAP card
 HCENTER @draw_foot          # a held key's value beside its name
+TOUCH "HRM" 223,82          # key 11's small box on SEL BLACK, its widest name, passed by while K3 turns

@@ -439,13 +439,15 @@ def build_bank(slots, pcm16=False):
 
 
 # (17 Dec 2026, room for functions, nothing heard or seen changed) the bank built into the image (--header) keeps its
-# slots' IMA ADPCM nibbles Huffman-coded: one code for the whole bank, made from its own nibbles' counts (~3.66 bits a
-# sample for 4: -8.5 %); the firmware reads them back to the same nibbles, the same samples bit for bit (app/dsp/adpcm.c
-# adpcm_read). A slot that wouldn't gain stays plain; a coded one's rsv has BANK_HUF (brk_bank.h). The bits go into each
-# byte from its lowest, each code's first bit first; the decoder looks the next HUF_W bits up in a table of 2^HUF_W
-# bytes (nibble | its length << 4). Every other bank (-o's, the site's, the player's, the VST's) stays plain: build_bank's
-# own, as it always was.
+# slots' IMA ADPCM nibbles Huffman-coded; the firmware reads them back to the same nibbles, the same samples bit for bit
+# (app/dsp/adpcm.c adpcm_read). (29 Dec 2026) HUF_K codes in place of one: which of them a nibble is in follows from the
+# two nibbles before it (256 pairs, each given to the code that writes what comes after it shortest: huf_groups), ~3.5
+# bits a sample for 3.66: 6 KB less for the five breaks. A slot that wouldn't gain stays plain; a coded one's rsv has
+# BANK_HUF (brk_bank.h). The bits go into each byte from its lowest, each code's first bit first; the decoder looks the
+# next HUF_W bits up in a table of 2^HUF_W bytes (nibble | its length << 4). Every other bank (-o's, the site's, the
+# player's) stays plain: build_bank's own, as it always was.
 HUF_W = 6                        # the longest code and the table's width: app/dsp/adpcm.h ADPCM_HUF_W (app.c checks)
+HUF_K = 16                       # how many codes: ADPCM_HUF_K
 
 
 def nibbles(data, n):
@@ -491,11 +493,38 @@ def huf_table(lens, codes):
     return t
 
 
-def huf_encode(nib, lens, codes):
-    out, acc, nb = bytearray(), 0, 0
+def huf_groups(count):
+    """count[pair][nibble] -> (pick: each pair's code, 0..HUF_K-1; lens: each code's lengths): the pairs dealt out again
+    and again to the code that writes them shortest, each code made again from what it was given, until nothing moves"""
+    order = sorted(range(256), key=lambda w: (-sum(count[w]), w))
+    lens = [huf_lengths(count[w]) for w in order[:HUF_K]]
+    best = None
+    for _ in range(60):
+        pick, total, sums = [0] * 256, 0, [[0] * 16 for _ in range(HUF_K)]
+        for w, c in enumerate(count):
+            bits = [sum(a * b for a, b in zip(c, ln)) for ln in lens]
+            pick[w] = bits.index(min(bits))
+            total += bits[pick[w]]
+            sums[pick[w]] = [a + b for a, b in zip(sums[pick[w]], c)]
+        if best is not None and total >= best[0]:
+            break
+        best = (total, pick, lens)
+        for j in range(HUF_K):           # (a code left with nothing: the pair that loses most by the one it has)
+            if not any(sums[j]):
+                w = max(range(256), key=lambda w: sum(a * b for a, b in zip(count[w], lens[pick[w]])) -
+                        sum(a * b for a, b in zip(count[w], huf_lengths(count[w]))))
+                sums[j] = list(count[w])
+        lens = [huf_lengths(c) for c in sums]
+    return best[1], best[2]
+
+
+def huf_encode(nib, pick, lens, codes):
+    out, acc, nb, w = bytearray(), 0, 0, 0
     for v in nib:
-        acc |= codes[v] << nb
-        nb += lens[v]
+        j = pick[w]
+        acc |= codes[j][v] << nb
+        nb += lens[j][v]
+        w = (w << 4 | v) & 255
         while nb >= 8:
             out.append(acc & 255)
             acc >>= 8
@@ -505,23 +534,32 @@ def huf_encode(nib, lens, codes):
     return bytes(out) + b"\0"            # (the decoder may take a byte past the last code)
 
 
-def huf_decode(data, n, t):             # (adpcm_read's, to check what was written)
-    out, p, bb, nb = [], 0, 0, 0
+def huf_bits(nib, pick, lens):
+    n, w = 0, 0
+    for v in nib:
+        n += lens[pick[w]][v]
+        w = (w << 4 | v) & 255
+    return n
+
+
+def huf_decode(data, n, pick, t):       # (adpcm_read's, to check what was written)
+    out, p, bb, nb, w = [], 0, 0, 0, 0
     for _ in range(n):
         if nb < HUF_W:
             bb |= data[p] << nb
             p += 1
             nb += 8
-        e = t[bb & ((1 << HUF_W) - 1)]
+        e = t[pick[w]][bb & ((1 << HUF_W) - 1)]
         bb >>= e >> 4
         nb -= e >> 4
+        w = (w << 4 | e & 15) & 255
         out.append(e & 15)
     return out
 
 
 def adpcm_state(nib):
-    """the decoder's state after those nibbles: pred | index << 16"""
-    pred, idx = 0, 0
+    """the decoder's state after those nibbles: pred | index << 16 | the last two nibbles << 24"""
+    pred, idx, was = 0, 0, 0
     for code in nib:
         step = STEP[idx]
         diff = step >> 3
@@ -530,32 +568,35 @@ def adpcm_state(nib):
         if code & 1: diff += step >> 2
         pred = max(-32768, min(32767, pred - diff if code & 8 else pred + diff))
         idx = max(0, min(88, idx + ADJ[code & 7]))
-    return (pred & 0xFFFF) | idx << 16
+        was = (was << 4 | code) & 255
+    return (pred & 0xFFFF) | idx << 16 | was << 24
 
 
 def huf_bank(bank):
-    """build_bank's bank as built into the image: -> (the bank, the decoder's table, each ADPCM slot of two bars or
+    """build_bank's bank as built into the image: -> (the bank, the decoder's (pick, tables), each ADPCM slot of two bars or
     more: (data_off, its second bar's first sample (app.c bar_from(s, 1)), the decoder's state there, the bit it begins
     at from data_off)): the firmware reads a split's bar 2 from there, not after bar 1 decoded and thrown away"""
     nsl = struct.unpack_from("<H", bank, 6)[0]
     slots = [list(struct.unpack_from(SLOT_FMT, bank, 16 + 168 * k)) for k in range(nsl)]
-    nibs, counts = {}, [0] * 16          # (fields: name bpm_x100 rate len data_off data_len bars nslices rsv slice...)
+    nibs, count = {}, [[0] * 16 for _ in range(256)]   # (fields: name bpm_x100 rate len data_off data_len bars nslices rsv slice...)
     for k, s in enumerate(slots):
         if not s[8] & 1:                 # (16-bit PCM: none)
             nibs[k] = nibbles(bank[s[4]:s[4] + s[5]], s[3])
+            w = 0
             for v in nibs[k]:
-                counts[v] += 1
-    lens = huf_lengths(counts)
-    codes = huf_codes(lens)
-    t = huf_table(lens, codes)
+                count[w][v] += 1
+                w = (w << 4 | v) & 255
+    pick, lens = huf_groups(count)
+    codes = [huf_codes(ln) for ln in lens]
+    t = [huf_table(ln, c) for ln, c in zip(lens, codes)]
     table, data, mids = bytearray(), bytearray(), []
     off = 16 + 168 * nsl
     for k, s in enumerate(slots):
         d = bank[s[4]:s[4] + s[5]]
         if k in nibs:
-            enc = huf_encode(nibs[k], lens, codes)
+            enc = huf_encode(nibs[k], pick, lens, codes)
             if len(enc) < len(d):
-                assert huf_decode(enc, s[3], t) == nibs[k], s[0]
+                assert huf_decode(enc, s[3], pick, t) == nibs[k], s[0]
                 d = enc
                 s[8] |= 2                # (BANK_HUF)
         data += b"\0" * ((-len(data)) % 4)
@@ -565,9 +606,9 @@ def huf_bank(bank):
         at = (s[3] // s[6]) & ~1 if k in nibs and s[6] >= 2 else 0
         if at:
             mids.append((s[4], at, adpcm_state(nibs[k][:at]),
-                         sum(lens[v] for v in nibs[k][:at]) if s[8] & 2 else 4 * at))
+                         huf_bits(nibs[k][:at], pick, lens) if s[8] & 2 else 4 * at))
     body = bytes(table + data)
-    return struct.pack(HDR_FMT, BANK_MAGIC, BANK_VERSION, nsl, len(body), zlib.crc32(body)) + body, t, mids
+    return struct.pack(HDR_FMT, BANK_MAGIC, BANK_VERSION, nsl, len(body), zlib.crc32(body)) + body, (pick, t), mids
 
 
 def main():
@@ -637,17 +678,22 @@ def main():
         # 2026) and the bit it begins at (a plain slot's: 4 a sample)
         mid = ("#define CH_BANK_NMID " + str(len(mids)) + "u\n"
                "static const uint32_t CH_BANK_MID[" + str(max(1, len(mids))) + "][4] = {\n" +
-               (",\n".join(f"    {{{o}u, {at}u, 0x{st:06x}u, {bit}u}}" for o, at, st, bit in mids) or
+               (",\n".join(f"    {{{o}u, {at}u, 0x{st:08x}u, {bit}u}}" for o, at, st, bit in mids) or
                 "    {0u, 0u, 0u, 0u}") +
-               "\n};   /* data_off, the second bar's first sample, pred | index << 16, its first bit from data_off */\n")
-        huf = (f"#define CH_BANK_HUF_W {HUF_W}u\n"
-               "static const uint8_t CH_BANK_HUF[1u << CH_BANK_HUF_W] = {   /* (the next W bits, the first lowest -> "
-               "nibble | its length << 4) */\n" +
-               ",\n".join("    " + ",".join(f"0x{v:02x}" for v in t[i:i + 16]) for i in range(0, len(t), 16)) + "\n};\n")
+               "\n};   /* data_off, the second bar's first sample, pred | index << 16 | the two nibbles before << 24, its first bit from data_off */\n")
+        pick, tab = t
+        row = lambda v: ",\n".join("    " + ",".join(f"0x{b:02x}" for b in v[i:i + 32]) for i in range(0, len(v), 32))
+        huf = (f"#define CH_BANK_HUF_W {HUF_W}u\n#define CH_BANK_HUF_K {HUF_K}u\n"
+               "/* (on the FM-1 in the SRAM, its load image packed: boot_pack) */\n"
+               "#if defined(PLAT_HOST) || defined(PLAT_WEB)\n#define CH_BANK_HUF_AT static const\n#else\n"
+               '#define CH_BANK_HUF_AT static __attribute__((section(".data.huf"), used))\n#endif\n'
+               "CH_BANK_HUF_AT adpcm_huf_t CH_BANK_HUF = {{   /* (the two nibbles before -> the code) */\n" + row(pick) +
+               "}, {   /* (the next W bits, the first lowest -> nibble | its length << 4) */\n" +
+               ",\n".join("    {" + row(x).strip() + "}" for x in tab) + "}};\n")
         args.header.write_text(
             "/* Generated by tools/prep_breaks.py: don't edit (./build.sh makes it again from breaks/breaks.txt, and\n"
             f" * git ignores it). Slots: {names}. Their ADPCM Huffman-coded (a slot's rsv BANK_HUF): CH_BANK_HUF */\n"
-            "#pragma once\n#include <stdint.h>\n"
+            "#pragma once\n#include <stdint.h>\n#include \"adpcm.h\"\n"
             f"#define CH_BANK_SIZE {len(hb)}u\n"
             "static const uint8_t CH_BANK[CH_BANK_SIZE] __attribute__((aligned(4))) = {\n" + rows + "\n};\n" + mid + huf)
         print(f"wrote {args.header} ({len(hb)} bytes)")
