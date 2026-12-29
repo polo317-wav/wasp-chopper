@@ -621,8 +621,8 @@ every setting kept; the next brings it back. Held, its settings from any page.
 | RSB | ROLL SUB off / on for every kick | AMOUNT | | | |
 | GLT | GLITCH: the bar taken apart in time: parts stutter, buzz, crush, dive, rise or run backwards. Let go, the break is back in its place. On HOME › VOICE it takes the voice apart instead, the break untouched | GRID: 1/16, 1/8, 1/4, how long a part is | AMOUNT: how many parts are treated | PATTERN: 1–99, each always the same | LATCH |
 
-In the WASP LAYOUT, GLT is on SEL + the last black key; anywhere else, put it on a key with ARP › BLACK. While it is held
-the screen shows the bar's parts and what each does: STUT, BUZZ, CRSH, DIVE, RISE, REV.
+GLT is on SEL + the last black key, unless you had given that one something else. ARP › BLACK puts it on any other key.
+While it is held the screen shows the bar's parts and what each does: STUT, BUZZ, CRSH, DIVE, RISE, REV.
 
 **NOTE**: NTE plays another note. Held, the kick (or the break, or both) is pitched by the key's NOTE while you hold
 it; with its LATCH on, a press keeps it there and the same key again brings it back. Put NTE on several keys, each

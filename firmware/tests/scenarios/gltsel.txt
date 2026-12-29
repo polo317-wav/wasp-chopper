@@ -1,0 +1,85 @@
+# WASP (29 Dec 2026): GLITCH on SEL + the last black key on every layout, a new FM-1's (CHOPPAH) too: given once where the
+# player had nothing there; taken off after (ARP > SEL BLACK, ITS OWN) it stays off over a restart; RESET gives it again.
+#   app/build/host/wasp-chopper_host tests/scenarios/gltsel.txt app/build/scenarios
+wait 4200
+tap ARP
+wait 300
+turn SELECT 1 10
+wait 300
+turn K1 -1 10
+wait 300
+shot gs_layout.png
+tap HOME
+wait 300
+tap PLAY
+wait 600
+press SEL
+wait 100
+key b10 down
+wait 300
+expect glthold 1
+shot gs_held.png
+key b10 up
+wait 100
+release SEL
+wait 300
+expect glthold 0
+# BEGINNER, a new FM-1's mode: the same
+tap GLO
+wait 150
+turn SELECT 1 10
+wait 300
+turn K3 -1 10
+wait 200
+tap HOME
+wait 200
+press SEL
+wait 100
+key b10 down
+wait 300
+expect glthold 1
+key b10 up
+release SEL
+wait 200
+tap GLO
+wait 150
+turn SELECT 1 10
+wait 300
+turn K3 1 10
+wait 200
+# kept over a restart; then taken off (ARP > SEL BLACK, K2 the key, K3 to the left end, ITS OWN): off after the next too
+tap PLAY
+wait 300
+tap SAVE
+wait 1500
+reboot
+wait 4200
+press SEL
+wait 100
+key b10 down
+wait 300
+expect glthold 1
+key b10 up
+release SEL
+wait 200
+tap ARP
+wait 300
+turn SELECT 2 10
+wait 300
+turn K2 10 20
+wait 200
+turn K3 -90 5
+wait 300
+shot gs_off.png
+tap SAVE
+wait 1500
+reboot
+wait 4200
+shot gs_boot.png
+press SEL
+wait 100
+key b10 down
+wait 300
+expect glthold 0
+key b10 up
+release SEL

@@ -951,7 +951,7 @@ typedef struct {
     uint8_t rsv4[14];                    /* (the rest of the KITS' bytes, 0.9.54-0.9.70: unused) */
     uint8_t selrec;                      /* (appended, 0.9.70-0.9.92: the REC key's SEL function, unread since; 0
                                           * none; a shorter save: none) */
-    uint8_t rsv3;
+    uint8_t rsv3;                        /* (WASP, 29 Dec 2026: SELG_TAG, SEL + key 11 given GLITCH once, selg_fix) */
     uint16_t wk[WK_NB + 1u][BRK_KEYS];           /* (appended, 0.9.71: each break's white keys, LENGTH, PITCH, MODE, DECAY (wk_pack), break
                                           * 0..23 (WK_NB); a shorter save: every break as the keys were saved) */
     uint16_t wks[WK_NB][BRK_KEYS];          /* (appended, 0.9.71, UPSTREAM: each break's split its own white keys, as wk; wk's
@@ -1531,9 +1531,19 @@ static uint32_t reck_fn(uint32_t k)      /* (REC + K(k + 1)'s function, 1 + SK_*
         return 0u;
     return f <= (LB_KM2 ? 38u : 34u) ? f : 0u;            /* (1 + SK_*: SK_N 34 since 0.9.94; MOTEUR 2's four more) */
 }
+#define SELG_TAG 0xA7u
+static void selg_fix(void)               /* (WASP, 29 Dec 2026: SEL + key 11 GLITCH on every layout, given once where the
+                                          * player had nothing on it; taken off there after, it stays off) */
+{
+    if (kx2.rsv3 != SELG_TAG && !kx2.selk[10])
+        kx2.selk[10] = 1u + BKF_GLT;
+    kx2.rsv3 = SELG_TAG;
+}
 static void selk_clear(void)             /* (0.9.49: the SEL layer, none: RESET ALL, RESET's PADS) */
 {
     memset(kx2.selk, 0, sizeof kx2.selk);
+    kx2.rsv3 = 0u;
+    selg_fix();
     memset(set2.oct, 0, sizeof set2.oct);   /* (2 Dec 2026: SEL / REC + OCT- / OCT+) */
     memset(kx2.rsv, 0, K16_RSV);         /* (SEL WHITE's 32 bytes, unused since 0.9.71; 29..31 HOME › KICKS's key 16) */
     if (rl_ok())                         /* (0.9.93: the REC layer's keys and knobs too, REC MODE kept) */
@@ -5000,6 +5010,7 @@ void app_init(void)
                                           * selk_clear clears SEL / REC + OCT- / OCT+ too, set2's, read just before: kept) */
         memcpy(oc, set2.oct, sizeof oc);
         selk_clear();
+        kx2.rsv3 = 0u;                   /* (a shorter save: not given yet) */
         if (sz < (int)offsetof(kx2_t, selk) || sz > (int)sizeof kx2 ||   /* (kx2_load: the length read, or as it stands
                                           * now for the VST's saves of 128 breaks) */
             (sz = kx2_load((uint32_t)sz)) < (int)offsetof(kx2_t, selk) || kx2.magic != KX2_MAGIC) {
@@ -5007,6 +5018,7 @@ void app_init(void)
             selk_clear();
             sz = 0;
         }
+        selg_fix();
         memcpy(set2.oct, oc, sizeof oc);
         if (sz < (int)(offsetof(kx2_t, wk) + sizeof kx2.wk))   /* (0.9.71: a save before each break's white keys:
                                           * every break as the keys were) */

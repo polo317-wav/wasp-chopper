@@ -603,7 +603,7 @@ zurück. Gehalten: die Werte, von jeder Seite aus.
 | RSB | ROLL SUB aus / ein, für jeden Kick | AMOUNT | | | |
 | GLT | GLITCH: zerlegt den Takt. Einzelne Teile stottern, summen, zerbröseln, stürzen ab, steigen oder laufen rückwärts. Loslassen: Der Break ist wieder an seiner Stelle. Auf HOME › VOICE zerlegt GLT stattdessen die Stimme, der Break bleibt ganz | GRID: 1/16, 1/8, 1/4, wie lang ein Teil ist | AMOUNT: wie viele Teile es trifft | PATTERN: 1–99, jedes klingt immer gleich | LATCH |
 
-Im WASP LAYOUT liegt GLT auf SEL + der letzten schwarzen Taste. Sonst legst du es mit ARP › BLACK auf eine Taste. Solange du sie hältst, zeigt
+GLT liegt auf SEL + der letzten schwarzen Taste, außer du hattest dort schon etwas anderes. Mit ARP › BLACK legst du es auf jede andere. Solange du sie hältst, zeigt
 das Display die Teile des Takts und was mit jedem passiert: STUT, BUZZ, CRSH, DIVE, RISE, REV.
 
 **NOTE**: NTE spielt eine andere Note. Gehalten, wird der Kick (oder der Break oder beide) um die NOTE der Taste verstimmt; mit LATCH bleibt es, bis du
