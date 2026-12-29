@@ -184,6 +184,42 @@ static void test_peaks(void)
     CHECK(n == 16u, "the picture shows the 16 bursts (%u)", n);
     CHECK(vox_peaks(lo, hi, 0u) == 0u, "no columns: nothing");
 }
+static void test_glitch(void)            /* (29 Dec 2026) every treatment heard, the sequence back in place after it */
+{
+    static float a[2][700][N];
+    uint32_t g, k, run, i, j;
+    for (g = 0; g < 3u; g++)
+        for (k = 1; k < 60u; k += 6u) {
+            float diff = 0.0f, pk = 0.0f, d = 0.0f;
+            bad = 0;
+            for (run = 0; run < 2u; run++) {
+                fresh();
+                vox_glitch(0u);
+                playing = 1;
+                for (i = 0; i < 700u; i++) {
+                    if (i == 100u)
+                        vox_glitch(run ? BRK_GLT(g, 100, k) : 0u);
+                    if (i == 420u)
+                        vox_glitch(0u);
+                    render(1u);
+                    memcpy(a[run][i], x, sizeof x);
+                }
+            }
+            for (i = 1u; i < 700u; i++)
+                for (j = 0; j < N; j++) {
+                    float o = fabsf(a[1][i][j] - a[0][i][j]), now = a[1][i][j];
+                    if (i >= 520u)
+                        diff = o > diff ? o : diff;
+                    else if (i >= 110u && i < 420u)
+                        d = o > d ? o : d;
+                    pk = fabsf(now) > pk ? fabsf(now) : pk;
+                }
+            CHECK(!bad && pk < 1.5f, "GLITCH grid %u pattern %u: on the scale (%.2f)", g, k, (double)pk);
+            CHECK(d > 0.05f, "GLITCH grid %u pattern %u: heard (%.3f)", g, k, (double)d);
+            CHECK(diff < 1e-4f, "GLITCH grid %u pattern %u: the sequence back in place (%.4f off)", g, k, (double)diff);
+        }
+    fresh();
+}
 static void test_scratch(void)           /* (26 Dec 2026) under it the sequence runs on; each kind sounds; a key's slice */
 {
     static float a[2][400][N];
@@ -253,8 +289,9 @@ static void test_random(void)            /* every knob, pad and key at random, v
     bad = 0;
     for (b = 0; b < 60000u; b++) {
         if (!rnd(12u))
-            switch (rnd(11u)) {
+            switch (rnd(12u)) {
             case 0: playing ^= 1; break;
+            case 11: vox_glitch(rnd(2u) ? BRK_GLT(rnd(3u), rnd(101u), 1u + rnd(99u)) : 0u); break;
             case 1: vox_key((int32_t)rnd(16u), 1); break;
             case 2: vox_key((int32_t)rnd(16u), 0); break;
             case 3: vox_pads(rnd(65536u)); break;
@@ -423,6 +460,7 @@ int main(void)
     test_peaks();
     test_lane();
     test_move();
+    test_glitch();
     test_scratch();
     test_random();
     printf("%d of %d checks passed\n", checks - fails, checks);

@@ -340,7 +340,7 @@ static const char *const PAD_TITLE[BKF_N] = {"ROLL", "ROLL", "ROLL", "REVERSE", 
                                               , "GLITCH"
                                               };
 static const char *const GLT_GRID_NAME[BRK_GLT_GRIDS] = {"1/16", "1/8", "1/4"}, *const GLT_TAG[BRK_GK] = {"", "STUT", "BUZZ",
-                                                                                        "CRSH", "DOWN", "UP", "REV"};
+                                                                                        "CRSH", "DIVE", "RISE", "REV"};
 static const char *const FRZ_LEN_NAME[4] = {"SLICE", "1/2", "1/4", "1/8"};
 
 /* UPSTREAM: the ARP key's knobs (the OVERLAY page gone, its settings here). MAIN: K1 EFFECT, K2 its AMOUNT, K3
@@ -1096,7 +1096,7 @@ static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t 
         uint32_t w = glt_word(), np = brk_glitch_parts(w), cw = 240u / np, c;
         for (i = 0; i < (int32_t)np; i++) {
             uint32_t kind = brk_glitch_kind(w, (uint32_t)i), x0 = (uint32_t)i * cw;
-            int on = st->glt && st->glt_part == i;
+            int on = glt_hold & 2u ? st->playing && (uint32_t)st->bar16 >> glt_grid() == (uint32_t)i : st->glt && st->glt_part == i;
             cv_rect((int32_t)x0, 22, (int32_t)cw - 1, 3, on ? C_WHITE : kind ? C_HI : C_LINE);
             if (on)
                 cv_rect((int32_t)x0, 27, (int32_t)cw - 1, 67, C_BLOCK);
@@ -1106,15 +1106,19 @@ static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t 
                 int32_t h = wave_px[(x0 + q) % 240u];
                 h = kind == GK_CRUSH ? h / 6 * 6 : kind == GK_BEND_DOWN ? h * (int32_t)(cw - c) / (int32_t)cw
                     : kind == GK_BEND_UP ? h * (int32_t)(c + cw / 4u) / (int32_t)cw : h;
-                cv_rect((int32_t)(x0 + c), 66 - h, 1, 2 * h + 1, on ? C_WHITE : kind ? C_HI : C_DIM);
+                if (h > 23)              /* (clear of its name) */
+                    h = 23;
+                cv_rect((int32_t)(x0 + c), 69 - h, 1, 2 * h + 1, on ? C_WHITE : kind ? C_HI : C_DIM);
             }
             if (kind && cw >= 30u)
-                cv_text((int32_t)x0 + 2, 30, &FONT_XS, GLT_TAG[kind], on ? C_WHITE : C_GRAY);
-            if (on)
-                cv_rect((int32_t)(x0 + st->glt_ph * (cw - 3u) / 255u), 27, 2, 67, C_HI);
+                text_in((int32_t)x0, 29, (int32_t)cw - 1, 13, GLT_TAG[kind], on ? C_WHITE : C_GRAY, 0, 0);
+            if (on && !(glt_hold & 2u))
+                cv_rect((int32_t)(x0 + st->glt_ph * (cw - 3u) / 255u), 45, 2, 49, C_HI);
         }
-        cv_text(234 - text_w(&FONT_XS, st->glt ? "ON" : glt_hold ? "NEXT PART" : "OFF"), 2, &FONT_XS,
-                st->glt ? "ON" : glt_hold ? "NEXT PART" : "OFF", st->glt ? C_HI : C_GRAY);
+        {
+            const char *w1 = glt_hold & 2u ? "VOICE" : st->glt ? "BREAK" : glt_hold ? "NEXT PART" : "OFF";
+            cv_text(234 - text_w(&FONT_XS, w1), 2, &FONT_XS, w1, glt_hold ? C_HI : C_GRAY);
+        }
         break;
     }
     case BKF_KBR: {                      /* (0.9.58: KILL BREAK: its shape, the break's level falling as its MODE says) */

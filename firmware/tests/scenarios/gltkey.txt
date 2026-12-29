@@ -65,5 +65,30 @@ expect glt 1
 tap PLAY
 wait 300
 expect glt 0
-# kept with SAVE; RESET BLACK KEYS clears it
 expect gltpat 5
+# LATCH off; on HOME › VOICE the key is the voice's, the break untouched
+key b0 down
+wait 60
+turn K4 -1 40
+key b0 up
+wait 300
+expect glthold 0
+home_pages 1
+wait 200
+tap SEQ
+wait 300
+tap HOME
+wait 500
+expect hpos 11
+tap PLAY
+wait 1200
+key b0 down
+wait 500
+expect glthold 2
+expect glt 0
+shot gk_voice.png
+tap PLAY
+wait 200
+key b0 up
+wait 200
+expect glthold 0

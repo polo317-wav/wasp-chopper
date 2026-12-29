@@ -2645,12 +2645,17 @@ static kick_src_t *k2_at(uint32_t k) { return &dx.k[k % KICK_MEMS]; }
 static uint32_t k2_air_key(void) { return dx.air && dx.air <= 100u ? dx.air : 60u; }   /* (the AIR key's amount) */
 static uint32_t k2_crk_key(void) { return dx.crk && dx.crk <= 100u ? dx.crk : 50u; }   /* (the CRACK key's) */
 static uint32_t k2_crk_time(void) { return dx.crkt && dx.crkt <= 101u ? (uint32_t)dx.crkt - 1u : 60u; }   /* (the CRACK key's LENGTH) */
-static uint8_t glt_hold;                 /* (the GLITCH key held, or latched) */
+static uint8_t glt_hold;                 /* (the GLITCH key held, or latched: bit 0 on the break, 1 pressed on HOME › VOICE,
+                                          * on the voice) */
 static uint32_t glt_grid(void) { return dx.glt[0] && dx.glt[0] <= BRK_GLT_GRIDS ? dx.glt[0] - 1u : 1u; }
 static uint32_t glt_amt(void) { return dx.glt[1] && dx.glt[1] <= 101u ? dx.glt[1] - 1u : 60u; }
 static uint32_t glt_pat(void) { return dx.glt[2] && dx.glt[2] <= 99u ? dx.glt[2] : 1u; }
 static uint32_t glt_word(void) { return BRK_GLT(glt_grid(), glt_amt(), glt_pat()); }
-static void glt_push(void) { brk_glitch(glt_hold ? glt_word() : 0u); }
+static void glt_push(void)
+{
+    brk_glitch(glt_hold & 1u ? glt_word() : 0u);
+    vox_glitch(glt_hold & 2u ? glt_word() : 0u);
+}
 enum { RS_OWN, RS_ON, RS_OFF };
 static uint32_t k2_roll(void)
 {
