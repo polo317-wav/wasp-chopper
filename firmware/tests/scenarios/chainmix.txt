@@ -5,7 +5,7 @@
 # drop went to the loop's end, out of the chain. (3) A BRK SEQ pattern picked for the drop while a BRK CHAIN plays ends the
 # chain, as one picked by hand: the chain took its place back. C1 = P1 P17 P2 P18, the kick 64 steps on P17 and P18; B1 =
 # BP1-BP4.
-#   app/build/host/loaf-breaker_host tests/scenarios/chainmix.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/chainmix.txt app/build/scenarios
 wait 4200
 # P17 and P18: the kick's lane 64 steps
 tap SEQ

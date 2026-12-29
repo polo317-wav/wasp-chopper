@@ -21,7 +21,7 @@ wait 300
 # once more FX1, then twice back DIST)
 turn SELECT 5 10
 wait 200
-turn ALGO 3 10
+turn ALGO 4 10   # (20 Dec 2026: past the MID EQ)
 wait 300
 expect kpage 27
 shot r_kick_eq.png
@@ -85,7 +85,7 @@ press SEL
 turn K1 10 10
 release SEL
 wait 200
-expect t_screech 80
+expect t_screech 60   # (22 Dec 2026: SCREECH ends at 60)
 shot r_knob_k1.png
 tap PLAY
 wait 2500

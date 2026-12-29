@@ -35,7 +35,11 @@ static int sl_notes(uint32_t sl)         /* UPSTREAM: a drum lane: its keys act 
 }
 static int sl_tuned(uint32_t sl) { return sl >= SL_KICK && sl <= SL_KICK4; }
 static int sl_kick(uint32_t sl) { return sl >= SL_KICK && sl <= SL_KICK4; }
+#if LB_CUT_DRUMS                            /* (22 Dec 2026, for room: the CUSTOM's lanes the kick's alone, sl_active) */
+static uint32_t sl_drum(uint32_t sl) { (void)sl; return DR_KICK; }
+#else
 static uint32_t sl_drum(uint32_t sl) { return SL_DR[sl % NSEQL]; }
+#endif
 static uint32_t sl_get(const pat_t *p, uint32_t sl)   /* the 16 steps a drum lane of SEQ (SL_KICK..) edits */
 {
     return drum_bar(p, sl_drum(sl), SL_BAR[sl % NSEQL]);
@@ -516,9 +520,12 @@ static void midi_slice(int s, int on)    /* a note 48..63: as the white key, rec
 }
 static void midi_drum(uint32_t d)        /* a drum note (DR_*): the hit now, and with REC into its lane */
 {
-    if (d == DR_KICK)
+    if (d == DR_KICK) {
+#if LB_AG
+        lu_all_stop();                   /* (23 Dec 2026: LEVEL hearing the kicks in silence: the player's back first) */
+#endif
         kick_hit();
-    else if (LB_CUT_DRUMS)                  /* (the CUSTOM: no drums) */
+    } else if (LB_CUT_DRUMS)                  /* (the CUSTOM: no drums) */
         return;
     else
         perc_hit(d - 1u);
@@ -709,7 +716,7 @@ static void seq_copy_bar(uint32_t to)
     uint32_t sl = ui.seq_lane % NSEQL, from = SL_BAR[sl], s, d = sl_drum(sl);
     char t[24] = "BAR ", n[4];
     if (to * 16u >= lane_len(p, sl)) {
-        app_say("COPY", "THE LANE HAS NO SUCH BAR");
+        app_say("COPY", "NO SUCH BAR IN THE LANE");
         return;
     }
     if (to == from)
@@ -797,13 +804,15 @@ static void seq_clear_drums(void)
             drum_bar_set(p, d, b, 0u);
     pat_lanes_out();
     set_dirty = 1u;
-    app_say("DRUMS", "CLEARED (THE BREAK KEPT)");
+    app_say("DRUMS", "CLEARED, THE BREAK KEPT");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void seq_key(uint32_t i)          /* a white key on SEQ: the step to edit, or a drum step on and off */
 {
     char t[8];
     seq_lane_fix();
+    ui.seq_manual = 1u;                  /* (19 Dec 2026): a step edited, the line stays
+                                          * where it is, no longer the bar playing, until stopped (as ALGORITHM) */
     if (ui.seq_lane >= SL_KICK) {
         lane_toggle(ui.seq_lane, i);
         return;
@@ -999,6 +1008,7 @@ static void seq_turn(int i, int32_t d)
         return;
     }
     seq_lane_fix();
+    ui.seq_manual = 1u;                  /* (19 Dec 2026: a lane's knob turned, the same) */
     if (SEQ_BRK) {                       /* (UPSTREAM, 0.234: BREAK: K4 the break's rows shown, HIDDEN, 16, 32) */
         if (i == 3) {
             set.brkv = (uint8_t)(BRKV_TAG | (uint32_t)clamp((int32_t)brk_view() + (d > 0 ? 1 : -1), 0, 2));

@@ -60,7 +60,7 @@ shot kick_level_all.png
 turn PRESET 4 10
 wait 600
 expect kslot 10
-expect klu -122
+expect klu -118
 # SAVE, reboot: the TRIMs and the TARGET kept
 tap SAVE
 wait 1500

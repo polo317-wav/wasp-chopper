@@ -2,7 +2,7 @@
 # EMPTY: SAVE STORES: KICK › MORE › ASSIGN, and an empty one on ARP › ASSIGN (nothing was stored there) and on KICK › MORE ›
 # KNOBS. A stored one is written over on KICK › MORE › ASSIGN alone, which names it: elsewhere another kick may play since
 # PRESETS turned, and SAVE is the kicks'. kpre: how many are stored.
-#   app/build/host/loaf-breaker_host tests/scenarios/assignpre.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/assignpre.txt app/build/scenarios
 wait 4200
 tap ARP
 wait 150

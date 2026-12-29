@@ -2,7 +2,7 @@
 # once, then place 2, 3 (it played place 1 twice: the change asked on the same step of the run before, app.c ch_at /
 # CH_STEP). The same for the two restarts that never stop: HOME + PLAY and a MIDI Start (CLOCK IN on) in place 2: P2 again
 # from its first step, once, then place 3.
-#   app/build/host/loaf-breaker_host tests/scenarios/chainstop.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/chainstop.txt app/build/scenarios
 wait 4200
 tap GLO
 wait 300

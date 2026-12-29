@@ -3,7 +3,7 @@
 # others were near black until then, as the kicks: the rhythm hidden just as it played); the 16th playing white in a
 # black ring, for the skins whose bright is near white. expect_lum: two pixels
 # of the screen that far apart in brightness (0..255). Key 9: 1 7 11 15.
-#   app/build/host/loaf-breaker_host tests/scenarios/kicktile.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/kicktile.txt app/build/scenarios
 wait 4200
 home_pages 1
 wait 200

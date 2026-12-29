@@ -109,6 +109,12 @@ static void bk_release_all(void)         /* (the layout changes: whatever a key 
     ui.kil_focus = 0u;
     ui.x2_focus = 0u;
     kick_x2 = 0u;
+#if LB_KM2
+    if (k2_air | k2_crk) {               /* (22 Dec 2026: AIR, CRACK latched) */
+        k2_air = k2_crk = 0u;
+        changed_kick();
+    }
+#endif
 }
 static const char *bk_long(uint32_t j) { return BKF_LONG[bk_fn(j)]; }
 static const char *bk_short(uint32_t j) { return BKF_NAME[bk_fn(j)]; }
@@ -176,14 +182,28 @@ static void bk_custom_of(void)           /* a preset edited: CUSTOM, its copy (0
  * DRUMS; K3 walks them in this order (SCH passed over: BSQ is it), SEL BLK and REC BLK's ITS OWN after LIVE */
 #define BKG_OWN 0xFEu
 #define BKG_NONE 0xFFu
-static const uint8_t BK_GRID[5][10] = {
+/* (MOTEUR 2 with the drums: a sixth row, KICK +: the kick's MODES, AIR, CRACK, ROLL SUB; the rows closer) */
+#if LB_KM2 && !LB_CUT_DRUMS && !LB_NOBRK
+#define BKG_R 6u
+#define BKG_DY 13                        /* (a row's pitch; its cells one less) */
+#define BKG_Y0 64
+#else
+#define BKG_R 5u
+#define BKG_DY 16
+#define BKG_Y0 62
+#endif
+static const uint8_t BK_GRID[BKG_R][10] = {
 #if LB_NOBRK                             /* (KICKER: no slice to throw) */
     {BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE},
 #else
     {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 9u},
 #endif
 #if LB_NOBRK                             /* (KICKER: the break's functions out, ARP and MOTION kept) */
+#if LB_KM2                               /* (22 Dec 2026: the kick's modes, its AIR) */
+    {BKG_NONE, BKG_NONE, BKG_NONE, BKF_ARP, BKF_MOD, BKF_AIR, BKF_RSB, BKG_NONE, BKF_MOT, BKG_OWN},
+#else
     {BKG_NONE, BKG_NONE, BKG_NONE, BKF_ARP, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKF_MOT, BKG_OWN},
+#endif
 #else
     {10u, BKF_KBR, BKF_BTM, BKF_ARP, BKF_CHS, BKF_SPL, BKF_BRC, BKF_PLY, LB_CUT_MOTION ? BKG_NONE : BKF_MOT, BKG_OWN},   /* (CUSTOM: no MOTION) */
 #endif
@@ -193,19 +213,36 @@ static const uint8_t BK_GRID[5][10] = {
     {BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE},
 #else
     {BKF_KIL, BKF_X2, BKF_X4, BKF_TRI, BKF_DST, BKF_DRV, BKF_SUB, BKF_SDR, BKF_XSB, BKF_PEQ},
-    {BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKG_NONE, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK},   /* (MBD's place empty:
-                                          * MB DRIVE out on 9 Dec 2026) */
+    {BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MEQ, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK},   /* (MBD's place, MB
+                                          * DRIVE out on 9 Dec 2026; MEQ there since 20 Dec
+                                          * 2026) */
 #endif
 #if LB_NOKICK                             /* (BREAK v2: the drums back, no KCK) */
     {BKG_NONE, BKF_SNR, BKF_HAT, BKF_CLP, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BMX, BKF_NTE}};
 #elif LB_CUT_DRUMS                          /* (CUSTOM: no snare, hat or clap: their keys out) */
-    {BKF_KCK, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKF_BMX, BKF_NTE}};
+#if LB_KM2                               /* (22 Dec 2026: the kick's modes, its AIR) */
+    {BKF_KCK, BKF_MOD, BKF_AIR, BKF_CRK, BKF_RSB, BKG_NONE, BKG_NONE, BKG_NONE, BKF_BMX, BKF_NTE}};
 #else
-    {BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, LB_NOBRK ? BKG_NONE : BKF_BMX, BKF_NTE}};
+    {BKF_KCK, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKF_BMX, BKF_NTE}};
 #endif
-static const char *const BKG_FAM[5] = {"BREAK", "LIVE", "KICK", "SCULPT", "DRUMS"};
-static const uint16_t BKG_COL[5] = {RGB(255, 180, 56), RGB(184, 124, 255), RGB(255, 88, 72), RGB(255, 110, 170),
-                                    RGB(80, 204, 236)};
+#else
+    {BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, LB_NOBRK ? BKG_NONE : BKF_BMX, BKF_NTE}
+#if LB_KM2 && !LB_NOBRK
+    , {BKF_MOD, BKF_AIR, BKF_CRK, BKF_RSB, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE}
+#endif
+    };
+#endif
+static const char *const BKG_FAM[BKG_R] = {"BREAK", "LIVE", "KICK", "SCULPT", LB_KM2 && LB_CUT_DRUMS ? "MORE" : "DRUMS"
+#if LB_KM2 && !LB_CUT_DRUMS && !LB_NOBRK
+                                       , "KICK +"
+#endif
+                                       };
+static const uint16_t BKG_COL[BKG_R] = {RGB(255, 180, 56), RGB(184, 124, 255), RGB(255, 88, 72), RGB(255, 110, 170),
+                                    RGB(80, 204, 236)
+#if LB_KM2 && !LB_CUT_DRUMS && !LB_NOBRK
+                                    , RGB(255, 88, 72)
+#endif
+                                    };
 static uint32_t bkg_fam(uint32_t c)      /* (a cell's family: its row, but LIVE from the second row's fourth) */
 {
     return c / 10u == 1u ? (c % 10u < 3u ? 0u : 1u) : c / 10u;
@@ -213,7 +250,7 @@ static uint32_t bkg_fam(uint32_t c)      /* (a cell's family: its row, but LIVE 
 static int32_t bkg_cell(uint32_t v, int sl)   /* (the cell holding function v: on SEL BLK / REC BLK v is 1 + f, 0 ITS OWN) */
 {
     uint32_t c;
-    for (c = 0; c < 50u; c++) {
+    for (c = 0; c < BKG_R * 10u; c++) {
         uint8_t g = BK_GRID[c / 10u][c % 10u];
         if (sl ? (g == BKG_OWN ? v == 0u : g < BKF_N && v == g + 1u) : g < BKF_N && v == g)
             return (int32_t)c;
@@ -225,9 +262,9 @@ static uint32_t bkg_step(uint32_t v, int dir, int sl)   /* (K3: the next functio
     int32_t c = bkg_cell(v, sl), n;
     if (c < 0)
         c = 0;
-    for (n = 0; n < 50; n++) {
+    for (n = 0; n < (int32_t)BKG_R * 10; n++) {
         uint8_t g;
-        c = (c + (dir > 0 ? 1 : 49)) % 50;
+        c = (c + (dir > 0 ? 1 : (int32_t)BKG_R * 10 - 1)) % ((int32_t)BKG_R * 10);
         g = BK_GRID[c / 10][c % 10];
         if (g == BKG_NONE || (g == BKG_OWN && !sl))
             continue;
@@ -403,13 +440,13 @@ static void bk_draw_at(int32_t y0)       /* (drawn in page coordinates, 0 = scre
         text_in(x + 1, 2, kw - 2, 13, t, sel ? C_BLACK : C_DIM, 0, 0);   /* (15 Dec 2026: on their ink, the keys a pixel wider) */
         text_in(x + 1, 15, kw - 2, 13, n, sel ? C_BLACK : sl && !sf ? C_DIM : C_WHITE, 0, 0);
     }
-    bk_key_name(ui.bk_sel, t);           /* (the key, its family, its function in full) */
+    bk_key_name(ui.bk_sel, t);           /* (the key, its family, its function in full under them, 4 px apart) */
     if (sl)
         text_cat(t, rl ? " + REC" : " + SEL");
-    cv_text(6, 32, &FONT_XS, t, C_GRAY);
+    cv_text(6, 30, &FONT_XS, t, C_GRAY);
     if (cc >= 0) {
         uint32_t fm = bkg_fam((uint32_t)cc);
-        cv_text(6 + text_w(&FONT_XS, t) + 6, 32, &FONT_XS, BKG_FAM[fm], BKG_COL[fm]);
+        cv_text(6 + text_w(&FONT_XS, t) + 6, 30, &FONT_XS, BKG_FAM[fm], BKG_COL[fm]);
     }
     if (sl) {
         t[0] = 0;
@@ -419,25 +456,30 @@ static void bk_draw_at(int32_t y0)       /* (drawn in page coordinates, 0 = scre
         t[0] = 0;
         text_cat(t, BKP_NAME[p]);
     }
-    cv_text(234 - text_w(&FONT_XS, t), 32, &FONT_XS, t, !sl && p == BKP_CUSTOM ? C_AMB : C_DIM);
+    cv_text(234 - text_w(&FONT_XS, t), 30, &FONT_XS, t, !sl && p == BKP_CUSTOM ? C_AMB : C_DIM);
     if (!sl && ui.bk_sel < 11u && bk_fn(ui.bk_sel) == BKF_ARP) {   /* (0.9.45: an ARP key with its own effect, K4) */
-        cv_text(6, 42, &FONT_B, "ARP", C_HI);
-        cv_text(6 + text_w(&FONT_B, "ARP "), 42, &FONT_B, OVL_NAME[arpk_fx(ui.bk_sel)], C_WHITE);
+        cv_text(6, 44, &FONT_B, "ARP", C_HI);
+        cv_text(6 + text_w(&FONT_B, "ARP "), 44, &FONT_B, OVL_NAME[arpk_fx(ui.bk_sel)], C_WHITE);
     } else
-        cv_text(6, 42, &FONT_B, sl ? (cur ? BKF_LONG[cur - 1u] : "ITS OWN") : BKF_LONG[cur], C_HI);
-    for (c = 0; c < 50u; c++) {          /* (the grid: 5 rows of 10, 23 x 15 a cell, from row 62) */
+        cv_text(6, 44, &FONT_B, sl ? (cur ? BKF_LONG[cur - 1u] : "ITS OWN") : BKF_LONG[cur], C_HI);
+    for (c = 0; c < BKG_R * 10u; c++) {  /* (the grid: 5 rows of 10, 23 x 15 a cell, from row 62; 6 rows: 23 x 12) */
         uint8_t g = BK_GRID[c / 10u][c % 10u];
         uint32_t fm = bkg_fam(c);
-        int32_t x = 2 + (int32_t)(c % 10u) * 23 + (c / 10u == 1u && c % 10u >= 3u ? 1 : 0), y = 62 + (int32_t)(c / 10u) * 16;
+        int32_t x = 2 + (int32_t)(c % 10u) * 23 + (c / 10u == 1u && c % 10u >= 3u ? 1 : 0), y = BKG_Y0 + (int32_t)(c / 10u) * BKG_DY;
         int on = (int32_t)c == cc, use;
         const char *n;
         if (g == BKG_NONE || (g == BKG_OWN && !sl))
             continue;
         n = g == BKG_OWN ? "OWN" : BKF_NAME[g];
         use = g < BKF_N && (used[g >> 5] >> (g & 31u) & 1u);
-        cv_rect(x, y, 22, 15, on ? C_HI : C_BLOCK);
-        cv_rect(x, y + 13, 22, 2, on ? C_HI : BKG_COL[fm]);
-        text_in(x, y, 22, 13, n, on ? C_BLACK : use ? C_WHITE : C_GRAY, 0, 0);
+        cv_rect(x, y, 22, BKG_DY - 1, on ? C_HI : C_BLOCK);
+        if (BKG_R > 5u) {                /* (six rows: the family's colour at the cell's left, the name its whole height) */
+            cv_rect(x, y, 2, BKG_DY - 1, on ? C_HI : BKG_COL[fm]);
+            text_in(x + 2, y, 20, BKG_DY - 1, n, on ? C_BLACK : use ? C_WHITE : C_GRAY, 0, 0);
+            continue;
+        }
+        cv_rect(x, y + BKG_DY - 3, 22, 2, on ? C_HI : BKG_COL[fm]);
+        text_in(x, y, 22, BKG_DY - 3, n, on ? C_BLACK : use ? C_WHITE : C_GRAY, 0, 0);
     }
 }
 static void draw_bk(void)

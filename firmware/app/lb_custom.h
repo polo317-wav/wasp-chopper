@@ -49,3 +49,28 @@
 #else
 #define LB_CUT_STUDIO (LB_CUSTOM && !LB_CUSTOM_STUDIO)
 #endif
+#ifndef LB_AG
+#if LB_CUSTOM && !LB_NOKICK && !LB_GABBER
+#define LB_AG 1                          /* (23 Dec 2026) KICK › MORE ›
+                                          * LEVEL's AUTO GAIN (app.c ag_*, ui/autogain.c, dsp brk_ear, brk_fx_even) in place
+                                          * of its TARGET and MATCH in LUFS: the CUSTOMs with LOAF's kick */
+#else
+#define LB_AG 0                          /* (dev, loaf: no SRAM for it there yet; GK, BREAK): LEVEL as it was, byte for byte */
+#endif
+#endif
+#define LB_HQ (LB_CUSTOM && !LB_NOKICK && !LB_GABBER)   /* (20 Dec 2026) DISTO and SCREAM worked
+                                          * out at twice the rate, each kick's switch (KICK › MORE › CPU K4): the CUSTOMs'
+                                          * (not GK's, its kick GABBERKIX's; not BREAK's, no kick) */
+#if !LB_NOKICK && !LB_GABBER
+#define LB_KM2 1                         /* (22 Dec 2026) MOTEUR 2: how the
+                                          * kick's layers are made (dsp kick.h kick_src_t, ui/kick2.c, ui/make2.c): the
+                                          * CUSTOMs' (not GK's, its kick GABBERKIX's; not BREAK's, no kick) */
+#else
+#define LB_KM2 0
+#endif
+#define LB_CPU2K (LB_CUT_DRUMS || (!LB_CUSTOM && !LB_BIG))   /* (21 Dec 2026) no snare, hat or clap for the FM-1's second core: it makes
+                                          * the FX chain's first pass on the break while the first core makes the kick
+                                          * (app.c chain_job, dsp brk_fx_pre / brk_fx_post): BLACK, ORANGE, GK; the same
+                                          * samples bit for bit. Since 23 Dec 2026 the public firmware's too (never the
+                                          * VST's core, nor KICKER and BREAK): the drums first, then the DUCK, the GAP's
+                                          * break share and the chain's first pass, app.c pub_job */

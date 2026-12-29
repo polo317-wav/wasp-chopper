@@ -26,3 +26,12 @@ done
 "$CC" -std=c99 -O2 -Wall -Wextra -Werror -Wdouble-promotion -Wfloat-conversion -Iapp/dsp -c app/dsp/vox.c -o "$OUT/vox.o"
 "$CC" -std=c99 -O2 -Wall -Iapp/dsp tests/engine/test_vox.c "$OUT"/vox.o "$OUT"/brk.o "$OUT"/brk_synth.o "$OUT"/brk_math.o -lm -o "$OUT/test_vox"
 "$OUT/test_vox"
+# the kick from hit to hit (24 Dec 2026): every hit the first one, whatever the kick before left; a key as it sounds, no tick
+"$CC" -std=c99 -O2 -Wall -Iapp/dsp tests/engine/test_hits.c "$OUT"/brk_fx.o "$OUT"/kick.o "$OUT"/brk_math.o -lm -o "$OUT/test_hits"
+"$OUT/test_hits"
+# KICK › MORE › LEVEL's AUTO GAIN (23 Dec 2026), built in whatever the edition (app/lb_custom.h LB_AG)
+for f in brk_fx kick brk_math; do
+    "$CC" -std=c99 -O2 -Wall -Wextra -Werror -Wdouble-promotion -Wfloat-conversion -DLB_AG=1 -Iapp/dsp -c app/dsp/$f.c -o "$OUT/ag_$f.o"
+done
+"$CC" -std=c99 -O2 -Wall -DLB_AG=1 -Iapp/dsp tests/engine/test_autogain.c "$OUT"/ag_brk_fx.o "$OUT"/ag_kick.o "$OUT"/ag_brk_math.o -lm -o "$OUT/test_autogain"
+"$OUT/test_autogain"

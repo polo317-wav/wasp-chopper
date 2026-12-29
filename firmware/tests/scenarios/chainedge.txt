@@ -3,7 +3,7 @@
 # (track.c chain_land counted the place just asked as begun). And a chain picked while another pattern plays: C1's first
 # place was asked and its second on the same 16th, the first never heard; B1's first place a bar short (its count
 # began with the bar before it). C1 = P1-P4, B1 = BP1-BP4.
-#   app/build/host/loaf-breaker_host tests/scenarios/chainedge.txt app/build/scenarios
+#   app/build/host/wasp-chopper_host tests/scenarios/chainedge.txt app/build/scenarios
 wait 4200
 tap ENV
 wait 200

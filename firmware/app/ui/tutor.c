@@ -8,7 +8,7 @@
  * quits it, SEL + GLO skips a step. set.tut: 0 off, 1..TUT_N the step running (kept with SAVE), TUT_DONE finished.
  * (Part of app.c's unity: included there in order, before screen.c, which draws the header.) */
 
-enum { TC_HGEN = 100, TC_HSET, TC_HVIEW, TC_HBACK, TC_HHOLD, TC_BSQPG, TC_BSQ, TC_VOXPG, TC_VOXK, TC_VOXP };   /* (WASP:
+enum { TC_HGEN = 100, TC_HSET, TC_HVIEW, TC_HBACK, TC_HHOLD, TC_BSQPG, TC_BSQ, TC_VOXPG, TC_VOXK, TC_VOXP, TC_DIRT };   /* (WASP:
                                           * HOME › VOICE, its keys, its PITCH) */   /* (0.9.2, UPSTREAM: HOME's tabs; 5 Dec
                                           * 2026 BRK SEQ's presets) */
 enum { TC_HOME, TC_PLAY, TC_SLICES, TC_BRK, TC_PAD, TC_OVLPG, TC_OVLKEY, TC_EDIT, TC_STOP, TC_KEYS4, TC_KPRE, TC_DISTO, TC_SHAPE, TC_TAIL, TC_PRESETS,
@@ -44,7 +44,11 @@ static const struct {
     {4u, TC_SNARE, TK_WHITE, 1u, 0u, "ALGORITHM TO SNARE, ADD ONE"},
     {2u, TC_EDIT, 0u, 0u, 1u << B_EDIT, "PRESS EDIT: THE KICK"},
     {2u, TC_KPRE, 0u, 1u, 0u, "TURN KNOB 1: ANOTHER KICK"},
+#if LB_KM2                               /* (23 Dec 2026: MAKE on BEGINNER's KICK page: the same kick, another dirt) */
+    {2u, TC_DIRT, 0u, 1u, 0u, "TURN KNOB 3: ITS DIRT"},
+#else
     {2u, TC_DISTO, 0u, 1u, 0u, "TURN KNOB 2: ITS DISTO"},
+#endif
     {3u, TC_SNPG, 0u, 0u, 0u, "TURN SELECT: THE SNARE"},
     {3u, TC_PPRE, 0u, 1u, 0u, "TURN KNOB 1: ANOTHER SNARE"},
     {5u, TC_FXT, 0u, 1u, 1u << B_FX, "FX, THEN PRESETS: AN EFFECT"},
@@ -60,7 +64,7 @@ static int tut_on(void) { return WASP_TUT && !LB_CUSTOM && set.tut >= 1u && set.
 /* what the steps watch (common.c's counters, counted where it happens: main.c, seq.c), against the step's start */
 static struct {
     uint32_t wk, padm, padn, kturn, sk4, lane, saves, home, kpre, t, fx, ovlk;
-    uint8_t kslot, drop, brk, disto, ppre, pfx, bsq, vpit;
+    uint8_t kslot, drop, brk, disto, ppre, pfx, bsq, vpit, dirt;
     uint32_t vk;
     float tail;
 } tut_at;
@@ -94,6 +98,9 @@ static void tut_mark(void)
     tut_at.bsq = set2.pl_cur;
     tut_at.vk = tut_vk;
     tut_at.vpit = set2.vox_pit;
+#if LB_KM2
+    tut_at.dirt = mk_here() ? mk_here()->half[1] : 0u;
+#endif
     tut_at.t = plat_ms();
     tut_drs = 0u;
 }
@@ -120,7 +127,7 @@ static void tut_start(void)              /* SETUP K3 left of BEGINNER: from wher
 {
     set.auto_save = 0u;                  /* (0.250: off while it runs; on again at its end, or quit) */
     tut_go(set.tut >= 1u && set.tut <= TUT_N ? set.tut : 1u);
-    app_say("TUTORIAL", "GLO: QUIT, SEL+GLO: SKIP");
+    app_say("TUTORIAL", "GLO: QUIT, SEL+GLO SKIP");
 }
 /* UPSTREAM (UPSTREAM, 11 Nov 2026, 0.229): a new FM-1 (or RESET ALL) asks first: TUTORIAL, BEGINNER or EXPERT. set.tut
  * TUT_ASK while it asks (after the start screen); a knob or ALGORITHM moves the choice, PLAY (or white key 1-3) takes
@@ -147,7 +154,7 @@ static void ask_pick(uint32_t c)
         set.auto_save = 0u;
         set.tut = 0u;
         tut_go(1u);
-        app_say("TUTORIAL", "GLO: QUIT, SEL+GLO: SKIP");
+        app_say("TUTORIAL", "GLO: QUIT, SEL+GLO SKIP");
     } else if (WASP_TUT)
         app_say("MODE", ASK_NAME[c % 3u]);
     set_dirty = 1u;
@@ -269,6 +276,10 @@ static int tut_done(uint32_t c, const brk_status_t *st)
     case TC_DISTO:                       /* (five detents either way: 10 %, then key 1) */
         return (KICK_TERROR(&set.kick) >= tut_at.disto + 10u || KICK_TERROR(&set.kick) + 10u <= tut_at.disto) &&
                (tut_heard & 1u || st->playing);
+#if LB_KM2
+    case TC_DIRT:                        /* (another DIRT on it: MAKE's list) */
+        return mk_here() && mk_here()->half[1] != tut_at.dirt && (tut_heard & 1u || st->playing);
+#endif
     case TC_SEQ:
         return ui.page == PG_SEQ;
     case TC_KICKS:
@@ -325,6 +336,7 @@ static const char *tut_away(uint32_t c, uint16_t *btn)
         return 0;
     case TC_KEYS4:
     case TC_KPRE:
+    case TC_DIRT:
     case TC_DISTO:
     case TC_TAIL:
     case TC_PRESETS:

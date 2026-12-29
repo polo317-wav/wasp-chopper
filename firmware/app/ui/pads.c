@@ -242,7 +242,11 @@ enum { PK__, PK_RATE, PK_START, PK_DRUM_FLT, PK_DECAY, PK_SPEED, PK_LATCH, PK_LE
        PK_BREAK_B, PK_BAR_OF_A, PK_BAR_OF_B, PK_X_FREQ, PK_PRE_LOW, PK_PRE_MID, PK_PRE_HIGH, PK_MOVE, PK_EVERY,
        PK_WHERE, PK_PATTERN, PK_PICK, PK_VARY, PK_GAPS, PK_BREAK_TIME, PK_2ND, PK_3RD, PK_4TH, PK_5TH, PK_SCREAM,
        PK_SCREECH, PK_D_DRIVE, PK_D_TYPE, PK_D_TAIL, PK_TYPE, PK_DEPTH, PK_LEVEL, PK_KICK, PK_SNARE, PK_HAT,
-       PK_ACTIVE, PK_NOTE, PK_N };
+       PK_ACTIVE, PK_NOTE, PK_BAND, PK_GAIN, PK_FREQ,
+#if LB_KM2
+       PK_SUB, PK_PUNCH, PK_HIT, PK_AIR, PK_ROLL_SUB,
+#endif
+       PK_N };
 static const char *const PK_NAME[PK_N] = {0, "RATE", "START", "DRUM FLT", "DECAY", "SPEED", "LATCH", "LENGTH",
                                           "PITCH", "M. TEMPO", "THRU", "STOP", "SPIN UP", "AMOUNT", "TARGET", "RESO",
                                           "TIME", "FEEDBACK", "TONE", "MIX", "EFFECT", "MUTES", "LINK FX", "LINK TO",
@@ -251,7 +255,11 @@ static const char *const PK_NAME[PK_N] = {0, "RATE", "START", "DRUM FLT", "DECAY
                                           "PRE HIGH", "MOVE", "EVERY", "WHERE", "PATTERN", "PICK", "VARY", "GAPS",
                                           "BREAK TIME", "2ND", "3RD", "4TH", "5TH", "SCREAM", "SCREECH", "D+ DRIVE",
                                           "D+ TYPE", "D+ TAIL", "TYPE", "DEPTH", "LEVEL", "KICK", "SNARE", "HAT",
-                                          "ACTIVE", "NOTE"};
+                                          "ACTIVE", "NOTE", "BAND", "GAIN", "FREQ"
+#if LB_KM2
+                                          , "SUB", "PUNCH", "HIT", "AIR", "ROLL SUB"
+#endif
+                                          };
 static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (UPSTREAM: by function, app.c BKF_*) */
     {PK_RATE, PK_START, PK_DRUM_FLT, PK_DECAY}, {PK_RATE, PK_START, PK_DRUM_FLT, PK_DECAY},
     {PK_RATE, PK_START, PK_DRUM_FLT, PK_DECAY},
@@ -269,8 +277,13 @@ static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (UPSTREAM: by function, app.c B
     /* (DST, SUB, DRV: a press each; 3 Dec 2026, UPSTREAM: held, the setting they switch on K1: DISTO, DRIVE; bk_more_*,
      * main.c) */
     {PK_DISTO, PK__, PK__, PK__}, {PK__, PK__, PK__, PK__}, {PK_DRIVE, PK__, PK__, PK__},
+#if LB_KM2                                /* (22 Dec 2026: K2 ROLL SUB, the
+                                          * low end kept while the kicks run) */
+    {PK_LATCH, PK_ROLL_SUB, PK__, PK__}, {PK_LATCH, PK_ROLL_SUB, PK__, PK__}, {PK_LATCH, PK_ROLL_SUB, PK__, PK__},
+#else
     {PK_LATCH, PK__, PK__, PK__}, {PK_LATCH, PK__, PK__, PK__},
     {PK_LATCH, PK__, PK__, PK__},              /* (X2, X4, TRI: their K1 LATCH, as KIL's) */
+#endif
     {PK_SUB_DRIVE, PK__, PK__, PK__},          /* (SDR: a press each; held, K1 SUB DRIVE) */
     {PK_MODE, PK_TIME, PK_REVERB, PK_LATCH},   /* (0.9.58: KILL BREAK) */
     /* (0.9.76: CHS, a press each; 0.9.95, UPSTREAM: K1 LATCH (OFF: CHAOS while held), K2 SEED, another variation; 3 Dec
@@ -297,8 +310,15 @@ static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (UPSTREAM: by function, app.c B
     {PK_TYPE, PK_AMOUNT, PK__, PK_MIX}, {PK__, PK__, PK__, PK__}, {PK_MODE, PK_DEPTH, PK__, PK_TIME},
     {PK_LEVEL, PK__, PK__, PK__}, {PK_LEVEL, PK__, PK__, PK__}, {PK_LEVEL, PK__, PK__, PK__},
     {PK_KICK, PK_SNARE, PK_HAT, PK_ACTIVE},
-    {PK_NOTE, PK_TARGET, PK__, PK_LATCH}};   /* (8 Dec 2026, UPSTREAM: NTE held, its own NOTE, TARGET, LATCH; K3 the
+    {PK_NOTE, PK_TARGET, PK__, PK_LATCH},   /* (8 Dec 2026, UPSTREAM: NTE held, its own NOTE, TARGET, LATCH; K3 the
                                             * page's) */
+    {PK_BAND, PK_GAIN, PK__, PK_FREQ}
+#if LB_KM2                                /* (22 Dec 2026: MOD held, how SUB, PUNCH and HIT are made; AIR's amount, LATCH) */
+    , {PK_SUB, PK_PUNCH, PK__, PK_HIT}, {PK_AIR, PK__, PK__, PK_LATCH},
+    {PK_AMOUNT, PK_LENGTH, PK__, PK_LATCH},   /* (CRACK) */
+    {PK_ROLL_SUB, PK__, PK__, PK__}      /* (23 Dec 2026: RSB) */
+#endif
+    };   /* (20 Dec 2026: MEQ held, the MID EQ's BAND, its GAIN and FREQ; K3 the page's) */
 /* (5 Dec 2026, UPSTREAM: BMX held, MIX › BRK MIX's four) (4 Dec 2026: BTM held, K1 NORMAL / HALF / HALF FAST) (SCH, BSQ
  * held: BRK SEQ's pattern (BP1-BP16, its presets, round) and its MIX) (0.9.96: KDR KSN KHH KCP, a press each; 1 Dec
  * 2026, UPSTREAM: K1 LATCH, OFF: off while held) (KIL, X2: their LATCH, main.c; DST, SUB, DRV: a press each) */
@@ -310,7 +330,11 @@ static const char *const PAD_TITLE[BKF_N] = {"ROLL", "ROLL", "ROLL", "REVERSE", 
                                               "KILL HAT", "KILL CLAP", "SHRED MOVE",
                                               "SHRED SCHEME", "BRK SEQ", "BREAK TIME", "HARMONICS", "SCREAM",
                                               "SCREECH", "DISTO +", "WRECK", "MB DRIVE", "DRIVE ENV", "PUNCH",
-                                              "GRIT", "CLICK", "BREAK MIX", "NOTE"};
+                                              "GRIT", LB_KM2 ? "HIT" : "CLICK", "BREAK MIX", "NOTE", "MID EQ"
+#if LB_KM2
+                                              , "KICK MODES", "KICK AIR", "KICK CRACK", "ROLL SUB"
+#endif
+                                              };
 static const char *const FRZ_LEN_NAME[4] = {"SLICE", "1/2", "1/4", "1/8"};
 
 /* UPSTREAM: the ARP key's knobs (the OVERLAY page gone, its settings here). MAIN: K1 EFFECT, K2 its AMOUNT, K3
@@ -1372,8 +1396,33 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
         case BKF_WRK: return !(x->xoff & KO_WRK) && set2.kwr[set.kslot % KICK_MEMS].type && set2.kwr[set.kslot % KICK_MEMS].mix;
         case BKF_MBD: return 0;          /* (MB DRIVE out on 9 Dec 2026: a key still set to it does nothing) */
         case BKF_DEN: return !(x->xoff2 & KO2_DEN) && p->de[0];
-        default: return !(x->xoff2 & (KO2_PNC << (f - BKF_PNC))) && k->l[KL_PUNCH + (f - BKF_PNC)].level > 0.0f;
+        default:
+#if LB_KM2                                /* (22 Dec 2026: PUNCH or HIT a mode: its own level) */
+        {
+            const kick_src_t *s = k2_at(set.kslot);
+            if (f != BKF_GRT && !(x->xoff2 & KO2_MOD) && (f == BKF_PNC ? s->punch : s->hit))
+                return !(x->xoff2 & (KO2_PNC << (f - BKF_PNC))) && (f == BKF_PNC ? s->p[0] : s->h[0]);
         }
+#endif
+            return !(x->xoff2 & (KO2_PNC << (f - BKF_PNC))) && k->l[KL_PUNCH + (f - BKF_PNC)].level > 0.0f;
+        }
+    }
+#if LB_KM2
+    if (f == BKF_MOD) {                  /* (22 Dec 2026: a mode of SUB, PUNCH or HIT heard) */
+        const kick_src_t *s = k2_at(set.kslot);
+        return !(kpx_at(set.kslot)->xoff2 & KO2_MOD) && (s->sub || s->punch || s->hit);
+    }
+    if (f == BKF_AIR)
+        return k2_air != 0u;
+    if (f == BKF_CRK)
+        return k2_crk != 0u;
+    if (f == BKF_RSB)
+        return k2_roll() != 0u;
+#endif
+    if (f == BKF_MEQ) {                  /* (20 Dec 2026: the kick's MID EQ heard: a band's GAIN set, not switched off) */
+        const kick_px_t *x = kpx_at(set.kslot);
+        const kick_me_t *m = kme_at(set.kslot);
+        return !(x->xoff2 & KO2_MEQ) && (m->g[0] || m->g[1] || m->g[2] || m->g[3]);
     }
     if (f == BKF_PEQ) {                  /* (0.9.93: the kick's PRE EQ heard: a band set, not switched off) */
         const kick_px_t *x = kpx_at(set.kslot);
