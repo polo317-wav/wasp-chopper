@@ -109,6 +109,8 @@ static void bk_release_all(void)         /* (the layout changes: whatever a key 
     ui.kil_focus = 0u;
     ui.x2_focus = 0u;
     kick_x2 = 0u;
+    glt_hold = 0u;
+    glt_push();
 #if LB_KM2
     if (k2_air | k2_crk) {               /* (22 Dec 2026: AIR, CRACK latched) */
         k2_air = k2_crk = 0u;
@@ -228,7 +230,8 @@ static const uint8_t BK_GRID[BKG_R][10] = {
 #else
     {BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, LB_NOBRK ? BKG_NONE : BKF_BMX, BKF_NTE}
 #if LB_KM2 && !LB_NOBRK
-    , {BKF_MOD, BKF_AIR, BKF_CRK, BKF_RSB, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE}
+    , {BKF_MOD, BKF_AIR, BKF_CRK, BKF_RSB, BKG_NONE, BKF_GLT, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE}   /* (29 Dec 2026:
+                                          * GLITCH the break's, the rows above full) */
 #endif
     };
 #endif
@@ -245,7 +248,7 @@ static const uint16_t BKG_COL[BKG_R] = {RGB(255, 180, 56), RGB(184, 124, 255), R
                                     };
 static uint32_t bkg_fam(uint32_t c)      /* (a cell's family: its row, but LIVE from the second row's fourth) */
 {
-    return c / 10u == 1u ? (c % 10u < 3u ? 0u : 1u) : c / 10u;
+    return c / 10u == 1u ? (c % 10u < 3u ? 0u : 1u) : c >= 55u ? 0u : c / 10u;   /* (GLITCH, on the last row: the break's) */
 }
 static int32_t bkg_cell(uint32_t v, int sl)   /* (the cell holding function v: on SEL BLK / REC BLK v is 1 + f, 0 ITS OWN) */
 {

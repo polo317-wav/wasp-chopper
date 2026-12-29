@@ -1126,6 +1126,83 @@ BRK_COLD int brk_bcore_peek(uint32_t pos, brk_step_t *s)
     return 1;
 }
 
+/* GLITCH (brk.h; 29 Dec 2026: CHOPPAH's, on this engine's steps): the part playing and its treatment's state */
+static volatile uint32_t p_glt;
+static struct {
+    float age, len, rep, left, pos, hold;
+    int32_t slice;
+    uint8_t on, kind, part, n;
+} gl;
+BRK_COLD void brk_glitch(uint32_t w) { p_glt = w; }
+BRK_COLD uint32_t brk_glitch_parts(uint32_t w) { return 16u >> ((w & 255u) % BRK_GLT_GRIDS); }
+BRK_COLD uint32_t brk_glitch_kind(uint32_t w, uint32_t part)
+{
+    uint32_t x = (w >> 24) * 0x9E3779B1u + part * 0x85EBCA77u + 0x2545F491u;
+    x ^= x >> 16;
+    x *= 0x7FEB352Du;
+    x ^= x >> 15;
+    x *= 0x846CA68Bu;
+    x ^= x >> 16;
+    return x % 100u >= (w >> 16 & 255u) ? GK_CLEAN : 1u + (x >> 8) % (BRK_GK - 1u);
+}
+/* the loop's own audio at its step p: the slice (the split's DISPO followed), *at the place in it; end: where that step
+ * ends */
+BRK_COLD static int32_t loop_at(const brk_break_t *b, uint32_t p, uint32_t end, float *at)
+{
+    uint32_t steps = b->bars * BRK_STEPS_PER_BAR, q, f;
+    float fr;
+    p %= steps;
+    q = p * b->nslices;
+    f = q / steps;
+    fr = (float)(q % steps + (end ? b->nslices : 0u)) / (float)steps;
+    if (f >= b->nslices)
+        f = b->nslices - 1u;
+    f = (uint32_t)sp_map(b, (int32_t)f);
+    *at = (float)b->slice[f] + (fr > 1.0f ? 1.0f : fr) * (float)(b->slice[f + 1] - b->slice[f]);
+    return (int32_t)f;
+}
+/* a step while GLITCH is held: a part begins on it (or goes on); 1: the part owns the voice, the sequencer quiet */
+BRK_COLD static int glt_step(const brk_break_t *b)
+{
+    uint32_t w = p_glt, gs = 1u << ((w & 255u) % BRK_GLT_GRIDS), p = (uint32_t)step;
+    if (K0->slice >= 0 || K0->pending != BRK_NO_SLICE || roll_arm || roll_slice >= 0) {   /* (a key or a roll plays) */
+        gl.on = 0u;
+        return 0;
+    }
+    if (!(p % gs)) {
+        gl.on = 1u;
+        gl.part = (uint8_t)(p % BRK_STEPS_PER_BAR / gs);
+        gl.kind = (uint8_t)brk_glitch_kind(w, gl.part);
+        gl.age = 0.0f;
+        gl.len = (float)(step_in_len * gs);
+        gl.n = 0u;
+        if (gl.kind != GK_CLEAN) {
+            rat_count = 0u;
+            sr_slice = -1;
+            bc_tape = 1.0f, bc_tdec = 0.0f;
+        }
+        if (gl.kind != GK_CLEAN && gl.kind != GK_CRUSH) {
+            int rev = gl.kind == GK_REVERSE;   /* (from the part's end back to its start) */
+            gl.slice = loop_at(b, rev ? p + gs - 1u : p, (uint32_t)rev, &gl.pos);
+            K0->pitch = 0.0f;
+            voice_start(b, gl.slice, rev, rev && gl.pos >= 1.0f ? gl.pos - 1.0f : gl.pos, 1.0f);
+            gl.rep = gl.left = (float)step_in_len * (gl.kind == GK_STUTTER ? 0.5f : 0.25f);
+        }
+    }
+    return gl.on && gl.kind != GK_CLEAN && gl.kind != GK_CRUSH;
+}
+/* GLITCH let go in a part: the break back where it would be */
+BRK_COLD static void glt_off(const brk_break_t *b)
+{
+    if (gl.kind != GK_CLEAN && gl.kind != GK_CRUSH && p_playing && step >= 0 && K0->slice < 0 && roll_slice < 0) {
+        float at, to;
+        int32_t s = loop_at(b, (uint32_t)step, 1u, &to);
+        (void)loop_at(b, (uint32_t)step, 0u, &at);
+        voice_start(b, s, 0, at + (to - at) * brk_clampf(step_age / ((float)step_in_len + 1.0f), 0.0f, 1.0f), 1.0f);
+    }
+    gl.on = 0u;
+}
+
 static void on_step_in(const brk_break_t *b);
 /* (3 Dec 2026: a roll asked waited for the next step that played a hit of its own: a step
  * the break holds (a slice two steps long, the pattern's step off, a REST, BRK SEQ's step empty, a chance missed) left
@@ -1199,6 +1276,8 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
     if (K1->pending != BRK_NO_SLICE && K1->pending_wait < 0.0f && steps_total >= K1->pending_at)
         key_snapped(K1, b);              /* the layer's snap point (the pads leave it alone) */
     if (suppressed())
+        return;
+    if (p_glt && glt_step(b))
         return;
     p = &pat[step];
     bc_mv = 0u;
@@ -1754,6 +1833,8 @@ void brk_render(float *out, uint32_t n)
     }
     if (pads != pads_now)
         pads_changed(b, pads, sl);
+    if (gl.on && (!p_glt || !playing || suppressed()))
+        glt_off(b);
     if (roll_pad >= 0 && roll_slice >= 0)    /* the settings, followed while the pads are held */
         roll_len = ROLL_STEPS[p_ps.roll_div[roll_pad] % BRK_ROLL_DIVS] * sl;
     half = (pads >> PAD_HALF) & 1u ? brk_clampf(p_ps.half_speed, 0.03f, 0.75f) : 1.0f;
@@ -1848,6 +1929,16 @@ void brk_render(float *out, uint32_t n)
                 clk_left -= 1.0f;
             }
             step_age += 1.0f;
+            if (gl.on) {                 /* (GLITCH: the part's age, a stutter's repeats) */
+                gl.age += 1.0f;
+                if (gl.kind == GK_STUTTER || gl.kind == GK_STUTTER2) {
+                    gl.left -= 1.0f;
+                    if (gl.left <= 0.0f) {
+                        gl.left += gl.rep;
+                        voice_start(b, gl.slice, 0, gl.pos, 1.0f);
+                    }
+                }
+            }
             if (sr_slice >= 0) {         /* (a step's ROLL: its slice again) */
                 sr_left -= 1.0f;
                 if (sr_left <= 0.0f) {
@@ -1926,6 +2017,11 @@ void brk_render(float *out, uint32_t n)
                 fxp += brk_clampf((float)roll_n * p_ps.roll_pitch, -36.0f, 36.0f);
             if ((pads_now >> PAD_FREEZE) & 1u)
                 fxp += p_ps.frz_pitch;
+            if (gl.on && (gl.kind == GK_BEND_DOWN || gl.kind == GK_BEND_UP)) {   /* (GLITCH's bend: an octave over the part, in
+                                          * quarters of a semitone: its exponent worked out again only as it moves) */
+                float t = (float)(int32_t)(48.0f * brk_clampf(gl.age / (gl.len + 1.0f), 0.0f, 1.0f)) * 0.25f;
+                fxp += gl.kind == GK_BEND_DOWN ? -t : t;
+            }
             fxp += K0->pitch;
             {                            /* (16 Dec 2026: worked out again only when it moves: the same function of
                                           * the same value, not 256 a block) */
@@ -1949,6 +2045,12 @@ void brk_render(float *out, uint32_t n)
             voice_sum(&v[0], voice_tick(b, &v[0], inc, pf), &acc, &ea, &va, &pa);
         if (v[1].active)
             voice_sum(&v[1], voice_tick(b, &v[1], inc, pf), &acc, &ea, &va, &pa);
+        if (gl.on && gl.kind == GK_CRUSH) {   /* (GLITCH's crush: held for 6 samples, ~7 kHz, 4 bits and the sign) */
+            if (!gl.n)
+                gl.hold = (float)(int32_t)(acc * (1.0f / 2048.0f)) * 2048.0f;
+            gl.n = (uint8_t)(gl.n < 5u ? gl.n + 1u : 0u);
+            acc = gl.hold;
+        }
         if (lv[0].active | lv[1].active) {   /* the layer: the tempo, HALF, REVERSE's speed, the tape, its own pitch */
             float lpf = brk_exp2f((p_pitch + K1->pitch) * (1.0f / 12.0f)), linc = ratio * half * tape;
             if (!keep) {
@@ -2007,6 +2109,10 @@ void brk_render(float *out, uint32_t n)
     status.roll_slice = roll_slice;
     status.tape = tape;
     status.gate = gate_amp;
+    status.glt = gl.on;
+    status.glt_kind = gl.kind;
+    status.glt_part = gl.part;
+    status.glt_ph = (uint8_t)(255.0f * brk_clampf(gl.age / (gl.len + 1.0f), 0.0f, 1.0f));
     status.phase = step_in_len ? brk_clampf(step_age / (float)step_in_len, 0.0f, 1.0f) : 0.0f;
     if (p_bhalf || p_bdbl) {             /* (16 Dec 2026) the tempo's 16th: to_next is what is left of it, its length
                                           * the loop's (swing); NORMAL's step is the 16th, phase itself (no RAM spare

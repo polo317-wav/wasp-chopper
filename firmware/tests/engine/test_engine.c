@@ -700,6 +700,61 @@ static void test_adpcm(void)
     }
 }
 
+/* GLITCH (brk_glitch): each part what its pattern says, on the grid; let go, the break back where a dry run is */
+static void test_glitch(void)
+{
+    static float dry[44100 * 8], wet[44100 * 8];
+    const uint32_t bar = (uint32_t)(44100.0f * 240.0f / BPM), blk = bar / BLOCK * BLOCK;
+    uint32_t g, k, i, kinds = 0, seen = 0;
+    float pk;
+    for (k = 0; k < 100u * 16u; k++)
+        kinds |= 1u << brk_glitch_kind(BRK_GLT(0, 60, 1u + k / 16u), k % 16u);
+    CHECK(kinds == (1u << BRK_GK) - 1u, "GLITCH: every treatment comes in the 99 patterns (%x)", kinds);
+    CHECK(brk_glitch_parts(BRK_GLT(0, 60, 1)) == 16u && brk_glitch_parts(BRK_GLT(1, 60, 1)) == 8u &&
+              brk_glitch_parts(BRK_GLT(2, 60, 1)) == 4u, "GLITCH: 16, 8, 4 parts a bar");
+    fresh(1);
+    brk_glitch(0u);
+    brk_play(1);
+    pk = render(dry, 4u * blk, 0, 0, 0);
+    for (g = 0; g < 3u; g++)
+        for (k = 1; k < 100u; k += 7u) {     /* held through the second bar, from its first step on */
+            uint32_t w = BRK_GLT(g, 100, k), n, bad = 0;
+            float d = 0.0f, e = 0.0f, jump = 0.0f, jd = 0.0f, top = 0.0f;
+            brk_status_t st;
+            fresh(1);
+            brk_glitch(0u);
+            brk_play(1);
+            (void)render(wet, blk - 2u * BLOCK, 0, 0, 0);
+            brk_glitch(w);
+            for (n = blk - 2u * BLOCK; n < 2u * blk - 4u * BLOCK; n += BLOCK) {
+                brk_render(wet + n, BLOCK);
+                brk_status(&st);
+                if (st.glt) {
+                    seen |= 1u << st.glt_kind;
+                    bad += st.glt_kind != brk_glitch_kind(w, st.glt_part) || (uint32_t)st.step / (1u << g) != st.glt_part;
+                }
+            }
+            brk_glitch(0u);
+            (void)render(wet + n, 4u * blk - n, 0, 0, 0);
+            CHECK(bad == 0u, "GLITCH: grid %u pattern %u: %u blocks in another part than the step's", g, k, bad);
+            for (i = 3u * blk; i < 4u * blk; i++) {   /* (a bar after it was let go: the dry run's samples) */
+                d += (wet[i] - dry[i]) * (wet[i] - dry[i]);
+                e += dry[i] * dry[i];
+            }
+            CHECK(d <= e * 1e-6f, "GLITCH: grid %u pattern %u: back in place once let go (%g of %g)", g, k, (double)d, (double)e);
+            for (i = blk; i < 2u * blk; i++) {
+                float j = wet[i] - wet[i - 1u], h = dry[i] - dry[i - 1u];
+                jump = j > jump ? j : -j > jump ? -j : jump;
+                jd = h > jd ? h : -h > jd ? -h : jd;
+                top = wet[i] > top ? wet[i] : -wet[i] > top ? -wet[i] : top;
+            }
+            CHECK(top < 1.6f * pk, "GLITCH: grid %u pattern %u: peaks at %g, the break's %g", g, k, (double)top, (double)pk);
+            CHECK(jump < 2.0f * jd + 4200.0f, "GLITCH: grid %u pattern %u: no click (a step of %g, the break's %g)", g, k, (double)jump, (double)jd);
+        }
+    CHECK(seen == ((1u << BRK_GK) - 2u), "GLITCH: at 100 %% every part is treated, each way heard (%x)", seen);
+    fresh(1);
+}
+
 /* the pads' settings, tuned while held (brk_padset) */
 static void test_pad_settings(void)
 {
@@ -4485,6 +4540,7 @@ int main(int argc, char **argv)
     test_adpcm();
     test_key_decay();
     test_perc_sample();
+    test_glitch();
     test_pad_settings();
     test_dub();
     test_styles();

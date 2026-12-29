@@ -154,6 +154,17 @@ typedef struct {
 extern const char *const BRK_KEY_MODE_NAME[BRK_KEY_MODES];
 extern const char *const BRK_GATE_DIV_NAME[BRK_GATE_DIVS];
 
+/* GLITCH (29 Dec 2026, CHOPPAH's of 1.10, by Laurens Profittlich): the bar cut into parts on the grid (1/16, 1/8, 1/4),
+ * each treated its own way: its first 1/32 or 1/64 again and again, crushed, bent an octave down or up, backwards, or
+ * left as it is, which one a pattern of 99 says. w: 0 off, else BRK_GLT(grid, amount %, pattern). From the next part of
+ * the grid; off: the break where it would be */
+enum { GK_CLEAN, GK_STUTTER, GK_STUTTER2, GK_CRUSH, GK_BEND_DOWN, GK_BEND_UP, GK_REVERSE, BRK_GK };
+#define BRK_GLT_GRIDS 3u
+#define BRK_GLT(g, amt, pat) ((uint32_t)(g) | 1u << 8 | (uint32_t)(amt) << 16 | (uint32_t)(pat) << 24)
+void brk_glitch(uint32_t w);
+uint32_t brk_glitch_parts(uint32_t w);   /* its parts in a bar */
+uint32_t brk_glitch_kind(uint32_t w, uint32_t part);   /* GK_* */
+
 /* what the UI shows (a copy, read any time) */
 typedef struct {
     int32_t step;                        /* in the pattern, -1 stopped before the first */
@@ -189,6 +200,8 @@ typedef struct {
     float phase16;                       /* (16 Dec 2026) how far into the tempo's 16th, 0..1: bar16's, bar64's, pat_pos's
                                           * (phase is the break's step's: two 16ths in HALF, half of one in DOUBLE;
                                           * NORMAL the same number) */
+    uint8_t glt, glt_kind, glt_part, glt_ph;   /* GLITCH: 1 a part playing, its treatment (GK_*), its number in the
+                                          * bar, how far into it (0..255) */
 } brk_status_t;
 
 void brk_init(void);

@@ -689,6 +689,7 @@ static void rand_break_settings(void)
     brk_pitch_mode(chance(30) ? ri(1, 2) : 0, rf(5, 80));
     brk_half_master(chance(50));
     brk_half_time(chance(60) ? 0 : ri(1, 3));
+    brk_glitch(chance(70) ? 0u : BRK_GLT(ri(0, 2), ri(5, 100), ri(1, 99)));
     brk_swing(rf(0.5f, 0.75f));
     brk_gate(chance(60) ? 1.0f : rf(0.05f, 1.0f));
     brk_snap(rf(0.0f, 1.0f));

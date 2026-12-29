@@ -1,0 +1,69 @@
+# WASP CHOPPER (29 Dec 2026): GLITCH, a black key (GLT): held, the bar's parts each treated its own way (brk_glitch); K1 GRID,
+# K2 AMOUNT, K3 PATTERN, K4 LATCH (a press on, the next off). Here key 1 made GLT (ARP › BLACK KEYS).
+#   app/build/host/wasp-chopper_host tests/scenarios/gltkey.txt app/build/scenarios
+wait 4500
+tap ARP
+wait 300
+turn SELECT 1 10
+wait 300
+bkto GLT
+wait 300
+shot gk_grid.png
+tap HOME
+wait 300
+tap PLAY
+wait 2000
+expect glt 0
+key b0 down
+wait 700
+expect glt 1
+expect gltgrid 1
+expect gltamt 60
+expect gltpat 1
+shot gk_held.png
+turn K1 -1 40
+turn K2 8 40
+turn K3 4 40
+wait 600
+expect gltgrid 0
+expect gltamt 100
+expect gltpat 5
+expect glt 1
+expect gltkind >0
+shot gk_held16.png
+turn K1 2 40
+wait 900
+expect gltgrid 2
+shot gk_held4.png
+key b0 up
+wait 300
+expect glt 0
+# LATCH: a press on, the next off
+key b0 down
+wait 100
+turn K4 1 40
+key b0 up
+wait 600
+expect glt 1
+key b0 down
+wait 60
+key b0 up
+wait 300
+expect glt 0
+# a white key and a roll go over it; let go, GLITCH is back
+key b0 down
+wait 60
+key b0 up
+wait 500
+expect glt 1
+key w3 down
+wait 500
+expect glt 0
+key w3 up
+wait 500
+expect glt 1
+tap PLAY
+wait 300
+expect glt 0
+# kept with SAVE; RESET BLACK KEYS clears it
+expect gltpat 5

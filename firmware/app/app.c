@@ -272,6 +272,7 @@ enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, 
        BKF_MOD, BKF_AIR, BKF_CRK, BKF_RSB,   /* (22 Dec 2026, MOTEUR 2: the kick's modes, its 909 back or them; AIR, held; CRACK; 23 Dec
                                           * 2026) */
 #endif
+       BKF_GLT,                           /* (29 Dec 2026: GLITCH, brk.h brk_glitch) */
        BKF_N };   /* (20 Dec 2026,
                                           *: MEQ, as PEQ, the kick's MID EQ flat or back, its four
                                           * bands kept: kx2.px xoff2 bit 4) */   /* (4 Dec 2026,
@@ -336,7 +337,7 @@ static const uint8_t FLX_RL[11] = {1u + BKF_SNR, 1u + BKF_HAT, 1u + BKF_CLP, 1u 
                                    1u + BKF_KCP, 0u, 0u, 0u, 0u};
 #else
 static const uint8_t FLX_SEL[11] = {0u, 0u, 0u, 1u + BKF_ARP, 1u + PAD_REVERSE, 1u + PAD_FILTER, 1u + PAD_FILTER,
-                                    1u + PAD_RANDOM, 1u + PAD_GATE, 1u + PAD_TAPESTOP, 0u};   /* (0.9.93, UPSTREAM, on
+                                    1u + PAD_RANDOM, 1u + PAD_GATE, 1u + PAD_TAPESTOP, 1u + BKF_GLT};   /* (0.9.93, UPSTREAM, on
                                           *, store preset/records: alone
                                           * the live, with SEL chopping the break as CHOPPAH, with REC the kick's switches
                                           * while shaping it) */
@@ -2631,6 +2632,8 @@ typedef struct {
                                           * airl bits 2, 3: AIR, CRACK latched on at the SAVE, as KIL and X2 (sw_put) */
     uint8_t rs, rsa, mof[8], mofn, rsv;  /* (23 Dec 2026) the RSB key, every kick's: 0 not pressed yet, each kick's ROLL SUB
                                           * as set; RS_ON heard: a kick's own, or rsa (0: 100) where it has none; RS_OFF none */
+    uint8_t glt[4];                      /* (29 Dec 2026) the GLITCH key's: 1 + its grid (0: 1/8), its AMOUNT % + 1 (0: 60),
+                                          * its PATTERN (0: 1), bit 0 LATCH */
 #endif
 } dx_t;
 static dx_t dx PLAT_POOL;
@@ -2642,6 +2645,12 @@ static kick_src_t *k2_at(uint32_t k) { return &dx.k[k % KICK_MEMS]; }
 static uint32_t k2_air_key(void) { return dx.air && dx.air <= 100u ? dx.air : 60u; }   /* (the AIR key's amount) */
 static uint32_t k2_crk_key(void) { return dx.crk && dx.crk <= 100u ? dx.crk : 50u; }   /* (the CRACK key's) */
 static uint32_t k2_crk_time(void) { return dx.crkt && dx.crkt <= 101u ? (uint32_t)dx.crkt - 1u : 60u; }   /* (the CRACK key's LENGTH) */
+static uint8_t glt_hold;                 /* (the GLITCH key held, or latched) */
+static uint32_t glt_grid(void) { return dx.glt[0] && dx.glt[0] <= BRK_GLT_GRIDS ? dx.glt[0] - 1u : 1u; }
+static uint32_t glt_amt(void) { return dx.glt[1] && dx.glt[1] <= 101u ? dx.glt[1] - 1u : 60u; }
+static uint32_t glt_pat(void) { return dx.glt[2] && dx.glt[2] <= 99u ? dx.glt[2] : 1u; }
+static uint32_t glt_word(void) { return BRK_GLT(glt_grid(), glt_amt(), glt_pat()); }
+static void glt_push(void) { brk_glitch(glt_hold ? glt_word() : 0u); }
 enum { RS_OWN, RS_ON, RS_OFF };
 static uint32_t k2_roll(void)
 {
@@ -2651,6 +2660,8 @@ static uint32_t k2_roll(void)
 static void k2_keys_clear(void)          /* (RESET: AIR, CRACK and RSB let go, their settings as they come) */
 {
     k2_air = k2_crk = dx.air = dx.airl = dx.crk = dx.crkt = dx.rs = dx.rsa = 0u;
+    glt_hold = dx.glt[0] = dx.glt[1] = dx.glt[2] = dx.glt[3] = 0u;
+    glt_push();
 }
 /* the kicks' modes as last saved (or read): a group of patterns written on its own, left while stopped or parked then
  * PLAY stopped, writes this object for its drums' bars 3 and 4, never a mode only tried out: that waits for SAVE, as the
