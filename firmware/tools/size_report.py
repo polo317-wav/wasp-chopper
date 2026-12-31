@@ -93,5 +93,17 @@ def main():
         print(f"  {sz:9,d} B  {sec:12} {n}")
 
 
+def keep(paths):
+    """on dev the measuring files go with the run's artifact (screens/): every symbol, the sections, the linked ELF"""
+    import glob, os, shutil
+    if os.environ.get("GITHUB_REF_NAME") != "dev":
+        return
+    os.makedirs("screens", exist_ok=True)
+    elf = [f for f in glob.glob("app/build/**/*.elf", recursive=True) if not re.search(r"host|outline|loader", f)]
+    for f in [*paths, *elf[:1], *glob.glob("app/build/*.map")[:1]]:
+        shutil.copy(f, "screens/mess_" + os.path.basename(f))
+
+
 if __name__ == "__main__":
     main()
+    keep(sys.argv[1:3])
