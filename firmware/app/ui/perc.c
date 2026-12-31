@@ -342,24 +342,51 @@ static int snl_back(uint32_t v)          /* (back to it; the one left kept in it
     memcpy(snl_undo.l, l, PL_N);
     return 1;
 }
-static void snl_make(void)               /* MAKE: a new snare of the STYLE (its LEVEL kept, dry) */
+/* (WASP, 31 Dec 2026) MAKE's and MUTATE's first part, the snare's, the hat's and the clap's alike: the voice's five
+ * settings, then its extras (DROP and its TIME only the snare's: the others' neither drawn nor touched by MUTATE). The
+ * draws in this order, as they were: the same dice, the same drum */
+static uint8_t *lab_make(uint32_t v, const int8_t (*r)[2])   /* (gives the drum's lab) */
 {
-    const int8_t (*r)[2] = SNL_RANGE[set2.sl_style % SNL_STYLE_N];
-    perc_voice_t *pv = perc_voice(PV_SNARE);
+    perc_voice_t *pv = perc_voice(v);
     float *P[5] = {&pv->tune, &pv->decay, &pv->tone, &pv->snap, &pv->drive};
-    uint8_t *x = perc_x(PV_SNARE), *l = snl_cur();
+    uint8_t *x = perc_x(v);
     uint32_t j;
     snl_rng ^= plat_ms() * 2654435761u;
     for (j = 0; j < 5u; j++)
         *P[j] = (float)clamp(snl_draw(r[j][0], r[j][1]), 0, 100) * 0.01f;
-    x[PX_DROP] = (uint8_t)clamp(snl_draw(r[5][0], r[5][1]), 0, 100);
-    x[PX_DTIME] = (uint8_t)clamp(snl_draw(r[6][0], r[6][1]), 0, 100);
+    x[PX_DROP] = x[PX_DTIME] = 0u;
+    if (v == PV_SNARE) {
+        x[PX_DROP] = (uint8_t)clamp(snl_draw(r[5][0], r[5][1]), 0, 100);
+        x[PX_DTIME] = (uint8_t)clamp(snl_draw(r[6][0], r[6][1]), 0, 100);
+    }
     x[PX_DIRT] = (uint8_t)clamp(snl_draw(r[7][0], r[7][1]), 0, DIRT_N - 1);
     x[PX_LIFT] = (uint8_t)clamp(snl_draw(r[8][0], r[8][1]), 0, 100);
     x[PX_ROOM] = (uint8_t)clamp(snl_draw(r[9][0], r[9][1]), 0, 100);
     x[PX_RSV] = 0u;
     x[PX_FX] = PFX_DRY;
     x[PX_PRE] = PP_MADE;
+    return lab_cur(v);
+}
+static uint8_t *lab_mutate(uint32_t v)   /* (what is off stays off; gives the drum's lab) */
+{
+    static const uint8_t XV[4] = {PX_DROP, PX_DTIME, PX_LIFT, PX_ROOM};
+    perc_voice_t *pv = perc_voice(v);
+    float *P[5] = {&pv->tune, &pv->decay, &pv->tone, &pv->snap, &pv->drive};
+    uint8_t *x = perc_x(v);
+    uint32_t j;
+    snl_rng ^= plat_ms() * 2654435761u;
+    for (j = 0; j < 5u; j++)
+        *P[j] = brk_clampf(*P[j] + (float)snl_draw(-6, 6) * 0.01f, 0.0f, 1.0f);
+    for (j = v == PV_SNARE ? 0u : 2u; j < 4u; j++)
+        if (x[XV[j]])
+            x[XV[j]] = (uint8_t)clamp((int32_t)x[XV[j]] + snl_draw(-8, 8), 1, 100);
+    return lab_cur(v);
+}
+static void snl_make(void)               /* MAKE: a new snare of the STYLE (its LEVEL kept, dry) */
+{
+    const int8_t (*r)[2] = SNL_RANGE[set2.sl_style % SNL_STYLE_N];
+    uint8_t *l = lab_make(PV_SNARE, r);
+    uint32_t j;
     for (j = 0; j < SNL_N; j++)
         snl_put(l, j, snl_draw(r[10u + j][0], r[10u + j][1]));
     if (!l[SNL_CRACK])                   /* (a part off: its settings 0, as they are found off) */
@@ -378,17 +405,8 @@ static void snl_mutate(void)             /* MUTATE: the snare a little elsewhere
     static const uint8_t MV[] = {SNL_CRACK, SNL_CTONE, SNL_CTIME, SNL_RIM, SNL_RATIO, SNL_BDEC, SNL_BMIX, SNL_WIDTH,
                                  SNL_RING, SNL_RHZ, SNL_NDEC, SNL_CLAP, SNL_CTUNE, SNL_CSPRD, SNL_CDEC, SNL_CDEL,
                                  SNL_CTONE2, SNL_GATE, SNL_GFADE, SNL_HOLD};
-    perc_voice_t *pv = perc_voice(PV_SNARE);
-    float *P[5] = {&pv->tune, &pv->decay, &pv->tone, &pv->snap, &pv->drive};
-    uint8_t *x = perc_x(PV_SNARE), *l = snl_cur();
-    static const uint8_t XV[4] = {PX_DROP, PX_DTIME, PX_LIFT, PX_ROOM};
+    uint8_t *l = lab_mutate(PV_SNARE);
     uint32_t j;
-    snl_rng ^= plat_ms() * 2654435761u;
-    for (j = 0; j < 5u; j++)
-        *P[j] = brk_clampf(*P[j] + (float)snl_draw(-6, 6) * 0.01f, 0.0f, 1.0f);
-    for (j = 0; j < 4u; j++)
-        if (x[XV[j]])
-            x[XV[j]] = (uint8_t)clamp((int32_t)x[XV[j]] + snl_draw(-8, 8), 1, 100);
     for (j = 0; j < sizeof MV; j++) {
         int32_t n = snl_get(l, MV[j]);
         if (n)                           /* (off stays off; a signed one at 0 stays as it always was) */
@@ -669,20 +687,8 @@ static uint8_t *xl_style(uint32_t v) { return xl_of(v) ? &set2.cl_style : &set2.
 static void xl_make(uint32_t v)          /* MAKE: a new hat or clap of the STYLE (its LEVEL kept, dry) */
 {
     const int8_t (*r)[2] = XL_RANGE[xl_of(v)][*xl_style(v) % XL_STYLE_N];
-    perc_voice_t *pv = perc_voice(v);
-    float *P[5] = {&pv->tune, &pv->decay, &pv->tone, &pv->snap, &pv->drive};
-    uint8_t *x = perc_x(v), *l = lab_cur(v);
+    uint8_t *l = lab_make(v, r);
     uint32_t j;
-    snl_rng ^= plat_ms() * 2654435761u;
-    for (j = 0; j < 5u; j++)
-        *P[j] = (float)clamp(snl_draw(r[j][0], r[j][1]), 0, 100) * 0.01f;
-    x[PX_DROP] = x[PX_DTIME] = 0u;
-    x[PX_DIRT] = (uint8_t)clamp(snl_draw(r[7][0], r[7][1]), 0, DIRT_N - 1);
-    x[PX_LIFT] = (uint8_t)clamp(snl_draw(r[8][0], r[8][1]), 0, 100);
-    x[PX_ROOM] = (uint8_t)clamp(snl_draw(r[9][0], r[9][1]), 0, 100);
-    x[PX_RSV] = 0u;
-    x[PX_FX] = PFX_DRY;
-    x[PX_PRE] = PP_MADE;
     memset(l, 0, PL_N);
     for (j = 0; j < 20u; j++)
         xl_put(v, l, j, snl_draw(r[10u + j][0], r[10u + j][1]));
@@ -714,17 +720,8 @@ static int xl_list(uint32_t v, uint32_t j)   /* (a byte that is a choice, not an
 }
 static void xl_mutate(uint32_t v)        /* MUTATE: the drum a little elsewhere (what is off stays off) */
 {
-    perc_voice_t *pv = perc_voice(v);
-    float *P[5] = {&pv->tune, &pv->decay, &pv->tone, &pv->snap, &pv->drive};
-    uint8_t *x = perc_x(v), *l = lab_cur(v);
+    uint8_t *l = lab_mutate(v);
     uint32_t j;
-    snl_rng ^= plat_ms() * 2654435761u;
-    for (j = 0; j < 5u; j++)
-        *P[j] = brk_clampf(*P[j] + (float)snl_draw(-6, 6) * 0.01f, 0.0f, 1.0f);
-    if (x[PX_LIFT])
-        x[PX_LIFT] = (uint8_t)clamp((int32_t)x[PX_LIFT] + snl_draw(-8, 8), 1, 100);
-    if (x[PX_ROOM])
-        x[PX_ROOM] = (uint8_t)clamp((int32_t)x[PX_ROOM] + snl_draw(-8, 8), 1, 100);
     for (j = 0; j < 20u; j++) {
         int32_t n = xl_get(v, l, j);
         if (n && !xl_list(v, j))
