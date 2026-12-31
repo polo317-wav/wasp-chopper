@@ -3,9 +3,9 @@
 # Copyright (C) 2026 Henri David
 """fm1.toml lcd_panel and device/lcd.c's LCD_SEQ as lcd_init walks it (command, count, that many bytes; command 0 a
 wait of one byte): with and without FM1B_LCD_PANEL the walk ends exactly at the table's end, every count fits
-lcd_small, a wait has one byte; without it the table holds no panel register (the init as before); with it, the
-panel's registers come after NORON, once each, at the values device/lcd.c names (VCOMS 0x18, GCTRL 0x56, VRHS 0x1F,
-FRCTRL2 0x0F, both gammas 14 bytes). tools/build.py's opt_flags gives FM1B_LCD_PANEL=1 for lcd_panel = true only, and
+lcd_small, a wait has one byte; without it the table holds no panel register (the init as before); with it, it is
+M-VAVE's sequence in its order, at the values device/lcd.c names (VCOMS 0x18, GCTRL 0x56, VRHS 0x1F, FRCTRL2 0x0F, both
+gammas 14 bytes). tools/build.py's opt_flags gives FM1B_LCD_PANEL=1 for lcd_panel = true only, and
 FM1B_LCD_PANEL=0 in the environment wins. What the panel shows with them is only seen on an FM-1. Run from the repo
 root:
   python3 tests/lcd_panel_test.py"""
@@ -33,14 +33,19 @@ def ok(cond, what):
 def table(panel):
     """-> LCD_SEQ's bytes as the C preprocessor leaves them with FM1B_LCD_PANEL = panel"""
     body = re.search(r"static const uint8_t LCD_SEQ\[\] = \{(.*?)\n\};", SRC, re.S).group(1)
-    out, keep = [], [True]
+    out, keep, conds = [], [True], []
     for line in body.split("\n"):
         s = line.strip()
         if s.startswith("#if"):
-            keep.append(keep[-1] and (panel if s == "#if FM1B_LCD_PANEL" else None))
-            if keep[-1] is None:
+            want = {"#if FM1B_LCD_PANEL": panel, "#if !FM1B_LCD_PANEL": not panel}.get(s)
+            if want is None:
                 raise SystemExit(f"lcd_panel_test: an #if it does not know in LCD_SEQ: {s}")
+            keep.append(keep[-1] and want)
+            conds.append(want)
+        elif s.startswith("#else"):
+            keep[-1] = keep[-2] and not conds[-1]
         elif s.startswith("#endif"):
+            conds.pop()
             keep.pop()
         elif keep[-1]:
             out.append(line)
@@ -73,8 +78,13 @@ for panel in (False, True):
         ok(not PANEL & set(cmds), f"{what}: no panel register (the init as before)")
     else:
         regs = dict(recs)
-        ok(cmds[:len(off)] == off and sorted(cmds[len(off):]) == sorted(PANEL),
-           f"{what}: the panel's registers after the rest (NORON last of it), once each")
+        mvave = [0x01, 0, 0x28, 0, 0x11, 0, 0xB2, 0xB7, 0xBB, 0xC0, 0xC2, 0xC3, 0xC4, 0xC6, 0xD0, 0xE0, 0xE1,
+                 0x36, 0x3A, 0xE7, 0x51, 0x21, 0x13]
+        ok(cmds == mvave, f"{what}: M-VAVE's sequence in its order (DISPOFF, SLPOUT, the panel's registers, "
+                          f"MADCTL, COLMOD, SPI2EN, WRDISBV, INVON, NORON)")
+        ok([d for c, d in recs if c == 0] == [[150], [100], [120]], f"{what}: waits 150, 100, 120 ms")
+        ok(regs.get(0x36) == [0x00] and regs.get(0x3A) == [0x55] and regs.get(0xE7) == [0x00] and
+           regs.get(0x51) == [0xFF], f"{what}: MADCTL 0, COLMOD 0x55, SPI2EN 0, WRDISBV 0xFF")
         ok(regs.get(0xBB) == [0x18] and regs.get(0xB7) == [0x56] and regs.get(0xC3) == [0x1F] and
            regs.get(0xC6) == [0x0F], f"{what}: VCOMS 0x18, GCTRL 0x56, VRHS 0x1F, FRCTRL2 0x0F (60 Hz)")
         ok(len(regs.get(0xE0, [])) == 14 and len(regs.get(0xE1, [])) == 14 and len(regs.get(0xB2, [])) == 5 and
