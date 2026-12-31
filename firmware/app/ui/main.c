@@ -4037,21 +4037,22 @@ static void pb_tabs(int32_t x, uint32_t dm, const uint8_t *code, const char *con
     tabs_r = 238;
     pb_mark(s);
 }
-static int32_t tab_next(int32_t x, int on)   /* (29 Nov 2026): a small arrow after a sound's last tab,
-                                          * SELECT on to the next sound; lit while on that last tab */
+static int32_t tab_arrow(int32_t x, int on, int32_t d)   /* (its tip on the right, d 1; on the left, d -1) */
 {
     int32_t k;
     for (k = 0; k < 4; k++)
-        cv_rect(x + k, 3 + k, 1, 7 - 2 * k, on ? C_HI : C_GRAY);
+        cv_rect(d > 0 ? x + k : x + 3 - k, 3 + k, 1, 7 - 2 * k, on ? C_HI : C_GRAY);
     return x + 6;
+}
+static int32_t tab_next(int32_t x, int on)   /* (29 Nov 2026): a small arrow after a sound's last tab,
+                                          * SELECT on to the next sound; lit while on that last tab */
+{
+    return tab_arrow(x, on, 1);
 }
 static int32_t tab_prev(int32_t x, int on)   /* (UPSTREAM, the same day: "des flèches des deux côtés"): before a sound's
                                           * first tab, SELECT back to the sound before; lit on that first tab */
 {
-    int32_t k;
-    for (k = 0; k < 4; k++)
-        cv_rect(x + 3 - k, 3 + k, 1, 7 - 2 * k, on ? C_HI : C_GRAY);
-    return x + 6;
+    return tab_arrow(x, on, -1);
 }
 /* the pages' buttons as printed, GLOBAL's parts, SEQ's lanes: for the tabs and the header (page_say) */
 static const char *const BTN[NPAGES] = {"HOME", "HOME", "FX", "GLO", "EDIT", "LFO", "SEQ", "EDIT", "ENV", "ARP",
