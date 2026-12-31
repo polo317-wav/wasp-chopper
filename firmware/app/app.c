@@ -5562,8 +5562,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     static float mono[APP_BLOCK] PLAT_POOL, l[APP_BLOCK] PLAT_POOL, r[APP_BLOCK] PLAT_POOL, echo[APP_BLOCK] PLAT_POOL,
                  verb[APP_BLOCK] PLAT_POOL;
     static float kick[APP_BLOCK] PLAT_POOL, perc[APP_BLOCK] PLAT_POOL;
-    static float kl[APP_BLOCK] PLAT_POOL, kr[APP_BLOCK] PLAT_POOL;   /* UPSTREAM: the kick through the overlays
-                                          * alone (THRU KICK) */
+    float *const kl = mono, *const kr = echo;   /* UPSTREAM: the kick through the overlays alone (THRU KICK).
+                                          * (WASP, 31 Dec 2026: in the break's two buffers, done with by then: 2 KB of RAM) */
     static float spd[APP_BLOCK] PLAT_POOL, tape0 = 1.0f;   /* UPSTREAM: the VINYL BREAK's speed on the drums */
     static float x2_pm = 1.0f;           /* (0.9.48: X2's kicks, the last kick's note) */
     static uint8_t b_on, b_drop, b_rew;  /* UPSTREAM: building; the drop asked; the drop armed for the next
