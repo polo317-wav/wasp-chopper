@@ -423,14 +423,7 @@ static void snl_clap_in(uint8_t *l)      /* the clap playing (its TUNE, SNAP, DE
     if (!l[SNL_CLAP])
         l[SNL_CLAP] = (uint8_t)clamp((int32_t)(c->level * 100.0f + 0.5f), 1, 100);
 }
-static void snl_ms_text(float ms, char *t)   /* (4.5 MS, 12 MS) */
-{
-    if (ms < 9.95f)
-        tenths_text((int32_t)(ms * 10.0f + 0.5f), t);
-    else
-        int_text((int32_t)(ms + 0.5f), t);
-    text_cat(t, " MS");
-}
+static void snl_ms_text(float ms, char *t) { ms_unit(ms, t, " MS"); }   /* (4.5 MS, 12 MS) */
 static void x_text(float f, char *t)     /* (x1.62) */
 {
     int32_t h = (int32_t)(f * 100.0f + 0.5f);

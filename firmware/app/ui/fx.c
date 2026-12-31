@@ -221,15 +221,16 @@ static void db_text(float db, char *t)   /* "+3.5DB", "-30.0DB", "0 DB" */
     else
         signed_tenths(db, "DB", t);
 }
-static void ms_text(float ms, char *t)   /* "0.4MS", "150MS" */
+static void ms_unit(float ms, char *t, const char *u)
 {
     t[0] = 0;
     if (ms < 9.95f)
         tenths_text((int32_t)(ms * 10.0f + 0.5f), t);
     else
         int_text((int32_t)(ms + 0.5f), t);
-    text_cat(t, "MS");
+    text_cat(t, u);
 }
+static void ms_text(float ms, char *t) { ms_unit(ms, t, "MS"); }   /* "0.4MS", "150MS" */
 static void ratio_text(float r, char *t) /* "OFF", "2.5:1", "8:1", "LIMIT" */
 {
     int32_t r10 = (int32_t)(r * 10.0f + 0.5f);
