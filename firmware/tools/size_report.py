@@ -94,14 +94,15 @@ def main():
 
 
 def keep(paths):
-    """on dev the measuring files go with the run's artifact (screens/): every symbol, the sections, the linked ELF"""
-    import glob, os, shutil
+    """on dev every symbol goes to the log too, packed (size, section, name): the whole measure of a step, read back from there"""
+    import base64, os, zlib
     if os.environ.get("GITHUB_REF_NAME") != "dev":
         return
-    os.makedirs("screens", exist_ok=True)
-    elf = [f for f in glob.glob("app/build/**/*.elf", recursive=True) if not re.search(r"host|outline|loader", f)]
-    for f in [*paths, *elf[:1], *glob.glob("app/build/*.map")[:1]]:
-        shutil.copy(f, "screens/mess_" + os.path.basename(f))
+    text = open(paths[0], errors="ignore").read() + "\n====\n" + "\n".join(f"{size} {sec} {name}" for name, sec, size in sorted(symbols(paths[1])))
+    b = base64.b64encode(zlib.compress(text.encode(), 9)).decode()
+    print("MESS-ANFANG")
+    for k in range(0, len(b), 2000):
+        print("MESS:" + b[k:k + 2000])
 
 
 if __name__ == "__main__":
