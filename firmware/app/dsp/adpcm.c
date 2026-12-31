@@ -2,8 +2,8 @@
 /* IMA ADPCM decoder (adpcm.h), from the IMA/DVI ADPCM recommendation (1992). */
 #include "adpcm.h"
 
-static const int8_t INDEX_ADJ[16] = {-1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8};
-static const int16_t STEP[89] = {
+const int8_t ADPCM_ADJ[16] = {-1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8};
+const int16_t ADPCM_STEP[89] = {
     7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97,
     107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796,
     876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871,
@@ -12,7 +12,7 @@ static const int16_t STEP[89] = {
 
 static inline int16_t nibble(adpcm_state_t *st, uint32_t code)
 {
-    int32_t step = STEP[st->index], diff = step >> 3, p = st->pred, idx = (int32_t)st->index + INDEX_ADJ[code];
+    int32_t step = ADPCM_STEP[st->index], diff = step >> 3, p = st->pred, idx = (int32_t)st->index + ADPCM_ADJ[code];
     if (code & 4u)
         diff += step;
     if (code & 2u)
@@ -44,7 +44,7 @@ int16_t adpcm_at(adpcm_state_t *st, const uint8_t *src, uint32_t i)
  * 38.8 in all; plain 34; adpcm_decode 41, adpcm_at's calls more) */
 static inline void ima(int32_t *pr, int32_t *ix, uint32_t c)
 {
-    int32_t step = STEP[*ix], diff = step >> 3, p, i;
+    int32_t step = ADPCM_STEP[*ix], diff = step >> 3, p, i;
     if (c & 4u)
         diff += step;
     if (c & 2u)
@@ -54,7 +54,7 @@ static inline void ima(int32_t *pr, int32_t *ix, uint32_t c)
     p = *pr + ((c & 8u) ? -diff : diff);
     p = p > 32767 ? 32767 : p;
     *pr = p < -32768 ? -32768 : p;
-    i = *ix + INDEX_ADJ[c];
+    i = *ix + ADPCM_ADJ[c];
     i &= ~(i >> 31);                     /* (0 when -1, its only value under 0) */
     *ix = i > 88 ? 88 : i;
 }

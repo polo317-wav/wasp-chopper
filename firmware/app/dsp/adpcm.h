@@ -11,6 +11,10 @@ typedef struct {
     uint8_t was;                         /* (29 Dec 2026) a coded slot's: the nibble before | the one before that << 4 */
 } adpcm_state_t;
 
+/* the format's two tables (WASP, 31 Dec 2026: the voice player's too, vox.c) */
+extern const int16_t ADPCM_STEP[89];
+extern const int8_t ADPCM_ADJ[16];
+
 /* decodes n samples from src (n / 2 bytes, rounded up) into dst, carrying the state */
 void adpcm_decode(adpcm_state_t *st, const uint8_t *src, int16_t *dst, uint32_t n);
 /* UPSTREAM (0.9.45): sample i of src decoded, the state carried (i rising one at a time from 0, the state {0, 0}):
