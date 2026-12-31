@@ -22,6 +22,8 @@ stack_bounds = ["off_turn=2", "selk_turn=3", "chaos_turn=2", "kpx_turn=2", "wv_t
 cpu2 = true                    # UPSTREAM (30 Nov 2026): the
 cpu2_fallback = true           # drums on the second core; a failure: one core until power-off, never a restart
 cpu2_stack = 2880              # (app.c pub_job, the drums then the FX chain's first pass: 1.6 KB; 4,096 until 23 Dec 2026) the lowest 256 B its guard
+lcd_panel = true               # (31 Dec 2026) the panel's own setup as M-VAVE sends it: the newer FM-1s (the logo under the screen) show
+                               # washed-out colours, no reds or a blank screen without it; the first FM-1s look the same either way
 mirror = true                  # UPSTREAM (0.9.43, UPSTREAM): the screen and panel live on a computer over USB, the
                                # panel played from it (fm1-base's web/mirror: the site's mirror/; tools/fm1_mirror.py)
 backup = true                  # (UPSTREAM, 24 Nov 2026: everything saved over USB, the VST <-> FM-1 transfer; app.h APP_BACKUP_*)
