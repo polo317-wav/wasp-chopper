@@ -1165,11 +1165,9 @@ BRK_COLD void perc_rgb(uint32_t voice, const perc_voice_t *s, uint8_t (*col)[4],
 typedef struct {
     pc_t c;
     pv_t v;
-    uint32_t voice, n, per, i, s, rgb, on, bi;
-    float l1, l2, e[4], pk[4], h, buf[16];   /* (bi: the next of buf's samples, worked out 16 at a time) */
-    uint8_t (*col)[4];
-    uint8_t *px;
-    int8_t *wv;
+    brk_pic_t p;                         /* (its columns: brk_math.h) */
+    uint32_t voice, bi;
+    float buf[16];                       /* (bi: the next of buf's samples, worked out 16 at a time) */
 } pp_t;
 _Static_assert(sizeof(pp_t) <= sizeof brk_pic_mem, "the drums' picture's work fits brk_pic_mem");
 #define pp (*(pp_t *)brk_pic_mem)   /* (2 Dec 2026: in kick.c's brk_pic_mem, as kick.c's kp: one picture at a time) */
@@ -1185,65 +1183,19 @@ BRK_COLD void perc_pic_start(uint32_t voice, const perc_voice_t *s, uint32_t rgb
     pp.v.hp1 = pp.v.hp2 = pp.v.lp = pp.v.last = pp.v.declick = 0.0f;
     pv_hit(&pp.v);
     pp.v.declick = 0.0f;
-    pp.n = n;
-    pp.per = ms * (BRK_SR / 1000u) / (n ? n : 1u);
-    pp.i = pp.s = 0u;
-    pp.rgb = rgb;
-    pp.col = col;
-    pp.px = px;
-    pp.wv = wv;
-    pp.h = (float)height;
-    pp.l1 = pp.l2 = 0.0f;
-    for (k = 0; k < 4u; k++)
-        pp.e[k] = pp.pk[k] = 0.0f;
-    pp.on = n && pp.per;
+    brk_pic_begin(&pp.p, rgb, col, px, wv, n, ms, height);
     pp.bi = 16u;
 }
 BRK_COLD int perc_pic_step(uint32_t ticks)   /* 1: done (or nothing begun) */
 {
-    static const float G[4] = {300.0f, 380.0f, 520.0f, 255.0f};
-    uint32_t j;
-    while (pp.on && ticks--) {
-        float x;
+    while (pp.p.on && ticks--) {
         if (pp.bi >= 16u) {
             pic_run(pp.voice, &pp.v, &pp.c, pp.buf, 16u);
             pp.bi = 0u;
         }
-        x = pp.buf[pp.bi++];
-        if (pp.rgb) {
-            float b[4];
-            pp.l1 += (x - pp.l1) * 0.0285f;
-            pp.l2 += (x - pp.l2) * 0.356f;
-            b[0] = brk_absf(pp.l1);
-            b[1] = brk_absf(pp.l2 - pp.l1);
-            b[2] = brk_absf(x - pp.l2);
-            b[3] = brk_absf(x);
-            for (j = 0; j < 4u; j++) {
-                pp.e[j] = b[j] > pp.e[j] ? b[j] : pp.e[j] * 0.9985f;
-                pp.pk[j] = pp.e[j] > pp.pk[j] ? pp.e[j] : pp.pk[j];
-            }
-        } else {
-            float a = brk_absf(x);
-            pp.pk[0] = a > pp.pk[0] ? a : pp.pk[0];
-            if (a > brk_absf(pp.pk[1]))
-                pp.pk[1] = x;
-        }
-        if (++pp.s < pp.per)
-            continue;
-        if (pp.rgb)
-            for (j = 0; j < 4u; j++)
-                pp.col[pp.i][j] = (uint8_t)brk_clampf(pp.pk[j] * G[j], 0.0f, 255.0f);
-        else {
-            pp.px[pp.i] = (uint8_t)(brk_clampf(pp.pk[0], 0.0f, 1.0f) * pp.h + 0.5f);
-            pp.wv[pp.i] = (int8_t)(brk_clampf(pp.pk[1], -1.0f, 1.0f) * pp.h);
-        }
-        for (j = 0; j < 4u; j++)
-            pp.pk[j] = 0.0f;
-        pp.s = 0u;
-        if (++pp.i >= pp.n)
-            pp.on = 0u;
+        (void)brk_pic_add(&pp.p, pp.buf[pp.bi++]);
     }
-    return !pp.on;
+    return !pp.p.on;
 }
 
 /* the built-in sounds: level, tune, decay, tone, snap (the hat's cut), drive */

@@ -44,6 +44,18 @@
 #define BRK_PIC_WORDS 336u
 #endif
 extern float brk_pic_mem[BRK_PIC_WORDS];
+/* (WASP, 31 Dec 2026) a hit's picture, column by column, the kick's and the drums' alike (kick.c, where it was twice): the RGB
+ * view's bands, or the WAVE view's peak and wave. brk_pic_add takes a sample; 1: a column is done (its number i - 1), on 0 after the last */
+typedef struct {
+    uint32_t n, per, i, s, rgb, on;
+    float l1, l2, e[4], pk[4], h;
+    uint8_t (*col)[4];
+    uint8_t *px;
+    int8_t *wv;
+} brk_pic_t;
+void brk_pic_begin(brk_pic_t *p, uint32_t rgb, uint8_t (*col)[4], uint8_t *px, int8_t *wv, uint32_t n, uint32_t ms,
+                   uint32_t height);
+int brk_pic_add(brk_pic_t *p, float x);
 #ifdef BRK_ENGINE
 #define BRK_INL static inline __attribute__((always_inline))
 #else

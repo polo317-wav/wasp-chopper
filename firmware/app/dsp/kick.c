@@ -3250,11 +3250,7 @@ BRK_COLD uint32_t kick_cost(uint16_t *w)
 typedef struct {
     kc_t c;
     kv_t v;
-    uint32_t n, per, i, s, rgb, on;
-    float l1, l2, e[4], pk[4], h;
-    uint8_t (*col)[4];
-    uint8_t *px;
-    int8_t *wv;
+    brk_pic_t p;                         /* (its columns: brk_math.h) */
 #if LB_KM2
     uint8_t *hz;                         /* (22 Dec 2026, MOTEUR 2) the SUB's note as it falls (kick_pic_note), its phase last
                                           * seen, a column's turns */
@@ -3264,27 +3260,70 @@ typedef struct {
 float brk_pic_mem[BRK_PIC_WORDS] BRK_POOL __attribute__((aligned(8)));   /* (2 Dec 2026: kp here, perc.c's pp too) */
 _Static_assert(sizeof(kp_t) <= sizeof brk_pic_mem, "the kick's picture's work fits brk_pic_mem");
 #define kp (*(kp_t *)brk_pic_mem)
+BRK_COLD void brk_pic_begin(brk_pic_t *p, uint32_t rgb, uint8_t (*col)[4], uint8_t *px, int8_t *wv, uint32_t n,
+                            uint32_t ms, uint32_t height)
+{
+    uint32_t j;
+    p->n = n;
+    p->per = ms * (BRK_SR / 1000u) / (n ? n : 1u);
+    p->i = p->s = 0u;
+    p->rgb = rgb;
+    p->col = col;
+    p->px = px;
+    p->wv = wv;
+    p->h = (float)height;
+    p->l1 = p->l2 = 0.0f;
+    for (j = 0; j < 4u; j++)
+        p->e[j] = p->pk[j] = 0.0f;
+    p->on = n && p->per;
+}
+BRK_COLD int brk_pic_add(brk_pic_t *p, float x)
+{
+    static const float G[4] = {300.0f, 380.0f, 520.0f, 255.0f};
+    uint32_t j;
+    if (p->rgb) {                        /* (kick_rgb's bands, each followed ~15 ms down) */
+        float b[4];
+        p->l1 += (x - p->l1) * 0.0285f;
+        p->l2 += (x - p->l2) * 0.356f;
+        b[0] = brk_absf(p->l1);
+        b[1] = brk_absf(p->l2 - p->l1);
+        b[2] = brk_absf(x - p->l2);
+        b[3] = brk_absf(x);
+        for (j = 0; j < 4u; j++) {
+            p->e[j] = b[j] > p->e[j] ? b[j] : p->e[j] * 0.9985f;
+            p->pk[j] = p->e[j] > p->pk[j] ? p->e[j] : p->pk[j];
+        }
+    } else {                             /* (kick_shape's peak, kick_wave's farthest sample) */
+        float a = brk_absf(x);
+        p->pk[0] = a > p->pk[0] ? a : p->pk[0];
+        if (a > brk_absf(p->pk[1]))
+            p->pk[1] = x;
+    }
+    if (++p->s < p->per)
+        return 0;
+    if (p->rgb)
+        for (j = 0; j < 4u; j++)
+            p->col[p->i][j] = (uint8_t)brk_clampf(p->pk[j] * G[j], 0.0f, 255.0f);
+    else {
+        p->px[p->i] = (uint8_t)(brk_clampf(p->pk[0], 0.0f, 1.0f) * p->h + 0.5f);
+        p->wv[p->i] = (int8_t)(brk_clampf(p->pk[1], -1.0f, 1.0f) * p->h);
+    }
+    for (j = 0; j < 4u; j++)
+        p->pk[j] = 0.0f;
+    p->s = 0u;
+    if (++p->i >= p->n)
+        p->on = 0u;
+    return 1;
+}
 BRK_COLD void kick_pic_start(const kick_t *k, uint32_t rgb, uint8_t (*col)[4], uint8_t *px, int8_t *wv, uint32_t n,
                              uint32_t ms, uint32_t height)
 {
     kick_lab_t lab = *(const kick_lab_t *)&p_lab;
-    uint32_t j;
     kc_make(k, &kp.c, p_syn, &lab, p_spb);
     kp.c.rum = 0.0f;                     /* (the picture: no rumble, no REVERSE BASS, as kick_rgb) */
     kp.c.rb_lvl = 0.0f;
     kv_new(&kp.v);
-    kp.n = n;
-    kp.per = ms * (BRK_SR / 1000u) / (n ? n : 1u);
-    kp.i = kp.s = 0u;
-    kp.rgb = rgb;
-    kp.col = col;
-    kp.px = px;
-    kp.wv = wv;
-    kp.h = (float)height;
-    kp.l1 = kp.l2 = 0.0f;
-    for (j = 0; j < 4u; j++)
-        kp.e[j] = kp.pk[j] = 0.0f;
-    kp.on = n && kp.per;
+    brk_pic_begin(&kp.p, rgb, col, px, wv, n, ms, height);
 #if LB_KM2
     kp.hz = 0;
     kp.ph = kp.hzs = 0.0f;
@@ -3380,55 +3419,23 @@ BRK_COLD void *kick_hear_room(uint32_t *bytes)
 #endif
 BRK_COLD int kick_pic_step(uint32_t ticks)   /* 1: done (or nothing begun) */
 {
-    static const float G[4] = {300.0f, 380.0f, 520.0f, 255.0f};
-    uint32_t j;
-    while (kp.on && ticks--) {
+    while (kp.p.on && ticks--) {
         float x = kv_tick(&kp.v, &kp.c);
 #if LB_KM2
         float dp = kp.v.ph[KL_SUB] - kp.ph;
         kp.ph = kp.v.ph[KL_SUB];
         kp.hzs += brk_absf(dp > 0.5f ? dp - 1.0f : dp < -0.5f ? dp + 1.0f : dp);
 #endif
-        if (kp.rgb) {                    /* (kick_rgb's bands, each followed ~15 ms down) */
-            float b[4];
-            kp.l1 += (x - kp.l1) * 0.0285f;
-            kp.l2 += (x - kp.l2) * 0.356f;
-            b[0] = brk_absf(kp.l1);
-            b[1] = brk_absf(kp.l2 - kp.l1);
-            b[2] = brk_absf(x - kp.l2);
-            b[3] = brk_absf(x);
-            for (j = 0; j < 4u; j++) {
-                kp.e[j] = b[j] > kp.e[j] ? b[j] : kp.e[j] * 0.9985f;
-                kp.pk[j] = kp.e[j] > kp.pk[j] ? kp.e[j] : kp.pk[j];
-            }
-        } else {                         /* (kick_shape's peak, kick_wave's farthest sample) */
-            float a = brk_absf(x);
-            kp.pk[0] = a > kp.pk[0] ? a : kp.pk[0];
-            if (a > brk_absf(kp.pk[1]))
-                kp.pk[1] = x;
-        }
-        if (++kp.s < kp.per)
+        if (!brk_pic_add(&kp.p, x))
             continue;
-        if (kp.rgb)
-            for (j = 0; j < 4u; j++)
-                kp.col[kp.i][j] = (uint8_t)brk_clampf(kp.pk[j] * G[j], 0.0f, 255.0f);
-        else {
-            kp.px[kp.i] = (uint8_t)(brk_clampf(kp.pk[0], 0.0f, 1.0f) * kp.h + 0.5f);
-            kp.wv[kp.i] = (int8_t)(brk_clampf(kp.pk[1], -1.0f, 1.0f) * kp.h);
-        }
 #if LB_KM2
         if (kp.hz)                       /* (30 Hz 0 .. 30 x 2^KICK_PIC_OCT Hz 255) */
-            kp.hz[kp.i] = (uint8_t)(brk_clampf(brk_log2f_c(kp.hzs * ((float)BRK_SR / 30.0f) / (float)kp.per + 1e-6f) *
-                                               (1.0f / KICK_PIC_OCT), 0.0f, 1.0f) * 255.0f);
+            kp.hz[kp.p.i - 1u] = (uint8_t)(brk_clampf(brk_log2f_c(kp.hzs * ((float)BRK_SR / 30.0f) / (float)kp.p.per + 1e-6f) *
+                                                      (1.0f / KICK_PIC_OCT), 0.0f, 1.0f) * 255.0f);
         kp.hzs = 0.0f;
 #endif
-        for (j = 0; j < 4u; j++)
-            kp.pk[j] = 0.0f;
-        kp.s = 0u;
-        if (++kp.i >= kp.n)
-            kp.on = 0u;
     }
-    return !kp.on;
+    return !kp.p.on;
 }
 
 /* the built-in kicks: per layer level, pitch, decay, tone; then intensity */
