@@ -61,23 +61,32 @@ static int8_t clip_pv = -1, clip_ps;
 static perc_voice_t clip_pvoice;
 static uint8_t clip_px[PX_N];
 static uint8_t clip_snl[PL_N];           /* (the drum copied: its LAB) */
-static void kick_clip(void)
+/* (WASP, 31 Dec 2026) the kick's and the drop's copy and paste, their words: what is it ("KICK ", 5 letters), *c the one
+ * copied, cur the one selected. 1: copied (nothing was, or the same again); 0: said pasted, *c let go */
+static int num_clip(const char *what, int8_t *c, uint32_t cur)
 {
-    char t[16] = "KICK ";
-    uint32_t cur = set.kslot % KICK_MEMS;
-    if (clip_kick < 0 || (uint32_t)clip_kick == cur) {
-        clip_kick = (int8_t)cur;
+    char t[16];
+    t[0] = 0;
+    text_cat(t, what);
+    if (*c < 0 || (uint32_t)*c == cur) {
+        *c = (int8_t)cur;
         int_text((int32_t)cur + 1, t + 5);
         app_say("COPIED", t);
-        return;
+        return 1;
     }
-    kick_copy_from((uint32_t)clip_kick);
-    int_text(clip_kick + 1, t + 5);
+    int_text(*c + 1, t + 5);
     text_cat(t, " > ");
     int_text((int32_t)cur + 1, t + text_n(t));
     app_say("PASTED", t);
-    clip_kick = -1;
+    *c = -1;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
+    return 0;
+}
+static void kick_clip(void)
+{
+    uint32_t from = (uint32_t)clip_kick;
+    if (!num_clip("KICK ", &clip_kick, set.kslot % KICK_MEMS))
+        kick_copy_from(from);
 }
 static int8_t clip_kkb = -1;             /* (18 Dec 2026: SEL + ARP on SEQ › KICK KEYS: the bank copied, -1 none) */
 static void kk_clip(void)
@@ -106,23 +115,12 @@ static void kk_clip(void)
 static int8_t clip_drop = -1;            /* (0.9.58: SEL + ARP on SONG › DROPS: the drop copied, -1 none) */
 static void drop_clip(void)
 {
-    char t[16] = "DROP ";
-    uint32_t cur = drop_sel();
-    if (clip_drop < 0 || (uint32_t)clip_drop == cur) {
-        clip_drop = (int8_t)cur;
-        int_text((int32_t)cur + 1, t + 5);
-        app_say("COPIED", t);
+    uint32_t cur = drop_sel(), from = (uint32_t)clip_drop;
+    if (num_clip("DROP ", &clip_drop, cur))
         return;
-    }
-    memcpy(steps.dm[cur], steps.dm[clip_drop % NDROPS], DM_N);   /* (the copied one's memory is its own: not selected) */
+    memcpy(steps.dm[cur], steps.dm[from % NDROPS], DM_N);   /* (the copied one's memory is its own: not selected) */
     dm_get(steps.dm[cur]);
-    int_text(clip_drop + 1, t + 5);
-    text_cat(t, " > ");
-    int_text((int32_t)cur + 1, t + text_n(t));
-    app_say("PASTED", t);
-    clip_drop = -1;
     changed();
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void perc_clip(void)
 {
