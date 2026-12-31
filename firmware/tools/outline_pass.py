@@ -52,7 +52,7 @@ LOOPS = set("""text_w gt_long gt_decode cv_text2 key_tok gt_text cv_text_pr grp_
  ac_open lb_begin crt_blit grey_draw ovl_pad_bits pl_empty input cv_line cdj_picture""".split())
 # The engine's BRK_COLD functions that run about once a block all the same (0.3 a block and more, same measure): left whole.
 EVERY_BLOCK = set("""slot_block mod_block svf_coef brk_fx_kick_eq_on kick_last dl_settings brk_fx_drums_dj brk_fx_brk_hz
- kick_wt_at bell_make kick_hit_load kick_lab_ms kick_pitch_hz kick_decay_ms brk_exp2f_c brk_tan_pi_c brk_log2f_c
+ kick_wt_at bell_make bell_put kick_hit_load kick_lab_ms kick_pitch_hz kick_decay_ms brk_exp2f_c brk_tan_pi_c brk_log2f_c
  brk_decay_c brk_get_tempo brk_status""".split())
 ROOTS = re.compile(r"^(app_render|perc_job|cpu2_\w+|\w*_irq\w*|\w*isr\w*|\w*fault\w*)$")   # (tools/size_pass.py's)
 PREFIX = "ol_"
