@@ -454,20 +454,24 @@ uint32_t kick_fx_bits(float a) { return 15u - (uint32_t)(brk_clampf(a, 0.0f, 1.0
  * bell's coefficients (2 Dec 2026: the POST EQ's too) */
 static const float KB_F0[3] = {80.0f, 600.0f, 3000.0f};
 static const int8_t KB_FLO[3] = {-24, -59, -87}, KB_FHI[3] = {86, 51, 24};   /* (0.9.92: 20 Hz .. 12 kHz each) */
-BRK_COLD static void bell_make(uint32_t b, int32_t gd, int32_t fs, int32_t qs, float *a1, float *a2, float *a3, float *m1)
+/* (WASP, 31 Dec 2026) a bell's coefficients, bell_make's and me_make's: gd dB, its Q, its hz: Simper's SVF bell */
+BRK_COLD static void bell_put(uint32_t b, int32_t gd, float q, float hz, float *a1, float *a2, float *a3, float *m1)
 {
-    float A, g, k, q;
-    gd = gd < -KICK_PX_DB ? -KICK_PX_DB : gd > KICK_PX_DB ? KICK_PX_DB : gd;
-    fs = fs < KB_FLO[b] ? KB_FLO[b] : fs > KB_FHI[b] ? KB_FHI[b] : fs;
-    qs = qs < -8 ? -8 : qs > 12 ? 12 : qs;
-    q = b == 1u ? brk_exp2f_c((float)qs * 0.25f) : qs ? 0.8f * brk_exp2f_c((float)qs * 0.25f) : 0.8f;
-    A = brk_exp2f_c((float)gd * 0.0830482f);   /* (10^(dB / 40)) */
-    g = brk_tan_pi_c(KB_F0[b] * brk_exp2f_c((float)fs * (1.0f / 12.0f)) / (float)BRK_SR);
-    k = 1.0f / (q * A);
+    float A = brk_exp2f_c((float)gd * 0.0830482f);   /* (10^(dB / 40)) */
+    float g = brk_tan_pi_c(hz / (float)BRK_SR), k = 1.0f / (q * A);
     a1[b] = 1.0f / (1.0f + g * (g + k));
     a2[b] = g * a1[b];
     a3[b] = g * a2[b];
     m1[b] = k * (A * A - 1.0f);
+}
+BRK_COLD static void bell_make(uint32_t b, int32_t gd, int32_t fs, int32_t qs, float *a1, float *a2, float *a3, float *m1)
+{
+    float q;
+    gd = gd < -KICK_PX_DB ? -KICK_PX_DB : gd > KICK_PX_DB ? KICK_PX_DB : gd;
+    fs = fs < KB_FLO[b] ? KB_FLO[b] : fs > KB_FHI[b] ? KB_FHI[b] : fs;
+    qs = qs < -8 ? -8 : qs > 12 ? 12 : qs;
+    q = b == 1u ? brk_exp2f_c((float)qs * 0.25f) : qs ? 0.8f * brk_exp2f_c((float)qs * 0.25f) : 0.8f;
+    bell_put(b, gd, q, KB_F0[b] * brk_exp2f_c((float)fs * (1.0f / 12.0f)), a1, a2, a3, m1);
 }
 static volatile kick_ps_t p_ps;          /* (2 Dec 2026) kick_set_ps */
 static volatile kick_me_t p_me;          /* (19 Dec 2026) kick_set_me */
@@ -476,18 +480,12 @@ static const float ME_F0[4] = {100.0f, 300.0f, 1000.0f, 3000.0f};
 BRK_COLD static void me_make(uint32_t b, const kick_me_t *m, float *a1, float *a2, float *a3, float *m1)
 {                                        /* (19 Dec 2026) a MID EQ bell, as bell_make: Simper's SVF bell */
     int32_t gd = m->g[b], qs = m->q[b];
-    float A, g, k, q, hz;
+    float q, hz;
     gd = gd < -KICK_ME_DB ? -KICK_ME_DB : gd > KICK_ME_DB ? KICK_ME_DB : gd;
     qs = qs < -8 ? -8 : qs > 16 ? 16 : qs;
     q = 0.8f * brk_exp2f_c((float)qs * 0.25f);
     hz = brk_clampf(ME_F0[b] * brk_exp2f_c((float)m->f[b] * (1.0f / 12.0f)), 20.0f, 16000.0f);
-    A = brk_exp2f_c((float)gd * 0.0830482f);
-    g = brk_tan_pi_c(hz / (float)BRK_SR);
-    k = 1.0f / (q * A);
-    a1[b] = 1.0f / (1.0f + g * (g + k));
-    a2[b] = g * a1[b];
-    a3[b] = g * a2[b];
-    m1[b] = k * (A * A - 1.0f);
+    bell_put(b, gd, q, hz, a1, a2, a3, m1);
 }
 BRK_COLD float kick_me_db(const kick_me_t *m, int band, float hz)   /* (the bells' gain at hz, the analog bell's:
                                           * |H|^2 = ((1 - w^2)^2 + (w A / Q)^2) / ((1 - w^2)^2 + (w / (A Q))^2), w = hz / f0) */
