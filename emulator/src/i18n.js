@@ -31,6 +31,19 @@ const EN = {
 "1. Sichern": "1. Back up",
 "2. Zum Flasher": "2. To the flasher",
 "WASP-Webring": "WASP web ring",
+/* das Gästebuch */
+"Gästebuch": "Guestbook",
+"Wie findest du WASP CHOPPER?": "How do you like WASP CHOPPER?",
+"Deine Sterne": "Your stars",
+"1 Stern": "1 star",
+"2 Sterne": "2 stars",
+"3 Sterne": "3 stars",
+"4 Sterne": "4 stars",
+"5 Sterne": "5 stars",
+"Dein Kommentar": "Your comment",
+"Was gefällt dir, was fehlt dir?": "What do you like, what is missing?",
+"Auf GitHub eintragen": "Sign on GitHub",
+"Du brauchst dafür ein Konto bei GitHub. Dein Eintrag ist dort und hier öffentlich.": "You need a GitHub account for this. Your entry is public there and here.",
 /* der Live-Bildschirm */
 "Live-Bildschirm": "Live screen",
 "Das Display deines FM-1, live": "Your FM-1's screen, live",
@@ -424,7 +437,7 @@ const DE = {
 "The built-in voice could not start in this browser. Choose System screen reader.": "Die eingebaute Stimme startet in diesem Browser nicht. Nimm den Screenreader des Systems.", "This browser could not keep the emulator's samples.": "Dieser Browser konnte die Samples des Emulators nicht speichern.",
 };
 const DEP = [[/^On \(the browser runs audio at (\d+) Hz\)\.$/, "An (der Browser spielt mit $1 Hz)."], [/^Could not start: /, "Konnte nicht starten: "], [/^The FX rack could not start \((.*)\)\. The synth plays without it\.$/, "Das FX-Rack konnte nicht starten ($1). Der Emulator spielt ohne es."], [/^(.*) uses (\d+)% of this computer's time$/, "$1 braucht $2 % der Rechenzeit"], [/^(.*) on or off$/, "$1 an oder aus"]];
-const KEY = "wasp-lang", ATTR = ["aria-label", "title", "alt", "placeholder"], SKIP = "script,style,output,#panel,#lvPanel,#lvAn,#said,#live-p,#live-a,.lang,#zahl span";
+const KEY = "wasp-lang", ATTR = ["aria-label", "title", "alt", "placeholder"], SKIP = "script,style,output,#panel,#lvPanel,#lvAn,#said,#live-p,#live-a,.lang,#zahl span,[data-selbst]";
 let L = null;
 try { L = localStorage.getItem(KEY); } catch {}
 if (L !== "de" && L !== "en") L = /^de/i.test(navigator.language || "de") ? "de" : "en";
@@ -445,7 +458,7 @@ function tr(s, el) {
 /* each text with its source, so that the switch goes both ways */
 const texts = new WeakMap(), attrs = new WeakMap();
 function text(n) { const e = n.parentElement; if (!e || e.closest(SKIP)) return; let r = texts.get(n); if (!r || n.data !== r.out) texts.set(n, r = { src: n.data, out: n.data }); r.out = tr(r.src, e); if (n.data !== r.out) n.data = r.out; }
-function attr(e) { if (e.closest(".lang,#panel,#lvPanel")) return; let m = attrs.get(e); for (const a of ATTR) { const v = e.getAttribute(a); if (!v) continue; if (!m) attrs.set(e, m = {}); if (!m[a] || m[a].out !== v) m[a] = { src: v, out: v }; const o = tr(m[a].src, e); m[a].out = o; if (o !== v) e.setAttribute(a, o); } }
+function attr(e) { if (e.closest(".lang,#panel,#lvPanel,[data-selbst]")) return; let m = attrs.get(e); for (const a of ATTR) { const v = e.getAttribute(a); if (!v) continue; if (!m) attrs.set(e, m = {}); if (!m[a] || m[a].out !== v) m[a] = { src: v, out: v }; const o = tr(m[a].src, e); m[a].out = o; if (o !== v) e.setAttribute(a, o); } }
 function walk(root) {
   if (root.nodeType === 3) return text(root);
   if (root.nodeType !== 1) return;
