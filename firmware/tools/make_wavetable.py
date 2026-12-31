@@ -125,7 +125,7 @@ print("#include <stdint.h>")
 print("#define KICK_WT_N %du" % N)
 print("#define KICK_WT_ONE %d.0f" % ONE)
 print('#include "../lb_custom.h"      /* (LB_CUSTOM: the CUSTOM keeps CLASSIC alone, the first nine curves) */')
-print("#if LB_CUSTOM")
+print("#if LB_CUT_WT")
 print("#define KICK_WT_TABLES 1u")
 print("#define KICK_WT_LEGS {%s}" % ", ".join(str(x) for x in leg[:9]))
 print('#define KICK_WT_TNAMES {"%s"}' % TABLES[0][0])
@@ -142,15 +142,30 @@ print("static const uint8_t KICK_WT_PERB[%d] = {%s};" % (k, ", ".join(str(per >>
 print("static const uint8_t KICK_WT_DCB[%d] = {%s};" % (k, ", ".join(str(dc >> i & 1) for i in range(k))))
 # (16 Dec 2026, for room) CLASSIC's nine are never read from the table (kick.c wt_cls works them out as D+ always did):
 # the table holds the others, curve c (9 and on) its row c - KICK_WT_CURVES; the CUSTOM (CLASSIC alone) none
-print("#if !LB_CUSTOM      /* (CLASSIC's nine are kick.c's wt_cls: curve c, from 9 on, is row c - KICK_WT_CURVES) */")
-print("static const int16_t KICK_WT[(KICK_WT_TABLES - 1u) * KICK_WT_CURVES][KICK_WT_N] = {")
-for i, (tn, n, v) in enumerate(rows):
-    if i < 9:
-        continue
-    print("    {  /* %s %s */" % (tn, n))
-    for j in range(0, N, 16):
-        print("        " + ", ".join(str(x) for x in v[j:j + 16]) + ",")
-    print("    },")
+print("#if !LB_CUT_WT      /* (CLASSIC's nine are kick.c's wt_cls: curve c, from 9 on, is row c - KICK_WT_CURVES) */")
+# (WASP, 31 Dec 2026, for room) 23 of the 27 are the same both ways round their middle (a folder even, a saturation odd),
+# one is another's: such a curve keeps its first half and its middle point, KICK_WT_AT says where, and how it goes on
+H, flat, at, seen = N // 2, [], [], {}
+for tn, n, v in rows[9:]:
+    f = 1 if v == v[::-1] else 2 if v == [-x for x in v[::-1]] else 0
+    v = tuple(v[:H + 1] if f else v)
+    if v not in seen:
+        seen[v] = len(flat)
+        flat += v
+    at.append(seen[v] | f << 14)
+assert len(flat) < 1 << 14
+print("#define KICK_WT_EVEN 0x4000u          /* (KICK_WT_AT's: a half, its other the same backwards; ODD: and its sign turned) */")
+print("#define KICK_WT_ODD 0x8000u")
+print("static const uint16_t KICK_WT_AT[%d] = {%s};" % (len(at), ", ".join("0x%04X" % x for x in at)))
+print("static const int16_t KICK_WT[%d] = {" % len(flat))
+for (tn, n, v), a in zip(rows[9:], at):
+    o = a & 0x3FFF
+    if (tn, n) != next((t, m) for (t, m, _), b in zip(rows[9:], at) if b & 0x3FFF == o):
+        continue                                         # (another's: kept once)
+    v = flat[o:o + (H + 1 if a >> 14 else N)]
+    print("    /* %s %s */" % (tn, n))
+    for j in range(0, len(v), 16):
+        print("    " + ", ".join(str(x) for x in v[j:j + 16]) + ",")
 print("};")
 print("#endif")
 print("#endif")

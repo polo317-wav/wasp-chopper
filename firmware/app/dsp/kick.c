@@ -246,16 +246,30 @@ BRK_COLD static float hq_half(float k) { return k >= 1.0f ? 1.0f : k / (1.0f + h
 #if !LB_CUT_WT
 /* (9 Dec 2026) DISTO's wavetable: curve c read at x (0 .. KICK_WT_N - 1, between two points; KICK_WT_ONE's scale); x from
  * the drive's input h: a folder over its period, a saturation over h / (1 + |h|) (make_wavetable.py; wt_at). (16 Dec
- * 2026, for room) c from 9 on: CLASSIC's nine are wt_cls's, never in the table, which starts at FAT */
+ * 2026, for room) c from 9 on: CLASSIC's nine are wt_cls's, never in the table, which starts at FAT. (WASP, 31 Dec
+ * 2026, for room) a curve the same both ways round its middle keeps its first half: past it the points are read
+ * backwards from there, a saturation's with their sign turned: the same whole numbers, so the same values */
 BRK_INL float wt_idx(uint32_t c, float x)
 {
-    int32_t xi = (int32_t)x;
+    int32_t xi = (int32_t)x, p, q;
+    uint32_t w = KICK_WT_AT[c - KICK_WT_CURVES];
     float xf;
-    const int16_t *a;
+    const int16_t *a = &KICK_WT[w & (KICK_WT_EVEN - 1u)];
     xi = xi < 0 ? 0 : xi > (int32_t)KICK_WT_N - 2 ? (int32_t)KICK_WT_N - 2 : xi;
     xf = x - (float)xi;
-    a = &KICK_WT[c - KICK_WT_CURVES][xi];
-    return (float)a[0] + (float)(a[1] - a[0]) * xf;
+    if (w >= KICK_WT_EVEN && xi >= (int32_t)(KICK_WT_N / 2u)) {
+        a += (int32_t)KICK_WT_N - 2 - xi;
+        p = a[1];
+        q = a[0];
+        if (w & KICK_WT_ODD) {
+            p = -p;
+            q = -q;
+        }
+    } else {
+        p = a[xi];
+        q = a[xi + 1];
+    }
+    return (float)p + (float)(q - p) * xf;
 }
 #endif
 /* (9 Dec 2026): CLASSIC's curve c worked out as D+'s TYPE c always was, not read from the table (CRUSH's steps and WRAP's
