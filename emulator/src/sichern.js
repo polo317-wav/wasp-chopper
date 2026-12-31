@@ -91,7 +91,7 @@ const SICH = (() => {
   /* ---- the page */
   function say(de, en, kind = "") { last = [de, en, kind]; const s = $("siStatus"); s.textContent = L(de, en); s.className = "si-status " + kind; }
   function bar(p) { const b = $("siBar"); b.hidden = p == null; if (p != null) b.value = Math.round(p * 100); }
-  function setBusy(on) { busy = on; $("siSave").disabled = on; $("siFile").disabled = on; $("siPick").classList.toggle("off", on); $("siBack").disabled = on || !picked; if (on) $("siAsk").hidden = true; }
+  function setBusy(on) { busy = on; window.LIVE?.quiet(on ? 180000 : 1500); $("siSave").disabled = on; $("siFile").disabled = on; $("siPick").classList.toggle("off", on); $("siBack").disabled = on || !picked; if (on) $("siAsk").hidden = true; }
   function fail(e) {
     const M = {
       nomidi: ["Das geht nur in Chrome oder Edge am Computer.", "This works only in Chrome or Edge on a computer."],

@@ -1,0 +1,24 @@
+/* Live-Bildschirm: das Display des FM-1 auf der Seite, links das Bild, rechts die Knöpfe; mit der Fernbedienung das ganze Gerät */
+.lv-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px 24px; align-items: start; }
+.lv-links { min-width: 0; }
+.lv-stage { box-sizing: border-box; padding: 12px; background: #000; border: 2px solid; border-color: var(--down); box-shadow: var(--sunk); display: grid; place-items: center; }
+.lv-stage .device { min-width: 0; width: 480px; max-width: 100%; aspect-ratio: 1; }
+.lv-stage .device canvas { inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.lv:not(.fern) .lv-stage :is(svg, .lv-hits) { display: none; }
+.lv.fern .lv-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } .lv.fern .lv-text { order: -1; } .lv.fern .lv-text p { display: none; } .lv.fern .lv-knoepfe { margin-bottom: 10px; } .lv.fern .lv-status { min-height: 0; }
+.lv.fern .lv-stage .device { width: 100%; max-width: 1000px; aspect-ratio: 1000 / 640; }
+.lv.fern .lv-stage .device canvas { inset: auto; left: 31.8%; top: 9.6875%; width: 20%; height: 31.25%; }
+.lv.fern .lv-stage .device.tall { aspect-ratio: 1000 / 1690; }
+.lv.fern .lv-stage .device.tall canvas { left: 25%; top: 3.55%; width: 50%; height: auto; aspect-ratio: 1; }
+.lv .lv-stage #lvRaus { display: none; }
+.lv-knoepfe { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 10px; margin: 0 0 16px; } .win .lv-knoepfe button { padding-inline: 4px; margin: 0; }
+.lv-status { display: block; min-height: 2.4em; padding: 8px 10px; background: #fff; border: 2px solid; border-color: var(--down); box-shadow: var(--sunk); box-sizing: border-box; }
+.lv-status::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 10px; background: #808080; border: 2px solid #000; }
+.lv-status.ok::before { background: #00a000; } .lv-status.wait::before { background: var(--y); } .lv-status.bad::before { background: #d62800; }
+.lv p { margin: 0 0 14px; }
+.lv-stage.voll { position: fixed; inset: 0; z-index: 2000; padding: 0; border: 0; box-shadow: none; overscroll-behavior: contain; touch-action: none; }
+.lv .lv-stage.voll .device { max-width: none; }
+.lv .lv-stage.voll #lvRaus { display: inline-flex; position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); transition: opacity .2s; }
+.lv .lv-stage.voll.ruhig { cursor: none; } .lv .lv-stage.voll.ruhig #lvRaus:not(:focus-visible) { opacity: 0; }
+html.lv-voll { overflow: hidden; }
+@media (max-width: 900px) { .lv-grid { grid-template-columns: minmax(0, 1fr); } }

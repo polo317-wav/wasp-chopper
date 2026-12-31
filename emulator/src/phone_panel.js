@@ -1,7 +1,8 @@
 /* The FM-1 on a phone held upright (23 Dec 2026): its panel was cut off at the right, PLAY and KNOB1-4 out of sight. Under
  * 620 px the same drawing is set in a tall frame: the screen large with a knob column each side, KNOB1-4, the buttons, the
- * white keys in two rows of eight. Only places and sizes change; every control stays the one it was */
-{
+ * white keys in two rows of eight. Only places and sizes change; every control stays the one it was. For the emulator's
+ * drawing and the live screen's (live.js) */
+function tallPanel(svg, box, knobs, buttons, keys) {
   const W = 1000, H = 1690, PITCH = 120, KW = 104, X0 = 20;
   const back = [...svg.children].filter((e) => e.tagName === "rect");   /* body, OCT's tray, bezel, buttons' tray, keybed */
   const BACK = [[4, 4, 992, H - 8, 56], null, [220, 30, 560, 560, 40], [12, 764, 976, 296, 26], [12, 1072, 976, 600, 26]];
@@ -25,7 +26,7 @@
   const tall = matchMedia("(max-width: 620px)");
   const layPanel = () => {
     const t = tall.matches, h = t ? H : 640;
-    $("device").classList.toggle("tall", t);
+    box.classList.toggle("tall", t);
     svg.setAttribute("viewBox", `0 0 ${W} ${h}`);
     back.forEach((e, i) => { e.style.display = t && !BACK[i] ? "none" : ""; set(e, t && BACK[i] || was.get(e)); });
     for (const [c, [x, y, s]] of at) {
@@ -44,4 +45,6 @@
   };
   tall.addEventListener("change", layPanel);
   layPanel();
+  return layPanel;
 }
+tallPanel(svg, $("device"), knobs, buttons, keys);

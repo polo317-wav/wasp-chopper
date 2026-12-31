@@ -541,7 +541,7 @@ const VOXUI = (() => {
     const outs = [...midi.outputs.values()].filter((o) => o.state !== "disconnected");
     midiOut = outs.find((o) => /FM-1|WASP/i.test(o.name)) || null;
     if (!midiOut) { say("Kein FM-1 gefunden: per USB anschließen und WASP CHOPPER starten.", true); return null; }
-    const L = VOX.link((b) => midiOut.send(b));
+    const L = VOX.link((b) => { window.LIVE?.quiet(1500); midiOut.send(b); });   /* (the live screen's stream waits meanwhile) */
     midi.inputs.forEach((i) => { if (/FM-1|WASP/i.test(i.name)) i.onmidimessage = (e) => L.reply(e.data); });
     links.usb = L;
     return L;
