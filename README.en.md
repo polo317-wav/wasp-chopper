@@ -43,7 +43,7 @@ Based on <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> by 
 
 WASP CHOPPER is in **beta**. The flasher's button "Load the WASP firmware (latest)" always fetches the current version.
 
-### 1.0 Beta (29 December 2026)
+### 1.0 Beta (31 December 2026)
 
 Everything added since the start, in one version.
 
@@ -99,6 +99,7 @@ Everything added since the start, in one version.
 
 **Repaired**
 
+- **Newer FM-1s:** The display now gets the setting that units with a logo under the screen need. Before, colours there could look pale, reds could be missing or the screen could stay black.
 - **Taken over from LOAF BREAKER:** chains start in time again after a stop, drops in chains land on their place, KICK TONE resets the PRE EQ too, and a built-in kick always sounds like itself, even after a copied one.
 - **In SEQ:** shifting the whole break by a step in SEQ no longer scrambles the kick and drums.
 

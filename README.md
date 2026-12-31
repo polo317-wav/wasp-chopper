@@ -43,7 +43,7 @@ Basiert auf <a href="https://github.com/FLEXOR-R/loaf-breaker">LOAF BREAKER</a> 
 
 WASP CHOPPER ist in der **Beta**. Der Knopf „WASP-Firmware laden (neueste)“ im Flasher holt immer die aktuelle Version.
 
-### 1.0 Beta (29. Dezember 2026)
+### 1.0 Beta (31. Dezember 2026)
 
 Alles, was seit dem Start dazugekommen ist, in einer Version.
 
@@ -99,6 +99,7 @@ Alles, was seit dem Start dazugekommen ist, in einer Version.
 
 **Repariert**
 
+- **Neuere FM-1:** Das Display bekommt jetzt die Einstellung, die Geräte mit Logo unter dem Display brauchen. Vorher konnten die Farben dort blass sein, Rot fehlen oder der Bildschirm schwarz bleiben.
 - **Von LOAF BREAKER übernommen:** Chains starten nach einem Stopp wieder im Takt, Drops in Chains landen auf ihrem Platz, KICK TONE setzt auch den PRE EQ zurück, ein eingebauter Kick klingt immer wie er selbst, auch nach einem kopierten.
 - **Im SEQ:** Den ganzen Break in SEQ um einen Schritt verschieben bringt Kick und Drums nicht mehr durcheinander.
 
